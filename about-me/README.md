@@ -6,3 +6,7 @@ An intro for Janelle Ghanem, as a PowerPoint file: an About Me slide and a How I
 - The tagline, the How I Work paragraph and the four loop steps are editable text. The name, greeting, site link and handwritten labels are images so the lettering looks the same on any computer. Every picture can be moved, resized or swapped.
 - Speaker notes are in the notes pane.
 - `images/` holds the original images (Agent Whiteboard, the Vanishing Gallery planet, the Behavior Search map and QR Compass) if you want to swap or reuse them.
+
+## Slide library
+
+`Janelle-Paper-Slide-Library.pptx` is a library of slides in the Paper style: a style kit slide, then an intro collage, section divider, timeline, how I work, project spotlight, project grid, pipeline, interests, statement and closing slide. Copy any slide into another deck and swap the words and pictures. Install Bricolage Grotesque, Figtree and Caveat (free on Google Fonts) before editing.
