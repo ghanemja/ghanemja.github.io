@@ -9,4 +9,4 @@ An intro for Janelle Ghanem, as a PowerPoint file: an About Me slide and a How I
 
 ## Slide library
 
-`Janelle-Paper-Slide-Library.pptx` is a library of slides in the Paper style: a style kit slide, then an intro collage, section divider, timeline, how I work, project spotlight, project grid, pipeline, interests, statement and closing slide. Copy any slide into another deck and swap the words and pictures. Install Bricolage Grotesque, Figtree and Caveat (free on Google Fonts) before editing.
+`Janelle-Paper-Slide-Library.pptx` is a library of 20 slides in the Paper style: a style kit, intro collage, agenda, section divider, timeline, big fact, how I work, project spotlight, project split, project grid, annotated picture, pipeline, interests, comparison, now/next/later, lessons, statement, quote, questions and closing. Copy any slide into another deck and swap the words and pictures. Install the fonts in `fonts/` before editing.
