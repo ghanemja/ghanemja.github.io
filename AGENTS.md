@@ -7,7 +7,8 @@
   finished until it's on `main` and live at https://ghanemja.github.io.
   If a harness assigns you a session branch, still merge your work into `main`
   (fast-forward is fine) before calling the task done.
-- Bump the cache token `js/main.js?cb=NN` in `index.html` whenever you edit `js/`.
+- Bump the cache token `js/main.js?cb=NN` in `street.html` whenever you edit `js/`,
+  and `book/main.js?v=NN` in `index.html` whenever you edit `book/`.
 
 ## People are always clothed
 
@@ -56,5 +57,10 @@ the every-angle check sheet. The short version:
   starts at +z): place it, look, correct. A wide room shot that happens
   to contain the object does not count — that's how the broken cat got
   through. Check every object the change touched, not a sample.
-- The 3D town is the main site (`index.html` + `js/`); `classic.html` is the
-  plain card grid. `README.md` explains how to add a new shop/app.
+- The home page (`index.html` + `book/`) is Janelle's publications and patents:
+  a book on a desk that opens to each paper's or patent's figure, with the full
+  record below. It is for her MIT graduate application, so every fact on it must
+  come from a source (the paper, the patent, DSpace, ORCID); don't round, guess
+  or embellish. `book/data.js` lists the sources.
+- The 3D town now lives at `street.html` (+ `js/`); `classic.html` is the
+  plain card grid. `README.md` explains how to add a paper, a patent or a shop.

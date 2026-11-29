@@ -1,0 +1,41 @@
+/**
+ * Where the reader is in the book. Scroll sets `target`; the scene eases `s`
+ * toward it, so a flick of the wheel turns a page rather than snapping it.
+ *
+ * s in [0, 1): the cover opens.
+ * s in [1 + k, 2 + k): spread k — the model rises, holds, sinks, and the page
+ * turns to spread k + 1 (the last spread just holds).
+ */
+export const book = { target: 0, s: 0 }
+
+const clamp01 = (x) => Math.min(1, Math.max(0, x))
+const ease = (x) => {
+  const k = clamp01(x)
+  return k * k * (3 - 2 * k)
+}
+
+export const RISE = [0.03, 0.44]
+export const SINK = [0.66, 0.79]
+export const FLIP = [0.81, 1.0]
+
+export function phase(s, n) {
+  if (s < 1) return { open: ease((s - 0.2) / 0.7), k: 0, t: 0, rise: 0, flip: -1, caption: s < 0.55 ? 'cover' : null }
+  const k = Math.min(n - 1, Math.floor(s - 1))
+  const t = s - 1 - k
+  const last = k === n - 1
+  const up = ease((t - RISE[0]) / (RISE[1] - RISE[0]))
+  const down = last ? 0 : ease((t - SINK[0]) / (SINK[1] - SINK[0]))
+  const flip = !last && t > FLIP[0] ? clamp01((t - FLIP[0]) / (FLIP[1] - FLIP[0])) : -1
+  return { open: 1, k, t, rise: up * (1 - down), flip, caption: t > 0.06 && (last || t < 0.74) ? k : null }
+}
+
+/** total scroll length, in units of s */
+export const length = (n) => n + 0.7
+
+/* the block of pages: the left stack thickens a leaf at a time as you read */
+export const B = 0.05 // board
+export const T = 0.26 // all the pages
+export const DIP = 0.045 // how far the pages fall into the gutter
+export const LEAF = 0.012
+export const leftThickness = (k) => 0.07 + LEAF * k
+export const rightThickness = (k) => T - leftThickness(k)

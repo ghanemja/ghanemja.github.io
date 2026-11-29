@@ -1,14 +1,54 @@
-# ghanemja.github.io — Janelle's Main Street
+# ghanemja.github.io — Janelle Ghanem
 
-A portfolio you can walk around: a tiny hand-drawn town where **every shop is a
-real app**. Walk up to a door, press `E`, and the room inside is full of
-artifacts from that project — plus a counter that opens the live site.
+The home page is **Publications & Patents**: my papers and patents as a hardback
+lying open on an oak desk. Scrolling opens the cover and turns one spread per
+entry. The left page says what the work is and what it did; the right page is
+the figure as it was published; and the thing that figure shows stands up off
+the page, first as white paper outlined in ink, then in colour. Below the book
+is the full record on paper: papers, patents, experience, education and honours,
+with BibTeX for each entry (or all of them in one file) and a print stylesheet,
+so **Print as a CV** gives a clean copy.
+
+It is a port of the patent book I made for [ProcessChamp](https://processchamp.com/flip)
+(React Three Fiber) to plain three.js, so this site keeps to its importmap and
+no build step.
+
+| Spread | Entry | Figure | What stands up |
+| --- | --- | --- | --- |
+| 01 | *A Methodology for an FPGA Implementation of a PLC to Control an ALD System*, IJRC 2022 | the method, drawn for this site (the publisher blocks automated downloads) | the cold-walled ALD reactor and the FPGA board that ran it, valves cycling |
+| 02 | US 12,743,068 B1, AI-powered semantic-preserving conversion for HDLs (sole inventor) | FIG. 1 | device, cloud, servers, PLC and robot, each on the part of the drawing that shows it, with code travelling the dashed links |
+| 03 | US 12,646,010 B2, leveraging a knowledge graph (JPMorgan Chase) | FIGURE 1 | every node lifted off its printed circle; the peer group shares a height; a predicted edge |
+| 04 | *Neural Networks for Stress Intensity Factor Vertex Prediction*, 2026 | Fig. 2 | the corner-cracked hole, sectioned, with the crack growing and its A and C vertices marked |
+| 05 | *CADME-1k: A Multimodal Dataset for CAD Understanding*, 2026 | Fig. 2 | MotorBase_NEMA23 on its stepper, exploding along the concentric constraint |
+| 06 | *Traceability Review and Acquisition Compliance Engine*, 2026 | Fig. 1 | Government and contractor documents threaded through retrieval, and TRACE's 72 verdicts |
+
+- `index.html` — the page: the book's track, the reading card, the record.
+- `book/data.js` — every entry (title, authors, dates, links, BibTeX, the words on
+  both pages) plus experience, education and honours, with the sources they came from.
+- `book/scene.js` — the desk, the book, the page turn, the ink lifting off the
+  figure, the pop-up and the camera. `book/timeline.js` maps scroll to the book.
+- `book/paper.js` — everything printed: paper, pages, cover, oak, the steel rule.
+- `book/models.js` — the six models. `onFigure` models are laid out in the
+  figure's own coordinates, so each part stands on the line that drew it.
+- `book/figures/` — the figures, cropped from the patents and papers.
+- `?quality=low|medium|high` pins the rendering tier; phones start low.
+
+**Adding an entry:** add it to `ENTRIES` in `book/data.js`, put its figure in
+`book/figures/`, and give it a model in `book/models.js` (or reuse one). The
+cover, the counts and the record update themselves.
+
+## The street
+
+My earlier portfolio, **Janelle's Main Street**, is now at `street.html`: a tiny
+hand-drawn town you can walk around, where every shop is a real app. Walk up to
+a door, press `E`, and the room inside is full of artifacts from that project,
+plus a counter that opens the live site.
 
 Built on the gouache-and-ink engine from [The Vanishing Gallery](https://art-heist.netlify.app)
 (cel-banded toon fills, paper grain, boiling grease-pencil outlines), re-laid on
 flat ground. three.js via importmap, no build step.
 
-- `index.html` + `js/` — the town. Bump the cache token `js/main.js?cb=NN` after editing `js/`.
+- `street.html` + `js/` — the town. Bump the cache token `js/main.js?cb=NN` after editing `js/`.
 - `classic.html` — the plain card-grid version, linked from the title screen.
 - `js/apps.js` — one entry per shop: title, blurbs, URL, screenshot. Add an app here,
   give it a storefront in `js/town.js` (`FRONTS`) and a room in `js/interiors.js` (`SETS`).
@@ -24,6 +64,6 @@ Run locally with any static server: `python3 -m http.server` → http://localhos
 The code is [MIT](LICENSE). Third-party pieces keep their own terms:
 
 - `models/human/` is baked from [MakeHuman](https://github.com/makehumancommunity/makehuman)'s base human, whose assets are **CC0 1.0**.
-- `fonts/` (Caveat, Patrick Hand, and Bricolage Grotesque, Figtree and DM Mono for the plain list) are under the SIL Open Font License.
+- `fonts/` (Caveat, Patrick Hand, and Bricolage Grotesque, Figtree and DM Mono for the plain list and the book) are under the SIL Open Font License.
 - three.js (loaded from a CDN) is MIT.
-- `artworks/` and `screenshots/` are not covered by the MIT license.
+- `artworks/`, `screenshots/` and `book/figures/` are not covered by the MIT license: the figures are reproduced from the papers and patents they belong to.
