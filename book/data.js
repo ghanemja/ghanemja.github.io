@@ -142,7 +142,7 @@ export const ENTRIES = [
     sheetNo: 'Sheet 1 of 4',
     shows: 'Graph 100: venture capital nodes (shaded) with edges (184) to target companies, and a peer group (160) found in the embedding.',
     model: 'graph',
-    modelNote: 'The claimed method, on the patent’s own graph: the nodes lift off their circles into an embedding, Peer Group 160 clusters together, VC 124 lands close to target 144 so an edge between them is predicted, and the graph settles back with that edge drawn in. Positions in the embedding are illustrative.',
+    modelNote: 'The claimed method, illustrated on the patent’s own graph: venture firms as bank fronts, start-ups as shopfronts, coins flowing along each investment. They lift into an embedding, Peer Group 160 clusters together, VC 124 lands beside start-up 144 so a new investment is predicted, and the graph settles back with it drawn in.',
     abstract:
       'Embedding a graph so that each node and edge has a vector; generating peer node groups and edge predictions from those vectors; training a machine learning model on them to predict a future action; and storing the resulting insights in an insight database with an interface to it.',
   },

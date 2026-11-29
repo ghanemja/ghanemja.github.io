@@ -649,7 +649,7 @@ function labelSprite(text, { bg = '#fbf9f4', fg = '#1e1b2e', w = 128, h = 64, fo
 }
 
 const STEPS = [
-  ['1', 'The graph as drawn', 'VC nodes shaded, target companies white'],
+  ['1', 'The graph as drawn', 'investment firms and the start-ups they back'],
   ['2', 'Embed', 'every node and edge becomes a vector'],
   ['3', 'Peer groups', 'Peer Group 160 clusters in vector space'],
   ['4', 'Predict an edge', 'VC 124 lands close to target 144'],
@@ -679,6 +679,60 @@ function stepTex([n, title, sub]) {
   })
 }
 
+/* the two kinds of node, drawn: an investment firm and a start-up */
+const outlineMat = new THREE.LineBasicMaterial({ color: '#1e1b2e', transparent: true, opacity: 0.55, depthWrite: false })
+outlineMat.userData.noInk = true
+function inked(m) {
+  m.userData.noEdges = true
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 25), outlineMat))
+  return m
+}
+function signTex(text, bg, fg) {
+  return canvasTex(160, 48, (x, w, h) => {
+    x.fillStyle = bg
+    x.fillRect(0, 0, w, h)
+    x.fillStyle = fg
+    x.font = '700 30px "DM Mono", monospace'
+    x.textAlign = 'center'
+    x.textBaseline = 'middle'
+    x.fillText(text, w / 2, h / 2 + 2)
+  })
+}
+/** a venture firm: a columned bank front under a pediment, its name on the frieze */
+function firm(s, id, mats) {
+  const b = new THREE.Group()
+  inked(add(b, BOX(0.078 * s, 0.008 * s, 0.062 * s), mats.stone, [0, 0.004 * s, 0]))
+  inked(add(b, BOX(0.074 * s, 0.006 * s, 0.058 * s), mats.stone, [0, 0.011 * s, 0]))
+  inked(add(b, BOX(0.062 * s, 0.044 * s, 0.04 * s), mats.wall, [0, 0.036 * s, -0.006 * s]))
+  for (let i = 0; i < 4; i++) inked(add(b, CYL(0.0042 * s, 0.0048 * s, 0.044 * s, 12), mats.stone, [(-0.0255 + i * 0.017) * s, 0.036 * s, 0.021 * s]))
+  inked(add(b, BOX(0.074 * s, 0.01 * s, 0.056 * s), mats.stone, [0, 0.063 * s, 0]))
+  const tri = new THREE.Shape()
+  tri.moveTo(-0.039 * s, 0)
+  tri.lineTo(0.039 * s, 0)
+  tri.lineTo(0, 0.022 * s)
+  tri.lineTo(-0.039 * s, 0)
+  const ped = new THREE.ExtrudeGeometry(tri, { depth: 0.058 * s, bevelEnabled: false })
+  ped.translate(0, 0.068 * s, -0.029 * s)
+  const roof = inked(add(b, ped, mats.roof))
+  const sign = add(b, BOX(0.05 * s, 0.0085 * s, 0.002 * s), [mats.stone, mats.stone, mats.stone, mats.stone, std('#ffffff', 0.5, 0, { map: signTex(`VC ${id}`, '#1e1b2e', '#e4b84f') }), mats.stone], [0, 0.063 * s, 0.0285 * s])
+  sign.userData.noEdges = true
+  return { group: b, accent: roof, top: 0.092 * s, mid: 0.045 * s }
+}
+/** a start-up: a little shopfront with an awning, its number on the roof */
+function shop(s, id, mats) {
+  const b = new THREE.Group()
+  inked(add(b, BOX(0.048 * s, 0.034 * s, 0.04 * s), mats.brick, [0, 0.017 * s, 0]))
+  inked(add(b, BOX(0.05 * s, 0.004 * s, 0.042 * s), mats.dark, [0, 0.036 * s, 0]))
+  inked(add(b, BOX(0.026 * s, 0.015 * s, 0.002 * s), mats.glass, [-0.007 * s, 0.015 * s, 0.0205 * s]))
+  inked(add(b, BOX(0.009 * s, 0.022 * s, 0.002 * s), mats.door, [0.015 * s, 0.011 * s, 0.0205 * s]))
+  const awning = inked(add(b, BOX(0.046 * s, 0.003 * s, 0.013 * s), mats.awning, [0, 0.027 * s, 0.025 * s], [0.45, 0, 0]))
+  const post = add(b, BOX(0.002 * s, 0.01 * s, 0.002 * s), mats.dark, [0, 0.043 * s, 0.006 * s])
+  post.userData.noEdges = true
+  const sign = add(b, BOX(0.03 * s, 0.009 * s, 0.002 * s), [mats.dark, mats.dark, mats.dark, mats.dark, std('#ffffff', 0.5, 0, { map: signTex(String(id), '#fbf9f4', '#1e1b2e') }), mats.dark], [0, 0.051 * s, 0.006 * s])
+  sign.userData.noEdges = true
+  return { group: b, accent: awning, top: 0.058 * s, mid: 0.02 * s }
+}
+
 function graph({ fw, fh }) {
   const g = new THREE.Group()
   const s = fw
@@ -704,9 +758,9 @@ function graph({ fw, fh }) {
     const k = i + 0.5
     const phi = Math.acos(1 - (2 * k) / peers.length)
     const th = Math.PI * (1 + Math.sqrt(5)) * k
-    emb[id] = [peerC[0] + 0.07 * Math.cos(th) * Math.sin(phi) + 0.03, peerC[1] + 0.07 * Math.sin(th) * Math.sin(phi) * 0.8, peerC[2] + 0.06 * Math.cos(phi)]
+    emb[id] = [peerC[0] + 0.095 * Math.cos(th) * Math.sin(phi) + 0.03, peerC[1] + 0.09 * Math.sin(th) * Math.sin(phi) * 0.8, peerC[2] + 0.05 * Math.cos(phi)]
   })
-  emb[PRED[1]] = [peerC[0] - 0.06, peerC[1] + 0.06, peerC[2] - 0.01]
+  emb[PRED[1]] = [peerC[0] - 0.08, peerC[1] + 0.07, peerC[2] - 0.01]
   for (const id of Object.keys(NODES)) {
     if (emb[id]) continue
     const inv = backers[id].map((a) => emb[a])
@@ -717,24 +771,31 @@ function graph({ fw, fh }) {
   const H = (h) => (h - 0.15) * 0.9 * s // embedding heights, kept low enough to stay in frame
   const E = (id) => new THREE.Vector3(X(emb[id][0]), H(emb[id][2]), Z(emb[id][1]))
 
-  const vcMat = std('#59566a', 0.4, 0.3)
-  const tMat = std('#f4f1ea', 0.5, 0.02)
+  const mats = {
+    stone: std('#e9e3d6', 0.65, 0.02),
+    wall: std('#cfc7b6', 0.7, 0.02),
+    roof: std('#59566a', 0.5, 0.2),
+    brick: std('#f1ebe0', 0.7, 0.02),
+    dark: std('#3a3644', 0.5, 0.2),
+    glass: std('#8fb4c9', 0.15, 0.3, { emissive: new THREE.Color('#ffe2a8'), emissiveIntensity: 0 }),
+    door: std('#59566a', 0.5, 0.2),
+    awning: std('#3d6fb6', 0.5, 0.05),
+  }
   const peerMat = std(GOLD, 0.4, 0.1, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0 })
   const predMat = std(CORAL, 0.35, 0.1, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0 })
   inkify(peerMat)
   const nodes = {}
   for (const [id, [u, v, kind]] of Object.entries(NODES)) {
     const isPeer = !kind && peers.includes(id)
-    const m = add(g, SPH(kind ? r0 * 1.15 : r0, 28), kind ? vcMat : tMat)
-    m.add(inkRing(kind ? r0 * 1.16 : r0 * 1.01))
-    m.userData.noEdges = true
+    const b = kind ? firm(s, id, mats) : shop(s, id, mats)
+    g.add(b.group)
     const lab = labelSprite(kind ? `VC ${id}` : id, kind ? { bg: '#59566a', fg: '#fbf9f4', w: 168 } : {})
-    const ls = kind ? 0.032 * s : 0.026 * s
+    const ls = kind ? 0.03 * s : 0.024 * s
     lab.scale.set(ls * lab.userData.aspect, ls, 1)
-    lab.position.y = r0 * 2.1
-    m.add(lab)
-    nodes[id] = { m, page: new THREE.Vector3(X(u), r0 * 1.05, Z(v)), emb: E(id), isPeer, kind }
-    m.position.copy(nodes[id].page)
+    lab.position.y = b.top + 0.016 * s
+    b.group.add(lab)
+    nodes[id] = { m: b.group, accent: b.accent, base: b.accent.material, mid: b.mid, c: new THREE.Vector3(), page: new THREE.Vector3(X(u), 0.002 * s, Z(v)), emb: E(id), isPeer, kind }
+    b.group.position.copy(nodes[id].page)
     // the circle it was drawn in stays on the page, a ring to come back to
     decor(add(g, new THREE.TorusGeometry(0.03 * s, 0.0018 * s, 6, 32), std('#59566a', 0.6), [X(u), 0.002 * s, Z(v)], [Math.PI / 2, 0, 0]))
   }
@@ -745,6 +806,12 @@ function graph({ fw, fh }) {
   const up = new THREE.Vector3(0, 1, 0)
   const rods = EDGES.map(([a, b]) => ({ a, b, m: decor(add(g, unit, edgeMat)), r: 0.0032 * s }))
   const predRod = { a: PRED[0], b: PRED[1], m: decor(add(g, unit, predMat)), r: 0.0055 * s }
+  const coinMat = std(GOLD, 0.3, 0.6, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0 })
+  const coins = [...EDGES, PRED].map((_, i) => {
+    const m = decor(add(g, CYL(0.011 * s, 0.011 * s, 0.003 * s, 20), coinMat))
+    m.userData.phase = rand(i + 3)
+    return m
+  })
   const dir = new THREE.Vector3()
   const aim = (rod, A, Bv, frac = 1) => {
     dir.subVectors(Bv, A)
@@ -768,7 +835,7 @@ function graph({ fw, fh }) {
 
   // the peer group's neighbourhood
   const hullC = E(peers[0]).clone().set(X(peerC[0]), H(peerC[2]), Z(peerC[1]))
-  const hull = decor(add(g, SPH(0.13 * s, 40), std(GOLD, 0.6, 0, { transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }), hullC.toArray(), [0, 0, 0], [1.15, 0.7, 1.15]))
+  const hull = decor(add(g, SPH(0.15 * s, 40), std(GOLD, 0.6, 0, { transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }), hullC.toArray(), [0, 0, 0], [1.15, 0.7, 1.15]))
   const hullTag = labelSprite('Peer Group 160', { w: 330, h: 70, bg: GOLD, font: '800 34px "Bricolage Grotesque", sans-serif' })
   hullTag.scale.set(0.04 * s * hullTag.userData.aspect, 0.04 * s, 1)
   hullTag.position.copy(hullC).add(new THREE.Vector3(0.12 * s, 0.12 * s, 0))
@@ -807,12 +874,25 @@ function graph({ fw, fh }) {
         P.lerpVectors(n.page, n.emb, lift)
         P.y += Math.sin(Math.PI * lift) * 0.04 * s
         n.m.position.copy(P)
-        n.m.material = n.isPeer && peerOn > 0.5 ? peerMat : n.kind ? vcMat : tMat
-        if ((+id === PRED[0] || +id === PRED[1]) && measure > 0.3) n.m.material = predMat
+        n.c.copy(P).y += n.mid
+        let want = n.isPeer && peerOn > 0.5 ? peerMat : n.base
+        if ((+id === PRED[0] || +id === PRED[1]) && measure > 0.3) want = predMat
+        if (n.accent.material !== want) n.accent.material = want
       }
-      for (const r of rods) aim(r, nodes[r.a].m.position, nodes[r.b].m.position)
+      for (const r of rods) aim(r, nodes[r.a].c, nodes[r.b].c)
       predRod.m.visible = grow > 0.01
-      if (predRod.m.visible) aim(predRod, nodes[PRED[0]].m.position, nodes[PRED[1]].m.position, grow)
+      if (predRod.m.visible) aim(predRod, nodes[PRED[0]].c, nodes[PRED[1]].c, grow)
+      // money moving: a coin along every investment, firm to start-up
+      coins.forEach((m, i) => {
+        const [a, b] = i < EDGES.length ? EDGES[i] : PRED
+        const f = (t * 0.25 + m.userData.phase) % 1
+        m.position.lerpVectors(nodes[a].c, nodes[b].c, f)
+        m.position.y += Math.sin(Math.PI * f) * 0.012 * s
+        m.rotation.set(Math.PI / 2, 0, t * 4 + i)
+        m.visible = k > 0.25 && f > 0.08 && f < 0.92 && (i < EDGES.length || grow > 0.98)
+      })
+      coinMat.emissiveIntensity = 0.45 * k
+      mats.glass.emissiveIntensity = 0.5 * k
       predMat.emissiveIntensity = (0.4 + 0.3 * Math.sin(t * 4)) * k
       peerMat.emissiveIntensity = 0.35 * k
       box.material.opacity = 0.5 * lift * k
@@ -823,8 +903,8 @@ function graph({ fw, fh }) {
       if (dist.m.visible) {
         A.copy(nodes[PRED[0]].m.position)
         Bv.copy(nodes[PRED[1]].m.position)
-        A.y += r0 * 1.6
-        Bv.y += r0 * 1.6
+        A.y += 0.1 * s
+        Bv.y += 0.075 * s
         aim(dist, A, Bv)
         distMat.emissiveIntensity = measure * k
         distTag.position.copy(A).add(Bv).multiplyScalar(0.5)
