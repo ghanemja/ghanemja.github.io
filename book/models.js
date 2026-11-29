@@ -11,8 +11,8 @@ import { LINE, inkify } from './ink.js'
  * build({ fw, fh }) gets the figure's printed width and depth in world units
  * and returns { group, update(t, rise, paper) }. Each one is meant to say
  * something about the work, not just show the object: the reactor grows
- * its film a layer per cycle, the investors are stacks of coins and the
- * start-ups rockets painted with their embeddings, and so on.
+ * its film a layer per cycle, the investors are stacks of coins and each
+ * company its cap table, sliced by who backed it, and so on.
  */
 
 const CORAL = '#e8604c'
@@ -592,12 +592,14 @@ function conv({ fw, fh }) {
 }
 
 /* ------------------------------------------------------------------
- * US 12,646,010 FIGURE 1 — the investor graph. Every venture-capital node
- * is a stack of gold coins, one coin per investment it has in the drawing;
- * every target is a start-up rocket lifted off its printed circle to its
- * place in the embedding, its livery the stripes of its vector — so the
- * peer group is the rockets flying in formation with the same paint.
- * Coins fly along the edges; the predicted deal is a ghost coin.
+ * US 12,646,010 FIGURE 1 — the investor graph, drawn as money. Every
+ * venture-capital node is a stack of gold coins, one coin per investment it
+ * has in the drawing, banded in its own colour. Every target company is its
+ * cap table: a pie of who owns it, the founders' share in cream and a slice
+ * in each backer's colour, lifted on a stalk to its place in the embedding,
+ * so the peer group is the companies sharing one altitude. Each edge runs
+ * from an investor's stack to its own slice, with coins flying along it;
+ * the predicted deal is a ghost coin bound for an empty slice.
  * ------------------------------------------------------------------ */
 // node centres on the figure (fractions of its width and height), read off FIGURE 1
 const NODES = {
@@ -614,6 +616,10 @@ const EDGES = [
 ]
 // Peer Group 160, the dashed square drawn across the middle of the graph
 const PEER = [[0.653, 0.173], [0.888, 0.359], [0.312, 0.831], [0.077, 0.639]]
+// each investor's colour, on its coins, its edges and its slices
+const INVESTOR = { 120: '#e8604c', 122: '#3d6fb6', 124: '#2f8a5f', 126: '#7d5bb5' }
+const FOUNDERS = '#efe8da'
+const PREDICTED = [124, 144]
 const inside = (p, poly) => {
   let c = false
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -624,19 +630,19 @@ const inside = (p, poly) => {
   return c
 }
 
-function coinFace(label, s) {
+function coinFace(label, colour) {
   return canvasTex(256, 256, (x, w, h) => {
     const gr = x.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2)
     gr.addColorStop(0, '#f6d77e')
     gr.addColorStop(1, '#c9962f')
     x.fillStyle = gr
     x.fillRect(0, 0, w, h)
-    x.strokeStyle = 'rgba(110,70,10,0.55)'
-    x.lineWidth = 8
+    x.strokeStyle = colour
+    x.lineWidth = 16
     x.beginPath()
-    x.arc(w / 2, h / 2, w / 2 - 18, 0, Math.PI * 2)
+    x.arc(w / 2, h / 2, w / 2 - 22, 0, Math.PI * 2)
     x.stroke()
-    x.fillStyle = 'rgba(95,60,8,0.85)'
+    x.fillStyle = 'rgba(95,60,8,0.9)'
     x.textAlign = 'center'
     x.textBaseline = 'middle'
     x.font = '800 54px "Bricolage Grotesque", sans-serif'
@@ -646,36 +652,48 @@ function coinFace(label, s) {
   })
 }
 
-const LIVERY = [CORAL, GOLD, '#3d6fb6', CREAM, '#2b2733', '#8ee0c3']
-const PEER_LIVERY = [GOLD, '#3d6fb6', GOLD, CORAL]
+/** one slice of a cap table: a wedge from a0 to a1, nudged out from the centre */
+function wedge(r, a0, a1, h, gap) {
+  const sh = new THREE.Shape()
+  sh.moveTo(0, 0)
+  sh.lineTo(Math.cos(a0) * r, Math.sin(a0) * r)
+  sh.absarc(0, 0, r, a0, a1, false)
+  sh.lineTo(0, 0)
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false, curveSegments: Math.max(4, Math.round(((a1 - a0) / (Math.PI * 2)) * 48)) })
+  geo.rotateX(-Math.PI / 2) // shape y -> -z, extrusion -> +y
+  const m = (a0 + a1) / 2
+  geo.translate(Math.cos(m) * gap, 0, -Math.sin(m) * gap)
+  return geo
+}
 
-function rocket(s, livery, mats) {
-  const r = new THREE.Group()
-  const R = 0.019 * s
-  const hb = 0.014 * s
-  const y0 = 0.014 * s
-  add(r, CYL(0.01 * s, 0.014 * s, 0.014 * s, 20), mats.nozzle, [0, 0.007 * s, 0])
-  livery.forEach((col, i) => add(r, CYL(R, R, hb, 28), mats.band[col], [0, y0 + hb * (i + 0.5), 0]))
-  const nose = []
-  for (let i = 0; i <= 12; i++) {
-    const p = i / 12
-    nose.push(new THREE.Vector2(R * Math.cos((p * Math.PI) / 2) ** 0.7, y0 + 4 * hb + p * 0.036 * s))
-  }
-  add(r, new THREE.LatheGeometry(nose, 28), mats.nose)
-  const fin = new THREE.Shape()
-  fin.moveTo(0, y0 + 0.022 * s)
-  fin.lineTo(0, y0 - 0.002 * s)
-  fin.lineTo(0.016 * s, y0 - 0.012 * s)
-  fin.lineTo(0.016 * s, y0 + 0.004 * s)
-  for (let k = 0; k < 3; k++) {
-    const fg = new THREE.ExtrudeGeometry(fin, { depth: 0.003 * s, bevelEnabled: false })
-    fg.translate(R * 0.9, 0, -0.0015 * s)
-    fg.rotateY((k / 3) * Math.PI * 2 + Math.PI / 2)
-    add(r, fg, mats.fin)
-  }
-  add(r, new THREE.TorusGeometry(0.0065 * s, 0.0016 * s, 6, 18), mats.nozzle, [0, y0 + 3.2 * hb, R * 0.98])
-  add(r, CYL(0.0055 * s, 0.0055 * s, 0.002 * s, 16), mats.glass, [0, y0 + 3.2 * hb, R * 0.99], [Math.PI / 2, 0, 0])
-  return r
+function legendTex() {
+  return canvasTex(440, 230, (x, w, h) => {
+    x.fillStyle = '#fbf9f4'
+    x.fillRect(0, 0, w, h)
+    x.fillStyle = '#1e1b2e'
+    x.font = '800 30px "Bricolage Grotesque", sans-serif'
+    x.fillText('Cap tables', 20, 42)
+    x.font = '500 15px "DM Mono", monospace'
+    x.fillStyle = '#6a6680'
+    x.fillText('each company: who owns it', 20, 66)
+    const rows = [...Object.entries(INVESTOR).map(([id, c]) => [c, `VC ${id}`]), [FOUNDERS, 'founders']]
+    rows.forEach(([c, t], i) => {
+      const cx = 20 + (i % 2) * 210
+      const cy = 96 + Math.floor(i / 2) * 42
+      x.fillStyle = c
+      x.beginPath()
+      x.moveTo(cx + 14, cy + 14)
+      x.arc(cx + 14, cy + 14, 14, -0.4, Math.PI * 1.5)
+      x.closePath()
+      x.fill()
+      x.strokeStyle = '#1e1b2e'
+      x.lineWidth = 1.5
+      x.stroke()
+      x.fillStyle = '#1e1b2e'
+      x.font = '500 20px "DM Mono", monospace'
+      x.fillText(t, cx + 38, cy + 21)
+    })
+  })
 }
 
 function graph({ fw, fh }) {
@@ -689,80 +707,96 @@ function graph({ fw, fh }) {
     return x - Math.floor(x)
   }
   const outdeg = {}
-  for (const [a] of EDGES) outdeg[a] = (outdeg[a] || 0) + 1
-
-  const mats = {
-    nozzle: std('#59566a', 0.35, 0.8),
-    nose: std('#f4f1ea', 0.45, 0.05),
-    fin: std('#2b2733', 0.45, 0.2),
-    glass: std('#8fb4c9', 0.1, 0.3),
-    band: Object.fromEntries(LIVERY.map((c) => [c, std(c, 0.42, 0.08)])),
+  const backers = {}
+  for (const [a, b] of EDGES) {
+    outdeg[a] = (outdeg[a] || 0) + 1
+    ;(backers[b] ||= []).push(a)
   }
+  const colourMat = Object.fromEntries(Object.entries(INVESTOR).map(([id, c]) => [id, std(c, 0.42, 0.08)]))
+  const foundersMat = std(FOUNDERS, 0.5, 0.02)
   const coinSide = std('#d8a93f', 0.28, 0.95)
-  const flameMat = std('#ffb347', 0.4, 0, { emissive: new THREE.Color('#ff8a3d'), emissiveIntensity: 0, transparent: true, opacity: 0.9, depthWrite: false })
-  const trailMat = std('#f4efe6', 0.9, 0, { transparent: true, opacity: 0.38, depthWrite: false })
+  const stalkMat = std('#9c98a8', 0.5, 0.2)
 
-  const pos = {}
-  const rockets = {}
-  const flames = []
+  const R = 0.046 * s // a cap table's radius; the drawn circles are 0.066
+  const pos = {} // where an investor's edges leave from
+  const slot = {} // `${investor}-${company}` -> the top of that investor's slice
+  let ghostSlot = null
+  const stalks = []
   for (const [id, [u, v, kind]] of Object.entries(NODES)) {
     const x = X(u)
     const z = Z(v)
     if (kind) {
-      // an investor: a stack of coins, one per deal it has in the graph
+      // an investor: a stack of coins, one per deal it has in the graph, banded in its colour
       const n = outdeg[id]
       const coinH = 0.011 * s
-      const top = coinFace(id, s)
+      const face = std('#ffffff', 0.3, 0.85, { map: coinFace(id, INVESTOR[id]) })
       for (let i = 0; i < n; i++) {
         const j = (rand(+id * 7 + i) - 0.5) * 0.008 * s
-        const face = i === n - 1 ? std('#ffffff', 0.3, 0.85, { map: top }) : coinSide
-        add(g, CYL(0.04 * s, 0.04 * s, coinH * 0.92, 40), [coinSide, face, coinSide], [x + j, coinH * (i + 0.5), z + (rand(+id + i * 3) - 0.5) * 0.008 * s], [0, rand(i) * 6, 0])
+        add(g, CYL(0.04 * s, 0.04 * s, coinH * 0.92, 40), [coinSide, i === n - 1 ? face : coinSide, coinSide], [x + j, coinH * (i + 0.5), z + (rand(+id + i * 3) - 0.5) * 0.008 * s], [0, rand(i) * 6, 0])
       }
+      decor(add(g, new THREE.TorusGeometry(0.0425 * s, 0.0035 * s, 8, 40), colourMat[id], [x, coinH * (n - 0.5), z], [Math.PI / 2, 0, 0]), true)
       pos[id] = new THREE.Vector3(x, coinH * n + 0.004 * s, z)
     } else {
-      // a start-up: a rocket, flown up to the height of its place in the embedding
+      // a company: its cap table, lifted to the height of its place in the embedding
       const peer = inside([u, v], PEER)
-      const livery = peer ? PEER_LIVERY : Array.from({ length: 4 }, (_, i) => LIVERY[Math.floor(rand(+id * 3.1 + i * 1.7) * LIVERY.length)])
       const h = peer ? peerH : (0.08 + rand(+id) * 0.16) * s
-      const r = rocket(s, livery, mats)
-      r.position.set(x, h, z)
-      g.add(r)
-      rockets[id] = r
-      r.userData.h = h
-      // its exhaust, a column of smoke back down to the circle it took off from
-      decor(add(g, new THREE.CylinderGeometry(0.006 * s, 0.018 * s, h - 0.02 * s, 14, 1, true), trailMat, [x, (h - 0.02 * s) / 2, z]))
-      const f = decor(add(r, new THREE.ConeGeometry(0.009 * s, 0.03 * s, 14), flameMat, [0, -0.012 * s, 0], [Math.PI, 0, 0]))
-      flames.push(f)
-      decor(add(g, new THREE.TorusGeometry(0.03 * s, 0.002 * s, 6, 32), std('#59566a', 0.6), [x, 0.002 * s, z], [Math.PI / 2, 0, 0]))
-      pos[id] = new THREE.Vector3(x, h + 0.04 * s, z)
+      const owners = backers[id] || []
+      const stakes = owners.map((a) => [a, 0.14 + rand(+a * 0.37 + +id) * 0.12])
+      if (+id === PREDICTED[1]) stakes.push([PREDICTED[0], 0.15, 'ghost'])
+      const taken = stakes.reduce((t, [, p]) => t + p, 0)
+      const pie = new THREE.Group()
+      pie.position.set(x, h, z)
+      g.add(pie)
+      // founders first, from the back; then each backer's slice, in turn
+      let a0 = Math.PI / 2 + rand(+id) * 0.6
+      const f1 = a0 + (1 - taken) * Math.PI * 2
+      add(pie, wedge(R, a0, f1, 0.016 * s, 0.002 * s), foundersMat)
+      a0 = f1
+      for (const [a, p, ghost] of stakes) {
+        const a1 = a0 + p * Math.PI * 2
+        const m = (a0 + a1) / 2
+        const top = 0.024 * s
+        const where = new THREE.Vector3(x + Math.cos(m) * (R * 0.55 + 0.006 * s), h + top, z - Math.sin(m) * (R * 0.55 + 0.006 * s))
+        if (ghost) {
+          const gm = std(INVESTOR[a], 0.4, 0, { emissive: new THREE.Color(INVESTOR[a]), emissiveIntensity: 0, transparent: true, opacity: 0.25, depthWrite: false })
+          const geo = wedge(R, a0, a1, top, 0.007 * s)
+          const mesh = decor(add(pie, geo, gm))
+          // the empty slot is outlined in the investor's colour: a stake not taken yet
+          mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 20), new THREE.LineBasicMaterial({ color: INVESTOR[a] })))
+          ghostSlot = { mesh, where }
+        } else {
+          add(pie, wedge(R, a0, a1, top, 0.006 * s), colourMat[a])
+          slot[`${a}-${id}`] = where
+        }
+        a0 = a1
+      }
+      stalks.push(rod([x, 0, z], [x, h, z], 0.0035 * s, 6))
+      stalks.push(at(new THREE.TorusGeometry(0.03 * s, 0.002 * s, 6, 32), x, 0.002 * s, z, Math.PI / 2))
     }
   }
+  decor(add(g, mergeGeometries(stalks), stalkMat), true)
 
-  // the investments: an arc from each stack to each rocket it backs, with coins flying along it
-  const inkMat = std(INKC, 0.5, 0.2)
-  const shafts = []
-  const heads = []
+  // the investments: an arc from each stack down into that investor's own slice, coins flying along it
+  const shafts = {}
   const curves = []
   for (const [a, b] of EDGES) {
     const A = pos[a].clone()
-    const Bv = pos[b].clone()
-    const flat = new THREE.Vector3(Bv.x - A.x, 0, Bv.z - A.z).normalize()
-    const end = Bv.clone().addScaledVector(flat, -0.03 * s)
+    const end = slot[`${a}-${b}`].clone()
     const mid = A.clone().add(end).multiplyScalar(0.5)
     mid.y = Math.max(A.y, end.y) + 0.05 * s + A.distanceTo(end) * 0.18
-    const c = new THREE.QuadraticBezierCurve3(A, mid, end)
+    const c = new THREE.QuadraticBezierCurve3(A, mid, end.clone().add(new THREE.Vector3(0, 0.012 * s, 0)))
     curves.push(c)
-    shafts.push(new THREE.TubeGeometry(c, 28, 0.0028 * s, 6, false))
-    const cone = new THREE.ConeGeometry(0.008 * s, 0.022 * s, 10)
+    ;(shafts[a] ||= []).push(new THREE.TubeGeometry(c, 28, 0.0026 * s, 6, false))
+    const cone = new THREE.ConeGeometry(0.0055 * s, 0.014 * s, 10)
     cone.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), c.getTangent(1)))
     const p = c.getPoint(1)
     cone.translate(p.x, p.y, p.z)
-    heads.push(cone)
+    shafts[a].push(cone)
   }
-  add(g, mergeGeometries(shafts), inkMat).userData.noEdges = true
-  add(g, mergeGeometries(heads), inkMat).userData.noEdges = true
+  for (const [a, list] of Object.entries(shafts)) add(g, mergeGeometries(list), std(INVESTOR[a], 0.45, 0.15)).userData.noEdges = true
+  const coinMat = std(GOLD, 0.3, 0.55, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0 })
   const flying = curves.map((c, i) => {
-    const m = decor(add(g, CYL(0.016 * s, 0.016 * s, 0.004 * s, 24), std(GOLD, 0.3, 0.55, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0 })))
+    const m = decor(add(g, CYL(0.014 * s, 0.014 * s, 0.004 * s, 24), coinMat))
     m.userData.phase = rand(i + 11)
     return m
   })
@@ -771,65 +805,59 @@ function graph({ fw, fh }) {
   const shape = new THREE.Shape(PEER.map(([u, v]) => new THREE.Vector2(X(u), -Z(v))))
   const pane = new THREE.ExtrudeGeometry(shape, { depth: 0.004 * s, bevelEnabled: false })
   pane.rotateX(-Math.PI / 2)
-  pane.translate(0, peerH - 0.012 * s, 0)
+  pane.translate(0, peerH - 0.008 * s, 0)
   decor(add(g, pane, std(GOLD, 0.6, 0, { transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide })))
   const rim = []
   PEER.forEach(([u, v], i) => {
     const [u2, v2] = PEER[(i + 1) % PEER.length]
-    rim.push(dashes([X(u), peerH - 0.008 * s, Z(v)], [X(u2), peerH - 0.008 * s, Z(v2)], 0.002 * s, 0.02 * s, 0.012 * s))
+    rim.push(dashes([X(u), peerH - 0.004 * s, Z(v)], [X(u2), peerH - 0.004 * s, Z(v2)], 0.002 * s, 0.02 * s, 0.012 * s))
   })
   decor(add(g, mergeGeometries(rim), std(INKC, 0.5)))
-  const peerTag = decor(add(g, card(0.21 * s, 0.05 * s, 0.003 * s, textTex(['PEER GROUP 160', 'same vector · same paint · same altitude'], { w: 420, h: 100, bg: '#1e1b2e', fg: '#e4b84f', font: '800 34px "Bricolage Grotesque", sans-serif', sub: '500 16px "DM Mono", monospace' })), [X(0.24), peerH + 0.01 * s, Z(0.84)], [-0.3, 0.68, 0]))
+  const peerTag = decor(add(g, card(0.21 * s, 0.05 * s, 0.003 * s, textTex(['PEER GROUP 160', 'neighbours in the embedding'], { w: 420, h: 100, bg: '#1e1b2e', fg: '#e4b84f', font: '800 34px "Bricolage Grotesque", sans-serif', sub: '500 16px "DM Mono", monospace' })), [X(0.24), peerH + 0.01 * s, Z(0.84)], [-0.3, 0.68, 0]))
+  const legend = decor(add(g, card(0.26 * s, 0.136 * s, 0.003 * s, legendTex()), [X(0.72), 0.085 * s, Z(-0.04)], [-0.25, -0.12, 0]))
 
-  // the prediction: the deal that is not in the graph yet, VC 124 to target 144
-  const A = pos[124]
-  const Bv = pos[144].clone().add(new THREE.Vector3(-0.03 * s, 0, 0))
+  // the prediction: a deal not in the graph yet, VC 124 into the empty slice on company 144
+  const A = pos[PREDICTED[0]]
+  const Bv = ghostSlot.where.clone().add(new THREE.Vector3(0, 0.012 * s, 0))
   const mid = A.clone().add(Bv).multiplyScalar(0.5)
-  mid.y = Math.max(A.y, Bv.y) + 0.07 * s
+  mid.y = Math.max(A.y, Bv.y) + 0.08 * s
   const pred = new THREE.QuadraticBezierCurve3(A, mid, Bv)
-  const predMat = std(CORAL, 0.4, 0, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0 })
+  const predMat = std(INVESTOR[PREDICTED[0]], 0.4, 0, { emissive: new THREE.Color(INVESTOR[PREDICTED[0]]), emissiveIntensity: 0 })
   const bits = []
-  for (let i = 0; i < 18; i += 1) {
-    const f0 = 0.04 + (i / 18) * 0.92
-    if (i % 2) continue
-    bits.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([pred.getPoint(f0), pred.getPoint(f0 + 0.03), pred.getPoint(f0 + 0.05)]), 4, 0.0032 * s, 6, false))
+  for (let i = 0; i < 18; i += 2) {
+    const f0 = 0.04 + (i / 18) * 0.9
+    bits.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([pred.getPoint(f0), pred.getPoint(f0 + 0.025), pred.getPoint(f0 + 0.05)]), 4, 0.0032 * s, 6, false))
   }
   decor(add(g, mergeGeometries(bits), predMat))
-  const ghost = decor(add(g, CYL(0.02 * s, 0.02 * s, 0.004 * s, 24), std(CORAL, 0.3, 0.5, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0, transparent: true, opacity: 0.75 })))
-  const halo = decor(add(g, new THREE.TorusGeometry(0.045 * s, 0.003 * s, 8, 40), std(CORAL, 0.4, 0, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0, transparent: true, opacity: 0.9 }), [pos[144].x, rockets[144].userData.h + 0.03 * s, pos[144].z], [Math.PI / 2, 0, 0]))
-  const predTag = decor(add(g, card(0.17 * s, 0.045 * s, 0.003 * s, textTex(['NEXT DEAL?', 'predicted edge, VC 124 → 144'], { w: 360, h: 96, bg: '#e8604c', fg: '#ffffff', font: '800 36px "Bricolage Grotesque", sans-serif', sub: '500 17px "DM Mono", monospace' })), [mid.x - 0.02 * s, mid.y + 0.05 * s, mid.z], [-0.35, 0.15, 0]))
+  const ghost = decor(add(g, CYL(0.016 * s, 0.016 * s, 0.004 * s, 24), std(GOLD, 0.3, 0.5, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0, transparent: true, opacity: 0.6 })))
+  const predTag = decor(add(g, card(0.18 * s, 0.045 * s, 0.003 * s, textTex(['NEXT DEAL?', 'predicted: VC 124 into 144'], { w: 380, h: 96, bg: '#1e1b2e', fg: '#8ee0c3', font: '800 36px "Bricolage Grotesque", sans-serif', sub: '500 17px "DM Mono", monospace' })), [mid.x - 0.02 * s, mid.y + 0.05 * s, mid.z], [-0.35, 0.15, 0]))
 
   const v = new THREE.Vector3()
   return {
     group: g,
     update(t, rise, paper) {
       const k = 1 - paper
-      flameMat.emissiveIntensity = 1.6 * k
-      flames.forEach((f, i) => {
-        f.scale.y = 0.8 + 0.35 * Math.abs(Math.sin(t * 17 + i * 1.3))
-        f.visible = k > 0.15
-      })
-      for (const [id, r] of Object.entries(rockets)) r.position.y = r.userData.h + Math.sin(t * 2.1 + +id) * 0.0025 * s
+      coinMat.emissiveIntensity = 0.5 * k
       flying.forEach((m, i) => {
         const f = (t * 0.22 + m.userData.phase) % 1
         curves[i].getPoint(f, m.position)
         curves[i].getTangent(f, v)
         m.rotation.set(t * 6, Math.atan2(v.x, v.z), 0)
-        m.visible = k > 0.25 && f > 0.06 && f < 0.94
-        m.material.emissiveIntensity = 0.55 * k
+        m.visible = k > 0.25 && f > 0.06 && f < 0.95
       })
+      // the ghost coin flies the predicted edge; as it lands, the empty slice fills in
       const gf = (t * 0.16) % 1
       pred.getPoint(gf, ghost.position)
       ghost.rotation.set(t * 5, 0, 0)
-      ghost.visible = k > 0.25
-      ghost.material.emissiveIntensity = 0.8 * k
+      ghost.visible = k > 0.25 && gf < 0.97
+      ghost.material.emissiveIntensity = 0.6 * k
       predMat.emissiveIntensity = (0.4 + 0.4 * Math.sin(t * 3)) * k
-      const pulse = gf > 0.85 ? (gf - 0.85) / 0.15 : 0
-      halo.scale.setScalar(1 + pulse * 0.8)
-      halo.material.opacity = 0.9 * (1 - pulse * 0.8)
-      halo.material.emissiveIntensity = 1.2 * k
-      halo.visible = k > 0.25
-      peerTag.visible = predTag.visible = k > 0.5
+      const fill = THREE.MathUtils.smoothstep(gf, 0.85, 0.97) * (1 - THREE.MathUtils.smoothstep(gf, 0.97, 1))
+      const gm = ghostSlot.mesh.material
+      gm.opacity = 0.32 + 0.6 * fill
+      gm.emissiveIntensity = (0.15 + 0.9 * fill) * k
+      ghostSlot.mesh.visible = k > 0.25
+      peerTag.visible = predTag.visible = legend.visible = k > 0.5
     },
   }
 }

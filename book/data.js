@@ -142,7 +142,7 @@ export const ENTRIES = [
     sheetNo: 'Sheet 1 of 4',
     shows: 'Graph 100: venture capital nodes (shaded) with edges (184) to target companies, and a peer group (160) found in the embedding.',
     model: 'graph',
-    modelNote: 'Investors are stacks of gold coins, one coin per deal in the drawing. Start-ups are rockets flown to their place in the embedding and painted with their vectors, so the peer group flies in formation in the same paint. The ghost coin is the predicted next deal.',
+    modelNote: 'Investors are stacks of gold coins, one coin per deal in the drawing, each in its own colour. Every company is its cap table: the founders’ share in cream and a slice for each backer, raised to its place in the embedding, so the peer group shares one height. The ghost coin is the predicted deal, flying to an empty slice.',
     abstract:
       'Embedding a graph so that each node and edge has a vector; generating peer node groups and edge predictions from those vectors; training a machine learning model on them to predict a future action; and storing the resulting insights in an insight database with an interface to it.',
   },
