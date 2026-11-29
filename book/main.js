@@ -133,6 +133,7 @@ function spreadCard(e) {
     <p class="meta">${esc(meta)}</p>
     <div class="shows"><p class="kicker mute">What the figure shows</p><p>${esc(e.shows)}</p></div>
     <p class="did">${esc(e.contribution)}</p>
+    ${e.modelNote ? `<p class="model"><span class="kicker mute">In the model</span>${esc(e.modelNote)}</p>` : ''}
     <div class="links">${e.links.map((l, j) => `<a class="${j ? 'ghost' : 'solid'}" href="${l.href}" target="_blank" rel="noopener">${esc(l.label)}${j ? '' : arrow}</a>`).join('')}<a class="ghost" href="#${e.id}">In the record</a></div>`
 }
 

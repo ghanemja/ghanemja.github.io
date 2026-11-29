@@ -109,6 +109,8 @@
   #card .shows { margin-top: 16px; border-left: 2px solid var(--line); padding-left: 14px; }
   #card .shows p:last-child { margin: 6px 0 0; font-size: 14.5px; color: var(--ink-2); }
   #card .did { margin: 14px 0 0; font-size: 14.5px; }
+  #card .model { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+  #card .model .kicker { display: block; margin-bottom: 4px; }
   .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; align-items: flex-start; }
   .links a, .cite summary, .links button { display: inline-flex; align-items: center; gap: 8px; font: 600 13.5px/1 var(--sans); text-decoration: none; border-radius: 4px; padding: 10px 14px; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
   .links a.solid { background: var(--ink); color: #fff; border: 1px solid var(--ink); }
@@ -184,7 +186,7 @@
     #card .lede { font-size: 14px; margin-top: 10px; }
     #card .by { font-size: 12.5px; margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
     #card .meta { font-size: 10.5px; }
-    #card .shows { display: none; }
+    #card .shows, #card .model { display: none; }
     #card .did { font-size: 13.5px; margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     #card .links { margin-top: 12px; }
     #card .links a { padding: 9px 11px; font-size: 12.5px; }
@@ -300,6 +302,6 @@
   "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="./book/main.js?v=1"></script>
+<script type="module" src="./book/main.js?v=3"></script>
 </body>
 </html>

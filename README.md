@@ -15,12 +15,12 @@ no build step.
 
 | Spread | Entry | Figure | What stands up |
 | --- | --- | --- | --- |
-| 01 | *A Methodology for an FPGA Implementation of a PLC to Control an ALD System*, IJRC 2022 | the method, drawn for this site (the publisher blocks automated downloads) | the cold-walled ALD reactor and the FPGA board that ran it, valves cycling |
-| 02 | US 12,743,068 B1, AI-powered semantic-preserving conversion for HDLs (sole inventor) | FIG. 1 | device, cloud, servers, PLC and robot, each on the part of the drawing that shows it, with code travelling the dashed links |
-| 03 | US 12,646,010 B2, leveraging a knowledge graph (JPMorgan Chase) | FIGURE 1 | every node lifted off its printed circle; the peer group shares a height; a predicted edge |
-| 04 | *Neural Networks for Stress Intensity Factor Vertex Prediction*, 2026 | Fig. 2 | the corner-cracked hole, sectioned, with the crack growing and its A and C vertices marked |
-| 05 | *CADME-1k: A Multimodal Dataset for CAD Understanding*, 2026 | Fig. 2 | MotorBase_NEMA23 on its stepper, exploding along the concentric constraint |
-| 06 | *Traceability Review and Acquisition Compliance Engine*, 2026 | Fig. 1 | Government and contractor documents threaded through retrieval, and TRACE's 72 verdicts |
+| 01 | *A Methodology for an FPGA Implementation of a PLC to Control an ALD System*, IJRC 2022 | the method, drawn for this site (the publisher blocks automated downloads) | the ALD reactor cut open: ladder rungs on the FPGA fire the valves, precursors A and B take turns, and the film on the wafer grows a layer per cycle |
+| 02 | US 12,743,068 B1, AI-powered semantic-preserving conversion for HDLs (sole inventor) | FIG. 1 | device, cloud, servers, PLC and robot, each on its own part of the drawing; code cards leave the device as ladder logic and come out of the servers as Verilog |
+| 03 | US 12,646,010 B2, leveraging a knowledge graph (JPMorgan Chase) | FIGURE 1 | investors as coin stacks (one coin per deal in the drawing), start-ups as rockets flown to their embedding and painted with their vectors, so the peer group flies in formation; coins fly the edges and a ghost coin is the predicted deal |
+| 04 | *Neural Networks for Stress Intensity Factor Vertex Prediction*, 2026 | Fig. 2 | the corner-cracked hole under cyclic load, its crack growing, wired to a small network that predicts K at the A and C vertices |
+| 05 | *CADME-1k: A Multimodal Dataset for CAD Understanding*, 2026 | Fig. 2 | MotorBase_NEMA23 replaying its feature tree (sketch, extrude, mate) inside a ring of the dataset's twelve modalities |
+| 06 | *Traceability Review and Acquisition Compliance Engine*, 2026 | Fig. 1 | Government and contractor documents threaded through retrieval; the 72 verdicts fill in with Table IV's counts, and a person's stamp comes down |
 
 - `index.html` — the page: the book's track, the reading card, the record.
 - `book/data.js` — every entry (title, authors, dates, links, BibTeX, the words on
@@ -28,8 +28,11 @@ no build step.
 - `book/scene.js` — the desk, the book, the page turn, the ink lifting off the
   figure, the pop-up and the camera. `book/timeline.js` maps scroll to the book.
 - `book/paper.js` — everything printed: paper, pages, cover, oak, the steel rule.
-- `book/models.js` — the six models. `onFigure` models are laid out in the
-  figure's own coordinates, so each part stands on the line that drew it.
+- `book/models.js` — the six models, each meant to say something about the work
+  rather than just show the object. `onFigure` models are laid out in the figure's
+  own coordinates, so each part stands on the line that drew it. On localhost,
+  `window.__book.clock.t = 12` jumps every animation to that moment, for checking
+  them frame by frame.
 - `book/figures/` — the figures, cropped from the patents and papers.
 - `?quality=low|medium|high` pins the rendering tier; phones start low.
 

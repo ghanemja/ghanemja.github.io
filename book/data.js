@@ -63,6 +63,7 @@ export const ENTRIES = [
     sheetNote: 'DRAWN FOR THIS SITE',
     shows: 'A ladder rung, the Verilog it becomes and the FPGA board that ran the reactor. This drawing was made for this site from the paper’s method; the paper’s own figures are at the DOI.',
     model: 'ald',
+    modelNote: 'The reactor, cut open: each ladder rung on the FPGA fires its valve, the two precursors take turns, and the film on the wafer grows one atomic layer per cycle.',
     abstract:
       'An industrial cold-walled ALD system controlled by either a traditional PLC or an FPGA prototyping board. Ladder-diagram control for the PLC is converted to Verilog HDL and programmed onto an FPGA that runs the real machine, with finer timing control, more I/O and lower power than the PLC.',
     bibtex: `@article{jamieson2022fpga,
@@ -107,6 +108,7 @@ export const ENTRIES = [
     sheetNo: 'Sheet 1 of 10',
     shows: 'The system: a personal electronic device (12), the network (16), the conversion servers (14), the controller (18) and the industrial robot it drives (20).',
     model: 'conv',
+    modelNote: 'Each part of FIG. 1 stands on its own drawing. Code cards leave the device as ladder logic and come out of the servers as Verilog on their way to the robot.',
     abstract:
       'Systems and methods for providing semantic preserving conversion of code into hardware dedicated languages. A prompt is generated at a personal electronic device for building or providing code for conversion. The received code is processed through an artificial intelligence powered model which analyzes semantics of the provided code and converts it into at least one HDL. The converted code is transmitted to the controller for execution at the industrial equipment.',
   },
@@ -140,6 +142,7 @@ export const ENTRIES = [
     sheetNo: 'Sheet 1 of 4',
     shows: 'Graph 100: venture capital nodes (shaded) with edges (184) to target companies, and a peer group (160) found in the embedding.',
     model: 'graph',
+    modelNote: 'Investors are stacks of gold coins, one coin per deal in the drawing. Start-ups are rockets flown to their place in the embedding and painted with their vectors, so the peer group flies in formation in the same paint. The ghost coin is the predicted next deal.',
     abstract:
       'Embedding a graph so that each node and edge has a vector; generating peer node groups and edge predictions from those vectors; training a machine learning model on them to predict a future action; and storing the resulting insights in an insight database with an interface to it.',
   },
@@ -171,6 +174,7 @@ export const ENTRIES = [
     fig: 'Fig. 2',
     shows: 'A corner-cracked hole in a finite-width plate: thickness t, hole radius R, width 2W, and a quarter-elliptical crack of depth a and length c, measured round the front by ϕ.',
     model: 'crack',
+    modelNote: 'The section from Fig. 2 under cyclic load, its crack growing. Above it, the surrogate: four geometry ratios in, the stress intensity at vertices A and C out.',
     abstract:
       'Fatigue life prediction tools like AFGROW interpolate between expensive stress intensity factor solutions. A neural network surrogate for the finite-width corner-cracked hole outperforms that interpolation in low-data regimes, cutting MAPE from 2.77% to 1.60% with R² above 0.99, while denser synthetic grids favour traditional interpolation, so adoption should follow an analysis of data density.',
     bibtex: `@techreport{hokaj2026sif,
@@ -208,6 +212,7 @@ export const ENTRIES = [
     fig: 'Fig. 2',
     shows: 'The three-view engineering blueprint for MotorBase_NEMA23 (rev. A): top, front and right projections, with the dimensions removed so a model has to infer them.',
     model: 'cad',
+    modelNote: 'MotorBase_NEMA23 replays its feature tree (sketch, extrude, mate) inside a ring of the twelve modalities the dataset keeps for every assembly.',
     abstract:
       'CADME-1k represents the CAD creation process visually, geometrically, symbolically and textually: 1,000 engineering assemblies across 12 modalities, so AI systems can move from recognising what an object looks like toward understanding how it is constructed and how it can be modified. The paper details one supported task, constraint extraction.',
     bibtex: `@techreport{goldstein2026cadme,
@@ -245,6 +250,7 @@ export const ENTRIES = [
     fig: 'Fig. 1',
     shows: 'The TRACE architecture: Government documents build the requirement baseline, contractor documents become citation-ready passages, and retrieval feeds a forward and a reverse pass into a cited matrix for a human reviewer.',
     model: 'trace',
+    modelNote: 'Requirements are threaded from the Government’s documents to the passages that answer them, the 72 verdicts fill in with Table IV’s counts, and a person stamps the result.',
     abstract:
       'A decision support tool that treats Government documents as ground truth, enumerates every requirement, evaluates each contractor submission against each requirement with a quotation and exact character location for every finding, and flags content outside the contractual scope. On a synthetic program, all 256 citations were verified, runs replayed byte for byte, and no deficiency was reported as satisfied.',
     bibtex: `@techreport{gurule2026trace,

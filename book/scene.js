@@ -708,7 +708,7 @@ export function createBook(canvasEl, entries, { stats = '', onReady } = {}) {
   }
   raf = requestAnimationFrame(frame)
 
-  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__book = { renderer, scene, camera, book, pages }
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__book = { renderer, scene, camera, book, pages, clock }
 
   return {
     setActive(v) {

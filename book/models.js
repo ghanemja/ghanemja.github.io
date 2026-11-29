@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { LINE } from './ink.js'
+import { LINE, inkify } from './ink.js'
 
 /**
  * What stands up off each figure. Every model is built from the figure it
@@ -9,7 +9,10 @@ import { LINE } from './ink.js'
  * papers' figures become the object they describe.
  *
  * build({ fw, fh }) gets the figure's printed width and depth in world units
- * and returns { group, update(t, rise, paper) }.
+ * and returns { group, update(t, rise, paper) }. Each one is meant to say
+ * something about the work, not just show the object: the reactor grows
+ * its film a layer per cycle, the investors are stacks of coins and the
+ * start-ups rockets painted with their embeddings, and so on.
  */
 
 const CORAL = '#e8604c'
@@ -21,8 +24,14 @@ const std = (color, roughness = 0.5, metalness = 0, extra = {}) => new THREE.Mes
 const steel = () => std('#c9ced4', 0.3, 1)
 const dark = () => std('#2b2733', 0.45, 0.35)
 
+/** add(parent, geometry, material, pos, rot, scale), or add(parent, mesh, pos, rot) for a ready-made one */
 function add(parent, geo, mat, pos = [0, 0, 0], rot = [0, 0, 0], scale) {
-  const m = new THREE.Mesh(geo, mat)
+  let m
+  if (geo.isObject3D) {
+    m = geo
+    rot = pos
+    pos = mat ?? [0, 0, 0]
+  } else m = new THREE.Mesh(geo, mat)
   m.position.set(...pos)
   m.rotation.set(...rot)
   if (scale) m.scale.set(...scale)
@@ -112,116 +121,310 @@ function canvasTex(w, h, draw) {
   return t
 }
 
+/** a flat card with words or a picture on both faces, for tags and modality cards */
+function card(w, h, d, tex, edge = '#f4f1ea') {
+  const e = std(edge, 0.7)
+  const face = std('#ffffff', 0.6, 0, { map: tex })
+  return new THREE.Mesh(BOX(w, h, d), [e, e, e, e, face, face])
+}
+
+function textTex(lines, { w = 256, h = 96, bg = '#fbf9f4', fg = '#1e1b2e', font = '800 34px "Bricolage Grotesque", sans-serif', sub = '500 18px "DM Mono", monospace', border } = {}) {
+  return canvasTex(w, h, (x) => {
+    x.fillStyle = bg
+    x.fillRect(0, 0, w, h)
+    if (border) {
+      x.strokeStyle = border
+      x.lineWidth = 6
+      x.strokeRect(3, 3, w - 6, h - 6)
+    }
+    x.fillStyle = fg
+    x.textAlign = 'center'
+    x.textBaseline = 'middle'
+    lines.forEach((t, i) => {
+      x.font = i ? sub : font
+      x.fillText(t, w / 2, h / 2 + (i - (lines.length - 1) / 2) * (h / (lines.length + 0.6)))
+    })
+  })
+}
+
+const decor = (m, fit = false) => {
+  m.userData.noEdges = true
+  m.userData.shadow = 'none'
+  if (!fit) m.userData.noFit = true
+  return m
+}
+
 /* ------------------------------------------------------------------
- * 2022 · IJRC — a cold-walled ALD reactor run from an FPGA board
+ * 2022 · IJRC — the ALD reactor, cut open: ladder rungs on the FPGA fire
+ * the valves, precursor A and B take turns, and the film on the wafer
+ * grows one atomic layer per cycle
  * ------------------------------------------------------------------ */
 function ald() {
   const g = new THREE.Group()
   const st = steel()
+  const shell = std('#c9ced4', 0.32, 1, { side: THREE.DoubleSide })
   const dk = dark()
-  const coral = std(CORAL, 0.4, 0.1, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0 })
-  const coral2 = coral.clone()
-  // the frame it stands on
+  const A = CORAL
+  const Bc = '#3d6fb6'
   add(g, rbox(2.5, 0.09, 1.4, 0.04), std('#59566a', 0.55, 0.4), [0, 0.045, 0])
-  // the chamber: a horizontal steel barrel with flanged ends and a viewport
-  const cx = -0.4
-  const cy = 0.68
-  const cz = -0.1
-  add(g, CYL(0.34, 0.34, 1.1, 40), st, [cx, cy, cz], [0, 0, Math.PI / 2])
+
+  const cx = -0.35
+  const cy = 0.66
+  const cz = -0.12
+  const R = 0.36
+  // the barrel with its front cut away, so the wafer shows
+  add(g, new THREE.CylinderGeometry(R, R, 1.1, 56, 1, true, 1.25, Math.PI * 2 - 1.85), shell, [cx, cy, cz], [0, 0, Math.PI / 2])
   for (const s of [-1, 1]) {
-    add(g, CYL(0.42, 0.42, 0.07, 40), st, [cx + s * 0.56, cy, cz], [0, 0, Math.PI / 2])
-    add(g, CYL(0.4, 0.4, 0.05, 40), st, [cx + s * 0.62, cy, cz], [0, 0, Math.PI / 2])
-    add(g, BOX(0.14, 0.42, 0.7), dk, [cx + s * 0.34, 0.3, cz])
-    // bolts round the flange
+    add(g, new THREE.CylinderGeometry(R + 0.07, R + 0.07, 0.06, 56), st, [cx + s * 0.58, cy, cz], [0, 0, Math.PI / 2])
+    add(g, BOX(0.14, 0.24, 0.62), dk, [cx + s * 0.36, 0.2, cz])
     const bolts = []
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2
-      bolts.push(at(CYL(0.022, 0.022, 0.1, 8), cx + s * 0.56, cy + Math.cos(a) * 0.38, cz + Math.sin(a) * 0.38, 0, 0, Math.PI / 2))
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2
+      bolts.push(at(CYL(0.02, 0.02, 0.09, 8), cx + s * 0.58, cy + Math.cos(a) * (R + 0.035), cz + Math.sin(a) * (R + 0.035), 0, 0, Math.PI / 2))
     }
     add(g, mergeGeometries(bolts), dk)
   }
-  add(g, CYL(0.12, 0.12, 0.14, 28), st, [cx, cy, cz + 0.35], [Math.PI / 2, 0, 0])
-  add(g, CYL(0.085, 0.085, 0.15, 28), std('#8fb4c9', 0.1, 0.2, { transparent: true, opacity: 0.6 }), [cx, cy, cz + 0.36], [Math.PI / 2, 0, 0])
-  // two precursor lines, each with a pneumatic ALD valve (coral cap) and its bottle
-  const valves = []
-  for (const [i, x] of [-0.7, -0.2].entries()) {
-    add(g, CYL(0.035, 0.035, 0.34, 14), st, [x, cy + 0.5, cz])
-    add(g, BOX(0.13, 0.1, 0.13), st, [x, cy + 0.68, cz])
-    valves.push(add(g, CYL(0.065, 0.065, 0.12, 24), i ? coral2 : coral, [x, cy + 0.79, cz]))
-    add(g, CYL(0.12, 0.12, 0.46, 32), std(i ? '#d9d4c8' : '#b8c2cc', 0.35, 0.6), [x, 0.32, -0.6])
-    add(g, SPH(0.12, 24), std(i ? '#d9d4c8' : '#b8c2cc', 0.35, 0.6), [x, 0.55, -0.6], [0, 0, 0], [1, 0.5, 1])
-    add(g, tube([[x, 0.6, -0.6], [x, 0.86, -0.55], [x, cy + 0.66, -0.25], [x, cy + 0.68, cz - 0.06]], 0.022, 40), st)
+  // inside: the heated chuck and the wafer
+  add(g, CYL(0.05, 0.05, 0.16, 16), st, [cx, cy - R + 0.06, cz])
+  const heater = std('#59566a', 0.4, 0.5, { emissive: new THREE.Color('#ff7a3d'), emissiveIntensity: 0 })
+  add(g, CYL(0.22, 0.23, 0.07, 48), heater, [cx, cy - 0.2, cz])
+  const waferTop = cy - 0.165 + 0.006
+  add(g, CYL(0.2, 0.2, 0.008, 64), std('#9aa7b8', 0.15, 0.9), [cx, cy - 0.161, cz])
+  // the film: a disc per completed cycle, alternating the two precursors
+  const LAYERS = 10
+  const film = []
+  const matA = std(A, 0.45, 0.1)
+  const matB = std(Bc, 0.45, 0.1)
+  for (let i = 0; i < LAYERS; i++) {
+    const m = add(g, CYL(0.19 - i * 0.002, 0.19 - i * 0.002, 0.0085, 64), i % 2 ? matB : matA, [cx, waferTop + 0.0045 + i * 0.009, cz])
+    m.visible = false
+    decor(m)
+    film.push(m)
   }
-  // pressure gauge on top
-  add(g, CYL(0.03, 0.03, 0.2, 12), st, [cx + 0.35, cy + 0.42, cz])
-  add(g, CYL(0.1, 0.1, 0.04, 32), st, [cx + 0.35, cy + 0.54, cz + 0.02], [Math.PI / 2, 0, 0])
-  add(g, CYL(0.085, 0.085, 0.045, 32), std('#f4f1ea', 0.6), [cx + 0.35, cy + 0.54, cz + 0.025], [Math.PI / 2, 0, 0])
-  // the pump line, down to the vacuum pump
-  add(g, tube([[cx + 0.64, cy, cz], [0.45, cy, cz], [0.6, 0.55, -0.35], [0.62, 0.32, -0.42]], 0.06, 40), st)
-  add(g, rbox(0.46, 0.3, 0.36, 0.04), dk, [0.68, 0.24, -0.42])
-  add(g, CYL(0.12, 0.12, 0.28, 28), std('#59566a', 0.5, 0.5), [0.95, 0.24, -0.42], [0, 0, Math.PI / 2])
 
-  // the FPGA prototyping board that drives it
-  const bx = 0.62
-  const bz = 0.32
-  const by = 0.13
-  const pcb = std('#1f5f4a', 0.55, 0.05)
-  add(g, BOX(0.86, 0.025, 0.56), pcb, [bx, by, bz])
+  // two lines in: a valve each (its cap the precursor's colour), from its bottle
+  const caps = []
+  const ports = [cx - 0.28, cx + 0.22]
+  ports.forEach((x, i) => {
+    const capMat = std(i ? Bc : A, 0.4, 0.1, { emissive: new THREE.Color(i ? Bc : A), emissiveIntensity: 0 })
+    add(g, CYL(0.035, 0.035, 0.34, 14), st, [x, cy + R + 0.12, cz])
+    add(g, BOX(0.13, 0.1, 0.13), st, [x, cy + R + 0.3, cz])
+    caps.push(add(g, CYL(0.065, 0.065, 0.12, 24), capMat, [x, cy + R + 0.41, cz]))
+    add(g, CYL(0.12, 0.12, 0.46, 32), std(i ? '#b8c6dc' : '#e6c4b8', 0.35, 0.6), [x, 0.32, -0.62])
+    add(g, SPH(0.12, 24), std(i ? '#b8c6dc' : '#e6c4b8', 0.35, 0.6), [x, 0.55, -0.62], [0, 0, 0], [1, 0.5, 1])
+    add(g, tube([[x, 0.6, -0.62], [x, 0.88, -0.58], [x, cy + R + 0.28, -0.3], [x, cy + R + 0.3, cz - 0.06]], 0.022, 40), st)
+  })
+  // the pump line, out of the far end
+  add(g, tube([[cx + 0.62, cy, cz], [0.55, cy, cz], [0.68, 0.55, -0.38], [0.7, 0.36, -0.44]], 0.06, 40), st)
+  add(g, rbox(0.46, 0.3, 0.36, 0.04), dk, [0.72, 0.24, -0.44])
+  add(g, CYL(0.12, 0.12, 0.28, 28), std('#59566a', 0.5, 0.5), [0.99, 0.24, -0.44], [0, 0, Math.PI / 2])
+
+  // molecules: each pulse sends a puff of one precursor down onto the wafer
+  const puffs = [A, Bc].map((col, k) => {
+    const mat = std(col, 0.35, 0.1, { emissive: new THREE.Color(col), emissiveIntensity: 0 })
+    return Array.from({ length: 22 }, (_, i) => {
+      const m = decor(add(g, SPH(0.017, 10), mat))
+      const a = (i * 2.399) % (Math.PI * 2)
+      const r = 0.04 + ((i * 0.618) % 1) * 0.15
+      m.userData.to = new THREE.Vector3(cx + Math.cos(a) * r, waferTop + 0.02, cz + Math.sin(a) * r)
+      m.userData.from = new THREE.Vector3(ports[k], cy + R - 0.02, cz)
+      m.userData.delay = (i / 22) * 0.6
+      m.visible = false
+      return m
+    })
+  })
+
+  // the FPGA board, its silkscreen a ladder: one rung per step of the cycle
+  const STEPS = ['PULSE A', 'PURGE', 'PULSE B', 'PURGE']
+  const silk = canvasTex(512, 334, (x, w, h) => {
+    x.fillStyle = '#1f5f4a'
+    x.fillRect(0, 0, w, h)
+    x.strokeStyle = 'rgba(255,255,255,0.18)'
+    x.lineWidth = 2
+    for (let i = 0; i < 14; i++) {
+      x.beginPath()
+      x.moveTo(30, 40 + i * 20)
+      x.lineTo(180, 40 + i * 20)
+      x.lineTo(200, 60 + i * 20)
+      x.stroke()
+    }
+    x.strokeStyle = '#f4f1ea'
+    x.fillStyle = '#f4f1ea'
+    x.lineWidth = 4
+    x.beginPath()
+    x.moveTo(250, 40)
+    x.lineTo(250, 300)
+    x.moveTo(470, 40)
+    x.lineTo(470, 300)
+    x.stroke()
+    x.font = '500 22px "DM Mono", monospace'
+    STEPS.forEach((s, i) => {
+      const y = 70 + i * 62
+      x.beginPath()
+      x.moveTo(250, y)
+      x.lineTo(300, y)
+      x.moveTo(300, y - 16)
+      x.lineTo(300, y + 16)
+      x.moveTo(316, y - 16)
+      x.lineTo(316, y + 16)
+      x.moveTo(316, y)
+      x.lineTo(420, y)
+      x.moveTo(470, y)
+      x.lineTo(440, y)
+      x.stroke()
+      x.beginPath()
+      x.arc(430, y, 12, 0, Math.PI * 2)
+      x.stroke()
+      x.fillText(s, 300, y + 40)
+    })
+    x.font = '500 18px "DM Mono", monospace'
+    x.fillText('LD → VERILOG', 30, 320)
+  })
+  const bx = 0.6
+  const bz = 0.34
+  const by = 0.14
+  const pcbSide = std('#1f5f4a', 0.55, 0.05)
+  add(g, BOX(0.86, 0.025, 0.56), [pcbSide, pcbSide, std('#ffffff', 0.55, 0.05, { map: silk }), pcbSide, pcbSide, pcbSide], [bx, by, bz])
   const legs = []
-  for (const [dx, dz] of [[-0.39, -0.24], [0.39, -0.24], [-0.39, 0.24], [0.39, 0.24]]) legs.push(at(CYL(0.018, 0.018, 0.04, 10), bx + dx, by - 0.03, bz + dz))
+  for (const [dx, dz] of [[-0.39, -0.24], [0.39, -0.24], [-0.39, 0.24], [0.39, 0.24]]) legs.push(at(CYL(0.018, 0.018, 0.05, 10), bx + dx, by - 0.035, bz + dz))
   add(g, mergeGeometries(legs), std(GOLD, 0.3, 1))
-  add(g, BOX(0.2, 0.03, 0.2), std('#1b1a22', 0.4, 0.2), [bx - 0.08, by + 0.025, bz - 0.02])
-  add(g, BOX(0.12, 0.012, 0.12), std('#b8bcc4', 0.35, 0.8), [bx - 0.08, by + 0.046, bz - 0.02])
+  add(g, BOX(0.2, 0.03, 0.2), std('#1b1a22', 0.4, 0.2), [bx - 0.24, by + 0.025, bz - 0.02])
+  add(g, BOX(0.12, 0.012, 0.12), std('#b8bcc4', 0.35, 0.8), [bx - 0.24, by + 0.046, bz - 0.02])
   const pins = []
-  for (let i = 0; i < 18; i++) pins.push(at(BOX(0.022, 0.05, 0.022), bx - 0.38 + i * 0.045, by + 0.035, bz - 0.24))
-  for (let i = 0; i < 18; i++) pins.push(at(BOX(0.022, 0.05, 0.022), bx - 0.38 + i * 0.045, by + 0.035, bz - 0.2))
+  for (let i = 0; i < 16; i++) pins.push(at(BOX(0.022, 0.05, 0.022), bx - 0.38 + i * 0.045, by + 0.035, bz - 0.25))
   add(g, mergeGeometries(pins), std('#1b1a22', 0.5, 0.2))
-  const sw = []
-  for (let i = 0; i < 6; i++) sw.push(at(BOX(0.035, 0.03, 0.05), bx + 0.12 + i * 0.05, by + 0.025, bz + 0.2))
-  add(g, mergeGeometries(sw), std(CREAM, 0.5))
-  add(g, BOX(0.09, 0.045, 0.07), st, [bx + 0.38, by + 0.035, bz + 0.05])
-  const leds = []
-  for (let i = 0; i < 4; i++) leds.push(add(g, BOX(0.025, 0.015, 0.025), std('#e8604c', 0.4, 0, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0 }), [bx + 0.15 + i * 0.05, by + 0.02, bz + 0.07]))
-  // ribbon cable from the header to the valve drivers on the frame
-  add(g, tube([[bx - 0.3, by + 0.07, bz - 0.22], [bx - 0.45, 0.35, bz - 0.1], [-0.05, 0.25, 0.32], [cx + 0.2, 0.2, 0.28]], 0.022, 48), std('#9c98a8', 0.7))
-  add(g, rbox(0.22, 0.14, 0.12, 0.02), dk, [cx + 0.2, 0.16, 0.3])
+  // an LED at the end of each rung: lit while its step runs
+  const leds = STEPS.map((_, i) => {
+    const m = add(g, BOX(0.03, 0.02, 0.03), std('#f4f1ea', 0.4, 0, { emissive: new THREE.Color(i === 0 ? A : i === 2 ? Bc : '#8ee0c3'), emissiveIntensity: 0 }), [bx + 0.43 - 0.02, by + 0.022, bz - 0.28 + (70 + i * 62) / 334 * 0.56])
+    m.userData.noEdges = true
+    return m
+  })
+  add(g, tube([[bx - 0.32, by + 0.07, bz - 0.25], [bx - 0.5, 0.36, bz - 0.12], [-0.05, 0.25, 0.32], [cx + 0.25, 0.2, 0.3]], 0.022, 48), std('#9c98a8', 0.7))
+  add(g, rbox(0.22, 0.14, 0.12, 0.02), dk, [cx + 0.25, 0.16, 0.3])
 
+  const v = new THREE.Vector3()
   return {
     group: g,
     update(t, rise, paper) {
-      // an ALD cycle: precursor A, purge, precursor B, purge
-      const ph = (t * 0.5) % 1
       const k = 1 - paper
-      coral.emissiveIntensity = (ph < 0.25 ? 1.2 : 0.05) * k
-      coral2.emissiveIntensity = (ph > 0.5 && ph < 0.75 ? 1.2 : 0.05) * k
-      valves[0].position.y = 0.68 + 0.79 + (ph < 0.25 ? 0.02 : 0)
-      valves[1].position.y = 0.68 + 0.79 + (ph > 0.5 && ph < 0.75 ? 0.02 : 0)
-      leds.forEach((l, i) => (l.material.emissiveIntensity = (Math.floor(t * 4 + i * 1.7) % 3 === 0 ? 1.6 : 0.1) * k))
+      const P = 3.2
+      const cycle = Math.floor(t / P)
+      const ph = (t / P) % 1
+      const step = Math.floor(ph * 4)
+      heater.emissiveIntensity = 0.5 * k
+      caps.forEach((c, i) => {
+        const open = step === i * 2
+        c.material.emissiveIntensity = (open ? 1.3 : 0.05) * k
+        c.position.y = cy + R + 0.41 + (open ? 0.025 : 0)
+      })
+      leds.forEach((l, i) => (l.material.emissiveIntensity = (i === step ? 2 : 0.05) * k))
+      // the film: one layer per finished cycle, then start again on a clean wafer
+      const n = cycle % (LAYERS + 2)
+      film.forEach((m, i) => (m.visible = k > 0.2 && i < Math.min(n, LAYERS)))
+      puffs.forEach((list, which) => {
+        const active = step === which * 2
+        const local = (ph * 4) % 1
+        list.forEach((m) => {
+          const f = (local - m.userData.delay) / 0.4
+          m.visible = active && k > 0.2 && f > 0 && f < 1
+          if (!m.visible) return
+          v.lerpVectors(m.userData.from, m.userData.to, f)
+          v.x += Math.sin(f * 9 + m.userData.delay * 30) * 0.03 * (1 - f)
+          m.position.copy(v)
+          m.material.emissiveIntensity = 0.6 * k
+        })
+      })
     },
   }
 }
 
 /* ------------------------------------------------------------------
  * US 12,743,068 FIG. 1 — device (12), network (16), servers (14),
- * controller (18), robot (20), each standing on its own drawing
+ * controller (18), robot (20), each standing on its own drawing. Code
+ * travels the dashed links as cards: ladder logic out of the device,
+ * converted to HDL in the servers, on to the controller and the robot.
  * ------------------------------------------------------------------ */
+function codeCard(kind) {
+  return canvasTex(160, 108, (x, w, h) => {
+    x.fillStyle = kind === 'ld' ? '#e8604c' : '#1e1b2e'
+    x.fillRect(0, 0, w, h)
+    x.strokeStyle = '#fff'
+    x.fillStyle = '#fff'
+    x.lineWidth = 5
+    if (kind === 'ld') {
+      x.beginPath()
+      x.moveTo(10, 14)
+      x.lineTo(10, 74)
+      x.moveTo(150, 14)
+      x.lineTo(150, 74)
+      x.moveTo(10, 44)
+      x.lineTo(48, 44)
+      x.moveTo(48, 28)
+      x.lineTo(48, 60)
+      x.moveTo(62, 28)
+      x.lineTo(62, 60)
+      x.moveTo(62, 44)
+      x.lineTo(96, 44)
+      x.moveTo(126, 44)
+      x.lineTo(150, 44)
+      x.stroke()
+      x.beginPath()
+      x.arc(111, 44, 14, 0, Math.PI * 2)
+      x.stroke()
+      x.font = '700 22px "DM Mono", monospace'
+      x.fillText('LADDER', 34, 100)
+    } else {
+      x.fillStyle = '#8ee0c3'
+      x.font = '700 26px "DM Mono", monospace'
+      x.fillText('q <= a&~b;', 8, 46)
+      x.fillStyle = '#e4b84f'
+      x.font = '700 22px "DM Mono", monospace'
+      x.fillText('VERILOG', 34, 92)
+    }
+  })
+}
+
 function conv({ fw, fh }) {
   const g = new THREE.Group()
   const P = (u, v, y = 0) => [(u - 0.5) * fw, y, (v - 0.5) * fh]
-  const s = fw // one unit of figure width
+  const s = fw
   const cream = std(CREAM, 0.55)
   const dk = dark()
   const st = steel()
 
-  // 12: the personal electronic device, with code on its screen
+  // 12: the personal electronic device, ladder on the left of its screen and Verilog on the right
   const screen = canvasTex(320, 200, (x, w, h) => {
     x.fillStyle = '#1e1b2e'
     x.fillRect(0, 0, w, h)
-    x.font = '500 15px "DM Mono", monospace'
-    const lines = [['#e4b84f', '|-[ ]--[/]----( )-|'], ['#9c98a8', '   start  stop   pump'], ['#ffffff', ''], ['#8ee0c3', 'always @(posedge clk)'], ['#ffffff', '  pump <= (start|pump)'], ['#ffffff', '          & ~stop;'], ['#e8604c', '// converted, tested ✓']]
-    lines.forEach(([c, t], i) => {
-      x.fillStyle = c
-      x.fillText(t, 14, 28 + i * 24)
+    x.fillStyle = '#e8604c'
+    x.font = '500 13px "DM Mono", monospace'
+    x.fillText('LADDER', 14, 22)
+    x.fillStyle = '#8ee0c3'
+    x.fillText('VERILOG', 170, 22)
+    x.strokeStyle = '#f4f1ea'
+    x.lineWidth = 2
+    for (let r = 0; r < 4; r++) {
+      const y = 50 + r * 36
+      x.beginPath()
+      x.moveTo(14, y)
+      x.lineTo(40, y)
+      x.moveTo(40, y - 9)
+      x.lineTo(40, y + 9)
+      x.moveTo(48, y - 9)
+      x.lineTo(48, y + 9)
+      x.moveTo(48, y)
+      x.lineTo(110, y)
+      x.stroke()
+      x.beginPath()
+      x.arc(120, y, 9, 0, Math.PI * 2)
+      x.stroke()
+    }
+    x.fillStyle = '#e4b84f'
+    x.fillRect(150, 30, 2, 160)
+    x.font = '500 12px "DM Mono", monospace'
+    ;['always @(posedge', '  clk) begin', ' pump <= (start', '   | pump)&~stop;', ' valve <= pump;', 'end', '// tested ✓'].forEach((l, i) => {
+      x.fillStyle = i === 6 ? '#e4b84f' : '#f4f1ea'
+      x.fillText(l, 160, 50 + i * 21)
     })
   })
   const [mx, , mz] = P(0.134, 0.6)
@@ -237,7 +440,7 @@ function conv({ fw, fh }) {
   const [ox, , oz] = P(0.247, 0.806)
   add(g, SPH(0.022 * s, 20), cream, [ox, 0.008 * s, oz], [0, 0, 0], [0.8, 0.45, 1.15])
 
-  // 14: the conversion servers
+  // 14: the conversion servers, with the AI model's glow behind the slots
   const [sx, , sz] = P(0.446, 0.208)
   add(g, rbox(0.1 * s, 0.24 * s, 0.075 * s, 0.006 * s), std('#59566a', 0.45, 0.4), [sx, 0.12 * s, sz])
   const slots = []
@@ -251,6 +454,8 @@ function conv({ fw, fh }) {
   add(g, mergeGeometries(slots), cream)
   const blink = add(g, mergeGeometries(slotLeds), std('#8ee0c3', 0.4, 0, { emissive: new THREE.Color('#8ee0c3'), emissiveIntensity: 0 }))
   blink.userData.noEdges = true
+  const tag = add(g, card(0.11 * s, 0.035 * s, 0.003 * s, textTex(['LD → HDL', 'AI CONVERTER'], { w: 256, h: 82, bg: '#1e1b2e', fg: '#e4b84f', font: '800 30px "Bricolage Grotesque", sans-serif', sub: '500 15px "DM Mono", monospace' })), [sx, 0.265 * s, sz])
+  tag.userData.noEdges = true
 
   // 16: the network, a cloud on a stalk the way a pop-up book holds one up
   const [cx, , cz] = P(0.446, 0.61)
@@ -267,12 +472,11 @@ function conv({ fw, fh }) {
   ctrl.position.set(px, 0, pz)
   g.add(ctrl)
   add(ctrl, rbox(0.045 * s, 0.075 * s, 0.06 * s, 0.004 * s), std('#59566a', 0.45, 0.3), [-0.045 * s, 0.045 * s, 0])
-  const io = []
-  for (let i = 0; i < 4; i++) io.push(add(ctrl, rbox(0.018 * s, 0.07 * s, 0.055 * s, 0.003 * s), std(i % 2 ? CREAM : '#d9d2c2', 0.5), [-0.008 * s + i * 0.021 * s, 0.042 * s, 0]))
+  for (let i = 0; i < 4; i++) add(ctrl, rbox(0.018 * s, 0.07 * s, 0.055 * s, 0.003 * s), std(i % 2 ? CREAM : '#d9d2c2', 0.5), [-0.008 * s + i * 0.021 * s, 0.042 * s, 0])
   const plcLeds = []
   for (let i = 0; i < 4; i++) plcLeds.push(add(ctrl, BOX(0.006 * s, 0.006 * s, 0.004 * s), std(CORAL, 0.4, 0, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0 }), [-0.008 * s + i * 0.021 * s, 0.065 * s, 0.029 * s]))
 
-  // 20: the industrial robot it drives
+  // 20: the industrial robot, moving a part from one pad to the other
   const [rx, , rz] = P(0.77, 0.85)
   const robot = new THREE.Group()
   robot.position.set(rx, 0, rz)
@@ -287,8 +491,8 @@ function conv({ fw, fh }) {
   shoulder.position.y = 0.05 * s
   turret.add(shoulder)
   add(shoulder, CYL(0.026 * s, 0.026 * s, 0.05 * s, 28), dk, [0, 0, 0], [Math.PI / 2, 0, 0])
-  const upper = 0.14 * s
-  const fore = 0.12 * s
+  const upper = 0.13 * s
+  const fore = 0.11 * s
   add(shoulder, rbox(0.032 * s, upper, 0.034 * s, 0.008 * s), paint, [0, upper / 2, 0])
   const elbow = new THREE.Group()
   elbow.position.y = upper
@@ -302,8 +506,16 @@ function conv({ fw, fh }) {
   add(wrist, CYL(0.012 * s, 0.012 * s, 0.03 * s, 16), st, [0, 0.016 * s, 0])
   add(wrist, BOX(0.006 * s, 0.03 * s, 0.012 * s), st, [-0.01 * s, 0.04 * s, 0])
   add(wrist, BOX(0.006 * s, 0.03 * s, 0.012 * s), st, [0.01 * s, 0.04 * s, 0])
+  const part = add(wrist, BOX(0.014 * s, 0.014 * s, 0.014 * s), std(GOLD, 0.35, 0.4), [0, 0.05 * s, 0])
+  // two pads to carry it between
+  const pads = [0.6, -0.6].map((a) => {
+    const d = 0.2 * s
+    return add(robot, CYL(0.022 * s, 0.022 * s, 0.006 * s, 24), std('#d9d2c2', 0.6), [Math.cos(a) * d, 0.003 * s, -Math.sin(a) * d])
+  })
+  const placed = add(robot, BOX(0.014 * s, 0.014 * s, 0.014 * s), std(GOLD, 0.35, 0.4))
+  placed.visible = false
 
-  // the dashed links of the drawing, laid on the page, with code travelling along them
+  // the dashed links of the drawing, laid on the page
   const lift = 0.004 * s
   const pts = {
     pc: P(0.22, 0.6, lift),
@@ -315,26 +527,16 @@ function conv({ fw, fh }) {
     plcB: P(0.708, 0.6, lift),
     rob: P(0.708, 0.78, lift),
   }
-  const routes = [
-    [pts.pc, pts.cloudL],
-    [pts.cloudT, pts.srv],
-    [pts.cloudR, pts.plc],
-    [pts.plcB, pts.rob],
-  ]
   const dashMat = std('#59566a', 0.6)
-  for (const [a, b] of routes) add(g, dashes(a, b, 0.0035 * s, 0.018 * s, 0.012 * s), dashMat).userData.noEdges = true
-  const packets = []
-  const pk = std(GOLD, 0.3, 0.2, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0 })
-  for (let i = 0; i < 4; i++) {
-    const m = add(g, SPH(0.009 * s, 12), pk)
-    m.userData.noEdges = true
-    m.userData.shadow = 'none'
-    packets.push(m)
-  }
-  // the code goes device → cloud → servers → cloud → controller → robot
-  const path = [pts.pc, pts.cloudL, pts.cloudT, pts.srv, pts.cloudT, pts.cloudR, pts.plc, pts.plcB, pts.rob].map((p) => new THREE.Vector3(p[0], p[1] + 0.008 * s, p[2]))
+  for (const [a, b] of [[pts.pc, pts.cloudL], [pts.cloudT, pts.srv], [pts.cloudR, pts.plc], [pts.plcB, pts.rob]]) add(g, dashes(a, b, 0.0035 * s, 0.018 * s, 0.012 * s), dashMat).userData.noEdges = true
+
+  // code cards: ladder logic out of the device, Verilog once the servers have converted it
+  const ldTex = codeCard('ld')
+  const hdlTex = codeCard('hdl')
+  const path = [pts.pc, pts.cloudL, pts.cloudT, pts.srv, pts.cloudT, pts.cloudR, pts.plc, pts.plcB, pts.rob].map((p) => new THREE.Vector3(p[0], p[1] + 0.04 * s, p[2]))
   const segLen = path.slice(1).map((p, i) => p.distanceTo(path[i]))
   const total = segLen.reduce((x, y) => x + y, 0)
+  const atServer = segLen.slice(0, 3).reduce((x, y) => x + y, 0) / total
   const pointAt = (f, out) => {
     let d = f * total
     for (let i = 0; i < segLen.length; i++) {
@@ -343,29 +545,59 @@ function conv({ fw, fh }) {
     }
     return out.copy(path[path.length - 1])
   }
+  const cards = Array.from({ length: 3 }, () => {
+    const face = std('#ffffff', 0.5, 0, { map: ldTex, emissive: new THREE.Color('#ffffff'), emissiveMap: ldTex, emissiveIntensity: 0 })
+    const e = std('#f4f1ea', 0.6)
+    const m = decor(add(g, BOX(0.075 * s, 0.05 * s, 0.004 * s), [e, e, e, e, face, face]))
+    m.userData.face = face
+    return m
+  })
 
   return {
     group: g,
     update(t, rise, paper) {
       const k = 1 - paper
-      turret.rotation.y = -0.9 + Math.sin(t * 0.6) * 0.5
-      shoulder.rotation.z = -0.55 + Math.sin(t * 0.8) * 0.18
-      elbow.rotation.z = -1.0 + Math.sin(t * 0.8 + 1.1) * 0.25
-      wrist.rotation.z = -0.5 + Math.sin(t * 1.1) * 0.3
-      packets.forEach((m, i) => {
-        pointAt(((t * 0.08 + i / packets.length) % 1 + 1) % 1, m.position)
-        m.visible = k > 0.2
+      // the arm: reach for the part on one pad, lift, swing, set it down on the other
+      const c = (t * 0.12) % 1
+      const swing = c < 0.5 ? THREE.MathUtils.smoothstep(c, 0.12, 0.38) : 1 - THREE.MathUtils.smoothstep(c, 0.62, 0.88)
+      let reach = 0
+      for (const w of [0, 0.38, 0.5, 0.88]) if (c >= w && c < w + 0.12) reach = Math.sin(((c - w) / 0.12) * Math.PI)
+      turret.rotation.y = -0.6 + swing * 1.2
+      shoulder.rotation.z = -0.75 - reach * 0.3
+      elbow.rotation.z = -1.25 + reach * 0.12
+      wrist.rotation.z = -0.9 - reach * 0.25
+      // picked up from pad 1 at 0.06, set on pad 0 at 0.44, picked up again at 0.56, back on pad 1 at 0.94
+      const carried = (c > 0.06 && c < 0.44) || (c > 0.56 && c < 0.94)
+      part.visible = carried
+      placed.visible = !carried
+      const pad = pads[c >= 0.44 && c <= 0.56 ? 0 : 1]
+      placed.position.set(pad.position.x, 0.013 * s, pad.position.z)
+      cards.forEach((m, i) => {
+        const f = (t * 0.07 + i / cards.length) % 1
+        pointAt(f, m.position)
+        m.rotation.y = Math.sin(t * 2 + i) * 0.2
+        m.visible = k > 0.2 && f > 0.02 && f < 0.98
+        const map = f > atServer ? hdlTex : ldTex
+        if (m.userData.face.map !== map) {
+          m.userData.face.map = map
+          m.userData.face.emissiveMap = map
+          m.userData.face.needsUpdate = true
+        }
+        m.userData.face.emissiveIntensity = 0.35 * k
       })
-      pk.emissiveIntensity = 1.4 * k
-      blink.material.emissiveIntensity = (0.4 + 0.6 * (Math.sin(t * 7) > 0)) * k
+      blink.material.emissiveIntensity = (0.4 + 0.6 * (Math.sin(t * 9) > 0)) * k
       plcLeds.forEach((l, i) => (l.material.emissiveIntensity = (Math.sin(t * 3 + i * 1.3) > 0.2 ? 1.4 : 0.1) * k))
     },
   }
 }
 
 /* ------------------------------------------------------------------
- * US 12,646,010 FIGURE 1 — the knowledge graph, nodes lifted off their
- * printed circles to the height of their embedding
+ * US 12,646,010 FIGURE 1 — the investor graph. Every venture-capital node
+ * is a stack of gold coins, one coin per investment it has in the drawing;
+ * every target is a start-up rocket lifted off its printed circle to its
+ * place in the embedding, its livery the stripes of its vector — so the
+ * peer group is the rockets flying in formation with the same paint.
+ * Coins fly along the edges; the predicted deal is a ghost coin.
  * ------------------------------------------------------------------ */
 // node centres on the figure (fractions of its width and height), read off FIGURE 1
 const NODES = {
@@ -392,105 +624,228 @@ const inside = (p, poly) => {
   return c
 }
 
+function coinFace(label, s) {
+  return canvasTex(256, 256, (x, w, h) => {
+    const gr = x.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2)
+    gr.addColorStop(0, '#f6d77e')
+    gr.addColorStop(1, '#c9962f')
+    x.fillStyle = gr
+    x.fillRect(0, 0, w, h)
+    x.strokeStyle = 'rgba(110,70,10,0.55)'
+    x.lineWidth = 8
+    x.beginPath()
+    x.arc(w / 2, h / 2, w / 2 - 18, 0, Math.PI * 2)
+    x.stroke()
+    x.fillStyle = 'rgba(95,60,8,0.85)'
+    x.textAlign = 'center'
+    x.textBaseline = 'middle'
+    x.font = '800 54px "Bricolage Grotesque", sans-serif'
+    x.fillText('VC', w / 2, h / 2 - 26)
+    x.font = '500 40px "DM Mono", monospace'
+    x.fillText(label, w / 2, h / 2 + 34)
+  })
+}
+
+const LIVERY = [CORAL, GOLD, '#3d6fb6', CREAM, '#2b2733', '#8ee0c3']
+const PEER_LIVERY = [GOLD, '#3d6fb6', GOLD, CORAL]
+
+function rocket(s, livery, mats) {
+  const r = new THREE.Group()
+  const R = 0.019 * s
+  const hb = 0.014 * s
+  const y0 = 0.014 * s
+  add(r, CYL(0.01 * s, 0.014 * s, 0.014 * s, 20), mats.nozzle, [0, 0.007 * s, 0])
+  livery.forEach((col, i) => add(r, CYL(R, R, hb, 28), mats.band[col], [0, y0 + hb * (i + 0.5), 0]))
+  const nose = []
+  for (let i = 0; i <= 12; i++) {
+    const p = i / 12
+    nose.push(new THREE.Vector2(R * Math.cos((p * Math.PI) / 2) ** 0.7, y0 + 4 * hb + p * 0.036 * s))
+  }
+  add(r, new THREE.LatheGeometry(nose, 28), mats.nose)
+  const fin = new THREE.Shape()
+  fin.moveTo(0, y0 + 0.022 * s)
+  fin.lineTo(0, y0 - 0.002 * s)
+  fin.lineTo(0.016 * s, y0 - 0.012 * s)
+  fin.lineTo(0.016 * s, y0 + 0.004 * s)
+  for (let k = 0; k < 3; k++) {
+    const fg = new THREE.ExtrudeGeometry(fin, { depth: 0.003 * s, bevelEnabled: false })
+    fg.translate(R * 0.9, 0, -0.0015 * s)
+    fg.rotateY((k / 3) * Math.PI * 2 + Math.PI / 2)
+    add(r, fg, mats.fin)
+  }
+  add(r, new THREE.TorusGeometry(0.0065 * s, 0.0016 * s, 6, 18), mats.nozzle, [0, y0 + 3.2 * hb, R * 0.98])
+  add(r, CYL(0.0055 * s, 0.0055 * s, 0.002 * s, 16), mats.glass, [0, y0 + 3.2 * hb, R * 0.99], [Math.PI / 2, 0, 0])
+  return r
+}
+
 function graph({ fw, fh }) {
   const g = new THREE.Group()
+  const s = fw
   const X = (u) => (u - 0.5) * fw
   const Z = (v) => (v - 0.5) * fh
-  const rn = 0.05 * fw
-  const peerH = 0.2 * fw
-  const r = (seed) => {
+  const peerH = 0.2 * s
+  const rand = (seed) => {
     const x = Math.sin(seed * 12.9898) * 43758.5453
     return x - Math.floor(x)
   }
-  const pos = {}
-  const vcMat = std(CORAL, 0.35, 0.1)
-  const tMat = std(CREAM, 0.5)
-  const peerMat = std(GOLD, 0.4, 0.15)
-  const stemMat = std('#9c98a8', 0.5)
-  const stems = []
-  for (const [id, [u, v, kind]] of Object.entries(NODES)) {
-    const peer = !kind && inside([u, v], PEER)
-    const h = kind ? 0.32 * fw : peer ? peerH : (0.09 + r(+id) * 0.17) * fw
-    pos[id] = new THREE.Vector3(X(u), h, Z(v))
-    const ball = add(g, SPH(rn, 28), kind ? vcMat : peer ? peerMat : tMat, [X(u), h, Z(v)])
-    ball.add(inkRing(rn * 1.002))
-    stems.push(rod([X(u), 0, Z(v)], [X(u), h - rn, Z(v)], 0.004 * fw, 6))
-    // where it stood on the page: a ring at the foot of the stalk
-    stems.push(at(new THREE.TorusGeometry(0.012 * fw, 0.0025 * fw, 6, 20), X(u), 0.002 * fw, Z(v), Math.PI / 2))
-  }
-  add(g, mergeGeometries(stems), stemMat).userData.noEdges = true
+  const outdeg = {}
+  for (const [a] of EDGES) outdeg[a] = (outdeg[a] || 0) + 1
 
-  // the edges (184), each with its arrowhead at the target
+  const mats = {
+    nozzle: std('#59566a', 0.35, 0.8),
+    nose: std('#f4f1ea', 0.45, 0.05),
+    fin: std('#2b2733', 0.45, 0.2),
+    glass: std('#8fb4c9', 0.1, 0.3),
+    band: Object.fromEntries(LIVERY.map((c) => [c, std(c, 0.42, 0.08)])),
+  }
+  const coinSide = std('#d8a93f', 0.28, 0.95)
+  const flameMat = std('#ffb347', 0.4, 0, { emissive: new THREE.Color('#ff8a3d'), emissiveIntensity: 0, transparent: true, opacity: 0.9, depthWrite: false })
+  const trailMat = std('#f4efe6', 0.9, 0, { transparent: true, opacity: 0.38, depthWrite: false })
+
+  const pos = {}
+  const rockets = {}
+  const flames = []
+  for (const [id, [u, v, kind]] of Object.entries(NODES)) {
+    const x = X(u)
+    const z = Z(v)
+    if (kind) {
+      // an investor: a stack of coins, one per deal it has in the graph
+      const n = outdeg[id]
+      const coinH = 0.011 * s
+      const top = coinFace(id, s)
+      for (let i = 0; i < n; i++) {
+        const j = (rand(+id * 7 + i) - 0.5) * 0.008 * s
+        const face = i === n - 1 ? std('#ffffff', 0.3, 0.85, { map: top }) : coinSide
+        add(g, CYL(0.04 * s, 0.04 * s, coinH * 0.92, 40), [coinSide, face, coinSide], [x + j, coinH * (i + 0.5), z + (rand(+id + i * 3) - 0.5) * 0.008 * s], [0, rand(i) * 6, 0])
+      }
+      pos[id] = new THREE.Vector3(x, coinH * n + 0.004 * s, z)
+    } else {
+      // a start-up: a rocket, flown up to the height of its place in the embedding
+      const peer = inside([u, v], PEER)
+      const livery = peer ? PEER_LIVERY : Array.from({ length: 4 }, (_, i) => LIVERY[Math.floor(rand(+id * 3.1 + i * 1.7) * LIVERY.length)])
+      const h = peer ? peerH : (0.08 + rand(+id) * 0.16) * s
+      const r = rocket(s, livery, mats)
+      r.position.set(x, h, z)
+      g.add(r)
+      rockets[id] = r
+      r.userData.h = h
+      // its exhaust, a column of smoke back down to the circle it took off from
+      decor(add(g, new THREE.CylinderGeometry(0.006 * s, 0.018 * s, h - 0.02 * s, 14, 1, true), trailMat, [x, (h - 0.02 * s) / 2, z]))
+      const f = decor(add(r, new THREE.ConeGeometry(0.009 * s, 0.03 * s, 14), flameMat, [0, -0.012 * s, 0], [Math.PI, 0, 0]))
+      flames.push(f)
+      decor(add(g, new THREE.TorusGeometry(0.03 * s, 0.002 * s, 6, 32), std('#59566a', 0.6), [x, 0.002 * s, z], [Math.PI / 2, 0, 0]))
+      pos[id] = new THREE.Vector3(x, h + 0.04 * s, z)
+    }
+  }
+
+  // the investments: an arc from each stack to each rocket it backs, with coins flying along it
+  const inkMat = std(INKC, 0.5, 0.2)
   const shafts = []
   const heads = []
+  const curves = []
   for (const [a, b] of EDGES) {
-    const A = pos[a]
-    const Bv = pos[b]
-    const dir = Bv.clone().sub(A).normalize()
-    const s0 = A.clone().addScaledVector(dir, rn)
-    const s1 = Bv.clone().addScaledVector(dir, -rn - 0.03 * fw)
-    shafts.push(rod(s0.toArray(), s1.toArray(), 0.0042 * fw, 6))
-    const cone = new THREE.ConeGeometry(0.012 * fw, 0.03 * fw, 10)
-    cone.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir))
-    const c = Bv.clone().addScaledVector(dir, -rn - 0.015 * fw)
-    cone.translate(c.x, c.y, c.z)
+    const A = pos[a].clone()
+    const Bv = pos[b].clone()
+    const flat = new THREE.Vector3(Bv.x - A.x, 0, Bv.z - A.z).normalize()
+    const end = Bv.clone().addScaledVector(flat, -0.03 * s)
+    const mid = A.clone().add(end).multiplyScalar(0.5)
+    mid.y = Math.max(A.y, end.y) + 0.05 * s + A.distanceTo(end) * 0.18
+    const c = new THREE.QuadraticBezierCurve3(A, mid, end)
+    curves.push(c)
+    shafts.push(new THREE.TubeGeometry(c, 28, 0.0028 * s, 6, false))
+    const cone = new THREE.ConeGeometry(0.008 * s, 0.022 * s, 10)
+    cone.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), c.getTangent(1)))
+    const p = c.getPoint(1)
+    cone.translate(p.x, p.y, p.z)
     heads.push(cone)
   }
-  add(g, mergeGeometries(shafts), std(INKC, 0.5, 0.2)).userData.noEdges = true
-  add(g, mergeGeometries(heads), std(INKC, 0.5, 0.2)).userData.noEdges = true
+  add(g, mergeGeometries(shafts), inkMat).userData.noEdges = true
+  add(g, mergeGeometries(heads), inkMat).userData.noEdges = true
+  const flying = curves.map((c, i) => {
+    const m = decor(add(g, CYL(0.016 * s, 0.016 * s, 0.004 * s, 24), std(GOLD, 0.3, 0.55, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0 })))
+    m.userData.phase = rand(i + 11)
+    return m
+  })
 
-  // the peer group: a pane at the height its members share in the embedding
+  // the peer group: a pane at the altitude its members share, edged with the figure's dashes
   const shape = new THREE.Shape(PEER.map(([u, v]) => new THREE.Vector2(X(u), -Z(v))))
-  const pane = new THREE.ExtrudeGeometry(shape, { depth: 0.006 * fw, bevelEnabled: false })
+  const pane = new THREE.ExtrudeGeometry(shape, { depth: 0.004 * s, bevelEnabled: false })
   pane.rotateX(-Math.PI / 2)
-  pane.translate(0, peerH - rn * 1.15, 0)
-  const paneMesh = add(g, pane, std(GOLD, 0.6, 0, { transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }))
-  paneMesh.userData.noFit = true
-  paneMesh.userData.shadow = 'none'
+  pane.translate(0, peerH - 0.012 * s, 0)
+  decor(add(g, pane, std(GOLD, 0.6, 0, { transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide })))
+  const rim = []
+  PEER.forEach(([u, v], i) => {
+    const [u2, v2] = PEER[(i + 1) % PEER.length]
+    rim.push(dashes([X(u), peerH - 0.008 * s, Z(v)], [X(u2), peerH - 0.008 * s, Z(v2)], 0.002 * s, 0.02 * s, 0.012 * s))
+  })
+  decor(add(g, mergeGeometries(rim), std(INKC, 0.5)))
+  const peerTag = decor(add(g, card(0.21 * s, 0.05 * s, 0.003 * s, textTex(['PEER GROUP 160', 'same vector · same paint · same altitude'], { w: 420, h: 100, bg: '#1e1b2e', fg: '#e4b84f', font: '800 34px "Bricolage Grotesque", sans-serif', sub: '500 16px "DM Mono", monospace' })), [X(0.24), peerH + 0.01 * s, Z(0.84)], [-0.3, 0.68, 0]))
 
-  // the prediction: an edge that is not in the graph yet, VC 124 to target 144
+  // the prediction: the deal that is not in the graph yet, VC 124 to target 144
   const A = pos[124]
-  const Bv = pos[144]
+  const Bv = pos[144].clone().add(new THREE.Vector3(-0.03 * s, 0, 0))
   const mid = A.clone().add(Bv).multiplyScalar(0.5)
-  mid.y += 0.12 * fw
-  const curve = new THREE.QuadraticBezierCurve3(A, mid, Bv)
-  const beads = []
-  const beadMat = std(CORAL, 0.3, 0, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0 })
-  for (let i = 0; i < 14; i++) {
-    const m = add(g, SPH(0.008 * fw, 10), beadMat)
-    m.userData.noEdges = true
-    m.userData.shadow = 'none'
-    m.userData.noFit = true
-    beads.push(m)
+  mid.y = Math.max(A.y, Bv.y) + 0.07 * s
+  const pred = new THREE.QuadraticBezierCurve3(A, mid, Bv)
+  const predMat = std(CORAL, 0.4, 0, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0 })
+  const bits = []
+  for (let i = 0; i < 18; i += 1) {
+    const f0 = 0.04 + (i / 18) * 0.92
+    if (i % 2) continue
+    bits.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([pred.getPoint(f0), pred.getPoint(f0 + 0.03), pred.getPoint(f0 + 0.05)]), 4, 0.0032 * s, 6, false))
   }
+  decor(add(g, mergeGeometries(bits), predMat))
+  const ghost = decor(add(g, CYL(0.02 * s, 0.02 * s, 0.004 * s, 24), std(CORAL, 0.3, 0.5, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0, transparent: true, opacity: 0.75 })))
+  const halo = decor(add(g, new THREE.TorusGeometry(0.045 * s, 0.003 * s, 8, 40), std(CORAL, 0.4, 0, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0, transparent: true, opacity: 0.9 }), [pos[144].x, rockets[144].userData.h + 0.03 * s, pos[144].z], [Math.PI / 2, 0, 0]))
+  const predTag = decor(add(g, card(0.17 * s, 0.045 * s, 0.003 * s, textTex(['NEXT DEAL?', 'predicted edge, VC 124 → 144'], { w: 360, h: 96, bg: '#e8604c', fg: '#ffffff', font: '800 36px "Bricolage Grotesque", sans-serif', sub: '500 17px "DM Mono", monospace' })), [mid.x - 0.02 * s, mid.y + 0.05 * s, mid.z], [-0.35, 0.15, 0]))
 
+  const v = new THREE.Vector3()
   return {
     group: g,
     update(t, rise, paper) {
       const k = 1 - paper
-      beadMat.emissiveIntensity = 1.5 * k
-      const head = (t * 0.25) % 1
-      beads.forEach((m, i) => {
-        const f = 0.08 + (i / (beads.length - 1)) * 0.84
-        curve.getPoint(f, m.position)
-        const near = 1 - Math.min(1, Math.abs(f - head) * 6)
-        m.scale.setScalar(0.6 + near * 0.9)
-        m.visible = k > 0.3
+      flameMat.emissiveIntensity = 1.6 * k
+      flames.forEach((f, i) => {
+        f.scale.y = 0.8 + 0.35 * Math.abs(Math.sin(t * 17 + i * 1.3))
+        f.visible = k > 0.15
       })
+      for (const [id, r] of Object.entries(rockets)) r.position.y = r.userData.h + Math.sin(t * 2.1 + +id) * 0.0025 * s
+      flying.forEach((m, i) => {
+        const f = (t * 0.22 + m.userData.phase) % 1
+        curves[i].getPoint(f, m.position)
+        curves[i].getTangent(f, v)
+        m.rotation.set(t * 6, Math.atan2(v.x, v.z), 0)
+        m.visible = k > 0.25 && f > 0.06 && f < 0.94
+        m.material.emissiveIntensity = 0.55 * k
+      })
+      const gf = (t * 0.16) % 1
+      pred.getPoint(gf, ghost.position)
+      ghost.rotation.set(t * 5, 0, 0)
+      ghost.visible = k > 0.25
+      ghost.material.emissiveIntensity = 0.8 * k
+      predMat.emissiveIntensity = (0.4 + 0.4 * Math.sin(t * 3)) * k
+      const pulse = gf > 0.85 ? (gf - 0.85) / 0.15 : 0
+      halo.scale.setScalar(1 + pulse * 0.8)
+      halo.material.opacity = 0.9 * (1 - pulse * 0.8)
+      halo.material.emissiveIntensity = 1.2 * k
+      halo.visible = k > 0.25
+      peerTag.visible = predTag.visible = k > 0.5
     },
   }
 }
 
 /* ------------------------------------------------------------------
- * Hokaj & Ghanem 2026, Fig. 2 — the corner-cracked hole, sectioned
- * through the hole the way the figure is, with the crack on the cut face
+ * Hokaj & Ghanem 2026, Fig. 2 — the corner-cracked hole, sectioned the way
+ * the figure is, under cyclic load. Above it, the surrogate: the four
+ * geometry ratios in, the two vertex values out, wired to the A and C
+ * vertices of the crack front as it grows.
  * ------------------------------------------------------------------ */
 function crack() {
   const g = new THREE.Group()
-  const Wd = 0.9 // half-width (the plate is 2W wide)
+  const Wd = 0.9
   const R = 0.28
   const t = 0.42
-  const Ld = 1.5 // the plate runs back 5W; the section shows a slice of it
+  const Ld = 1.5
   const shape = new THREE.Shape()
   shape.moveTo(-Wd, 0)
   shape.lineTo(-R, 0)
@@ -500,91 +855,159 @@ function crack() {
   shape.lineTo(-Wd, Ld)
   shape.lineTo(-Wd, 0)
   const plate = new THREE.ExtrudeGeometry(shape, { depth: t, bevelEnabled: false, curveSegments: 40 })
-  plate.rotateX(-Math.PI / 2) // shape y -> -z, extrusion -> +y
-  add(g, plate, std('#c3c8cf', 0.38, 0.85))
-  // the bore's axis, chain-dotted in the figure
+  plate.rotateX(-Math.PI / 2)
+  const plateMesh = add(g, plate, std('#cdd2d8', 0.4, 0.75))
   add(g, dashes([0, -0.05, 0], [0, t + 0.25, 0], 0.006, 0.05, 0.03), std(INKC, 0.5)).userData.noEdges = true
 
-  // the crack: a quarter ellipse on the section face, depth a into the thickness, length c along the surface
+  // the cyclic load: arrows pulling the far end, breathing with the cycle
+  const loadMat = std(GOLD, 0.35, 0.3, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0 })
+  const arrows = [-0.74, 0.74].map((x) => {
+    const a = new THREE.Group()
+    a.position.set(x, t + 0.05, -Ld + 0.25)
+    add(a, CYL(0.03, 0.03, 0.36, 12), loadMat, [0, 0, -0.18], [Math.PI / 2, 0, 0])
+    add(a, new THREE.ConeGeometry(0.075, 0.16, 16), loadMat, [0, 0, -0.42], [-Math.PI / 2, 0, 0])
+    g.add(a)
+    return a
+  })
+
   let a = 0.26
   let c = 0.44
   const crackMat = std(CORAL, 0.5, 0, { side: THREE.DoubleSide, emissive: new THREE.Color(CORAL), emissiveIntensity: 0, polygonOffset: true, polygonOffsetFactor: -2 })
-  const crackMesh = add(g, new THREE.BufferGeometry(), crackMat, [0, 0, 0.003])
-  crackMesh.userData.noEdges = true
-  const frontMat = std('#8a2a1a', 0.4)
-  const front = add(g, new THREE.BufferGeometry(), frontMat, [0, 0, 0.006])
-  front.userData.noEdges = true
-  // the two vertices the paper predicts: A where the front meets the bore, C where it meets the face
-  const vA = add(g, SPH(0.03, 16), std(GOLD, 0.3, 0.3, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0 }))
-  const vC = add(g, SPH(0.03, 16), vA.material)
-  vA.userData.noEdges = vC.userData.noEdges = true
-  // and K along the front, drawn as a fence of bars normal to it
-  const bars = add(g, new THREE.BufferGeometry(), std(GOLD, 0.4, 0.2, { transparent: true, opacity: 0.85 }))
-  bars.userData.noEdges = true
-  bars.userData.noFit = true
+  const crackMesh = decor(add(g, new THREE.BufferGeometry(), crackMat, [0, 0, 0.003]), true)
+  const front = decor(add(g, new THREE.BufferGeometry(), std('#8a2a1a', 0.4), [0, 0, 0.006]), true)
+  const vMat = std(GOLD, 0.3, 0.3, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0 })
+  const vA = decor(add(g, SPH(0.035, 16), vMat), true)
+  const vC = decor(add(g, SPH(0.035, 16), vMat), true)
 
-  function shapeCrack(a, c) {
-    const s = new THREE.Shape()
-    s.moveTo(R, 0)
-    for (let i = 0; i <= 40; i++) {
-      const p = (i / 40) * (Math.PI / 2)
-      s.lineTo(R + c * Math.cos(p), a * Math.sin(p))
-    }
-    s.lineTo(R, 0)
-    crackMesh.geometry.dispose()
-    crackMesh.geometry = new THREE.ShapeGeometry(s, 1)
+  // the network: four geometry ratios in, two hidden layers, the two vertex K values out
+  const net = new THREE.Group()
+  net.position.set(0, 1.2, 0)
+  g.add(net)
+  const layers = [4, 6, 6, 2]
+  const nodeMat = layers.map(() => std(CREAM, 0.45, 0.05, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0 }))
+  const nodes = layers.map((n, li) =>
+    Array.from({ length: n }, (_, i) => {
+      const p = new THREE.Vector3(-0.66 + li * 0.44, (i - (n - 1) / 2) * 0.12, 0)
+      add(net, SPH(0.036, 18), nodeMat[li], p.toArray())
+      return p
+    })
+  )
+  const wires = []
+  for (let li = 0; li < layers.length - 1; li++) for (const p of nodes[li]) for (const q of nodes[li + 1]) wires.push(rod(p.toArray(), q.toArray(), 0.0045, 4))
+  add(net, mergeGeometries(wires), std('#9c98a8', 0.6)).userData.noEdges = true
+  ;['a/t', 'a/c', 'R/t', 'W/R'].forEach((l, i) => add(net, card(0.2, 0.085, 0.006, textTex([l], { w: 200, h: 86, font: '500 42px "DM Mono", monospace' })), [nodes[0][i].x - 0.2, nodes[0][i].y, 0]).userData.noEdges = true)
+  ;['K at C', 'K at A'].forEach((l, i) => add(net, card(0.24, 0.085, 0.006, textTex([l], { w: 240, h: 86, bg: '#1e1b2e', fg: '#e4b84f', font: '800 38px "Bricolage Grotesque", sans-serif' })), [nodes[3][i].x + 0.22, nodes[3][i].y, 0]).userData.noEdges = true)
+  // dashed leads from the outputs down to the vertices they predict
+  const leadMat = std(GOLD, 0.4, 0, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0 })
+  const leads = [0, 1].map(() => decor(add(g, new THREE.BufferGeometry(), leadMat)))
+  const outWorld = (i) => nodes[3][i].clone().add(net.position)
+
+  function shapeCrack() {
+    const sh = new THREE.Shape()
+    sh.moveTo(R, 0)
     const pts = []
     for (let i = 0; i <= 40; i++) {
       const p = (i / 40) * (Math.PI / 2)
+      sh.lineTo(R + c * Math.cos(p), a * Math.sin(p))
       pts.push(new THREE.Vector3(R + c * Math.cos(p), a * Math.sin(p), 0))
     }
+    sh.lineTo(R, 0)
+    crackMesh.geometry.dispose()
+    crackMesh.geometry = new THREE.ShapeGeometry(sh, 1)
     front.geometry.dispose()
     front.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.012, 6, false)
-    vA.position.set(R, a, 0.01)
-    vC.position.set(R + c, 0, 0.01)
-    const fence = []
-    for (let i = 1; i < 20; i++) {
-      const p = (i / 20) * (Math.PI / 2)
-      // a stand-in for K(ϕ): larger where the front meets the bore
-      const k = 0.1 + 0.16 * Math.pow(Math.sin(p), 1.5)
-      const b = rod([R + c * Math.cos(p), a * Math.sin(p), 0.012], [R + c * Math.cos(p), a * Math.sin(p), 0.012 + k], 0.009, 6)
-      fence.push(b)
-    }
-    bars.geometry.dispose()
-    bars.geometry = mergeGeometries(fence)
+    vA.position.set(R, a, 0.02)
+    vC.position.set(R + c, 0.012, 0.02)
+    ;[vC, vA].forEach((vtx, i) => {
+      leads[i].geometry.dispose()
+      leads[i].geometry = dashes(outWorld(i).toArray(), vtx.position.toArray(), 0.006, 0.04, 0.025)
+    })
   }
-  shapeCrack(a, c)
+  shapeCrack()
   let last = -1
 
   return {
     group: g,
     update(time, rise, paper) {
       const k = 1 - paper
-      crackMat.emissiveIntensity = 0.35 * k
-      vA.material.emissiveIntensity = 1.2 * k
-      bars.visible = k > 0.2
-      // the crack grows a little with every load cycle, then the loop starts over
-      const cyc = (time * 0.12) % 1
-      const step = Math.floor(cyc * 24)
+      const load = 0.5 + 0.5 * Math.sin(time * 4)
+      arrows.forEach((ar) => (ar.scale.z = 0.7 + 0.5 * load))
+      loadMat.emissiveIntensity = 0.5 * load * k
+      plateMesh.scale.z = 1 + 0.004 * load
+      crackMat.emissiveIntensity = (0.2 + 0.4 * load) * k
+      vMat.emissiveIntensity = 1.2 * k
+      leadMat.emissiveIntensity = 0.8 * k
+      // a forward pass: the activation sweeps from the inputs to the outputs
+      const sweep = (time * 0.9) % 1.6
+      nodeMat.forEach((m, li) => (m.emissiveIntensity = Math.max(0, 1 - Math.abs(sweep - li * 0.33) * 4) * 0.9 * k))
+      leads.forEach((l) => (l.visible = k > 0.2))
+      // and the crack grows a little every few hundred cycles, then the loop starts over
+      const step = Math.floor(((time * 0.1) % 1) * 20)
       if (step !== last) {
         last = step
-        const f = step / 24
+        const f = step / 20
         a = 0.16 + 0.2 * f
         c = 0.26 + 0.3 * f
-        shapeCrack(a, c)
+        shapeCrack()
       }
     },
   }
 }
 
 /* ------------------------------------------------------------------
- * CADME-1k Fig. 2 — MotorBase_NEMA23 with its motor, exploded along the
- * axis the concentric constraint holds them to
+ * CADME-1k Fig. 2 — MotorBase_NEMA23 replaying its own feature tree:
+ * the sketch, the extrude, then the mate onto its stepper. Round it, the
+ * twelve modalities the dataset keeps for every assembly (Table I),
+ * coloured by the four dimensions they belong to.
  * ------------------------------------------------------------------ */
+const MODALITIES = [
+  ['3D Geometry', 'geo'], ['Eng. Drawing', 'geo'], ['Param. Script', 'geo'],
+  ['Feature Tree', 'design'], ['Param. Values', 'design'], ['Unitless Params', 'design'], ['Const. Graph', 'design'],
+  ['Mate Graph', 'asm'], ['BOM', 'asm'], ['Exploded View', 'asm'],
+  ['Part Seg.', 'sem'], ['Nat. Language', 'sem'],
+]
+const DIM = { geo: ['#3d6fb6', 'GEOMETRY & DOCS'], design: ['#2f8a5f', 'DESIGN PROCESS'], asm: ['#d99a1e', 'ASSEMBLY'], sem: ['#7d5bb5', 'SEMANTIC'] }
+
+function modalityTex(name, dim, i) {
+  const [col, label] = DIM[dim]
+  return canvasTex(320, 220, (x, w, h) => {
+    x.fillStyle = '#fbf9f4'
+    x.fillRect(0, 0, w, h)
+    x.fillStyle = col
+    x.fillRect(0, 0, w, 40)
+    x.fillStyle = '#fff'
+    x.font = '500 17px "DM Mono", monospace'
+    x.fillText(label, 14, 27)
+    x.fillStyle = '#1e1b2e'
+    x.font = '800 32px "Bricolage Grotesque", sans-serif'
+    x.fillText(name, 14, 84)
+    // a little picture of each
+    x.strokeStyle = col
+    x.fillStyle = col
+    x.lineWidth = 3
+    const ox = 14
+    const oy = 110
+    const pics = [
+      () => { x.strokeRect(ox + 20, oy + 30, 60, 50); x.beginPath(); x.moveTo(ox + 20, oy + 30); x.lineTo(ox + 45, oy + 8); x.lineTo(ox + 105, oy + 8); x.lineTo(ox + 80, oy + 30); x.moveTo(ox + 105, oy + 8); x.lineTo(ox + 105, oy + 58); x.lineTo(ox + 80, oy + 80); x.stroke() },
+      () => { x.strokeRect(ox, oy + 10, 70, 70); x.beginPath(); x.arc(ox + 35, oy + 45, 18, 0, 7); x.stroke(); x.strokeRect(ox + 90, oy + 38, 120, 16); x.strokeRect(ox + 230, oy + 10, 16, 70) },
+      () => { x.font = '500 20px "DM Mono", monospace'; x.fillText('def build(p):', ox, oy + 28); x.fillText('  extrude(sk, p.t)', ox, oy + 56); x.fillText('  cut(holes)', ox, oy + 84) },
+      () => { x.beginPath(); x.arc(ox + 20, oy + 15, 8, 0, 7); x.moveTo(ox + 20, oy + 23); x.lineTo(ox + 20, oy + 80); for (const y of [40, 62, 80]) { x.moveTo(ox + 20, oy + y); x.lineTo(ox + 50, oy + y) } x.stroke(); x.font = '500 18px "DM Mono", monospace'; ['Sketch1', 'Extrude1', 'Cut-Holes'].forEach((t, j) => x.fillText(t, ox + 58, oy + 46 + j * 20)) },
+      () => { x.font = '500 21px "DM Mono", monospace'; x.fillText('bore  = 38.10', ox, oy + 30); x.fillText('holes = 5.50', ox, oy + 58); x.fillText('pitch = 47.14', ox, oy + 86) },
+      () => { x.font = '500 21px "DM Mono", monospace'; x.fillText('bore/L  = 0.33', ox, oy + 30); x.fillText('hole/L  = 0.05', ox, oy + 58); x.fillText('pitch/L = 0.41', ox, oy + 86) },
+      () => { const P = [[30, 20], [100, 15], [160, 50], [70, 75], [200, 85]]; x.beginPath(); [[0, 1], [1, 2], [0, 3], [3, 2], [2, 4]].forEach(([a, b]) => { x.moveTo(ox + P[a][0], oy + P[a][1]); x.lineTo(ox + P[b][0], oy + P[b][1]) }); x.stroke(); P.forEach(([px, py]) => { x.beginPath(); x.arc(ox + px, oy + py, 8, 0, 7); x.fill() }) },
+      () => { x.strokeRect(ox + 10, oy + 20, 60, 50); x.strokeRect(ox + 150, oy + 20, 60, 50); x.beginPath(); x.moveTo(ox + 70, oy + 45); x.lineTo(ox + 150, oy + 45); x.stroke(); x.font = '500 16px "DM Mono", monospace'; x.fillText('concentric', ox + 70, oy + 38) },
+      () => { x.font = '500 19px "DM Mono", monospace'; ['1  MotorBase', '1  NEMA23 motor', '4  M5 screw'].forEach((t, j) => x.fillText(t, ox, oy + 28 + j * 28)) },
+      () => { x.strokeRect(ox + 90, oy + 4, 60, 14); x.strokeRect(ox + 95, oy + 40, 50, 40); for (const dx of [70, 170]) { x.beginPath(); x.moveTo(ox + dx, oy + 6); x.lineTo(ox + dx, oy + 30); x.stroke() } x.beginPath(); x.moveTo(ox + 120, oy + 20); x.lineTo(ox + 120, oy + 38); x.stroke() },
+      () => { [['#3d6fb6', 0], ['#e8604c', 1], ['#2f8a5f', 2]].forEach(([c, j]) => { x.fillStyle = c; x.fillRect(ox + j * 70, oy + 20, 64, 50) }) },
+      () => { x.font = '500 18px "DM Mono", monospace'; x.fillStyle = '#1e1b2e'; x.fillText('"A base plate that', ox, oy + 30); x.fillText(' locates a NEMA 23', ox, oy + 56); x.fillText(' stepper…"', ox, oy + 82) },
+    ]
+    pics[i]()
+  })
+}
+
 function cad() {
   const g = new THREE.Group()
   const mm = 1 / 40
-  // the base, as dimensioned in Fig. 1: 80 x 80, a 38.1 bore, four 5.5 holes on a 47.14 square
   const plate = new THREE.Shape()
   const hw = 40 * mm
   plate.moveTo(-hw, -hw)
@@ -592,22 +1015,27 @@ function cad() {
   plate.lineTo(hw, hw)
   plate.lineTo(-hw, hw)
   plate.lineTo(-hw, -hw)
+  const HOLES = [[-23.57, -23.57], [23.57, -23.57], [23.57, 23.57], [-23.57, 23.57]]
   const hole = (x, y, r) => {
     const p = new THREE.Path()
     p.absarc(x, y, r, 0, Math.PI * 2, true)
     plate.holes.push(p)
   }
   hole(0, 0, 19.05 * mm)
-  for (const [x, y] of [[-23.57, -23.57], [23.57, -23.57], [23.57, 23.57], [-23.57, 23.57]]) hole(x * mm, y * mm, 2.75 * mm)
+  for (const [x, y] of HOLES) hole(x * mm, y * mm, 2.75 * mm)
   const thick = 7.5 * mm
   const base = new THREE.ExtrudeGeometry(plate, { depth: thick, bevelEnabled: true, bevelThickness: 0.4 * mm, bevelSize: 0.4 * mm, bevelSegments: 1, curveSegments: 40 })
   base.rotateX(-Math.PI / 2)
   const top = new THREE.Group()
   g.add(top)
-  add(top, base, std('#c9ced4', 0.35, 0.9))
+  const baseMesh = add(top, base, std('#c9ced4', 0.35, 0.9))
+  // the sketch it was extruded from, in the dataset's coral
+  const sketchMat = std(CORAL, 0.4, 0, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0 })
+  const sk = [rod([-hw, 0, -hw], [hw, 0, -hw], 0.5 * mm), rod([hw, 0, -hw], [hw, 0, hw], 0.5 * mm), rod([hw, 0, hw], [-hw, 0, hw], 0.5 * mm), rod([-hw, 0, hw], [-hw, 0, -hw], 0.5 * mm)]
+  sk.push(at(new THREE.TorusGeometry(19.05 * mm, 0.5 * mm, 6, 64), 0, 0, 0, Math.PI / 2))
+  for (const [x, y] of HOLES) sk.push(at(new THREE.TorusGeometry(2.75 * mm, 0.45 * mm, 6, 24), x * mm, 0, y * mm, Math.PI / 2))
+  const sketch = decor(add(g, mergeGeometries(sk), sketchMat))
 
-  // the NEMA 23 stepper: 56.4 square, a 38.1 pilot that locates in the bore, a 6.35 shaft.
-  // It stands on its end cap with the shaft up, the way it is drawn mounted to the base.
   const motor = new THREE.Group()
   g.add(motor)
   const body = new THREE.Shape()
@@ -628,7 +1056,7 @@ function cad() {
     geo.translate(0, y, 0)
     add(motor, geo, mat)
   }
-  const black = std('#25222c', 0.5, 0.3)
+  const black = std('#2a2733', 0.5, 0.3)
   const alu = std('#d9dde2', 0.3, 0.85)
   stack(10 * mm, 0, alu)
   stack(38 * mm, 10 * mm, black)
@@ -639,55 +1067,61 @@ function cad() {
   add(motor, BOX(14 * mm, 8 * mm, 6 * mm), black, [0, 5 * mm, b + 3 * mm])
   add(motor, tube([[0, 5 * mm, b + 6 * mm], [0, 3 * mm, b + 20 * mm], [12 * mm, 1.5 * mm, b + 34 * mm], [30 * mm, 1.5 * mm, b + 40 * mm]], 1.6 * mm, 24, 6), std(CORAL, 0.5))
 
-  // four M5 screws, down through the base into the motor's flange
-  const screws = []
-  for (const [x, y] of [[-23.57, -23.57], [23.57, -23.57], [23.57, 23.57], [-23.57, 23.57]]) {
+  const screws = HOLES.map(([x, y]) => {
     const sc = new THREE.Group()
     add(sc, CYL(4.2 * mm, 4.2 * mm, 5 * mm, 24), std('#3a3644', 0.4, 0.6), [0, 2.5 * mm, 0])
     add(sc, CYL(2.4 * mm, 2.4 * mm, 16 * mm, 12), std('#9aa0a8', 0.35, 0.9), [0, -8 * mm, 0])
     sc.position.set(x * mm, 0, y * mm)
     g.add(sc)
-    screws.push(sc)
-  }
-
-  // the constraints the dataset records: concentric on the axis, coincident on the holes
+    return sc
+  })
   const glyph = std(CORAL, 0.4, 0, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0, transparent: true, opacity: 0.9 })
-  const axis = add(g, dashes([0, 2 * mm, 0], [0, 150 * mm, 0], 0.5 * mm, 4 * mm, 2.5 * mm), glyph)
-  axis.userData.noEdges = true
-  axis.userData.noFit = true
-  axis.userData.shadow = 'none'
-  const rings = []
-  for (const [x, y] of [[0, 0], [-23.57, -23.57], [23.57, -23.57], [23.57, 23.57], [-23.57, 23.57]]) {
-    const ring = add(top, new THREE.TorusGeometry(x || y ? 4.5 * mm : 23 * mm, 0.5 * mm, 6, 48), glyph, [x * mm, thick + 0.8 * mm, y * mm], [Math.PI / 2, 0, 0])
-    ring.userData.noEdges = true
-    ring.userData.noFit = true
-    ring.userData.shadow = 'none'
-    rings.push(ring)
-  }
-  const pose = (e) => {
+  const axis = decor(add(g, dashes([0, 2 * mm, 0], [0, 150 * mm, 0], 0.5 * mm, 4 * mm, 2.5 * mm), glyph))
+
+  // the ring of modalities
+  const ring = new THREE.Group()
+  ring.position.y = 26 * mm
+  g.add(ring)
+  const RR = 64 * mm
+  MODALITIES.forEach(([name, dim], i) => {
+    const a = (i / MODALITIES.length) * Math.PI * 2
+    const m = add(ring, card(30 * mm, 20.6 * mm, 0.8 * mm, modalityTex(name, dim, i), DIM[dim][0]), [Math.sin(a) * RR, Math.sin(a * 3) * 3 * mm, Math.cos(a) * RR], [0, a, 0])
+    m.userData.noEdges = true
+  })
+
+  const pose = (e, ex) => {
     top.position.y = flangeTop + (2 + 30 * e) * mm
-    for (const sc of screws) sc.position.y = top.position.y + thick + (0.2 + 30 * e) * mm
+    top.scale.y = Math.max(0.02, ex)
+    sketch.position.y = top.position.y + 0.2 * mm
+    for (const sc of screws) sc.position.y = top.position.y + thick * Math.max(ex, 0.02) + (0.2 + 30 * e + 40 * (1 - ex)) * mm
   }
-  // measured fully exploded, so the camera frames the whole travel
-  pose(1)
+  pose(1, 1)
 
   return {
     group: g,
     update(t, rise, paper) {
       const k = 1 - paper
-      // the assembly breathes: mated, then exploded along its axis, then mated again
-      pose(0.5 - 0.5 * Math.cos(t * 0.7))
+      // the feature tree, replayed: sketch, extrude, mate, hold, apart again
+      const c = (t / 10) % 1
+      const ex = THREE.MathUtils.smoothstep(c, 0.12, 0.3) * (1 - THREE.MathUtils.smoothstep(c, 0.92, 1))
+      const e = 1 - THREE.MathUtils.smoothstep(c, 0.34, 0.55) + THREE.MathUtils.smoothstep(c, 0.78, 0.92)
+      pose(Math.min(1, e), ex)
+      sketch.visible = ex < 0.95
+      sketchMat.emissiveIntensity = (1 - ex) * 1.2 * k
+      screws.forEach((sc) => (sc.visible = ex > 0.6))
       glyph.emissiveIntensity = 0.9 * k
       axis.visible = k > 0.15
-      rings.forEach((r) => (r.visible = k > 0.15))
+      ring.rotation.y = t * 0.12
+      ring.visible = k > 0.1
     },
   }
 }
 
 /* ------------------------------------------------------------------
  * TRACE Fig. 1 — the Government's documents on one side, the contractor's
- * on the other, every finding threaded back to its exact passage, and the
- * 72 verdicts laid out in front
+ * on the other, each finding threaded to its exact passage through the
+ * retrieval hub; the 72 verdicts fill in one at a time (Table IV's counts),
+ * and the last word is a person's stamp.
  * ------------------------------------------------------------------ */
 function sheetTex(title, sub, accent, marks) {
   return canvasTex(256, 340, (x, w, h) => {
@@ -720,19 +1154,18 @@ function trace() {
   const con = [['A001', 'Program Mgmt Plan'], ['A003', 'Status Report'], ['A005', 'Design']]
   const sw = 0.5
   const sh = 0.66
-  const docs = []
+  const paperMat = std('#f4f1ea', 0.7)
   const place = (list, x0, dir, accent, marks) =>
     list.forEach(([t, s], i) => {
       const tex = sheetTex(t, s, accent, marks[i])
-      const m = add(g, BOX(sw, sh, 0.012), [std('#f4f1ea', 0.7), std('#f4f1ea', 0.7), std('#f4f1ea', 0.7), std('#f4f1ea', 0.7), std('#ffffff', 0.7, 0, { map: tex }), std('#f4f1ea', 0.7)], [x0 + dir * i * 0.16, sh / 2 + 0.02 + i * 0.0, -0.35 + i * 0.32], [-0.1, dir * 0.35, 0])
-      docs.push(m)
-      // a little easel behind each sheet, the way a pop-up page stands
+      add(g, BOX(sw, sh, 0.012), [paperMat, paperMat, paperMat, paperMat, std('#ffffff', 0.7, 0, { map: tex }), paperMat], [x0 + dir * i * 0.16, sh / 2 + 0.02, -0.35 + i * 0.32], [-0.1, dir * 0.35, 0])
       add(g, BOX(0.03, sh * 0.8, 0.03), std('#9c98a8', 0.6), [x0 + dir * i * 0.16, sh * 0.4, -0.35 + i * 0.32 - 0.1], [0.35, 0, 0])
     })
   place(gov, -1.15, 1, '#3d6fb6', [[1, 5, 9], [2, 7], [4, 11]])
   place(con, 1.15, -1, '#e8604c', [[3, 8], [1, 6, 12], [5, 10]])
+  decor(add(g, card(0.5, 0.09, 0.01, textTex(['GROUND TRUTH'], { w: 300, h: 54, bg: '#3d6fb6', fg: '#fff', font: '500 24px "DM Mono", monospace' })), [-0.95, 0.03, 0.42], [-Math.PI / 2 + 0.2, 0.35, 0]))
+  decor(add(g, card(0.5, 0.09, 0.01, textTex(['UNDER REVIEW'], { w: 300, h: 54, bg: '#e8604c', fg: '#fff', font: '500 24px "DM Mono", monospace' })), [0.95, 0.03, 0.42], [-Math.PI / 2 + 0.2, -0.35, 0]))
 
-  // the retrieval hub in the middle: TF-IDF, keywords and embeddings, fused
   const hub = new THREE.Group()
   hub.position.set(0, 0.52, 0)
   g.add(hub)
@@ -740,45 +1173,44 @@ function trace() {
   add(hub, new THREE.TorusGeometry(0.2, 0.012, 8, 48), std(GOLD, 0.3, 0.6), [0, 0, 0], [Math.PI / 2, 0, 0])
   add(hub, CYL(0.02, 0.02, 0.52, 10), std('#9c98a8', 0.5), [0, -0.26, 0])
 
-  // threads: each requirement out of a Government sheet, through the hub, to the passage that answers it
   const threadMat = std(CORAL, 0.4, 0, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0 })
   const curves = []
-  const ends = [
+  for (const [a, b] of [
     [[-1.1, 0.6, -0.3], [1.1, 0.5, -0.32]],
     [[-0.95, 0.45, 0.0], [0.97, 0.62, 0.0]],
     [[-0.8, 0.38, 0.3], [0.8, 0.4, 0.3]],
     [[-1.05, 0.3, -0.33], [0.95, 0.35, 0.0]],
-  ]
-  for (const [a, b] of ends) {
+  ]) {
     const c = new THREE.CatmullRomCurve3([new THREE.Vector3(...a), new THREE.Vector3(a[0] * 0.5, 0.62, a[2] * 0.6), new THREE.Vector3(0, 0.55, 0), new THREE.Vector3(b[0] * 0.5, 0.62, b[2] * 0.6), new THREE.Vector3(...b)])
     curves.push(c)
     add(g, new THREE.TubeGeometry(c, 60, 0.008, 6, false), threadMat).userData.noEdges = true
   }
-  const beads = curves.map(() => {
-    const m = add(g, SPH(0.022, 12), std(GOLD, 0.3, 0.2, { emissive: new THREE.Color(GOLD), emissiveIntensity: 1.2 }))
-    m.userData.noEdges = true
-    m.userData.shadow = 'none'
-    m.userData.noFit = true
-    return m
-  })
+  const beads = curves.map(() => decor(add(g, SPH(0.022, 12), std(GOLD, 0.3, 0.2, { emissive: new THREE.Color(GOLD), emissiveIntensity: 1.2 }))))
 
-  // the cited matrix: 24 requirements by 3 deliverables, the verdicts TRACE gave (Table IV)
-  const counts = [['#6fbf8e', 7], ['#e4b84f', 46], ['#b9b4c4', 14], ['#d0533c', 5]]
+  // the cited matrix: 24 requirements by 3 deliverables, TRACE's verdicts in Table IV's proportions
+  const verdicts = [[std('#6fbf8e', 0.5), 7], [std('#e4b84f', 0.5), 46], [std('#b9b4c4', 0.5), 14], [std('#d0533c', 0.5), 5]]
+  verdicts.forEach(([m]) => inkify(m))
+  const pending = std('#efe8da', 0.6)
   const cells = []
   let seed = 7
-  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
-  for (const [col, n] of counts) for (let i = 0; i < n; i++) cells.push(col)
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  for (const [m, n] of verdicts) for (let i = 0; i < n; i++) cells.push(m)
   for (let i = cells.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1))
+    const j = Math.floor(rnd() * (i + 1))
     ;[cells[i], cells[j]] = [cells[j], cells[i]]
   }
-  const byColour = {}
-  cells.forEach((col, i) => {
-    const r = Math.floor(i / 3)
-    const c = i % 3
-    ;(byColour[col] ||= []).push(at(BOX(0.072, 0.03, 0.07), -0.86 + r * 0.075, 0.015, 0.78 + c * 0.08))
+  const tiles = cells.map((m, i) => {
+    const tile = add(g, BOX(0.068, 0.03, 0.066), pending, [-0.86 + Math.floor(i / 3) * 0.075, 0.015, 0.78 + (i % 3) * 0.08])
+    tile.userData.verdict = m
+    return tile
   })
-  for (const [col, geos] of Object.entries(byColour)) add(g, mergeGeometries(geos), std(col, 0.5))
+  // the reviewer's stamp, which comes down once every cell has a verdict
+  const stamp = new THREE.Group()
+  g.add(stamp)
+  add(stamp, CYL(0.035, 0.05, 0.2, 20), std('#7a3b2e', 0.5, 0.1), [0, 0.18, 0])
+  add(stamp, SPH(0.07, 20), std('#7a3b2e', 0.5, 0.1), [0, 0.3, 0])
+  add(stamp, BOX(0.34, 0.06, 0.16), std('#2b2733', 0.5, 0.2), [0, 0.05, 0])
+  const ink = decor(add(g, card(0.34, 0.16, 0.002, textTex(['HUMAN DECIDES'], { w: 340, h: 160, bg: '#fbf9f4', fg: '#c8492a', border: '#c8492a', font: '800 44px "Bricolage Grotesque", sans-serif' })), [0.56, 0.042, 0.86], [-Math.PI / 2, 0, -0.12]))
 
   return {
     group: g,
@@ -790,6 +1222,18 @@ function trace() {
         m.visible = k > 0.25
       })
       hub.rotation.y = t * 0.4
+      const c = (t / 14) % 1
+      const shown = Math.floor(THREE.MathUtils.clamp((c - 0.05) / 0.65, 0, 1) * tiles.length)
+      tiles.forEach((tile, i) => {
+        const want = k > 0.5 && i < shown ? tile.userData.verdict : pending
+        if (tile.material !== want) tile.material = want
+      })
+      // the stamp: hover, come down at 0.75, lift away
+      const down = THREE.MathUtils.smoothstep(c, 0.72, 0.76) * (1 - THREE.MathUtils.smoothstep(c, 0.8, 0.86))
+      const away = 1 - THREE.MathUtils.smoothstep(c, 0.6, 0.7) + THREE.MathUtils.smoothstep(c, 0.86, 0.98)
+      stamp.position.set(0.56, 0.04 + (1 - down) * 0.3 + away * 0.25, 0.86)
+      stamp.rotation.y = -0.12
+      ink.visible = k > 0.4 && c > 0.76
     },
   }
 }
@@ -803,6 +1247,6 @@ export const MODELS = {
   conv: { build: conv, onFigure: true },
   graph: { build: graph, onFigure: true },
   crack: { build: crack, rot: 0.45, fit: 0.85 },
-  cad: { build: cad, rot: 0.6, fit: 0.9, maxHeight: 1.25 },
+  cad: { build: cad, rot: 0.5, fit: 0.95, maxHeight: 1.6 },
   trace: { build: trace, rot: 0, fit: 1 },
 }
