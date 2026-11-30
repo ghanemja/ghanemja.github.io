@@ -1,14 +1,15 @@
-// Ambient cloud drift inside sections, and the ink line that draws itself down the page.
+// Ambient cloud drift inside sections, and the ink ribbon that flows down the page.
 //
-// The ink line (js/inkline.js) is one pen stroke from under the hero to above the footer: it
-// draws a cloud across each seam between sections and runs down the margin through each one,
-// following the scroll. It replaced the earlier transitions (an image cloud bank, then a WebGL
-// liquid-ink layer). Under prefers-reduced-motion the line is drawn whole and nothing drifts.
+// The ink ribbon (js/ribbon.js) is one pastel cloud ribbon outlined in ink, from under the hero to
+// the footer: it sweeps across each seam between sections, throws off cloud curls, drips ink, and
+// runs down the margin through each one, following the scroll. It replaced the earlier transitions
+// (an image cloud bank, a WebGL liquid-ink layer, then a thin pen line). Under prefers-reduced-motion
+// the ribbon is drawn whole and still, and nothing drifts.
 import { reducedMotion } from './util.js';
-import { initInkLine } from './inkline.js';
+import { initInkRibbon } from './ribbon.js';
 
 export function initClouds() {
-  initInkLine();
+  initInkRibbon();
   if (reducedMotion()) return;
   initAmbient();
 }

@@ -1,4 +1,4 @@
-/* Sections and clouds: the ink restyle of everything below the hero, the ink line that runs
+/* Sections and clouds: the ink restyle of everything below the hero, the ink ribbon that flows
    down through the sections, the project pages and the carrier-pigeon letter.
    Owned by the Sections session. Loaded after site.css; uses the ink tokens from site.css :root
    (with fallbacks, so it also works before they land). Scoped to #home sections, .project, .peek (the All work quick look),
@@ -341,10 +341,10 @@ a.rc:focus-visible { outline: 2.5px solid var(--i-accent); outline-offset: 1px; 
 .letter-dialog .letter-links a { border-color: rgba(30, 32, 51, .45); color: var(--i-ink); }
 .letter-dialog .btn.line { border-color: var(--i-ink); color: var(--i-ink); }
 
-/* ---------- the ink line (js/inkline.js) ----------
+/* ---------- the ink ribbon (js/ribbon.js) ----------
    One fixed canvas above the section skies and under their content (.wrap is z-index 2),
    behind the hero, tabs and tree, never clickable, hidden on project pages. */
-.ink-line { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; }
+.ink-ribbon { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; }
 
 /* ---------- ink reveals (js/reveal.js) ----------
    Planes and sketch lines draw in with stroke-dashoffset; cards rise; extrusions and washes keep
