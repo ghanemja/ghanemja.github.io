@@ -201,17 +201,18 @@ function build(first) {
     // through the Timeline the ink starts on the left, so it can run along the flight path to the plane
     const fl = !phone && !still && !e.night && secs[k].id === 'path' ? flightGeom() : null;
     const A = side, B = e.night ? side : fl || k === 0 ? sides[0] : (A === sides[0] ? sides[1] : sides[0]);
-    // the seam's open sky; the first one rises from under the hero, so only its lower half shows
+    // the seam's open sky. The first one is just under the hero: the ink flows in there from the right
+    // edge of the screen, and its crests stay clear of the hero's bottom edge, which sits above the ink
+    // and would cut it off in a straight line.
     const g0 = prev ? prev.c1 : e.T, g1 = e.c0;
     const first = k === 0;
     const half = (g1 - g0) / 2;
-    const amp = first ? (phone ? 16 : 30) : Math.min(phone ? 10 : 16, half * 0.25);
-    const yc = first ? e.T + (phone ? 4 : 10) : (g0 + g1) / 2;
+    const amp = first ? (phone ? 8 : 14) : Math.min(phone ? 10 : 16, half * 0.25);
+    const yc = first ? e.T + amp + hs + (phone ? 14 : 22) : (g0 + g1) / 2;
     const rad = first ? (phone ? 30 : 60) : Math.max(phone ? 16 : 24, Math.min(phone ? 30 : 64, half * 0.7));
-    const xa = first ? (phone ? innerWidth * 0.66 : wr.left + (wr.right - wr.left) * 0.62) : A.x;
-    if (first) { px = xa; py = e.T - 160; }
-    // down to the turn
-    runDown(xa, yc - rad);
+    const xa = first ? viewR + hs * 3 : A.x;
+    if (first) { px = xa; py = yc; push(px, py, 1); }
+    else runDown(xa, yc - rad);                    // down to the turn
     if (e.night) {
       // the last seam: sweep toward the middle and end in one large curl over the night sky
       nightTop = e.T;
@@ -251,11 +252,11 @@ function build(first) {
       cubic(px + (tx / tl) * 90, py + (ty / tl) * 90, Rm.x, py - 10, Rm.x, py + 80, 0.55, 0);
       side = Rm;
     };
-    if (fl && A === B) { flightRoute(Y[Y.length - 1]); return; }
+    if (fl && A === B && !first) { flightRoute(Y[Y.length - 1]); return; }
     const dir = Math.sign(B.x - xa) || 1;
-    const i0 = X.length;
+    const i0 = first ? X.length - 1 : X.length;
     const drop = !first ? { x: xa, y: yc - rad + Math.sqrt(2 * rad * ((A.hm + hs) / 2) + ((A.hm + hs) / 2) ** 2), i: X.length } : null;
-    turnOut(dir, rad, 0, 1);
+    if (!first) turnOut(dir, rad, 0, 1);
     const xEnd = B.x - dir * rad;
     const span = Math.abs(xEnd - px);
     const nExt = Math.max(1, Math.round(span / (phone ? 150 : 250)));

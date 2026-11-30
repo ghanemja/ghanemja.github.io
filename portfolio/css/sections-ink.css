@@ -46,6 +46,10 @@
   background-image: var(--i-grain); mix-blend-mode: multiply; opacity: .5;
 }
 #home .night::after { opacity: .35; }
+/* Under the hero: the paper grain eases in (the hero's own grain fades out at its bottom edge), so the
+   two meet without a line, and there is room for the ink to flow in across the top (js/ribbon.js). */
+#home #hero + .sec { padding-top: 160px; }
+#home #hero + .sec::after { -webkit-mask-image: linear-gradient(180deg, transparent, #000 180px); mask-image: linear-gradient(180deg, transparent, #000 180px); }
 
 /* ambient clouds drift gently inside sections (paused when the section is off screen) */
 #home .sec .cloud, .project .cloud { animation: ink-drift var(--dd, 22s) ease-in-out var(--dl, 0s) infinite alternate; will-change: auto; }
@@ -417,6 +421,9 @@ html.motion #recog:not(.built) .fillet path { stroke-dashoffset: 100; }
 }
 @media (hover: none) {
   .snav { display: none; }
+}
+@media (max-width: 999px) {
+  #home #hero + .sec { padding-top: 112px; }
 }
 @media (max-width: 699px) {
   #home .sec .h2 { font-size: 34px; }
