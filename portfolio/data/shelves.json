@@ -1,17 +1,19 @@
 {
   "_about": "All work as shelves. startHere: about six standout projects per persona (default is janelle.asm; the others are the configuration ids behind janelle.edu, .bib, .step, .ipynb, .obj). hooks: a one-line hook per project, always an exact fragment of its summary in projects.json (projects without a hook show their summary, clamped). recognition: the order things appear in, most notable first. Copy here is interface text only.",
   "copy": {
-    "title": "All {n} projects, by theme.",
-    "lead": "Start with the six below, or browse a theme. Hover or tap any card for a quick look.",
     "startHere": "Start here",
-    "picked": "Picked for {file}",
+    "pickedFor": "picked for {file}",
+    "matchesFor": "best matches for {query}",
     "seeAll": "See all {n}",
     "seeLess": "Show fewer",
     "shelves": "Shelves",
     "map": "Map",
-    "mapNote": "The same projects as paper cranes, placed by how new the method is and how creative the result is. Placements are my own read of each project. Click a crane to unfold its letter.",
+    "mapNote": "The same projects as paper cranes. Across: how new the method is. Up: how creative the result is. The more folded the paper, the further along it is. Click a crane to unfold its letter.",
     "openPage": "Open the page",
-    "peekHint": "Quick look"
+    "close": "Close the quick look",
+    "more": "More",
+    "less": "Less",
+    "pressMore": "More about this"
   },
   "startHere": {
     "default": [
@@ -89,15 +91,10 @@
     "main-street": "A tiny hand-drawn town you can walk around"
   },
   "recognition": {
-    "_about": "Group keys from site.json recognition.groups, most notable first; press indexes into projects.json press, most notable first.",
-    "groups": [
-      "awards",
-      "pubs",
-      "patents"
-    ],
+    "_about": "Press order for Recognition, most notable first: indexes into projects.json press. (The group order lives in site.json recognition.groups.)",
     "press": [
-      0,
       3,
+      0,
       1,
       4,
       2,

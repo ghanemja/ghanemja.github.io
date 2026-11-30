@@ -95,7 +95,7 @@ function build(qRaw) {
   if (q) {
     D.clusterKeys.forEach((k) => {
       const c = cluster(k);
-      if (c.label.toLowerCase().includes(q)) out.push({ group: 'Go to', ic: 'dot:' + c.color, label: `All work, filtered to ${c.label}`, meta: `${D.members[k].length} cranes`, run: () => nav.cluster(k) });
+      if (c.label.toLowerCase().includes(q)) out.push({ group: 'Go to', ic: 'dot:' + c.color, label: `All work: ${c.label}`, meta: `${D.members[k].length} projects`, run: () => nav.cluster(k) });
     });
   }
   // Press

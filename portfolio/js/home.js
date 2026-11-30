@@ -376,10 +376,10 @@ export function setFlight(p) {
   if (flightP >= 0.999 && flightDone) { const fn = flightDone; flightDone = null; fn(); }
 }
 
-// ---------- 5. all work (Pattern1): the frame; plot.js fills it ----------
+// ---------- 5. all work (Pattern1): the frame; plot.js fills it with Start here, the shelves and the map ----------
 function work() {
   const Wk = D.site.work;
-  const legend = Wk.legend.map(([s, l]) => `<span class="lg"><img src="media/crane/crane-cad-${s}.webp" alt="" width="36" height="24">${esc(l)}</span>`).join('');
+  const V = D.shelves.copy;
   return `
   <section id="work" class="sec sky-4" data-key="work" data-build="work" aria-labelledby="work-title">
     ${cloud('ink-bank-blue.webp', 'right:-6%;bottom:-150px;width:min(60%,820px);opacity:.9')}
@@ -392,43 +392,68 @@ function work() {
           <p class="lead">${esc(Wk.lead)}</p>
         </header>
         <div class="work-tools">
-          <div class="axes-pick"><span>Across</span><span class="pill strong">Novelty</span><span>Up</span><span class="pill strong">Creativity</span>
-            <div class="seg" role="group" aria-label="View">
-              <button type="button" class="seg-btn" data-view="plot" aria-pressed="true">Plot</button>
-              <button type="button" class="seg-btn" data-view="list" aria-pressed="false">List</button>
-            </div>
+          <div class="seg" role="group" aria-label="View">
+            <button type="button" class="seg-btn" data-view="shelves" aria-pressed="true">${icon('pattern')}<span>${esc(V.shelves)}</span></button>
+            <button type="button" class="seg-btn" data-view="map" aria-pressed="false"><img src="media/crane/crane-cad-a.webp" alt="" width="22" height="15"><span>${esc(V.map)}</span></button>
           </div>
-          <p class="plot-note">${esc(D.plot.note)}</p>
-          <div class="legend"><span class="lg-title">${esc(Wk.legendTitle)}</span>${legend}</div>
         </div>
       </div>
-      <div class="filters" role="group" aria-label="Show a cluster" id="filters"></div>
+      <div class="filters" role="group" aria-label="Show a theme" id="filters"></div>
       <div id="plot-root"></div>
     </div>
   </section>`;
 }
 
 // ---------- 6. recognition (Fillet1) ----------
+// Scannable: grouped ink cards, most notable first (site.json recognition.groups). Each item is one
+// line under a small type label with its year where the data gives one, and a type icon. Press cards
+// lead with the outlet and the headline; the quote and the note open on demand. Nothing is dropped.
+const RICON = {
+  star: '<path d="M10 2.5l2.3 4.8 5.2.7-3.8 3.6.9 5.2L10 14.3l-4.6 2.5.9-5.2-3.8-3.6 5.2-.7z"/>',
+  flag: '<path d="M5 18V2.8"/><path d="M5 3.5h10.5l-2.4 3.6 2.4 3.6H5"/>',
+  mic: '<rect x="7.4" y="2.4" width="5.2" height="9.2" rx="2.6"/><path d="M4.6 9.6a5.4 5.4 0 0 0 10.8 0M10 15v3M7 18h6"/>',
+  person: '<circle cx="10" cy="6.4" r="3.2"/><path d="M3.8 17.6c.8-3.6 3.3-5.6 6.2-5.6s5.4 2 6.2 5.6"/>',
+  paper: '<path d="M5 2.5h7l3.5 3.5v11.5H5z"/><path d="M12 2.5V6h3.5M7.5 9.5h5.5M7.5 12h5.5M7.5 14.5h3.5"/>',
+  data: '<ellipse cx="10" cy="5" rx="6" ry="2.5"/><path d="M4 5v10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5M4 10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5"/>',
+  seal: '<circle cx="10" cy="7.8" r="5.2"/><path d="M7.1 12.3 6 18l4-2 4 2-1.1-5.7M7.9 7.9l1.5 1.5 2.8-2.8"/>',
+  article: '<path d="M2.8 4.5h11v11.4a1.6 1.6 0 0 1-1.6 1.6H4.4a1.6 1.6 0 0 1-1.6-1.6z"/><path d="M13.8 7.5h3.4v8.4a1.7 1.7 0 0 1-3.4 0M5.4 7.6h5.8M5.4 10.2h5.8M5.4 12.8h3.8"/>',
+  podcast: '<path d="M3.6 13v-2.4a6.4 6.4 0 0 1 12.8 0V13"/><rect x="2.4" y="11.8" width="3.6" height="5.4" rx="1.3"/><rect x="14" y="11.8" width="3.6" height="5.4" rx="1.3"/>'
+};
+const GROUP_ICON = { star: 'star', doc: 'paper', seal: 'seal' };
+const PRESS_ICON = { article: 'article', award: 'star', patent: 'seal', paper: 'paper', podcast: 'podcast' };
+const ric = (k) => `<svg class="ric" viewBox="0 0 20 20" aria-hidden="true" focusable="false">${RICON[k] || RICON.star}</svg>`;
+const FILLET = '<svg class="fillet" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path pathLength="100" d="M2 27 V17 A15 15 0 0 1 17 2 H27"/></svg>';
+
 function recognition() {
   const R = D.site.recognition;
-  const groups = R.groups.map((g) => {
+  const V = D.shelves.copy;
+  const groups = R.groups.map((g, gi) => {
     const items = g.items.map((it) => {
       const text = recItemText(it);
-      const badge = it.status ? ` <span class="badge">${esc(it.status)}</span>` : '';
-      let inner = esc(text);
-      if (typeof it.press === 'number') inner = `<a href="${esc(D.src.press[it.press].url)}" target="_blank" rel="noopener">${esc(text)} <span aria-hidden="true">↗</span>${newTab}</a>`;
-      else if (it.project) inner = `<a href="#/p/${esc(it.project)}">${esc(text)} <span aria-hidden="true">→</span></a>`;
-      return `<li class="r-item">${inner}${badge}</li>`;
+      const line = it.line || text;
+      const meta = [it.kind, it.when].filter(Boolean).map(esc).join(' · ');
+      const badge = it.status ? `<span class="badge">${esc(it.status)}</span>` : '';
+      let href = '', go = '', ext = false;
+      if (typeof it.press === 'number') { href = D.src.press[it.press].url; go = '↗'; ext = true; }
+      else if (it.project) { href = `#/p/${it.project}`; go = '→'; }
+      const inner = `<span class="rc-ic">${ric(it.icon)}</span><span class="rc-main"><span class="rc-meta">${meta}${badge}</span><span class="rc-line">${esc(line)}</span></span>${go ? `<span class="rc-go" aria-hidden="true">${go}</span>` : ''}`;
+      return `<li class="r-item">${href ? `<a class="rc" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${inner}${ext ? newTab : ''}</a>` : `<div class="rc">${inner}</div>`}</li>`;
     }).join('');
-    return `<div class="rgroup" id="rec-${g.key}"><h3 class="rg-title">${icon(g.icon)} ${esc(g.label)} <span class="rg-n">${g.items.length}</span></h3><ul class="rlist">${items}</ul></div>`;
+    return `<div class="rgroup" id="rec-${g.key}" style="--o:${gi}">${FILLET}<h3 class="rg-title"><span class="rg-ic">${ric(GROUP_ICON[g.icon] || g.icon)}</span>${esc(g.label)} <span class="rg-n">${g.items.length}</span></h3><ul class="rc-list">${items}</ul></div>`;
   }).join('');
-  const clips = D.src.press.map((c) => `
-      <li class="r-item"><a class="clip" href="${esc(c.url)}" target="_blank" rel="noopener">
-        <span class="clip-side"><span class="clip-kind">${esc(c.kind)}</span><span class="clip-date">${esc(c.date)}</span></span>
-        <span class="clip-main"><span class="clip-outlet">${esc(c.outlet)}</span><span class="clip-head">${esc(c.headline)} <span aria-hidden="true">↗</span></span>
-        ${c.quote ? `<span class="clip-quote">“${esc(c.quote)}”</span>` : ''}
-        <span class="clip-text">${esc(c.text)}</span></span>${newTab}
-      </a></li>`).join('');
+  // Press, most notable first (shelves.json recognition.press); anything not listed there follows, so nothing drops.
+  const listed = (D.shelves.recognition?.press || []).filter((i) => D.src.press[i]);
+  const order = [...listed, ...D.src.press.map((_, i) => i).filter((i) => !listed.includes(i))];
+  const clips = order.map((i) => {
+    const c = D.src.press[i];
+    return `
+      <li class="r-item"><article class="pcard">
+        <p class="pc-top"><span class="pc-outlet">${esc(c.outlet)}</span><span class="pc-kind">${ric(PRESS_ICON[c.kind] || 'article')}<span>${esc(c.kind[0].toUpperCase() + c.kind.slice(1))} · ${esc(c.date)}</span></span></p>
+        <h4 class="pc-head"><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.headline)} <span aria-hidden="true">↗</span>${newTab}</a></h4>
+        <details class="pc-more"><summary><span class="pc-m-open">${esc(V.more)}</span><span class="pc-m-close">${esc(V.less)}</span><span class="sr-only"> about ${esc(c.outlet)}</span></summary>
+          ${c.quote ? `<p class="pc-quote">“${esc(c.quote)}”</p>` : ''}<p class="pc-text">${esc(c.text)}</p></details>
+      </article></li>`;
+  }).join('');
   return `
   <section id="recog" class="sec sky-5" data-key="recog" data-build="recog" aria-labelledby="recog-title">
     ${cloud('real-cloud-gold.webp', 'left:8%;top:-110px;width:min(70%,980px);opacity:.92')}
@@ -439,12 +464,10 @@ function recognition() {
         <h2 id="recog-title" class="h2">${esc(R.title)}</h2>
         ${sketch()}
       </header>
-      <div class="recog frost">
-        <div class="recog-groups">${groups}</div>
-        <div class="press" id="rec-press">
-          <h3 class="rg-title">${icon('quote')} ${esc(R.pressLabel)} <span class="rg-n">${D.src.press.length}</span></h3>
-          <ul class="clips">${clips}</ul>
-        </div>
+      <div class="recog-board">${groups}</div>
+      <div class="press" id="rec-press">
+        <h3 class="rg-title press-title"><span class="rg-ic">${ric('article')}</span>${esc(R.pressLabel)} <span class="rg-n">${D.src.press.length}</span></h3>
+        <ul class="press-grid" role="list">${clips}</ul>
       </div>
     </div>
   </section>`;

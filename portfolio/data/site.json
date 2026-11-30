@@ -524,8 +524,8 @@
   },
   "work": {
     "eyebrow": "Pattern1 · {n} instances",
-    "title": "Every paper crane is a project.",
-    "lead": "Placed by how new the method is and how creative the result is. The more folded the paper, the further along it is. Click a crane and it unfolds into the story.",
+    "title": "Every project, by theme.",
+    "lead": "A handful to start with, then a shelf for each theme. Hover or tap any picture for a quick look, and open it for the whole story.",
     "legendTitle": "The fold is the stage",
     "legend": [
       [
@@ -547,21 +547,67 @@
     "title": "Recognized, published, in the news.",
     "groups": [
       {
+        "key": "awards",
+        "icon": "star",
+        "label": "Awards and talks",
+        "items": [
+          {
+            "rec": 0,
+            "project": "cadme",
+            "kind": "Program of record",
+            "icon": "flag"
+          },
+          {
+            "rec": 1,
+            "press": 1,
+            "kind": "Award",
+            "icon": "star",
+            "when": "2025"
+          },
+          {
+            "rec": 2,
+            "kind": "Award",
+            "icon": "star"
+          },
+          {
+            "rec": 3,
+            "kind": "Talks",
+            "icon": "mic",
+            "when": "2025, 2026"
+          },
+          {
+            "rec": 6,
+            "kind": "Role",
+            "icon": "person"
+          }
+        ]
+      },
+      {
         "key": "pubs",
         "icon": "doc",
         "label": "Publications",
         "items": [
           {
             "rec": 5,
-            "press": 4
+            "press": 4,
+            "kind": "Journal paper",
+            "icon": "paper",
+            "when": "2022",
+            "line": "International Journal of Reconfigurable Computing"
           },
           {
-            "rec": 7
+            "rec": 7,
+            "kind": "Dataset",
+            "icon": "data",
+            "project": "cadme"
           },
           {
             "text": "Adapter portability, a paper aiming for ICLR 2027",
             "status": "in progress",
-            "project": "adapter-portability"
+            "project": "adapter-portability",
+            "kind": "Paper",
+            "icon": "paper",
+            "line": "Adapter portability, aiming for ICLR 2027"
           }
         ]
       },
@@ -572,40 +618,23 @@
         "items": [
           {
             "rec": 4,
-            "project": "plc-fpga"
+            "project": "plc-fpga",
+            "kind": "Patent",
+            "icon": "seal"
           },
           {
             "text": "Systems and Methods for Leveraging a Knowledge Graph, a U.S. patent application published Jun 2024",
-            "press": 2
-          }
-        ]
-      },
-      {
-        "key": "awards",
-        "icon": "star",
-        "label": "Awards and talks",
-        "items": [
-          {
-            "rec": 0,
-            "project": "cadme"
-          },
-          {
-            "rec": 1,
-            "press": 1
-          },
-          {
-            "rec": 2
-          },
-          {
-            "rec": 3
-          },
-          {
-            "rec": 6
+            "press": 2,
+            "kind": "U.S. patent application",
+            "icon": "seal",
+            "when": "2024",
+            "line": "Systems and Methods for Leveraging a Knowledge Graph"
           }
         ]
       }
     ],
-    "pressLabel": "In the news"
+    "pressLabel": "In the news",
+    "_about": "Groups run most notable first. Each item: rec (projects.json recognition index) or text; optional press (projects.json press index) or project link; kind and icon (its type); when (a year, only where the data gives one); line (a shorter display line, made of the same words; the full text stays the accessible name). The press order is in shelves.json."
   },
   "clock": {
     "eyebrow": "Off the clock",
@@ -694,7 +723,7 @@
     },
     {
       "key": "work",
-      "text": "Every project as a paper crane. Click one and it unfolds into a letter, or switch to List for a plain list."
+      "text": "A handful of projects to start with, then a shelf for each theme. Hover or tap a card for a quick look, or switch to Map to see every project as a paper crane."
     },
     {
       "key": "recog",

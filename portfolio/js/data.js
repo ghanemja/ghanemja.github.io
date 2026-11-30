@@ -1,7 +1,8 @@
-// Loads the three data files and derives what the views need.
+// Loads the data files and derives what the views need.
 //   data/projects.json : every word about the work (source of truth, copied from the main site)
 //   data/site.json     : section copy, the tree, recognition groups, tour steps
-//   data/plot.json     : novelty and creativity scores for the All work plot
+//   data/plot.json     : novelty and creativity scores for the All work map
+//   data/shelves.json  : All work's "Start here" picks and hooks, and the Recognition order
 
 export const D = {};
 
@@ -12,13 +13,15 @@ async function getJSON(url) {
 }
 
 export async function load() {
-  const [src, site, plot, hero] = await Promise.all([
+  const [src, site, plot, hero, shelves] = await Promise.all([
     getJSON('data/projects.json'),
     getJSON('data/site.json'),
     getJSON('data/plot.json'),
-    getJSON('data/hero-ink.json')
+    getJSON('data/hero-ink.json'),
+    getJSON('data/shelves.json')
   ]);
   D.hero = hero;
+  D.shelves = shelves;
   D.src = src;
   D.site = site;
   D.plot = plot;

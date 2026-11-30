@@ -1,9 +1,17 @@
-// All work (Pattern1): every project is an origami crane on a novelty x creativity plot,
-// with a plain list view, cluster filters and the letter a crane unfolds into.
+// All work (Pattern1), built to be scanned in a few seconds:
+//   Start here  about six standout projects as large picture cards, picked for whoever is visiting
+//               (data/shelves.json: one set per configuration, janelle.asm uses "default")
+//   Shelves     one row per theme, each a sideways strip of picture cards with "See all n"
+//               to open it into a grid in place; on phone the rows swipe with scroll-snap
+//   Quick look  hovering a card (desktop) or tapping it (phone) shows the summary, the key facts,
+//               the links and "Open the page", without leaving the page; Esc closes it
+//   Map         the paper-crane plot, now a calmer secondary view; a crane still unfolds its letter
+// Projects without a picture get an ink tile drawn from their media text. The filter chips, the
+// tree's cluster rows and the palette all go through setFilters().
 import { D, proj, clusterOf, cluster, spriteOf, stageOf, stageLabel, featureOf, feature } from './data.js';
-import { $, $$, esc, md, hashRand, thumb, mediaStill, reducedMotion, isPhone, TILE_COLORS } from './util.js';
+import { $, $$, esc, md, plain, hashRand, thumb, mediaStill, reducedMotion, isPhone, TILE_COLORS } from './util.js';
 import { S, render as renderTree } from './tree.js';
-import { C, isEmphasized } from './config.js';
+import { C, isEmphasized, currentFile } from './config.js';
 
 // The approved frame drew the plot on a 1440 x 900 stage; positions are kept as percentages of that box.
 const BOX = { x0: 350, x1: 1410, y0: 240, y1: 850 };
@@ -14,18 +22,154 @@ const pctX = (x) => (((x - BOX.x0) / BW) * 100).toFixed(3) + '%';
 const pctY = (y) => (((y - BOX.y0) / BH) * 100).toFixed(3) + '%';
 
 let pts = [];
-let view = 'plot';
+let view = 'shelves';
+let mapBuilt = false;
 const filters = new Set();
+const openedByFilter = new Set();
 let lastCrane = null;
 let leaving = false;
 
+const copy = () => D.shelves.copy;
+const fill = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
+const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+const newTab = '<span class="sr-only"> (opens in a new tab)</span>';
+const sheetMQ = () => window.matchMedia('(max-width: 699px)').matches;
+
 function possessive(t) { return /s$/i.test(t) ? `${t}’` : `${t}’s`; }
+
+// ---------- pictures ----------
+
+// The badge on a picture: the stage when it is not built yet, or the project's own status.
+function badgeText(p) {
+  const st = stageOf(p);
+  if (st !== 'folded') return stageLabel(st);
+  return p.status ? cap(p.status) : '';
+}
+
+// An ink tile for a project with no picture: its media words on tinted paper, with a folded corner.
+function inkTile(p, cls = '') {
+  const m = p.media || {};
+  const [bg, fg] = TILE_COLORS[m.color] || TILE_COLORS.frame;
+  const text = m.text || p.title;
+  const term = Array.isArray(m.term) ? m.term.filter((l) => l.trim()).slice(0, 5) : null;
+  const main = term
+    ? `<span class="it-term">${term.map((l) => `<span>${esc(l)}</span>`).join('')}</span>`
+    : `<span class="it-text${text.length > 16 ? ' long' : ''}${m.size === 'sm' ? ' sm' : ''}">${esc(text)}</span>
+       <svg class="it-line" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 5 C 30 2, 60 7, 118 3"/></svg>`;
+  return `<span class="wc-pic itile${m.lined ? ' lined' : ''}${term ? ' has-term' : ''} ${cls}" style="--tb:${bg};--tf:${fg}">
+      ${main}${m.sub ? `<span class="it-sub">${esc(m.sub)}</span>` : ''}<span class="it-fold"></span></span>`;
+}
+
+// A card's picture: the project's image or video poster (640px copy), a gallery still, or an ink tile.
+// Card pictures are decorative (the title sits right under them); the quick look carries the alt text.
+function picHTML(p, { alt = false } = {}) {
+  const m = p.media || {};
+  const still = mediaStill(p);
+  const badge = badgeText(p);
+  const b = badge ? `<span class="wc-badge">${esc(badge)}</span>` : '';
+  if (still && still.src) {
+    const loose = m.type !== 'image' && m.type !== 'video';
+    const pos = still.pos ? ` style="object-position:${esc(still.pos)}"` : '';
+    const a = alt ? esc(still.alt || '') : '';
+    return `<span class="wc-pic${loose ? ' loose' : ''}"><img src="${esc(thumb(still.src))}" alt="${a}"${pos} loading="lazy" decoding="async">${b}</span>`;
+  }
+  return inkTile(p).replace(/<\/span>$/, `${b}</span>`);
+}
+
+// ---------- start here ----------
+
+function startIds() {
+  const a = C.active;
+  if (a && a.matches) return [...a.matches].slice(0, 6);
+  const sets = D.shelves.startHere;
+  return (a && sets[a.id]) || sets.default;
+}
+
+// A one-line hook from the project's own summary: the curated fragment, or its first sentence.
+function hookOf(p) {
+  const h = D.shelves.hooks[p.id];
+  if (h) return h;
+  const s = plain(p.summary);
+  const first = s.split(/(?<=[.!?])\s+/)[0];
+  return first.replace(/[.]$/, '');
+}
+
+function startCard(p, i) {
+  const k = clusterOf(p.id);
+  const c = cluster(k);
+  return `<li class="wc-li" style="--i:${i}"><button type="button" class="wcard big" data-id="${esc(p.id)}" aria-haspopup="dialog" aria-expanded="false" style="--c:${c.color}">
+      ${picHTML(p)}
+      <span class="wc-body">
+        <span class="wc-kicker"><span class="fdot"></span>${esc(c.label)}</span>
+        <span class="wc-t">${esc(p.title)}</span>
+        <span class="wc-hook">${esc(hookOf(p))}</span>
+      </span></button></li>`;
+}
+
+function startHTML() {
+  const a = C.active;
+  const ids = startIds().filter((id) => D.byId.has(id));
+  let note = '';
+  if (a && a.matches) note = fill(copy().matchesFor, { query: esc(a.name) });
+  else if (a && a.preset) note = fill(copy().pickedFor, { file: `<span class="sh-file">${esc(currentFile())}</span>` });
+  return `
+    <div class="start-head"><h3 id="start-title" class="start-t">${esc(copy().startHere)}</h3>${note ? `<span class="start-for">${note}</span>` : ''}</div>
+    <ul class="start-grid" role="list">${ids.map((id, i) => startCard(proj(id), i)).join('')}</ul>`;
+}
+
+// ---------- shelves ----------
+
+function shelfCard(p, i) {
+  return `<li class="wc-li" style="--i:${Math.min(i, 7)}"><button type="button" class="wcard" data-id="${esc(p.id)}" aria-haspopup="dialog" aria-expanded="false">
+      ${picHTML(p)}
+      <span class="wc-body"><span class="wc-t">${esc(p.title)}</span><span class="wc-m">${esc(p.meta || '')}</span></span></button></li>`;
+}
+
+function shelfHTML(k) {
+  const c = cluster(k);
+  const n = D.members[k].length;
+  return `
+  <section class="shelf" id="shelf-${k}" data-k="${k}" style="--c:${c.color}" aria-labelledby="shelf-${k}-t">
+    <div class="shelf-head">
+      <h3 class="shelf-t" id="shelf-${k}-t"><span class="fdot"></span>${esc(c.label)} <span class="n count" data-to="${n}">${n}</span></h3>
+      <span class="shelf-tools">
+        <button type="button" class="snav" data-dir="-1" tabindex="-1" aria-hidden="true" disabled>‹</button>
+        <button type="button" class="snav" data-dir="1" tabindex="-1" aria-hidden="true">›</button>
+        <button type="button" class="see-all" aria-expanded="false" aria-controls="shelf-${k}-row">${esc(fill(copy().seeAll, { n }))}</button>
+      </span>
+    </div>
+    <ul class="shelf-row" id="shelf-${k}-row" role="list">${D.members[k].map((p, i) => shelfCard(p, i)).join('')}</ul>
+  </section>`;
+}
+
+function setShelfOpen(shelf, open) {
+  const btn = shelf.querySelector('.see-all');
+  const row = shelf.querySelector('.shelf-row');
+  const n = D.members[shelf.dataset.k].length;
+  shelf.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', String(open));
+  btn.textContent = open ? copy().seeLess : fill(copy().seeAll, { n });
+  row.scrollLeft = 0;
+  syncNav(shelf);
+}
+
+function syncNav(shelf) {
+  const row = shelf.querySelector('.shelf-row');
+  const [prev, next] = shelf.querySelectorAll('.snav');
+  if (!prev) return;
+  const max = row.scrollWidth - row.clientWidth;
+  prev.disabled = row.scrollLeft <= 2;
+  next.disabled = row.scrollLeft >= max - 2;
+  shelf.classList.toggle('scrolls', max > 2);
+}
+
+// ---------- the map (the crane plot, secondary and calmer) ----------
 
 function points() {
   return Object.entries(D.plot.points).filter(([id]) => D.byId.has(id)).map(([id, s]) => {
     const p = proj(id);
     return {
-      id, p, k: clusterOf(id), stage: stageOf(p), label: s.label ? (typeof s.label === 'string' ? s.label : p.title) : '',
+      id, p, k: clusterOf(id), stage: stageOf(p),
       x: X(s.novelty) + (hashRand(id, 1) - 0.5) * 28,
       y: Y(s.creativity) + (hashRand(id, 2) - 0.5) * 20
     };
@@ -50,17 +194,11 @@ function cranes() {
   return pts.map((pt) => {
     const c = cluster(pt.k);
     const w = (pt.k === 'cad' ? 70 : 58) * (pt.stage === 'flat' ? 0.8 : 1);
-    const dur = (3.4 + hashRand(pt.id, 3) * 2.4).toFixed(2);
-    const delay = (-hashRand(pt.id, 4) * 4).toFixed(2);
     const st = pt.p.status ? pt.p.status : stageLabel(pt.stage).toLowerCase();
     return `<button type="button" class="crane" data-id="${esc(pt.id)}" data-k="${pt.k}" data-final="${spriteOf(pt.p)}" data-title="${esc(pt.p.title)}"
-      style="left:${pctX(pt.x)};top:${pctY(pt.y)};width:${((w / BW) * 100).toFixed(2)}%;--dur:${dur}s;--delay:${delay}s"
-      aria-label="${esc(pt.p.title)}, ${esc(c.label)}, ${esc(st)}. Unfold its letter"><img src="${spriteOf(pt.p)}" alt="" draggable="false"></button>`;
+      style="left:${pctX(pt.x)};top:${pctY(pt.y)};width:${((w / BW) * 100).toFixed(2)}%"
+      aria-label="${esc(pt.p.title)}, ${esc(c.label)}, ${esc(st)}. Unfold its letter"><img src="${spriteOf(pt.p)}" alt="" draggable="false" loading="lazy"></button>`;
   }).join('');
-}
-
-function labels() {
-  return pts.filter((p) => p.label).map((p) => `<span class="plabel" data-k="${p.k}" aria-hidden="true" style="left:${pctX(p.x)};top:${pctY(p.y + 20)}">${esc(p.label)}</span>`).join('');
 }
 
 function chips() {
@@ -68,7 +206,7 @@ function chips() {
   return D.clusterKeys.filter((k) => Array.isArray(ch[k])).map((k) => {
     const c = cluster(k);
     const [n, cr] = ch[k];
-    return `<span class="pchip" data-k="${k}" aria-hidden="true" style="left:${pctX(X(n))};top:${pctY(Y(cr))};--c:${c.color}"><span class="fdot"></span>${esc(c.label)}<span class="n count" data-to="${D.members[k].length}">${D.members[k].length}</span></span>`;
+    return `<span class="pchip" data-k="${k}" aria-hidden="true" style="left:${pctX(X(n))};top:${pctY(Y(cr))};--c:${c.color}"><span class="fdot"></span>${esc(c.label)}<span class="n">${D.members[k].length}</span></span>`;
   }).join('');
 }
 
@@ -85,32 +223,67 @@ function axes() {
     <span class="ax ax-y">↑ ${esc(A.y.label)}</span>`;
 }
 
-// The list: emphasized clusters (or the clusters holding the most matches) come first,
-// and inside each cluster the matching projects come first.
-function listHTML() {
-  const emphCount = (k) => D.members[k].filter((p) => isEmphasized(p) === true).length;
-  const keys = D.clusterKeys.slice().sort((a, b) => emphCount(b) - emphCount(a));
-  return keys.map((k) => {
-    const c = cluster(k);
-    const members = D.members[k].slice().sort((a, b) => (isEmphasized(b) === true) - (isEmphasized(a) === true));
-    const items = members.map((p, j) => {
-      const st = stageOf(p);
-      const em = isEmphasized(p);
-      const cls = em === true ? ' match' : em === false ? ' quiet' : '';
-      const status = p.status ? `<span class="badge">${esc(p.status)}</span>` : '';
-      return `<li style="--i:${Math.min(j, 14)}"><a class="wl-item${cls}" href="#/p/${esc(p.id)}"><img src="${spriteOf(p)}" alt="" width="44" height="30" loading="lazy"><span class="wl-main"><span class="wl-t">${esc(p.title)}</span> ${status}<span class="wl-s">${esc(p.summary)}</span><span class="sr-only">Stage: ${esc(stageLabel(st))}.${em === true ? ' Matches this configuration.' : ''}</span></span></a></li>`;
-    }).join('');
-    return `<section class="wl-group" data-k="${k}" aria-labelledby="wl-${k}" style="--c:${c.color}">
-      <h3 id="wl-${k}" class="wl-title"><span class="fdot"></span>${esc(c.label)} <span class="n count" data-to="${D.members[k].length}">${D.members[k].length}</span></h3>
-      <ul class="wl-list">${items}</ul></section>`;
-  }).join('');
+function mapHTML() {
+  const Wk = D.site.work;
+  const legend = Wk.legend.map(([s, l]) => `<span class="lg"><img src="media/crane/crane-cad-${s}.webp" alt="" width="36" height="24" loading="lazy">${esc(l)}</span>`).join('');
+  return `
+    <div class="map-head">
+      <p class="map-note">${esc(copy().mapNote)} ${esc(D.plot.note)}</p>
+      <div class="legend"><span class="lg-title">${esc(Wk.legendTitle)}</span>${legend}</div>
+    </div>
+    <div class="map-scroll">
+      <div class="plot" id="plot" role="group" aria-label="All ${D.projects.length} projects as paper cranes. Across: novelty. Up: creativity. ${esc(D.plot.note)}">
+        <div class="glows" aria-hidden="true">${glows()}</div>
+        ${axes()}
+        <div class="flock">${cranes()}</div>
+        ${chips()}
+      </div>
+    </div>`;
 }
 
-// Emphasis from the active configuration: matching cranes stay full strength and a little larger,
-// the rest dim to about 35%.
+// ---------- emphasis: the active configuration reorders and highlights, it never adds ----------
+
+function emphOrder() {
+  const a = C.active;
+  const keys = D.clusterKeys.slice();
+  if (a && a.matches) {
+    const n = (k) => D.members[k].filter((p) => a.matches.has(p.id)).length;
+    return keys.sort((x, y) => n(y) - n(x));
+  }
+  if (a && a.emphasis) {
+    const at = (k) => { const i = [...a.emphasis].indexOf(k); return i < 0 ? 99 : i; };
+    return keys.sort((x, y) => at(x) - at(y));
+  }
+  return keys;
+}
+
 export function applyEmphasis() {
+  const start = $('#start-here');
+  if (!start) return;
+  hidePeek();
+  start.innerHTML = startHTML();
+
+  // Shelves: emphasized themes (or the themes holding the most matches) first; inside a shelf,
+  // the matching projects first, the rest a little quieter.
+  const host = $('#shelves');
+  emphOrder().forEach((k) => host.appendChild($(`#shelf-${k}`)));
+  $$('#shelves .shelf').forEach((shelf) => {
+    const k = shelf.dataset.k;
+    const row = shelf.querySelector('.shelf-row');
+    const lis = D.members[k].map((p) => row.querySelector(`.wcard[data-id="${CSS.escape(p.id)}"]`).parentElement);
+    const em = (li) => isEmphasized(proj(li.firstElementChild.dataset.id));
+    lis.sort((x, y) => (em(y) === true) - (em(x) === true)).forEach((li, i) => { li.style.setProperty('--i', String(Math.min(i, 7))); row.appendChild(li); });
+    lis.forEach((li) => {
+      const e = em(li);
+      li.firstElementChild.classList.toggle('match', e === true && !!(C.active && C.active.matches));
+      li.firstElementChild.classList.toggle('quiet', e === false && !!(C.active && C.active.matches));
+    });
+    row.scrollLeft = 0;
+    shelf.classList.toggle('emph', !!(C.active && C.active.emphasis && C.active.emphasis.has(k)));
+  });
+
+  // Map: matching cranes stay full strength and a little larger, the rest dim.
   const plot = $('#plot');
-  if (!plot) return;
   let any = false;
   $$('#plot .crane').forEach((b) => {
     const em = isEmphasized(proj(b.dataset.id));
@@ -120,16 +293,17 @@ export function applyEmphasis() {
   });
   plot.classList.toggle('emphasizing', any);
   const a = C.active;
-  $$('#plot .pchip, #plot .plabel, #plot .glow').forEach((el) => {
+  $$('#plot .pchip, #plot .glow').forEach((el) => {
     const k = el.dataset.k;
     let quiet = false;
     if (a && a.matches) quiet = !D.members[k].some((p) => a.matches.has(p.id));
     else if (a && a.emphasis) quiet = !a.emphasis.has(k);
     el.classList.toggle('muted', quiet);
   });
-  const list = $('#list-view');
-  if (list) { list.innerHTML = listHTML(); applyFilters(); }
+  requestAnimationFrame(() => $$('#shelves .shelf').forEach(syncNav));
 }
+
+// ---------- filters and views ----------
 
 function filtersHTML() {
   const all = `<button type="button" class="fchip" data-k="all" aria-pressed="true">All <span class="n count" data-to="${D.projects.length}">${D.projects.length}</span></button>`;
@@ -143,16 +317,9 @@ export function renderPlot() {
   pts = points();
   const root = $('#plot-root');
   root.innerHTML = `
-    <div class="plot-wrap" id="plot-view">
-      <div class="plot" id="plot" role="group" aria-label="All ${D.projects.length} projects as paper cranes. Across: novelty. Up: creativity. ${esc(D.plot.note)}">
-        <div class="glows" aria-hidden="true">${glows()}</div>
-        ${axes()}
-        <div class="labels">${labels()}</div>
-        <div class="flock">${cranes()}</div>
-        ${chips()}
-      </div>
-    </div>
-    <div class="worklist" id="list-view" hidden>${listHTML()}</div>`;
+    <div class="start" id="start-here" role="region" aria-labelledby="start-title"></div>
+    <div class="shelves" id="shelves">${D.clusterKeys.map(shelfHTML).join('')}</div>
+    <div class="map" id="map-view" hidden>${mapHTML()}</div>`;
   $('#filters').innerHTML = filtersHTML();
 
   $('#filters').addEventListener('click', (e) => {
@@ -165,25 +332,60 @@ export function renderPlot() {
     applyFilters();
   });
 
-  $$('.seg-btn').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+  $$('#work .seg-btn').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
 
   $('#plot').addEventListener('click', (e) => {
     const b = e.target.closest('.crane');
     if (b) openLetter(b.dataset.id, b);
   });
 
-  setView(isPhone() ? 'list' : 'plot');
-  applyFilters();
+  // Shelves: "See all" opens a row into a grid in place; the arrows page a row sideways.
+  $('#shelves').addEventListener('click', (e) => {
+    const all = e.target.closest('.see-all');
+    if (all) {
+      const shelf = all.closest('.shelf');
+      const open = !shelf.classList.contains('open');
+      openedByFilter.delete(shelf.dataset.k);
+      setShelfOpen(shelf, open);
+      if (!open && shelf.getBoundingClientRect().top < 0) shelf.scrollIntoView({ block: 'start' });
+      return;
+    }
+    const nav = e.target.closest('.snav');
+    if (nav) {
+      const row = nav.closest('.shelf').querySelector('.shelf-row');
+      row.scrollBy({ left: Number(nav.dataset.dir) * row.clientWidth * 0.85, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    }
+  });
+  $$('#shelves .shelf-row').forEach((row) => {
+    let t = 0;
+    row.addEventListener('scroll', () => {
+      if (t) return;
+      t = requestAnimationFrame(() => { t = 0; syncNav(row.closest('.shelf')); onRowScroll(row); });
+    }, { passive: true });
+  });
+  window.addEventListener('resize', () => $$('#shelves .shelf').forEach(syncNav));
+
+  if (reducedMotion() || !document.documentElement.classList.contains('motion')) mapBuilt = true;
+  else $$('#plot .crane').forEach((b) => b.classList.add('unborn'));
+
+  setView('shelves');
   applyEmphasis();
+  applyFilters();
+  initPeek(root);
   initLetter();
+  requestAnimationFrame(() => $$('#shelves .shelf').forEach(syncNav));
 }
 
 export function setView(v) {
-  view = v;
-  $('#plot-view').hidden = v !== 'plot';
-  $('#list-view').hidden = v !== 'list';
-  $$('.seg-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
-  document.getElementById('work')?.setAttribute('data-view', v);
+  view = v === 'map' ? 'map' : 'shelves';
+  hidePeek();
+  $('#start-here').hidden = view !== 'shelves' || filters.size > 0;
+  $('#shelves').hidden = view !== 'shelves';
+  $('#map-view').hidden = view !== 'map';
+  $$('#work .seg-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+  document.getElementById('work')?.setAttribute('data-view', view);
+  if (view === 'map' && !mapBuilt) { mapBuilt = true; runCraneBuild(); }
+  if (view === 'shelves') requestAnimationFrame(() => $$('#shelves .shelf').forEach(syncNav));
 }
 
 export function setFilters(keys) {
@@ -192,25 +394,38 @@ export function setFilters(keys) {
   applyFilters();
 }
 
+// The chips filter the shelves (and dim cranes on the map). While a filter is on, Start here
+// steps aside, and a single chosen theme opens into a grid.
 function applyFilters() {
   const on = (k) => !filters.size || filters.has(k);
+  hidePeek();
   $$('#filters .fchip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === 'all' ? !filters.size : filters.has(b.dataset.k))));
   $$('#plot [data-k]').forEach((el) => el.classList.toggle('dim', !on(el.dataset.k)));
-  $$('#list-view .wl-group').forEach((g) => { g.hidden = !on(g.dataset.k); });
+  $('#start-here').hidden = view !== 'shelves' || filters.size > 0;
+  const single = filters.size === 1 ? [...filters][0] : null;
+  $$('#shelves .shelf').forEach((shelf) => {
+    const k = shelf.dataset.k;
+    shelf.hidden = !on(k);
+    if (k === single && !shelf.classList.contains('open')) { openedByFilter.add(k); setShelfOpen(shelf, true); }
+    else if (k !== single && openedByFilter.has(k)) { openedByFilter.delete(k); setShelfOpen(shelf, false); }
+  });
+  document.getElementById('work')?.classList.toggle('filtered', filters.size > 0);
 }
 
-// ---------- the build: one seed crane, then a ripple outward, each crane folding as it appears ----------
-export function preparePlotBuild() {
-  document.querySelectorAll('#plot .crane').forEach((b) => b.classList.add('unborn'));
-}
+// ---------- the build: the start cards unfold from a crease, the shelves slide in as they arrive ----------
+// (js/reveal.js calls these; the crane ripple now plays the first time the map opens)
 
-// Returns how long (ms) until the last crane has reached its final fold.
+// Returns how long (ms) the start cards take to unfold.
 export function runPlotBuild() {
+  const n = $$('#start-here .wc-li').length;
+  return 260 + n * 90 + 700;
+}
+
+function runCraneBuild() {
   const seed = pts.find((p) => p.id === 'cadme') || pts[0];
-  if (!seed) return 0;
+  if (!seed) return;
   for (const k of D.clusterKeys) for (const st of ['flat', 'half']) { const i = new Image(); i.src = `media/crane/crane-${k}-${st}.webp`; }
   const order = pts.slice().sort((a, b) => Math.hypot(a.x - seed.x, a.y - seed.y) - Math.hypot(b.x - seed.x, b.y - seed.y));
-  let last = 0;
   order.forEach((pt, rank) => {
     const btn = document.querySelector(`#plot .crane[data-id="${CSS.escape(pt.id)}"]`);
     if (!btn) return;
@@ -218,15 +433,210 @@ export function runPlotBuild() {
     const flat = `media/crane/crane-${pt.k}-flat.webp`;
     const half = `media/crane/crane-${pt.k}-half.webp`;
     const steps = pt.stage === 'flat' ? [flat] : pt.stage === 'half' ? [flat, half] : [flat, half, spriteOf(pt.p)];
-    const at = rank === 0 ? 0 : 300 + rank * 15;
+    const at = rank === 0 ? 0 : 200 + rank * 12;
     setTimeout(() => { img.src = steps[0]; btn.classList.remove('unborn'); }, at);
     steps.slice(1).forEach((src, j) => setTimeout(() => { img.src = src; }, at + 120 * (j + 1)));
-    last = Math.max(last, at + 120 * (steps.length - 1));
   });
-  return last;
 }
 
-// ---------- the letter ----------
+// ---------- the quick look ----------
+
+let peek = null, scrim = null;
+let peekFor = null, pinned = false;
+let tOpen = 0, tClose = 0;
+
+function peekHTML(p) {
+  const k = clusterOf(p.id);
+  const c = cluster(k);
+  const still = mediaStill(p);
+  const m = p.media || {};
+  let pic;
+  if (still && still.src) {
+    const loose = m.type !== 'image' && m.type !== 'video';
+    pic = `<span class="wc-pic${loose ? ' loose' : ''}"><img src="${esc(thumb(still.src))}" alt="${esc(still.alt || '')}"${still.pos ? ` style="object-position:${esc(still.pos)}"` : ''}></span>`;
+  } else {
+    pic = inkTile(p).replace('<span class="wc-pic', `<span role="img" aria-label="${esc([m.text, m.sub].filter(Boolean).join('. ') || p.title)}" class="wc-pic`);
+  }
+  const rows = [];
+  if (p.meta && p.meta !== p.status) rows.push(['Details', p.meta]);
+  const st = stageOf(p);
+  if (p.status) rows.push(['Status', cap(p.status)]);
+  else if (st !== 'folded') rows.push(['Status', stageLabel(st)]);
+  const also = p.pillars.slice(1).map((pl) => D.pillarToCluster[pl]).filter(Boolean).map((kk) => cluster(kk).label);
+  if (also.length) rows.push(['Also in', also.join(', ')]);
+  const dl = rows.slice(0, 3).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+  const links = (p.links || []).slice(0, 3).map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} <span aria-hidden="true">↗</span>${newTab}</a></li>`).join('');
+  return `
+    <div class="peek-pic">${pic}</div>
+    <div class="peek-body" style="--c:${c.color}">
+      <p class="peek-kicker"><span class="fdot"></span>${esc(c.label)}</p>
+      <h3 id="peek-title" class="peek-title" tabindex="-1">${esc(p.title)}</h3>
+      <p class="peek-sum">${md(p.summary)}</p>
+      ${dl ? `<dl class="peek-facts">${dl}</dl>` : ''}
+      ${links ? `<ul class="peek-links" aria-label="Links">${links}</ul>` : ''}
+      <a class="btn dark peek-open" href="#/p/${esc(p.id)}">${esc(copy().openPage)} <span aria-hidden="true">→</span></a>
+    </div>
+    <button type="button" class="peek-x" data-peek-close aria-label="${esc(copy().close)}">×</button>`;
+}
+
+function initPeek(root) {
+  if (peek) return;
+  peek = document.createElement('div');
+  peek.id = 'peek';
+  peek.className = 'peek';
+  peek.setAttribute('role', 'dialog');
+  peek.setAttribute('aria-labelledby', 'peek-title');
+  peek.hidden = true;
+  scrim = document.createElement('div');
+  scrim.className = 'peek-scrim';
+  scrim.hidden = true;
+  document.body.append(scrim, peek);
+
+  const fine = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // Desktop: hovering a card for a moment shows its quick look; moving onto the quick look keeps it.
+  root.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse' || !fine()) return;
+    const card = e.target.closest('.wcard');
+    if (!card) return;
+    clearTimeout(tClose);
+    if (pinned || peekFor === card) return;
+    clearTimeout(tOpen);
+    tOpen = setTimeout(() => showPeek(card, false), peekFor ? 140 : 320);
+  });
+  root.addEventListener('pointerout', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const card = e.target.closest('.wcard');
+    if (!card || card.contains(e.relatedTarget)) return;
+    clearTimeout(tOpen);
+    if (!pinned) tClose = setTimeout(() => hidePeek(), 240);
+  });
+  peek.addEventListener('pointerenter', () => clearTimeout(tClose));
+  peek.addEventListener('pointerleave', (e) => {
+    if (pinned || e.pointerType !== 'mouse') return;
+    if (peekFor && peekFor.contains(e.relatedTarget)) return;
+    tClose = setTimeout(() => hidePeek(), 240);
+  });
+
+  // A click or tap (or Enter) pins the quick look and moves focus into it; a second one closes it.
+  root.addEventListener('click', (e) => {
+    const card = e.target.closest('.wcard');
+    if (!card) return;
+    clearTimeout(tOpen);
+    if (peekFor === card && pinned) { hidePeek(true); return; }
+    showPeek(card, true);
+  });
+
+  peek.addEventListener('click', (e) => {
+    if (e.target.closest('[data-peek-close]')) { hidePeek(true); return; }
+    if (e.target.closest('.peek-open')) hidePeek();
+  });
+  scrim.addEventListener('click', () => hidePeek(true));
+
+  // Keyboard: Esc closes and returns focus to the card. Tab past the end carries on from the card;
+  // Shift+Tab before the start goes back to the card.
+  document.addEventListener('keydown', (e) => {
+    if (!peekFor) return;
+    if (e.key === 'Escape') {
+      if (document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      hidePeek(peek.contains(document.activeElement) || document.activeElement === peekFor);
+      return;
+    }
+    if (e.key !== 'Tab' || !peek.contains(document.activeElement)) return;
+    const f = $$('a[href], button:not([disabled])', peek);
+    const card = peekFor;
+    if (!e.shiftKey && document.activeElement === f[f.length - 1]) { hidePeek(); card.focus({ preventScroll: true }); }
+    else if (e.shiftKey && (document.activeElement === f[0] || document.activeElement.id === 'peek-title')) { e.preventDefault(); hidePeek(); card.focus(); }
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!peekFor || peek.contains(e.target) || peekFor.contains(e.target) || e.target === scrim) return;
+    hidePeek();
+  });
+  document.addEventListener('focusin', (e) => {
+    if (!peekFor || !pinned || peek.contains(e.target) || e.target === peekFor) return;
+    hidePeek();
+  });
+  window.addEventListener('hashchange', () => hidePeek());
+  window.addEventListener('resize', () => { if (peekFor && !pinned) hidePeek(); else if (peekFor) place(); });
+  window.addEventListener('scroll', () => { if (peekFor && !pinned && !peek.matches(':hover')) hidePeek(); }, { passive: true });
+}
+
+function onRowScroll(row) {
+  if (!peekFor || !row.contains(peekFor)) return;
+  if (pinned) place(); else hidePeek();
+}
+
+function showPeek(card, pin) {
+  const p = proj(card.dataset.id);
+  if (!p) return;
+  if (peekFor !== card) {
+    if (peekFor) peekFor.setAttribute('aria-expanded', 'false');
+    peek.innerHTML = peekHTML(p);
+    peekFor = card;
+    pinned = false;
+  }
+  card.setAttribute('aria-expanded', 'true');
+  const sheet = sheetMQ();
+  const fresh = peek.hidden;
+  peek.classList.toggle('sheet', sheet);
+  peek.hidden = false;
+  scrim.hidden = !(sheet && pin);
+  peek.setAttribute('aria-modal', String(sheet && pin));
+  if (!sheet) place();
+  if (pin) {
+    pinned = true;
+    peek.classList.add('pinned');
+    if (featureOf(p.id) === 'work') { S.sub = cluster(clusterOf(p.id)).label; renderTree(); }
+    peek.querySelector('.peek-title').focus({ preventScroll: true });
+  }
+  if (fresh && !reducedMotion()) {
+    peek.animate(sheet
+      ? [{ transform: 'translateY(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }]
+      : [{ transform: 'translateY(6px) scale(.98)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+    { duration: sheet ? 240 : 160, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+}
+
+export function hidePeek(restore = false) {
+  clearTimeout(tOpen);
+  clearTimeout(tClose);
+  if (!peekFor) return;
+  const card = peekFor;
+  const wasPinned = pinned;
+  card.setAttribute('aria-expanded', 'false');
+  peek.hidden = true;
+  scrim.hidden = true;
+  peek.classList.remove('pinned', 'sheet');
+  peekFor = null;
+  pinned = false;
+  if (wasPinned && S.sub) { S.sub = null; renderTree(); }
+  if (restore && card.isConnected) card.focus({ preventScroll: true });
+}
+
+// Beside the card when there is room (right, else left), otherwise below it; kept inside the window.
+function place() {
+  if (!peekFor || peek.classList.contains('sheet')) return;
+  const r = peekFor.getBoundingClientRect();
+  const W = peek.offsetWidth, H = peek.offsetHeight;
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const gap = 12, edge = 12, top0 = 64;
+  let left = r.right + gap;
+  let top = r.top;
+  if (left + W > vw - edge) left = r.left - gap - W;
+  if (left < (isPhone() ? edge : 300)) {
+    left = Math.min(Math.max(r.left + r.width / 2 - W / 2, edge), vw - W - edge);
+    top = r.bottom + gap;
+    if (top + H > vh - edge && r.top - gap - H > top0) top = r.top - gap - H;
+  }
+  top = Math.max(top0, Math.min(top, vh - H - edge));
+  // The quick look is placed absolutely in the page (so it scrolls with it): its origin is the document's.
+  const host = (getComputedStyle(document.body).position === 'static' ? document.documentElement : document.body).getBoundingClientRect();
+  peek.style.left = `${Math.round(left - host.left)}px`;
+  peek.style.top = `${Math.round(top - host.top)}px`;
+}
+
+// ---------- the letter (a crane on the map unfolds into it) ----------
 
 function stampHTML(p, c) {
   const still = mediaStill(p);
@@ -300,6 +710,7 @@ function initLetter() {
 export function openLetter(id, btn) {
   const p = proj(id);
   if (!p) return;
+  hidePeek();
   const dlg = $('#letter');
   dlg.innerHTML = letterHTML(p);
   lastCrane = btn || null;

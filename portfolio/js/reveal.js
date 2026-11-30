@@ -6,18 +6,20 @@
 //   Planes      the ink reference planes draw, middle first, then the cards rise onto them
 //   Extrude1    cards extrude from a dashed footprint, CADME first
 //   Sweep1      the contrail draws with scroll and the plane rides it (js/home.js setFlight)
-//   Pattern1    a seed crane, then a ripple of cranes folding as they appear (js/plot.js)
-//   Fillet1     sharp corners round as items fade up, then a shine sweeps the panel
+//   Pattern1    the Start here cards unfold from a centre crease, one after another; each theme
+//               shelf slides its cards in from the right as it arrives (the crane ripple now
+//               plays the first time the map opens, js/plot.js)
+//   Fillet1     each recognition card rises, its corner fillet draws in ink, a shine sweeps it, items follow
 //   Appearance1 tiles wash from grey to colour, then the chips pop in
 import { feature } from './data.js';
 import { reducedMotion, isPhone } from './util.js';
 import { flashBuilt } from './tree.js';
-import { preparePlotBuild, runPlotBuild } from './plot.js';
+import { runPlotBuild } from './plot.js';
 import { setFlight, onFlightDone, flightReady, revealStopsInView, layoutPlanes } from './home.js';
 import { initClouds } from './clouds.js';
 
 // How long each build runs before it is marked done (ms).
-const DUR = { hero: 1900, pillars: 1350, research: 1600, recog: 1500, clock: 1750, notes: 1900 };
+const DUR = { hero: 1900, pillars: 1350, research: 1600, recog: 2000, clock: 1750, notes: 1900 };
 
 export function motionOn() { return document.documentElement.classList.contains('motion'); }
 
@@ -28,12 +30,25 @@ export function initReveal() {
   const grid = document.querySelector('#pillars .pillars');
   if (grid && 'ResizeObserver' in window) new ResizeObserver(() => layoutPlanes()).observe(grid);
   initClouds();
+  const shelves = [...document.querySelectorAll('#shelves .shelf')];
   if (!motionOn()) {
     secs.forEach((s) => s.classList.add('built', 'done'));
+    shelves.forEach((s) => s.classList.add('shelf-in', 'shelf-done'));
     setFlight(1);
     return;
   }
-  preparePlotBuild();
+  // Each theme shelf builds on its own, the first time it comes into view.
+  const sio = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      sio.unobserve(e.target);
+      const shelf = e.target;
+      shelf.classList.add('shelf-in');
+      countUp(shelf, 200);
+      setTimeout(() => shelf.classList.add('shelf-done'), 1300);
+    }
+  }, { rootMargin: '0px 0px -12% 0px', threshold: 0 });
+  shelves.forEach((s) => sio.observe(s));
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
@@ -87,9 +102,7 @@ function build(sec) {
     return; // finishes when the plane reaches "Next"
   }
   if (key === 'work') {
-    const last = runPlotBuild();
-    sec.style.setProperty('--chips-at', `${last + 120}ms`);
-    setTimeout(() => finish(sec), last + 900);
+    setTimeout(() => finish(sec), runPlotBuild());
     return;
   }
   setTimeout(() => finish(sec), DUR[key] || 1200);
@@ -105,7 +118,8 @@ function finish(sec) {
 // Numbers count up the first time they are seen. The final width is reserved first,
 // so nothing around them moves.
 function countUp(root, delay) {
-  const els = [...root.querySelectorAll('.count:not([data-counted])')];
+  // A shelf counts its own number when it arrives, not when its section starts building.
+  const els = [...root.querySelectorAll('.count:not([data-counted])')].filter((el) => root.classList.contains('shelf') || !el.closest('.shelf'));
   els.forEach((el) => {
     el.dataset.counted = '1';
     const to = Number(el.dataset.to);
