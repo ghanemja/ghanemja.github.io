@@ -147,3 +147,5 @@ Everything below the hero is drawn in ink on pastel paper, and liquid ink flows 
 1. Add it to `projects.json` (and copy that file to `data/projects.json`).
 2. Add `"<id>": { "novelty": n, "creativity": c }` to `data/plot.json` → `points`. A project without a score still gets a page and a List entry, but no crane.
 3. Put its image in `media/` and a 640px copy in `media/thumbs/` with the same name.
+4. More pictures go in `gallery` (the same fields as `media`; `"fit": "contain"` for drawings and panels that must not be cropped). The project page then gets a Media section. Captures are taken at 2x and saved as JPG about 1600px wide and under 400KB; clips are H.264 MP4 of 6 to 10 seconds under 3MB, with a `poster` JPG (and its thumb).
+5. The bill of materials row "N projects, plotted below" (`hero.bom` in `data/site.json`) is written out, so update it when the number of projects changes. Every other count (All work, the cluster chips and List headings, the tree, the pillar links such as "All 15", the palette) is computed from `projects.json`.

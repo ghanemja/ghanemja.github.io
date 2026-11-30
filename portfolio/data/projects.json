@@ -587,6 +587,27 @@
       "links": []
     },
     {
+      "id": "patent-book",
+      "title": "The patent book",
+      "meta": "ProcessChamp · three.js · a flip-through",
+      "pillars": ["communication"],
+      "summary": "The patents behind ProcessChamp's plant as a hardback on an oak desk: scroll turns the pages, and the machine each drawing became stands up off the page.",
+      "body": [
+        "A feature of my ProcessChamp rebuild, opened from the desk page: the patent portfolio as a hardback lying open on an oak desk. Scrolling opens the cover and turns through six spreads. Each right-hand page is a drawing sheet as filed, and the machine modelled from it stands up off the page: the figure's ink lifts off the paper, the model rises as white paper outlined in ink, then colour, metal and light come in.",
+        "The six spreads, as the site names them: the reconfigurable, fixtureless manufacturing system (issued patent US 12,226,911 B2, FIG. 11); learning software assisted fixtureless pickup and placement (issued patent US 12,688,465 B2, FIG. 2); the multi-function robotic end effector (published application US 2025/0332733 A1, FIG. 1, 2); the assembly and joining table, with weld splatter protection (issued patent US 12,715,075 B2, FIG. 1); positioning a workpiece in a workstation with an AGV (issued patent US 11,294,363 B2, FIG. 2A); and mounting wheels to vehicles in motion (issued patent US 12,496,724 B1, FIG. 1).",
+        "Each model is the same component the factory walk mounts, lifted out of the hall. Spreads with a conventional bay have a Before and After toggle, and the pages are printed on demand, the spread in front of the reader first."
+      ],
+      "media": { "type": "image", "src": "media/patent-book.jpg", "w": 1600, "h": 1000, "alt": "Spread 03 of the patent book: the multi-function robotic end effector stands up off its drawing" },
+      "gallery": [
+        { "type": "image", "src": "media/patent-book-cover.jpg", "w": 1600, "h": 1000, "alt": "The closed book on the desk: 16 issued US patents and 14 published applications, six of them opened" },
+        { "type": "image", "src": "media/patent-book-open.jpg", "w": 1600, "h": 1000, "alt": "The cover opens on US 12,226,911 B2 and its drawing" },
+        { "type": "image", "src": "media/patent-book-cell.jpg", "w": 1600, "h": 1000, "alt": "Spread 01: the reconfigurable, fixtureless cell standing on FIG. 11" },
+        { "type": "image", "src": "media/patent-book-table.jpg", "w": 1600, "h": 1000, "alt": "Spread 04: the assembly and joining table rising off FIG. 1" },
+        { "type": "image", "src": "media/patent-book-wheels.jpg", "w": 1600, "h": 1000, "alt": "Spread 06: robots mounting wheels on a moving line, over FIG. 1" }
+      ],
+      "links": []
+    },
+    {
       "id": "humanplease",
       "title": "humanplease",
       "meta": "writing skills for Claude",

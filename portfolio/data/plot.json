@@ -304,6 +304,10 @@
   "accessible-patterns": {
    "novelty": 2.8,
    "creativity": 2.6
+  },
+  "patent-book": {
+   "novelty": 4.8,
+   "creativity": 8.8
   }
  }
 }
