@@ -491,7 +491,12 @@ function clock() {
         <span class="tile-text">${esc(text)}</span>
       </a>`;
   }).join('');
-  const more = C.more.map((id, i) => `<a class="chip glass" href="#/p/${id}" style="--i:${i}">${esc(proj(id).title)}</a>`).join('');
+  // The other side quests: each chip carries a small round picture, so they scan as pictures too.
+  const more = C.more.map((id, i) => {
+    const s = mediaStill(proj(id));
+    const pic = s && s.src ? `<img class="mq-pic" src="${esc(thumb(s.src))}" alt="" width="28" height="28" loading="lazy" decoding="async">` : '';
+    return `<a class="chip glass${pic ? ' has-pic' : ''}" href="#/p/${id}" style="--i:${i}">${pic}${esc(proj(id).title)}</a>`;
+  }).join('');
   return `
   <section id="clock" class="sec sky-6" data-key="clock" data-build="clock" aria-labelledby="clock-title">
     ${cloud('ink-bank-dusk.webp', 'right:-8%;top:-120px;width:min(70%,980px);opacity:.9')}
