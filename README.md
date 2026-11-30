@@ -22,7 +22,10 @@ no build step.
 | 05 | *CADME-1k: A Multimodal Dataset for CAD Understanding*, 2026 | Fig. 2 | MotorBase_NEMA23 replaying its feature tree (sketch, extrude, mate) inside a ring of the dataset's twelve modalities |
 | 06 | *Traceability Review and Acquisition Compliance Engine*, 2026 | Fig. 1 | Government and contractor documents threaded through retrieval; the 72 verdicts fill in with Table IV's counts, and a person's stamp comes down |
 
-- `index.html` — the page: the book's track, the reading card, the record.
+- `index.html` — the page: the book's track, the reading card (title, authors, links), the record.
+- Callouts: each entry's `callouts` in `book/data.js` name points the model exposes as `anchors`
+  in `book/models.js`; `scene.js` projects them every frame and `main.js` draws a dot, a leader
+  and a short label for each, kept clear of the card and of each other.
 - `book/data.js` — every entry (title, authors, dates, links, BibTeX, the words on
   both pages) plus experience, education and honours, with the sources they came from.
 - `book/scene.js` — the desk, the book, the page turn, the ink lifting off the

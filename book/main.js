@@ -126,15 +126,103 @@ function coverCard() {
 }
 
 function spreadCard(e) {
-  const meta = e.kind === 'patent' ? `${e.number} · issued ${fmtDate(e.date)} · ${e.fig}` : `${e.venue} · ${fmtDate(e.date)} · ${e.fig}`
+  const meta = e.kind === 'patent' ? `${e.number} · issued ${fmtDate(e.date)}` : `${e.venue} · ${fmtDate(e.date)}`
   return `<div class="tags"><span class="kicker">${pad(e.order)} / ${pad(N)}</span><span class="tag ${e.kind}">${esc(e.kindLabel)}</span>${e.inventorsNote ? `<span class="tag me">${esc(e.inventorsNote)}</span>` : ''}</div>
     <h2>${esc(e.kind === 'patent' ? e.title.charAt(0).toUpperCase() + e.title.slice(1) : e.title)}</h2>
     <p class="by">${authors(e.authors)}</p>
     <p class="meta">${esc(meta)}</p>
-    <div class="shows"><p class="kicker mute">What the figure shows</p><p>${esc(e.shows)}</p></div>
-    <p class="did">${esc(e.contribution)}</p>
-    ${e.modelNote ? `<p class="model"><span class="kicker mute">In the model</span>${esc(e.modelNote)}</p>` : ''}
-    <div class="links">${e.links.map((l, j) => `<a class="${j ? 'ghost' : 'solid'}" href="${l.href}" target="_blank" rel="noopener">${esc(l.label)}${j ? '' : arrow}</a>`).join('')}<a class="ghost" href="#${e.id}">In the record</a></div>`
+    <div class="links">${e.links.map((l, j) => `<a class="${j ? 'ghost' : 'solid'}" href="${l.href}" target="_blank" rel="noopener">${esc(l.label)}${j ? '' : arrow}</a>`).join('')}<a class="ghost" href="#${e.id}">Details</a></div>`
+}
+
+/* --------------------------------------------------- callouts on the model */
+
+const layer = document.createElement('div')
+layer.id = 'callouts'
+layer.setAttribute('aria-hidden', 'true')
+layer.innerHTML = '<svg></svg>'
+document.body.appendChild(layer)
+const svg = layer.firstChild
+let calloutFor = -1
+let items = []
+
+function buildCallouts(i) {
+  calloutFor = i
+  layer.querySelectorAll('.co').forEach((n) => n.remove())
+  svg.innerHTML = ''
+  const e = ENTRIES[i]
+  items = (e?.callouts || []).map(([key, text], n) => {
+    const el = document.createElement('div')
+    el.className = 'co'
+    el.innerHTML = `<b>${n + 1}</b><span>${esc(text)}</span>`
+    layer.appendChild(el)
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+    dot.setAttribute('r', '4.5')
+    svg.append(line, dot)
+    return { key, el, line, dot, x: 0, y: 0, shown: false }
+  })
+}
+
+function placeCallouts(i, pts) {
+  if (i !== calloutFor) buildCallouts(i)
+  const W = window.innerWidth
+  const H = window.innerHeight
+  const phone = W < 720
+  const cardBox = cardEl.getBoundingClientRect()
+  const on = reader.classList.contains('on')
+  const vis = items.map((it) => {
+    const p = pts.find((q) => q.key === it.key)
+    return { it, p, ok: on && p && p.visible && p.x > 0 && p.x < W && p.y > 60 && p.y < H }
+  })
+  const live = vis.filter((v) => v.ok)
+  if (!live.length) {
+    items.forEach((it) => it.el.classList.remove('on'))
+    svg.querySelectorAll('*').forEach((n) => (n.style.opacity = 0))
+    return
+  }
+  const cx = live.reduce((a, v) => a + v.p.x, 0) / live.length
+  // labels go out to the side the point is on, then are spread so they never overlap
+  const sides = { l: [], r: [] }
+  for (const v of live) {
+    const w = v.it.el.offsetWidth || 180
+    const h = v.it.el.offsetHeight || 30
+    const right = v.p.x >= cx
+    const dx = phone ? 28 : 64
+    let lx = right ? v.p.x + dx : v.p.x - dx - w
+    lx = Math.max(12, Math.min(W - w - 12, lx))
+    if (!phone && on && lx < cardBox.right + 12 && v.p.y > cardBox.top - 20 && v.p.y < cardBox.bottom + 20) lx = Math.max(lx, cardBox.right + 16)
+    v.lx = lx
+    v.ly = v.p.y - (phone ? 46 : 58)
+    v.w = w
+    v.h = h
+    sides[right ? 'r' : 'l'].push(v)
+  }
+  for (const list of Object.values(sides)) {
+    list.sort((a, b) => a.ly - b.ly)
+    for (let k = 1; k < list.length; k++) list[k].ly = Math.max(list[k].ly, list[k - 1].ly + list[k - 1].h + 8)
+    const top = phone ? 64 : 72
+    if (list.length && list[0].ly < top) {
+      const shift = top - list[0].ly
+      list.forEach((v) => (v.ly += shift))
+    }
+  }
+  for (const v of vis) {
+    const { it } = v
+    if (!v.ok) {
+      it.el.classList.remove('on')
+      it.line.style.opacity = it.dot.style.opacity = 0
+      continue
+    }
+    it.el.classList.add('on')
+    it.el.style.transform = `translate(${v.lx}px, ${v.ly}px)`
+    const ax = v.lx + (v.p.x > v.lx + v.w / 2 ? v.w : 0)
+    const ay = v.ly + v.h / 2
+    const ex = v.lx + v.w / 2 > v.p.x ? v.lx : v.lx + v.w
+    it.line.setAttribute('d', `M${v.p.x},${v.p.y} L${ex},${ay}`)
+    it.dot.setAttribute('cx', v.p.x)
+    it.dot.setAttribute('cy', v.p.y)
+    it.line.style.opacity = it.dot.style.opacity = 1
+  }
 }
 
 let shownKey = null
@@ -179,7 +267,7 @@ function startBook() {
   const stats = `${PAPERS.length} PAPERS  ·  ${PATENTS.length} US PATENTS`
   import('./scene.js')
     .then(({ createBook }) => {
-      ctl = createBook($('#bookCanvas'), ENTRIES, { stats, onReady: () => stage.classList.add('ready') })
+      ctl = createBook($('#bookCanvas'), ENTRIES, { stats, onReady: () => stage.classList.add('ready'), onCallouts: (i, pts) => placeCallouts(i, pts) })
     })
     .catch((err) => {
       console.error(err)
@@ -191,7 +279,10 @@ function startBook() {
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting
     ctl?.setActive(visible)
-    if (!visible) setCard(null)
+    if (!visible) {
+      setCard(null)
+      placeCallouts(-1, [])
+    }
   }, { rootMargin: '120px' }).observe(track)
 
   const read = () => {

@@ -459,7 +459,7 @@ function buildPopUp(entry, page, k, planes) {
 
 /* ------------------------------------------------------------------ scene */
 
-export function createBook(canvasEl, entries, { stats = '', onReady } = {}) {
+export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts } = {}) {
   const q = new URLSearchParams(location.search).get('quality')
   const forced = q === 'high' ? 2 : q === 'medium' ? 1 : q === 'low' ? 0 : null
   const low = window.innerWidth < 900 || window.matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.hardwareConcurrency ?? 8) <= 4
@@ -615,6 +615,7 @@ export function createBook(canvasEl, entries, { stats = '', onReady } = {}) {
   let slow = 0
   let readySent = false
   const clock = { t: 0 }
+  const tmpV = new THREE.Vector3()
 
   function frame(now) {
     raf = requestAnimationFrame(frame)
@@ -688,6 +689,22 @@ export function createBook(canvasEl, entries, { stats = '', onReady } = {}) {
     theBook.update()
     rig(dt, { ...ph, rise }, shown && rise > 0 ? shown : null)
     renderer.render(scene, camera)
+
+    // where the model's labelled parts are on screen, for the callouts
+    if (onCallouts) {
+      const out = []
+      const anchors = shown?.made.anchors
+      const live = shown && rise > 0.6 && INK.value < 0.35
+      if (anchors && live) {
+        for (const [key, obj] of Object.entries(anchors)) {
+          let vis = true
+          for (let o = obj; o; o = o.parent) if (!o.visible) vis = false
+          obj.getWorldPosition(tmpV).project(camera)
+          out.push({ key, x: (tmpV.x * 0.5 + 0.5) * width, y: (-tmpV.y * 0.5 + 0.5) * height, visible: vis && tmpV.z < 1 })
+        }
+      }
+      onCallouts(current, out)
+    }
 
     if (!readySent && pages.ready && pages.has(0)) {
       readySent = true

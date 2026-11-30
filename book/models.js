@@ -110,6 +110,14 @@ function inkRing(r, y = 0) {
   return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), LINE)
 }
 
+/** an empty point on the model for a callout to point at */
+function pin(parent, pos) {
+  const o = new THREE.Object3D()
+  o.position.set(...pos)
+  parent.add(o)
+  return o
+}
+
 function canvasTex(w, h, draw) {
   const c = document.createElement('canvas')
   c.width = w
@@ -305,6 +313,7 @@ function ald() {
   const v = new THREE.Vector3()
   return {
     group: g,
+    anchors: { valve: caps[0], film: pin(g, [cx, waferTop + 0.02, cz + 0.1]), board: pin(g, [bx + 0.25, by + 0.03, bz]), chamber: pin(g, [cx - 0.58, cy + R * 0.7, cz + 0.2]) },
     update(t, rise, paper) {
       const k = 1 - paper
       const P = 3.2
@@ -555,6 +564,7 @@ function conv({ fw, fh }) {
 
   return {
     group: g,
+    anchors: { device: pin(g, [mx, 0.19 * s, mz]), server: pin(g, [sx, 0.24 * s, sz]), controller: pin(g, [px, 0.08 * s, pz]), robot: wrist },
     update(t, rise, paper) {
       const k = 1 - paper
       // the arm: reach for the part on one pad, lift, swing, set it down on the other
@@ -1063,6 +1073,7 @@ function graph({ fw, fh }) {
   let shownStep = 0
   return {
     group: g,
+    anchors: { firm: pin(nodes[120].m, [0, 0.11 * s, 0]), startup: pin(nodes[134].m, [0, 0.07 * s, 0]), peers: hull, predicted: predRod.m },
     update(t, rise, paper) {
       const k = 1 - paper
       const c = (t % 16) * (k > 0.5 ? 1 : 0)
@@ -1215,6 +1226,7 @@ function crack() {
 
   return {
     group: g,
+    anchors: { crack: vC, vertex: vA, net: pin(net, [0, 0.35, 0]), load: arrows[1] },
     update(time, rise, paper) {
       const k = 1 - paper
       const load = 0.5 + 0.5 * Math.sin(time * 4)
@@ -1386,6 +1398,7 @@ function cad() {
 
   return {
     group: g,
+    anchors: { plate: pin(top, [hw, thick, hw]), modality: pin(ring, [0, 12 * mm, RR]), axis: pin(g, [0, 140 * mm, 0]), motor: pin(motor, [b, 30 * mm, b]) },
     update(t, rise, paper) {
       const k = 1 - paper
       // the feature tree, replayed: sketch, extrude, mate, hold, apart again
@@ -1501,6 +1514,7 @@ function trace() {
 
   return {
     group: g,
+    anchors: { gov: pin(g, [-1.05, 0.72, -0.2]), con: pin(g, [1.05, 0.72, -0.2]), hub: pin(hub, [0, 0.05, 0]), matrix: tiles[40], stamp: stamp },
     update(t, rise, paper) {
       const k = 1 - paper
       threadMat.emissiveIntensity = 0.5 * k
