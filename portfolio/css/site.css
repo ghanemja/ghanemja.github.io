@@ -458,7 +458,7 @@ a.node:hover .lb { text-decoration: underline; text-decoration-color: rgba(30, 3
 .letter-actions .line { border-color: rgba(20, 26, 51, .25); }
 
 /* ---------- ⌘K palette: a sheet of paper with an ink outline ---------- */
-.palette { width: min(660px, calc(100vw - 24px)); max-height: min(640px, calc(100dvh - 48px)); margin: 110px auto auto; padding: 0; border: 1.2px solid var(--ink); border-radius: 18px; overflow: hidden; color: var(--ink); background: rgba(252, 247, 244, .96); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: var(--ink-shadow), 0 60px 120px -40px rgba(60, 40, 90, .55); }
+.palette { --pal-top: min(110px, 12vh); width: min(660px, calc(100vw - 24px)); max-height: min(640px, calc(100vh - var(--pal-top) - 24px)); max-height: min(640px, calc(100dvh - var(--pal-top) - 24px)); margin: var(--pal-top) auto auto; /* the cap leaves room for the top gap, so the footer never runs off the screen */ padding: 0; border: 1.2px solid var(--ink); border-radius: 18px; overflow: hidden; color: var(--ink); background: rgba(252, 247, 244, .96); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: var(--ink-shadow), 0 60px 120px -40px rgba(60, 40, 90, .55); }
 .palette[open] { display: flex; flex-direction: column; }
 .palette::backdrop { background: rgba(30, 32, 51, .28); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .pal-head { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--ink-line); color: var(--ink-soft); flex: none; }
@@ -821,6 +821,6 @@ html.motion [data-build]:not(.built) .stars span { opacity: 0 !important; }
   .letter-title { font-size: 36px; }
   .letter-text { font-size: 15px; }
   .letter-facts { grid-template-columns: 78px minmax(0, 1fr); }
-  .palette { margin-top: 64px; }
+  .palette { --pal-top: 64px; }
   .pal-keys { display: none; }
 }
