@@ -1,0 +1,301 @@
+{
+ "_about": "Where each project's crane sits on the All work plot. novelty (x) and creativity (y) run 0 to 10. label: true shows the title on the plot (or give a short string to use instead). Placements are Janelle's own read of each project; edit freely.",
+ "note": "Placements are my own read of each project.",
+ "axes": {
+  "x": {
+   "label": "More novel",
+   "low": "Builds on known methods"
+  },
+  "y": {
+   "label": "More creative"
+  }
+ },
+ "chips": {
+  "_about": "Top-left corner of each white cluster label chip, in plot units (same 0 to 10 scale as the scores).",
+  "cad": [
+   6.8,
+   3.84
+  ],
+  "fnd": [
+   8.14,
+   2.04
+  ],
+  "tch": [
+   1.34,
+   9.24
+  ],
+  "tool": [
+   0.41,
+   1.84
+  ],
+  "side": [
+   6.08,
+   10.44
+  ]
+ },
+ "points": {
+  "cadme": {
+   "novelty": 8.2,
+   "creativity": 5,
+   "label": true
+  },
+  "caddy": {
+   "novelty": 8.4,
+   "creativity": 6
+  },
+  "smlibquery": {
+   "novelty": 6.4,
+   "creativity": 4.2
+  },
+  "behaviors": {
+   "novelty": 9,
+   "creativity": 6.2,
+   "label": true
+  },
+  "caddy-query": {
+   "novelty": 6.2,
+   "creativity": 4.4
+  },
+  "cad-optimizer": {
+   "novelty": 5.6,
+   "creativity": 5.2
+  },
+  "scan2cad": {
+   "novelty": 7.4,
+   "creativity": 5
+  },
+  "cq-dataset": {
+   "novelty": 5.4,
+   "creativity": 3.4
+  },
+  "partsmith": {
+   "novelty": 5.8,
+   "creativity": 5.6
+  },
+  "agentsannonymous": {
+   "novelty": 6.6,
+   "creativity": 6.1
+  },
+  "beanbots": {
+   "novelty": 5,
+   "creativity": 5.4
+  },
+  "napkin": {
+   "novelty": 6.4,
+   "creativity": 7.6
+  },
+  "linesim": {
+   "novelty": 4.6,
+   "creativity": 3.6
+  },
+  "drone-sim-bench": {
+   "novelty": 5.2,
+   "creativity": 4.4
+  },
+  "maze": {
+   "novelty": 4.8,
+   "creativity": 4.6
+  },
+  "plc-fpga": {
+   "novelty": 6.2,
+   "creativity": 3.2
+  },
+  "steering-seal": {
+   "novelty": 8.4,
+   "creativity": 4.4
+  },
+  "adapter-portability": {
+   "novelty": 9.2,
+   "creativity": 3.2,
+   "label": true
+  },
+  "armwm": {
+   "novelty": 8.4,
+   "creativity": 3
+  },
+  "sonar": {
+   "novelty": 5.4,
+   "creativity": 2.2
+  },
+  "steering-pruning": {
+   "novelty": 7,
+   "creativity": 2.4
+  },
+  "label-free": {
+   "novelty": 7.6,
+   "creativity": 3.4
+  },
+  "hackathon2022": {
+   "novelty": 5.8,
+   "creativity": 3.8
+  },
+  "neet": {
+   "novelty": 3,
+   "creativity": 5.4,
+   "label": "MIT NEET"
+  },
+  "rl-tutorial": {
+   "novelty": 3.4,
+   "creativity": 5.2
+  },
+  "ros2-depth": {
+   "novelty": 2.2,
+   "creativity": 3.6
+  },
+  "qnx-imu": {
+   "novelty": 2.4,
+   "creativity": 3
+  },
+  "agent-whiteboard": {
+   "novelty": 7,
+   "creativity": 7
+  },
+  "modelviz": {
+   "novelty": 4.2,
+   "creativity": 5.4
+  },
+  "deckengine": {
+   "novelty": 4.6,
+   "creativity": 5.8
+  },
+  "brain-university": {
+   "novelty": 6,
+   "creativity": 7.2
+  },
+  "pora": {
+   "novelty": 4.2,
+   "creativity": 7
+  },
+  "bookstolooks": {
+   "novelty": 7,
+   "creativity": 8
+  },
+  "processchamp": {
+   "novelty": 5.2,
+   "creativity": 8.2
+  },
+  "humanplease": {
+   "novelty": 4.4,
+   "creativity": 5.6
+  },
+  "mentoring": {
+   "novelty": 2.4,
+   "creativity": 4.4
+  },
+  "talks": {
+   "novelty": 3,
+   "creativity": 4.8
+  },
+  "instagram": {
+   "novelty": 2.4,
+   "creativity": 7
+  },
+  "mylab": {
+   "novelty": 4,
+   "creativity": 3,
+   "label": true
+  },
+  "vero": {
+   "novelty": 4.4,
+   "creativity": 2.8
+  },
+  "localdesign": {
+   "novelty": 5.2,
+   "creativity": 5
+  },
+  "uixbench": {
+   "novelty": 7,
+   "creativity": 4.2
+  },
+  "charterscope": {
+   "novelty": 5.2,
+   "creativity": 3.2
+  },
+  "data-marketplace": {
+   "novelty": 4.2,
+   "creativity": 2.2
+  },
+  "coco": {
+   "novelty": 4.6,
+   "creativity": 3.4
+  },
+  "ide": {
+   "novelty": 3.2,
+   "creativity": 2.2
+  },
+  "citizen-maker": {
+   "novelty": 5.4,
+   "creativity": 7
+  },
+  "inbox-zero": {
+   "novelty": 4,
+   "creativity": 4
+  },
+  "os-toolbox": {
+   "novelty": 2.4,
+   "creativity": 4.2
+  },
+  "doodles": {
+   "novelty": 2.2,
+   "creativity": 7
+  },
+  "mini-avatars": {
+   "novelty": 3.2,
+   "creativity": 6.2
+  },
+  "ui-kits": {
+   "novelty": 3,
+   "creativity": 6.4
+  },
+  "splatform": {
+   "novelty": 6.2,
+   "creativity": 8.8
+  },
+  "vanishing-gallery": {
+   "novelty": 6.2,
+   "creativity": 9
+  },
+  "main-street": {
+   "novelty": 6,
+   "creativity": 9.2
+  },
+  "museum": {
+   "novelty": 5.2,
+   "creativity": 9.4,
+   "label": true
+  },
+  "borrowed-eyes": {
+   "novelty": 7.2,
+   "creativity": 8.8
+  },
+  "qr-compass": {
+   "novelty": 6.4,
+   "creativity": 8
+  },
+  "zen-garden": {
+   "novelty": 3.6,
+   "creativity": 8.2
+  },
+  "doodle-libs": {
+   "novelty": 6.6,
+   "creativity": 8.8
+  },
+  "equalizer": {
+   "novelty": 8,
+   "creativity": 9.2,
+   "label": true
+  },
+  "yarnflow": {
+   "novelty": 6.4,
+   "creativity": 8.4
+  },
+  "hookpath": {
+   "novelty": 7.2,
+   "creativity": 7.4
+  },
+  "test-harness": {
+   "novelty": 5.4,
+   "creativity": 4.2
+  }
+ }
+}

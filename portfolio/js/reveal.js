@@ -1,0 +1,121 @@
+// Scroll reveals: each section builds the way its CAD feature works, once, the first time it
+// enters view. Only transform, opacity and clip-path animate (the CSS lives in site.css under
+// "reveals"). Under prefers-reduced-motion everything is shown in its final state.
+//   Sketch1     the balloons rise (js/float.js), a sketch line draws under the h1, chips pop in
+//   Planes      cards swing up from flat wireframe planes, middle first
+//   Extrude1    cards extrude from a dashed footprint, CADME first
+//   Sweep1      the contrail draws with scroll and the plane rides it (js/home.js setFlight)
+//   Pattern1    a seed crane, then a ripple of cranes folding as they appear (js/plot.js)
+//   Fillet1     sharp corners round as items fade up, then a shine sweeps the panel
+//   Appearance1 tiles wash from grey to colour, then the chips pop in
+import { feature } from './data.js';
+import { reducedMotion, isPhone } from './util.js';
+import { flashBuilt } from './tree.js';
+import { preparePlotBuild, runPlotBuild } from './plot.js';
+import { setFlight, onFlightDone, flightReady, revealStopsInView } from './home.js';
+
+// How long each build runs before it is marked done (ms).
+const DUR = { hero: 1900, pillars: 1350, research: 1600, recog: 1500, clock: 1750, notes: 1900 };
+
+export function motionOn() { return document.documentElement.classList.contains('motion'); }
+
+export function initReveal() {
+  const secs = [...document.querySelectorAll('[data-build]')];
+  if (!motionOn()) {
+    secs.forEach((s) => s.classList.add('built', 'done'));
+    setFlight(1);
+    return;
+  }
+  preparePlotBuild();
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target);
+      build(e.target);
+    }
+  }, { rootMargin: '0px 0px -18% 0px', threshold: 0 });
+  secs.forEach((s) => io.observe(s));
+
+  // The flight path follows scroll progress through the section.
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { ticking = false; trackFlight(); });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onFlightDone(() => { const sec = document.getElementById('path'); if (sec && sec.classList.contains('built')) finish(sec); else pendingPath = true; });
+  trackFlight();
+}
+
+let pendingPath = false;
+
+function trackFlight() {
+  const flight = document.getElementById('flight');
+  if (!flight || !flight.offsetParent) return;
+  if (!flightReady()) { revealStopsInView(); return; }
+  const r = flight.getBoundingClientRect();
+  const vh = window.innerHeight;
+  // From the flight block's top at 85% of the viewport to its top at 30%.
+  const p = (vh * 0.85 - r.top) / (vh * 0.55);
+  if (p > 0) setFlight(p);
+}
+
+function build(sec) {
+  const key = sec.dataset.build;
+  if (key === 'pillars') {
+    // Middle card first, then left and right.
+    const cards = [...sec.querySelectorAll('.pillar')];
+    const order = [1, 0, 2];
+    cards.forEach((c, i) => c.style.setProperty('--o', String(Math.max(0, order.indexOf(i)))));
+  }
+  sec.querySelectorAll('.r-item').forEach((el, i) => el.style.setProperty('--i', String(i)));
+  sec.classList.add('built');
+  countUp(sec, key === 'work' ? 350 : 250);
+  if (key === 'path') {
+    trackFlight();
+    if (pendingPath) finish(sec);
+    return; // finishes when the plane reaches "Next"
+  }
+  if (key === 'work') {
+    const last = runPlotBuild();
+    sec.style.setProperty('--chips-at', `${last + 120}ms`);
+    setTimeout(() => finish(sec), last + 900);
+    return;
+  }
+  setTimeout(() => finish(sec), DUR[key] || 1200);
+}
+
+function finish(sec) {
+  if (sec.classList.contains('done')) return;
+  sec.classList.add('done');
+  const key = sec.dataset.build;
+  if (feature(key)) flashBuilt(key);
+}
+
+// Numbers count up the first time they are seen. The final width is reserved first,
+// so nothing around them moves.
+function countUp(root, delay) {
+  const els = [...root.querySelectorAll('.count:not([data-counted])')];
+  els.forEach((el) => {
+    el.dataset.counted = '1';
+    const to = Number(el.dataset.to);
+    if (!isFinite(to) || to <= 0) return;
+    const fmt = /,/.test(el.textContent) ? (n) => n.toLocaleString('en-US') : (n) => String(n);
+    // .count is always inline-block with tabular figures (css), so only its width is reserved here.
+    el.style.minWidth = `${el.getBoundingClientRect().width}px`;
+    el.textContent = fmt(0);
+    const dur = 800;
+    let start = 0;
+    const tick = (now) => {
+      if (!start) start = now + delay;
+      const x = Math.min(1, Math.max(0, (now - start) / dur));
+      const e = 1 - Math.pow(1 - x, 3);
+      el.textContent = fmt(Math.round(to * e));
+      if (x < 1) requestAnimationFrame(tick);
+      else { el.textContent = fmt(to); el.style.minWidth = ''; }
+    };
+    requestAnimationFrame(tick);
+  });
+}

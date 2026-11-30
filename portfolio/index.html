@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janelle Ghanem · AI for CAD</title>
+<meta name="description" content="Janelle Ghanem builds machine learning that understands physics and engineering design, and teaches how it works. A portfolio built like one CAD part.">
+<meta name="theme-color" content="#6F9CEB">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.5 14 4.8v6.4L8 14.5 2 11.2V4.8z' fill='%23F4C64E' stroke='%238A6A12' stroke-width='.8'/%3E%3Cpath d='M2 4.8 8 8l6-3.2M8 8v6.5' stroke='%238A6A12' stroke-width='.8' fill='none'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/fraunces-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Phone: the tree collapses to this bar; "Tree" opens it as a drawer -->
+<header class="phonebar" id="phonebar">
+  <button type="button" class="pb-preview" id="pb-preview" aria-label="Open the feature tree">
+    <img id="pb-build" src="media/build/build-1.webp" alt="" width="520" height="220">
+    <span id="pb-count">1 of 7</span>
+  </button>
+  <div class="pb-doc" id="pb-doc"></div>
+  <button type="button" class="pb-btn" id="pb-search" aria-label="Search projects, papers and press">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  </button>
+  <button type="button" class="pb-btn pb-tree" id="pb-tree" aria-expanded="false" aria-controls="tree">
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3h4M3 3v10M3 8h5M3 13h5" stroke="#2F6BFF" stroke-width="1.4" fill="none"/><rect x="8" y="1.5" width="6" height="3" fill="#F4C64E"/><rect x="9" y="6.5" width="5" height="3" fill="#F4C64E"/><rect x="9" y="11.5" width="5" height="3" fill="#F4C64E"/></svg>
+    Tree
+  </button>
+</header>
+
+<!-- The feature tree: the whole portfolio is one part, and this is the site's navigation -->
+<nav id="tree" class="tree" aria-label="Feature tree: the site's navigation">
+  <div class="tree-tools">
+    <span class="tt-icon on" title="Feature tree" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 3h4M3 3v10M3 8h5M3 13h5" stroke="#2F6BFF" stroke-width="1.4" fill="none"/><rect x="8" y="1.5" width="6" height="3" fill="#F4C64E"/><rect x="9" y="6.5" width="5" height="3" fill="#F4C64E"/><rect x="9" y="11.5" width="5" height="3" fill="#F4C64E"/></svg></span>
+    <span class="tt-icon" title="Properties" aria-hidden="true">≡</span>
+    <span class="tt-icon" title="Display" aria-hidden="true">◐</span>
+    <button type="button" class="tt-kbd" id="tree-search" aria-label="Search (Command K)"><span class="kbd-label">⌘K</span></button>
+    <button type="button" class="tt-tour" id="tree-tour">2-minute tour</button>
+    <button type="button" class="tt-close" id="tree-close" aria-label="Close the tree">×</button>
+  </div>
+  <div class="preview">
+    <img id="build-img" src="media/build/build-1.webp" alt="Preview: 1 of 7 letters of Janelle built" width="520" height="220">
+    <div class="preview-bar">
+      <span id="build-text">Janelle · 1 of 7 built</span>
+      <span class="pbar" aria-hidden="true"><span id="build-fill"></span></span>
+    </div>
+  </div>
+  <div class="config" id="config">
+    <div class="config-row" id="config-row">
+      <button type="button" class="cfg-open" id="cfg-open" aria-expanded="false" aria-controls="cfg-menu">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><rect x="2" y="2" width="5" height="5" fill="#F4C64E" stroke="#8A6A12" stroke-width=".7"/><rect x="9" y="9" width="5" height="5" fill="#9FB0E3" stroke="#2F6BFF" stroke-width=".7"/><path d="M7 4.5h4.5V9" stroke="#6B7390" fill="none"/></svg>
+        <span class="cfg-k">Configuration</span>
+        <span class="cfg-name" id="cfg-name">Default</span>
+        <span class="cfg-caret" id="cfg-caret" aria-hidden="true">▾</span>
+      </button>
+      <button type="button" class="cfg-reset" id="cfg-reset" hidden><span aria-hidden="true">↺</span> Reset</button>
+    </div>
+    <div class="cfg-menu" id="cfg-menu" role="group" aria-label="Rebuild Janelle for" hidden></div>
+  </div>
+  <div class="filter">
+    <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <input id="tree-filter" type="search" placeholder="Filter features" aria-label="Filter features" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="tree-scroll">
+    <ul id="tree-list" class="tree-list"></ul>
+  </div>
+  <div class="tree-foot">
+    <span><span class="ok" aria-hidden="true">●</span> <span id="tree-status">Rebuilt, no errors</span></span>
+    <a id="tree-cv" class="cv-link" href="#notes">CV ↓</a>
+  </div>
+</nav>
+<div class="scrim" id="scrim" hidden></div>
+
+<!-- Document tabs, like an IDE -->
+<div class="tabs" id="tabs">
+  <nav class="doc-tabs" id="doc-tabs" aria-label="Open documents"></nav>
+  <div class="tab-tools">
+    <button type="button" class="search-hint" id="search-open">
+      <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="sh-text">Search projects, papers, press</span>
+      <kbd class="kbd-label">⌘K</kbd>
+    </button>
+    <button type="button" class="tour-btn" id="tour-open">2-minute tour</button>
+  </div>
+</div>
+
+<main id="main" tabindex="-1">
+  <div id="home" class="view home"></div>
+  <div id="project" class="view project" hidden></div>
+  <noscript><p class="noscript">This portfolio needs JavaScript to build its pages. The project words are also in <a href="data/projects.json">data/projects.json</a>.</p></noscript>
+</main>
+
+<dialog id="letter" class="letter-dialog" aria-labelledby="letter-title"></dialog>
+<dialog id="palette" class="palette" aria-label="Search everything"></dialog>
+<section id="tour" class="tour" aria-label="2-minute tour" hidden></section>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,527 @@
+// Renders the home page: one CAD part built section by section.
+import { D, proj, feature, cluster, recItemText } from './data.js';
+import { icon } from './icons.js';
+import { esc, md, plain, thumb, mediaStill, isPhone } from './util.js';
+import { floatHTML, initFloat, poke } from './float.js';
+
+
+function eyebrow(key, text, raw = false) {
+  const f = feature(key);
+  const op = f.op;
+  const t = text.startsWith(op) ? text : `${op} · ${text}`;
+  return `<p class="eyebrow r-up">${icon(f.icon)} <span>${raw ? t : esc(t)}</span></p>`;
+}
+
+// Numbers that count up the first time their section builds.
+const countSpan = (n, shown = String(n)) => `<span class="count" data-to="${n}">${shown}</span>`;
+const countify = (escaped) => escaped.replace(/\b(\d{1,3}(?:,\d{3})+)\b/g, (m) => countSpan(Number(m.replace(/,/g, '')), m));
+
+function cloud(src, style, cls = '') {
+  const kind = src.startsWith('puff') ? 'puff' : 'cloud';
+  return `<img class="cloud ${cls}" data-kind="${kind}" src="media/sky/${src}" alt="" style="${style}" loading="lazy" decoding="async">`;
+}
+
+const ext = (url) => /^https?:/.test(url) ? ' target="_blank" rel="noopener"' : '';
+const newTab = '<span class="sr-only"> (opens in a new tab)</span>';
+
+// ---------- 1. hero (Sketch1) ----------
+// A 16:10 stage that scales with the window. The balloons are separate layers that float
+// (js/float.js); each object carries its numbered tag, and the bill of materials lists them.
+// Hovering or focusing a row lights its tag and lifts its object, and the reverse.
+function hero() {
+  const h = D.site.hero;
+  const ch = D.site.chooser;
+  const chips = D.site.configs.map((c, i) => `<button type="button" class="vchip" data-config="${esc(c.id)}" aria-pressed="false" style="--i:${i}">${esc(c.name)}</button>`).join('');
+  const bom = h.bom;
+  const rows = bom.rows.map((r, i) => `<li><a class="bom-row" data-n="${i + 1}" href="${esc(r.href)}"><span class="bom-n" aria-hidden="true">${i + 1}</span><span class="bom-part"><span class="sr-only">${i + 1}. </span>${esc(r.part)}</span><span class="bom-text">${esc(r.text)}</span></a></li>`).join('');
+  return `
+  <section id="hero" class="sec-hero" data-key="hero" data-build="hero" aria-labelledby="hero-title">
+    <div class="stage" id="stage">
+      <div class="stage-sky">${floatHTML()}</div>
+      <div class="hero-intro">
+        <p class="eyebrow r-up">${esc(h.eyebrow)}</p>
+        <h1 id="hero-title" class="hero-title"><span class="ht">${md(D.src.site.intro[0])}</span></h1>
+        <p class="chooser-label r-up" id="chooser-label">${esc(ch.label)}</p>
+        <div class="vchips" role="group" aria-labelledby="chooser-label">${chips}</div>
+        <form class="into r-up" id="into-form" role="search" autocomplete="off">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <label class="sr-only" for="into">${esc(ch.inputLabel)}</label>
+          <input id="into" name="into" type="text" placeholder="${esc(ch.placeholder)}" spellcheck="false" enterkeyhint="go">
+          <button type="submit" class="btn dark into-go">${esc(ch.button)}</button>
+        </form>
+      </div>
+      <aside class="bom r-up" aria-labelledby="bom-title">
+        <p class="bom-title" id="bom-title">${icon('part')} ${esc(bom.title)} <span class="op">${esc(bom.op)}</span></p>
+        <ol class="bom-rows">${rows}</ol>
+      </aside>
+    </div>
+  </section>`;
+}
+
+// Row, tag and object light each other up on hover or focus.
+export function wireHero() {
+  const stage = document.getElementById('stage');
+  if (!stage || stage.dataset.wired) return;
+  stage.dataset.wired = '1';
+  initFloat();
+  const set = (n) => {
+    stage.querySelectorAll('.ctag, .bom-row, .lay[data-n]').forEach((el) => el.classList.toggle('hot', !!n && el.dataset.n === n));
+    poke();
+  };
+  const sel = '.bom-row, .lay[data-n]';
+  const on = (e) => { const t = e.target.closest(sel); if (t) set(t.dataset.n); };
+  const off = (e) => { const t = e.target.closest(sel); if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) set(null); };
+  stage.addEventListener('mouseover', on);
+  stage.addEventListener('mouseout', off);
+  stage.addEventListener('focusin', on);
+  stage.addEventListener('focusout', off);
+}
+
+// ---------- 2. three pillars (Planes) ----------
+function pillars() {
+  const P = D.site.pillars;
+  const cards = P.cards.map((c) => {
+    let media;
+    if (typeof c.press === 'number') {
+      const pr = D.src.press[c.press];
+      media = `<div class="pillar-media pillar-press"><p class="pp-out">${esc(pr.outlet)} · ${esc(pr.date)}</p><p class="pp-head">${esc(pr.headline)}</p></div>`;
+    } else {
+      media = `<img class="pillar-media" src="${esc(c.image.src)}" alt="${esc(c.image.alt)}" style="object-position:${esc(c.image.pos || '50% 50%')}" loading="lazy" decoding="async" width="640" height="400">`;
+    }
+    const bullets = c.bullets.map((b) => {
+      const t = typeof b === 'string' ? b : b.text;
+      const dot = typeof b === 'string' ? c.color : b.dot;
+      return `<li><span class="dot" style="background:${dot}" aria-hidden="true"></span><span>${countify(esc(t))}</span></li>`;
+    }).join('');
+    let link = '';
+    if (c.link.clusters) {
+      const n = c.link.clusters.reduce((s, k) => s + D.members[k].length, 0);
+      link = `<a class="more" href="#work" data-clusters="${c.link.clusters.join(',')}">${esc(c.link.label).replace('{n}', countSpan(n))}</a>`;
+    } else if (typeof c.link.press === 'number') {
+      link = `<a class="more" href="${esc(D.src.press[c.link.press].url)}" target="_blank" rel="noopener">${esc(c.link.label)}${newTab}</a>`;
+    }
+    return `
+      <article class="card pillar${c.key === 'research' ? ' raised' : ''}" id="plane-${c.key}" data-pillar="${c.key}" style="--pc:${c.color}">
+        ${media}
+        <div class="pillar-body">
+          <p class="plane-tag">${icon('plane')} Plane ${c.n}</p>
+          <h3 class="h3">${esc(c.title)}</h3>
+          <ul class="bullets">${bullets}</ul>
+          ${link}
+        </div>
+      </article>`;
+  }).join('');
+  return `
+  <section id="pillars" class="sec sky-1" data-key="pillars" data-build="pillars" aria-labelledby="pillars-title">
+    ${cloud('puff-day-a.webp', 'right:-2%;top:40px;width:clamp(160px,21vw,300px);opacity:.9')}
+    ${cloud('cloud-day-b.webp', 'left:12%;bottom:-120px;width:90%;opacity:.9')}
+    <div class="wrap">
+      <header class="sec-head">
+        ${eyebrow('pillars', P.eyebrow)}
+        <h2 id="pillars-title" class="h2">${esc(P.title)}</h2>
+        <p class="lead">${esc(P.lead)}</p>
+      </header>
+      <div class="pillars">${cards}</div>
+    </div>
+  </section>`;
+}
+
+// ---------- 3. research (Extrude1) ----------
+function blueprint(p) {
+  const m = p.media || {};
+  return `
+    <div class="blueprint">
+      <svg class="bp-art" viewBox="0 0 320 180" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.4">
+          <rect x="40" y="46" width="120" height="78" rx="3"/>
+          <circle cx="100" cy="85" r="18"/>
+          <path d="M40 140v12M160 140v12M40 148h120" stroke-width="1"/>
+          <path d="M28 46h-10M28 124h-10M22 46v78" stroke-width="1"/>
+        </g>
+        <path d="M178 85h34m-8-6 8 6-8 6" stroke="#F4C64E" stroke-width="2" fill="none"/>
+        <g transform="translate(226 44)" fill="none" stroke="#F4C64E" stroke-width="1.4">
+          <path d="M0 22 40 0l40 22v44L40 88 0 66z" fill="rgba(244,198,78,.14)"/>
+          <path d="M0 22l40 22 40-22M40 44v44"/>
+        </g>
+      </svg>
+      <div class="bp-text">
+        <p class="bp-big">${esc(m.text || p.title)}</p>
+        ${m.sub ? `<p class="bp-sub">${esc(m.sub)}</p>` : ''}
+      </div>
+    </div>`;
+}
+
+function research() {
+  const R = D.site.researchSection;
+  const lc = R.lead_card;
+  const cadme = proj(lc.project);
+  const facts = lc.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  const cards = R.cards.map((c, i) => {
+    const p = proj(c.project);
+    return `
+      <div class="xcell" style="--o:${i + 1}"><span class="xarrow" aria-hidden="true">↑</span>
+      <article class="card rcard">
+        <a class="rcard-media" href="#/p/${p.id}" tabindex="-1" aria-hidden="true"><img src="${esc(c.image)}" alt="" style="object-fit:${c.fit || 'cover'};object-position:${c.pos || '50% 50%'}" loading="lazy" decoding="async"></a>
+        <div class="rcard-body">
+          <span class="tag">${esc(c.tag)}</span>
+          <h3 class="h3"><a href="#/p/${p.id}">${esc(p.title)}</a></h3>
+          <p>${countify(esc(p.summary))}</p>
+          <span class="sr-only">Image: ${esc(c.alt)}</span>
+          <a class="more" href="#/p/${p.id}">Open ${esc(p.title)} →</a>
+        </div>
+      </article></div>`;
+  }).join('');
+  return `
+  <section id="research" class="sec sky-2" data-key="research" data-build="research" aria-labelledby="research-title">
+    ${cloud('puff-day-b.webp', 'left:-60px;top:46%;width:clamp(140px,18vw,260px);opacity:.85')}
+    <div class="wrap">
+      <header class="sec-head">
+        ${eyebrow('research', R.eyebrow)}
+        <h2 id="research-title" class="h2">${esc(R.title)}</h2>
+        <p class="lead">${esc(R.lead)}</p>
+      </header>
+      <div class="xcell xcell-lead" style="--o:0"><span class="xarrow" aria-hidden="true">↑</span>
+      <article class="card lead-card">
+        ${blueprint(cadme)}
+        <div class="lc-body">
+          <span class="tag">${esc(lc.tag)}</span>
+          <h3 class="h3 big"><a href="#/p/${cadme.id}">${esc(cadme.title)}</a></h3>
+          <p class="lc-sum">${esc(cadme.summary)}</p>
+          <dl class="facts">${facts}</dl>
+          <a class="btn dark" href="#/p/${cadme.id}">Open CADME →</a>
+        </div>
+      </article></div>
+      <div class="rcards">${cards}</div>
+    </div>
+  </section>`;
+}
+
+// ---------- 4. flight path (Sweep1) ----------
+function path() {
+  const T = D.src.timeline;
+  const P = D.site.path;
+  const stops = T.slice(0, 4).map((s, i) => `
+      <li class="stop" id="stop-${i}">
+        <p class="when">${esc(s.when)}</p>
+        <h3 class="stop-title">${esc(s.title)}</h3>
+        <p class="stop-text">${esc(s.text)}</p>
+      </li>`).join('');
+  const now = T.find((s) => s.when === 'now');
+  const next = T.find((s) => s.when === 'next');
+  const nowCards = P.nowProjects.map((id) => {
+    const p = proj(id);
+    return `<li><a class="now-card" href="#/p/${p.id}"><span class="nc-top"><span class="nc-title">${esc(p.title)}</span><span class="nc-dot" aria-hidden="true"></span></span><span class="nc-text">${esc(p.summary)}</span><span class="nc-meta">${esc(p.meta)} · in progress</span></a></li>`;
+  }).join('');
+  return `
+  <section id="path" class="sec sky-3" data-key="path" data-build="path" aria-labelledby="path-title">
+    ${cloud('cloud-day-a.webp', 'right:-10%;top:-90px;width:min(62%,900px);opacity:.85')}
+    <div class="wrap">
+      <div class="path-head">
+        <header class="sec-head">
+          ${eyebrow('path', P.eyebrow)}
+          <h2 id="path-title" class="h2">${esc(P.title)}</h2>
+        </header>
+        <div class="next-card" id="stop-next">
+          <p class="when"><span class="nc-dot" aria-hidden="true"></span> Next</p>
+          <p class="next-title">${esc(next.title)}</p>
+          <p class="stop-text">${esc(next.text)}</p>
+        </div>
+      </div>
+      <div class="flight" id="flight">
+        <div class="flight-sky" aria-hidden="true">
+          <svg class="contrail" id="contrail"></svg>
+          <img class="plane" id="plane" src="media/sky/plane.webp" alt="" width="483" height="202">
+        </div>
+        <span class="sr-only">${esc(P.planeAlt)}.</span>
+        <ol class="stops">
+          ${stops}
+          <li class="stop now" id="stop-now">
+            <p class="when"><span class="nc-dot" aria-hidden="true"></span> Now · in progress</p>
+            <ul class="now-list">${nowCards}</ul>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>`;
+}
+
+// The contrail: a smooth sweep that rises from the first stop to the plane.
+// Labels sit in a row underneath, so the line can never cross them.
+// Geometry of the current contrail, kept so scroll progress can redraw it cheaply.
+let FL = null;
+let flightP = 0;          // furthest progress reached (0 to 1); the contrail never un-draws
+let flightDone = null;    // called once when the plane reaches "Next"
+
+export function onFlightDone(fn) { flightDone = fn; }
+
+// Phone: no contrail, so each stop pops in as it scrolls into view, and "Next" comes last.
+export function revealStopsInView() {
+  const vh = window.innerHeight;
+  const stops = [...document.querySelectorAll('#path .stops > .stop')];
+  stops.forEach((el) => { if (el.getBoundingClientRect().top < vh * 0.88) el.classList.add('passed'); });
+  const next = document.getElementById('stop-next');
+  if (next && stops.every((el) => el.classList.contains('passed')) && next.getBoundingClientRect().top < vh * 0.9) {
+    next.classList.add('arrived');
+    setFlight(1);
+  }
+}
+export function flightReady() { return !!FL; }
+
+export function layoutFlight() {
+  const flight = document.getElementById('flight');
+  if (!flight || !flight.offsetParent) return;
+  const svg = document.getElementById('contrail');
+  const plane = document.getElementById('plane');
+  const sky = flight.querySelector('.flight-sky');
+  if (isPhone() || flight.clientWidth < 700) { svg.innerHTML = ''; plane.removeAttribute('style'); FL = null; setFlight(flightP); return; }
+  const W = flight.clientWidth;
+  const H = sky.offsetHeight;
+  const stops = [...flight.querySelectorAll('.stops > .stop')];
+  const lineBottom = H + 10;
+  const xs = stops.map((s) => s.offsetLeft + 7);
+  const x0 = -30, y0 = H - 28;
+  const tail = { x: W - 205, y: 92 };
+  const k = 1.65;
+  const y = (x) => y0 - (y0 - tail.y) * Math.pow(Math.max(0, (x - x0) / (tail.x - x0)), k);
+  let d = '';
+  for (let x = x0; x <= tail.x; x += 8) d += (d ? ' L' : 'M') + x.toFixed(1) + ' ' + y(x).toFixed(1);
+  d += ` L${tail.x} ${tail.y}`;
+  const leaders = xs.map((x, i) => {
+    const yy = y(x);
+    const now = i === xs.length - 1;
+    return `<g class="st" data-i="${i}"><line x1="${x}" y1="${(yy + 9).toFixed(1)}" x2="${x}" y2="${lineBottom}" class="leader"/>` +
+      `<circle cx="${x}" cy="${yy.toFixed(1)}" r="6.5" class="${now ? 'pt pt-now' : 'pt'}"/></g>`;
+  }).join('');
+  svg.setAttribute('viewBox', `0 0 ${W} ${lineBottom + 2}`);
+  svg.setAttribute('width', W);
+  svg.setAttribute('height', lineBottom + 2);
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="trail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></linearGradient>
+      <filter id="soft" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="2"/></filter>
+      <mask id="trail-mask" maskUnits="userSpaceOnUse" x="-60" y="-60" width="${W + 120}" height="${lineBottom + 120}">
+        <path id="trail-reveal" d="${d}" fill="none" stroke="#fff" stroke-width="28" stroke-linecap="round"/>
+      </mask>
+    </defs>
+    <g mask="url(#trail-mask)">
+      <path d="${d}" fill="none" stroke="url(#trail)" stroke-width="9" stroke-linecap="round" filter="url(#soft)"/>
+      <path d="${d}" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 9"/>
+    </g>
+    ${leaders}`;
+  const path = svg.querySelector('#trail-reveal');
+  FL = { svg, plane, path, len: path.getTotalLength(), xs, stops, pw: 150, ph: 150 * 202 / 483, sent: !!FL && FL.sent };
+  setFlight(flightP);
+}
+
+// The contrail draws with stroke-dashoffset as you scroll; the plane rides the path
+// (getPointAtLength), and each stop pops in as the plane passes it. "Next" comes last.
+export function setFlight(p) {
+  flightP = Math.max(flightP, Math.min(1, Math.max(0, p)));
+  const stopsEls = [...document.querySelectorAll('#path .stops > .stop')];
+  const next = document.getElementById('stop-next');
+  if (!FL) {
+    // No contrail (phone): revealStopsInView does the work; a full build shows everything.
+    if (flightP >= 0.999) { stopsEls.forEach((el) => el.classList.add('passed')); if (next) next.classList.add('arrived'); }
+  } else {
+    const L = FL.len, at = L * flightP;
+    FL.path.style.strokeDasharray = `${L.toFixed(1)} ${(L + 40).toFixed(1)}`;
+    FL.path.style.strokeDashoffset = (L - at).toFixed(1);
+    const a = Math.max(0, Math.min(L - 2, at - 1));
+    const p1 = FL.path.getPointAtLength(a), p2 = FL.path.getPointAtLength(a + 2);
+    const tailPt = FL.path.getPointAtLength(at);
+    const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+    const rot = ang - 14 * flightP;
+    const cx = tailPt.x + Math.cos(rot * Math.PI / 180) * FL.pw * 0.46;
+    const cy = tailPt.y + Math.sin(rot * Math.PI / 180) * FL.pw * 0.46;
+    // Moved with a transform only, so riding the path never shifts layout.
+    FL.plane.style.cssText = `width:${FL.pw}px;left:0;top:0;transform:translate(${(cx - FL.pw / 2).toFixed(1)}px, ${(cy - FL.ph / 2).toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scaleX(-1)`;
+    FL.plane.classList.toggle('flying', flightP > 0.002);
+    FL.xs.forEach((x, i) => {
+      const passed = tailPt.x >= x - 2 || flightP >= 0.999;
+      if (FL.stops[i]) FL.stops[i].classList.toggle('passed', passed);
+      const g = FL.svg.querySelector(`.st[data-i="${i}"]`);
+      if (g) g.classList.toggle('passed', passed);
+    });
+    if (next) next.classList.toggle('arrived', flightP >= 0.999);
+  }
+  if (flightP >= 0.999 && flightDone) { const fn = flightDone; flightDone = null; fn(); }
+}
+
+// ---------- 5. all work (Pattern1): the frame; plot.js fills it ----------
+function work() {
+  const Wk = D.site.work;
+  const legend = Wk.legend.map(([s, l]) => `<span class="lg"><img src="media/crane/crane-cad-${s}.webp" alt="" width="36" height="24">${esc(l)}</span>`).join('');
+  return `
+  <section id="work" class="sec sky-4" data-key="work" data-build="work" aria-labelledby="work-title">
+    ${cloud('cloud-day-a.webp', 'right:-6%;bottom:-150px;width:min(60%,820px);opacity:.92')}
+    <div class="wrap">
+      <div class="work-head">
+        <header class="sec-head">
+          ${eyebrow('work', esc(Wk.eyebrow).replace('{n}', countSpan(D.projects.length)), true)}
+          <h2 id="work-title" class="h2">${esc(Wk.title)}</h2>
+          <p class="lead">${esc(Wk.lead)}</p>
+        </header>
+        <div class="work-tools">
+          <div class="axes-pick"><span>Across</span><span class="pill strong">Novelty</span><span>Up</span><span class="pill strong">Creativity</span>
+            <div class="seg" role="group" aria-label="View">
+              <button type="button" class="seg-btn" data-view="plot" aria-pressed="true">Plot</button>
+              <button type="button" class="seg-btn" data-view="list" aria-pressed="false">List</button>
+            </div>
+          </div>
+          <p class="plot-note">${esc(D.plot.note)}</p>
+          <div class="legend"><span class="lg-title">${esc(Wk.legendTitle)}</span>${legend}</div>
+        </div>
+      </div>
+      <div class="filters" role="group" aria-label="Show a cluster" id="filters"></div>
+      <div id="plot-root"></div>
+    </div>
+  </section>`;
+}
+
+// ---------- 6. recognition (Fillet1) ----------
+function recognition() {
+  const R = D.site.recognition;
+  const groups = R.groups.map((g) => {
+    const items = g.items.map((it) => {
+      const text = recItemText(it);
+      const badge = it.status ? ` <span class="badge">${esc(it.status)}</span>` : '';
+      let inner = esc(text);
+      if (typeof it.press === 'number') inner = `<a href="${esc(D.src.press[it.press].url)}" target="_blank" rel="noopener">${esc(text)} <span aria-hidden="true">↗</span>${newTab}</a>`;
+      else if (it.project) inner = `<a href="#/p/${esc(it.project)}">${esc(text)} <span aria-hidden="true">→</span></a>`;
+      return `<li class="r-item">${inner}${badge}</li>`;
+    }).join('');
+    return `<div class="rgroup" id="rec-${g.key}"><h3 class="rg-title">${icon(g.icon)} ${esc(g.label)} <span class="rg-n">${g.items.length}</span></h3><ul class="rlist">${items}</ul></div>`;
+  }).join('');
+  const clips = D.src.press.map((c) => `
+      <li class="r-item"><a class="clip" href="${esc(c.url)}" target="_blank" rel="noopener">
+        <span class="clip-side"><span class="clip-kind">${esc(c.kind)}</span><span class="clip-date">${esc(c.date)}</span></span>
+        <span class="clip-main"><span class="clip-outlet">${esc(c.outlet)}</span><span class="clip-head">${esc(c.headline)} <span aria-hidden="true">↗</span></span>
+        ${c.quote ? `<span class="clip-quote">“${esc(c.quote)}”</span>` : ''}
+        <span class="clip-text">${esc(c.text)}</span></span>${newTab}
+      </a></li>`).join('');
+  return `
+  <section id="recog" class="sec sky-5" data-key="recog" data-build="recog" aria-labelledby="recog-title">
+    ${cloud('cloud-gold.webp', 'left:8%;top:-110px;width:min(70%,980px);opacity:.95')}
+    ${cloud('puff-gold.webp', 'right:-3%;bottom:8%;width:clamp(140px,18vw,260px);opacity:.9')}
+    <div class="wrap">
+      <header class="sec-head">
+        ${eyebrow('recog', R.eyebrow)}
+        <h2 id="recog-title" class="h2">${esc(R.title)}</h2>
+      </header>
+      <div class="recog frost">
+        <div class="recog-groups">${groups}</div>
+        <div class="press" id="rec-press">
+          <h3 class="rg-title">${icon('quote')} ${esc(R.pressLabel)} <span class="rg-n">${D.src.press.length}</span></h3>
+          <ul class="clips">${clips}</ul>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+// ---------- 7. off the clock (Appearance1) ----------
+function clock() {
+  const C = D.site.clock;
+  const O = D.src.offTheClock;
+  const tiles = C.tiles.map((t, i) => {
+    const p = proj(t.project);
+    let img;
+    if (typeof t.painting === 'number') img = { src: O.paintings[t.painting].src, alt: O.paintings[t.painting].alt };
+    else img = mediaStill(p);
+    const title = t.title || p.title;
+    const text = t.text || p.summary;
+    return `
+      <a class="tile${i === 0 ? ' wide' : ''}" id="${esc(t.id)}" href="#/p/${p.id}" style="--i:${i}">
+        <span class="tile-pic"><img class="tile-gray" src="${esc(thumb(img.src))}" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="tile-color" src="${esc(thumb(img.src))}" alt="${esc(img.alt)}" loading="lazy" decoding="async"></span>
+        <span class="tile-title">${esc(title)}</span>
+        <span class="tile-text">${esc(text)}</span>
+      </a>`;
+  }).join('');
+  const more = C.more.map((id, i) => `<a class="chip glass" href="#/p/${id}" style="--i:${i}">${esc(proj(id).title)}</a>`).join('');
+  return `
+  <section id="clock" class="sec sky-6" data-key="clock" data-build="clock" aria-labelledby="clock-title">
+    ${cloud('cloud-dusk.webp', 'right:-8%;top:-120px;width:min(70%,980px);opacity:.95')}
+    ${cloud('puff-dusk.webp', 'left:-40px;bottom:16%;width:clamp(140px,16vw,240px);opacity:.85')}
+    <div class="wrap">
+      <header class="sec-head on-dark">
+        ${eyebrow('clock', C.eyebrow)}
+        <h2 id="clock-title" class="h2">${esc(O.title)}.</h2>
+        <p class="lead">${esc(O.text[0])}</p>
+      </header>
+      <div class="tiles">${tiles}</div>
+      <div class="more-quests"><span class="mq-label">${esc(C.moreLabel)}</span>${more}</div>
+    </div>
+  </section>`;
+}
+
+// ---------- footer, at night ----------
+function footer() {
+  const F = D.site.footer;
+  const cv = D.site.cv;
+  const contact = D.src.contact || [];
+  const gh = contact.find((c) => /github/.test(c.url));
+  const ig = contact.find((c) => /instagram/.test(c.url));
+  const others = contact.filter((c) => c !== gh && c !== ig);
+  let seed = 99;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const stars = Array.from({ length: 70 }, () => `<span style="left:${(rnd() * 100).toFixed(2)}%;top:${(rnd() * 62).toFixed(2)}%;--s:${rnd() < 0.15 ? 3 : rnd() < 0.5 ? 2 : 1.4}px;opacity:${(0.35 + rnd() * 0.6).toFixed(2)};--tw:${Math.round(rnd() * 1400)}ms"></span>`).join('');
+  const cvBtn = cv.url
+    ? `<a class="btn light" href="${esc(cv.url)}">CV (PDF) <span aria-hidden="true">↓</span></a>`
+    : `<span class="btn glass ghosted" aria-disabled="true">${esc(cv.placeholder)}</span>`;
+  return `
+  <footer id="notes" class="night" data-key="clock" data-build="notes" aria-label="CV and contact">
+    <div class="stars" aria-hidden="true">${stars}</div>
+    <div class="wrap foot">
+      <div>
+        <p class="foot-name">${esc(F.name)}</p>
+        <p class="foot-note">${esc(D.src.site.footer)} · ${esc(F.note)}</p>
+      </div>
+      <div class="foot-links">
+        ${cvBtn}
+        <div class="foot-row">
+          <span class="btn glass ghosted" aria-disabled="true">${esc(D.site.email.label)}</span>
+          ${gh ? `<a class="btn glass" href="${esc(gh.url)}" target="_blank" rel="noopener">GitHub${newTab}</a>` : ''}
+          ${ig ? `<a class="btn glass" href="${esc(ig.url)}" target="_blank" rel="noopener">${esc(ig.label)}${newTab}</a>` : ''}
+          ${others.map((c) => `<a class="btn glass" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.label)}${newTab}</a>`).join('')}
+        </div>
+      </div>
+    </div>
+  </footer>`;
+}
+
+// Configurations reorder the sections in the DOM, so reading order, tab order and the tree agree.
+// The sky follows position, not section: day at the top, gold, then dusk before the night footer.
+export function reorderHome(order) {
+  const home = document.getElementById('home');
+  const foot = document.getElementById('notes');
+  if (!home || !foot) return;
+  order.forEach((k) => { const el = document.getElementById(k); if (el) home.insertBefore(el, foot); });
+  order.slice(1).forEach((k, i) => {
+    const el = document.getElementById(k);
+    if (!el) return;
+    for (let n = 1; n <= 6; n++) el.classList.remove('sky-' + n);
+    el.classList.add('sky-' + (i + 1));
+    const tone = i < 4 ? 'day' : i === 4 ? 'gold' : 'dusk';
+    el.querySelectorAll('img.cloud[data-kind]').forEach((img, j) => {
+      const kind = img.dataset.kind;
+      const file = tone === 'day' ? `${kind}-day-${(i + j) % 2 ? 'b' : 'a'}.webp` : `${kind}-${tone}.webp`;
+      if (!img.getAttribute('src').endsWith(file)) img.setAttribute('src', 'media/sky/' + file);
+    });
+  });
+}
+
+// Puts one pillar card first and raises it (by default the research card is raised, in the middle).
+export function orderPillars(first) {
+  const grid = document.querySelector('.pillars');
+  if (!grid) return;
+  const keys = D.site.pillars.cards.map((c) => c.key);
+  const order = first ? [first, ...keys.filter((k) => k !== first)] : keys;
+  order.forEach((k) => { const el = grid.querySelector(`[data-pillar="${k}"]`); if (el) grid.appendChild(el); });
+  grid.querySelectorAll('.pillar').forEach((el) => el.classList.toggle('raised', el.dataset.pillar === (first || 'research')));
+}
+
+export function renderHome(root) {
+  root.innerHTML = hero() + pillars() + research() + path() + work() + recognition() + clock() + footer();
+}
+
+export const SECTION_KEYS = ['hero', 'pillars', 'research', 'path', 'work', 'recog', 'clock'];

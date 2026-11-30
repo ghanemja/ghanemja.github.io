@@ -1,0 +1,1103 @@
+{
+  "site": {
+    "intro": [
+      "I build machine learning that understands physics and engineering design, and I teach how it works.",
+      "At MIT Lincoln Laboratory I was the first AI hire in my group and PI of **CADME**, which turns engineering drawings into parametric CAD and is now a government program of record.",
+      "I also co-teach in MIT NEET."
+    ],
+    "hint": "drag the desk, toss a card, click one to open it",
+    "hintTouch": "swipe sideways to look around, tap a card to open it",
+    "footer": "© 2026 Janelle Ghanem"
+  },
+  "pillars": [
+    {
+      "id": "physics",
+      "name": "Physics-based ML for design",
+      "short": "Physics-based ML",
+      "marquee": "physics-based ML for design",
+      "deskLabel": "physics-based ML",
+      "kicker": "pillar one",
+      "mark": "1",
+      "color": "coral",
+      "blurb": "Models that turn drawings and sketches into CAD written as code, check parts against physics, and show the engineer every decision.",
+      "featured": ["cadme", "caddy", "smlibquery", "behaviors"]
+    },
+    { "id": "foundations", "name": "Foundational ML research", "short": "Foundational ML", "marquee": "foundational ML research", "deskLabel": "foundational ML", "kicker": "pillar two", "mark": "2", "color": "mint", "blurb": "How models transfer, what they represent and when they fail, tested on data they never saw.", "featured": ["adapter-portability", "armwm", "sonar"]},
+    {
+      "id": "communication",
+      "name": "Communicating technical ideas",
+      "short": "Communicating ideas",
+      "marquee": "communicating technical ideas",
+      "deskLabel": "communicating ideas",
+      "kicker": "pillar three",
+      "mark": "3",
+      "color": "yolk",
+      "blurb": "Teaching, mentoring and talks, and tools that make a model's or an agent's reasoning easy to follow.",
+      "featured": ["neet", "pora", "agent-whiteboard", "bookstolooks"]
+    },
+    { "id": "access", "name": "Making hard technical work accessible", "short": "Accessible tools", "marquee": "making hard technical work accessible", "deskLabel": "making it accessible", "kicker": "pillar four", "mark": "4", "color": "blush", "blurb": "Free and offline tools for work that usually needs a license, a server or a specialist.", "featured": ["mylab", "vero", "localdesign"]},
+    { "id": "side", "name": "Side quests", "short": "Side quests", "marquee": "side quests", "deskLabel": "side quests", "kicker": "and the playful worlds", "mark": "✦", "color": "frame", "blurb": "Games, toys, crochet tools and a museum for my paintings.", "featured": ["vanishing-gallery", "museum", "borrowed-eyes"]}
+  ],
+  "projects": [
+    {
+      "id": "cadme",
+      "title": "CADME",
+      "meta": "PI · MIT Lincoln Laboratory",
+      "pillars": ["physics"],
+      "summary": "Engineering drawings in, parametric CAD out, written as code and checked against physics.",
+      "body": [
+        "CADME turns engineering drawings into parametric CAD models, written as code and checked against physics. I was its principal investigator at MIT Lincoln Laboratory, where I was the first AI hire in my group.",
+        "It is now a government program of record. The Air Force fellows I mentor and I co-authored its dataset, CADME-1k."
+      ],
+      "media": { "type": "tile", "text": "drawing → CAD as code", "sub": "checked against physics", "color": "coral", "lined": true},
+      "links": []
+    },
+    {
+      "id": "caddy",
+      "title": "caddy",
+      "meta": "AI CAD on NVIDIA's SMLib kernel",
+      "pillars": ["physics"],
+      "summary": "Claude designs the part, NVIDIA's SMLib kernel proves it, and you steer on a whiteboard.",
+      "body": [
+        "Claude writes a short parametric script, NVIDIA's SMLib B-rep kernel builds the exact solid and measures every requirement, and the engineer watches each step on a live whiteboard. You change values with sliders the kernel previews, and you can ask \"why?\" about anything.",
+        "The kernel is the judge: the agent can't call a design done while any check fails, and fixes go in as small diffs instead of full rewrites. The agent writes its scripts in smlibquery, my CadQuery-style library on SMLib. Scans of turned parts become editable scripts on the same kernel.",
+        "Stability and aero estimates are built and advisory. Searching for parts by how they behave is still a plan."
+      ],
+      "media": { "type": "video", "src": "media/caddy.mp4", "poster": "media/caddy.jpg", "w": 1200, "h": 750, "alt": "caddy replaying a recorded Claude run: the whiteboard, the feature tree, 2D sketches and the aero tab" },
+      "gallery": [
+        { "type": "image", "src": "media/caddy-whiteboard.jpg", "w": 1400, "h": 875, "alt": "The whiteboard replaying the flying-car run, with rejected builds in orange" },
+        { "type": "video", "src": "media/caddy-scan.mp4", "poster": "media/caddy-scan.jpg", "w": 1200, "h": 592, "alt": "Scan to CAD of a hex nipple: whiteboard, dimensions in tolerance and a drawing sheet" },
+        { "type": "image", "src": "media/caddy-aero.jpg", "w": 1400, "h": 875, "alt": "The aero tab with lift and drag estimated from the model's own wings" },
+        { "type": "image", "src": "media/caddy-flyingcar.jpg", "w": 1400, "h": 875, "alt": "The flying-car concept and its feature tree" }
+      ],
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/caddy" }
+      ]
+    },
+    {
+      "id": "smlibquery",
+      "title": "smlibquery",
+      "meta": "a CadQuery-style API on NVIDIA's SMLib kernel",
+      "pillars": ["physics"],
+      "summary": "CadQuery's call names on NVIDIA's SMLib kernel, with every script checked before it runs.",
+      "body": [
+        "smlibquery is a Python modelling API on NVIDIA's SMLib kernel, the open-sourced solid modeller behind USD BRep. Its calls are named and behave like CadQuery's, because people and language models already write CadQuery well. There is no OpenCascade inside: SMLib builds, measures and tessellates every solid.",
+        "Models often write CadQuery that fails to run, so smlibquery checks a script before running it (no loops, branches, file or network access) and answers every unsupported call with the line and a fix, never a silent approximation. Scripts compile to an intermediate representation that keeps expressions like hex_af / 2 instead of 13.5, so one script builds every row of a catalogue.",
+        "It adds calls of its own: skin for lofted bodies such as car bodies and fuselages, wing for NACA wing panels, and tag to name parts and faces so a checker like caddy can measure them. I built it as the language caddy's agent writes."
+      ],
+      "media": { "type": "tile", "color": "coral", "text": "smlibquery", "sub": "from the README", "term": ["import smlibquery as sq", "", "part = (sq.Workplane(\"XY\")", "  .polygon(6, 34.64)", "  .extrude(10)", "  .faces(\">Z\").workplane()", "  .hole(14))", "", "solid = part.val()", "# an exact SMLib B-rep:", "# 9 faces, closed solid"]},
+      "gallery": [
+        { "type": "image", "src": "media/smlq-sheet.jpg", "w": 1400, "h": 990, "alt": "An ISO drawing sheet of a BSPT hex reducing nipple, drawn from the same SMLib solid", "fit": "contain" },
+        { "type": "image", "src": "media/smlq-features.jpg", "w": 1400, "h": 875, "alt": "caddy's feature tab: values grouped by part, each one rebuilding the solid on SMLib" }
+      ],
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/caddy/tree/main/packages/smlibquery" }
+      ]
+    },
+    {
+      "id": "behaviors",
+      "title": "Behavior Search",
+      "meta": "JEPA · MuJoCo and PhysX · runs on a CPU",
+      "pillars": ["physics", "foundations"],
+      "summary": "Search 2,166 NVIDIA SimReady objects by how they move, not how they look.",
+      "body": [
+        "Every rigid asset in NVIDIA's SimReady library, 2,166 objects, gets the same simulated pokes: pushes, a tilting ramp and drops. Search returns the objects that reacted most alike, using either statistics of the rollouts or a self-supervised JEPA embedding of them.",
+        "The evaluation was fixed before I looked at test results, and it runs on 1,890 objects never used during development, in MuJoCo and in NVIDIA's PhysX. Behavior beats appearance search in every engine setting. The JEPA beats appearance search too, though it trails the hand-built statistics. Everything runs on a CPU."
+      ],
+      "media": { "type": "video", "src": "media/behaviors.mp4", "poster": "media/behaviors.jpg", "w": 720, "h": 900, "alt": "Behavior Search: a canned food query finds objects that stay up when pushed, while appearance search finds cans that topple" },
+      "gallery": [
+        { "type": "image", "src": "media/behaviors-map.jpg", "w": 1005, "h": 850, "alt": "Every object placed on a map by how it moves" }
+      ],
+      "links": [
+        { "label": "live demo", "url": "https://ghanemja.github.io/behaviors/" },
+        { "label": "code", "url": "https://github.com/ghanemja/behaviors" }
+      ]
+    },
+    {
+      "id": "caddy-query",
+      "title": "caddy-query",
+      "meta": "agent CAD iteration · CadQuery",
+      "pillars": ["physics"],
+      "summary": "An agent reads a STEP file and writes the next version of the design as CadQuery code.",
+      "body": [
+        "Agent-driven CAD iteration with CadQuery. The loop parses a STEP file into a design state, hands it to Claude with feedback, validates the Python it returns, runs it in CadQuery, and exports a new STEP file for the next round.",
+        "Version 1 covers that full loop. Constraint solving, feature tree reconstruction and multi-body assemblies are not in it yet."
+      ],
+      "media": { "type": "image", "src": "media/caddyquery.jpg", "w": 851, "h": 826, "alt": "A bracket generated by Claude as CadQuery code", "fit": "contain" },
+      "gallery": [
+        { "type": "image", "src": "media/caddyquery-chain.jpg", "w": 1400, "h": 459, "alt": "A three-stage iteration chain: a bracket, then a center hole, then vertical fillets" }
+      ],
+      "links": []
+    },
+    {
+      "id": "cad-optimizer",
+      "title": "CAD Optimizer",
+      "meta": "vision language model + CadQuery",
+      "pillars": ["physics"],
+      "summary": "A web CAD viewer and editor where a vision language model writes and changes the CadQuery code.",
+      "body": [
+        "A web-based CAD viewer and editor that uses vision language models to generate and optimize CAD code, built with CadQuery, cqparts, Flask and PyTorch. It builds 3D models from cqparts assemblies, runs a fine-tuned VLM or a model through Ollama, and segments meshes with PointNet++ to pull out semantic parameters.",
+        "The demo is a Mars rover assembly, where a reference image guides the code that adds its wheels."
+      ],
+      "media": { "type": "image", "src": "media/caddy2.jpg", "w": 920, "h": 700, "alt": "The Mars rover reference image the demo works from", "fit": "contain" },
+      "links": []
+    },
+    {
+      "id": "scan2cad",
+      "title": "scan2cad",
+      "meta": "training-free scan-to-CAD agent",
+      "status": "in progress",
+      "pillars": ["physics"],
+      "summary": "An LLM agent turns a 3D scan into an editable build123d script with no training, by measuring before it models.",
+      "body": [
+        "Turning a 3D scan of a physical part into an editable, parametric CAD model is still largely manual. The bet here is that a general-purpose LLM agent with measurement tools and a verify-and-repair loop can do it with no training, the way a human reverse-engineer works: look at the scan, measure flat faces, holes and cross-sections, write the part as build123d code, compare the model to the scan, and fix it.",
+        "On 12 simple parts, scored against the true CAD solid the agent never sees, mean IoU went from 0.78 with pictures alone to 0.85 with a feedback loop and 0.98 with the measurement probes. A cheaper, faster model with the probes matched the larger one. On 8 harder parts with 5 to 9 modelling operations, mean IoU was 0.96.",
+        "It is a small, idealised test so far: 20 parts, one run each, clean scans already aligned to the part, and sketch-and-extrude parts only. Realistic scans and repeat runs are next."
+      ],
+      "media": { "type": "tile", "text": "0.78 → 0.98 IoU", "sub": "what measuring first did for scan-to-CAD", "color": "coral", "lined": true},
+      "links": []
+    },
+    {
+      "id": "cq-dataset",
+      "title": "CadQuery VLM dataset",
+      "meta": "before-and-after CAD pairs for fine-tuning",
+      "status": "in progress",
+      "pillars": ["physics"],
+      "summary": "Before-and-after CadQuery code pairs, with renders and an instruction, for fine-tuning vision language models on CAD edits.",
+      "body": [
+        "Generates before-and-after code pairs with rendered images for fine-tuning vision language models on CAD tasks. Each sample has a 640×480 render of the part before and after the edit, both versions of the code, and an instruction such as \"Increase the thickness by 50% from 5.0 to 7.5\".",
+        "The instructions are spread evenly across five kinds of edit: adding a component, scaling a dimension, swapping a component, moving or rotating a part, and changing an assembly. Holding the camera at exactly the same pose for before and after is still in progress."
+      ],
+      "media": { "type": "image", "src": "media/cq-dataset.jpg", "w": 1400, "h": 945, "alt": "Two samples: a round part swapped for a square one, and a pulley made 50% thicker, each with its instruction", "fit": "contain" },
+      "links": []
+    },
+    {
+      "id": "partsmith",
+      "title": "Partsmith",
+      "meta": "few-shot CAD workbench on a local model",
+      "status": "in progress",
+      "pillars": ["physics"],
+      "summary": "Finds a part in CAD databases or has a local model write its spec few-shot, and now starts from a hand sketch too.",
+      "body": [
+        "A few-shot CAD generation workbench that runs on a local model, Gemma 3 4B through Ollama. Ask for a part and it searches CAD databases (McMaster-Carr and GrabCAD) first, then falls back to few-shot retrieval and has the model write a part spec.",
+        "The newest piece starts from a 2D sketch: a vision model identifies the components, each one is matched against the CAD databases, and the model plans the assembly. That sketch pipeline is written but not yet tested end to end."
+      ],
+      "media": { "type": "tile", "text": "sketch → parts → assembly", "sub": "on a 4B local model", "color": "coral" },
+      "links": []
+    },
+    {
+      "id": "agentsannonymous",
+      "title": "agentsannonymous",
+      "meta": "multi-specialist engineering agents",
+      "pillars": ["physics"],
+      "summary": "Aerospace, mechanical and computer science agents debate an engineering problem, propose an architecture and check it in simulation.",
+      "body": [
+        "A multi-specialist engineering agent system. You submit a problem, and three specialists, aerospace, mechanical and computer science, debate it from their own retrieval corpora and course knowledge, propose a system architecture, and run a Monte Carlo simulation to check it.",
+        "Each specialist has its own fine-tuned LoRA adapter and its own arXiv corpus and course-lecture transcripts, and proposes edits to a shared wiki that a synthesizer merges into a persistent knowledge base. Every session writes a bundle: a one-page summary, the architecture, a fact-check of each turn, explainability plots and the simulation code."
+      ],
+      "media": { "type": "image", "src": "media/agentsannonymous.jpg", "w": 1400, "h": 977, "alt": "The shared wiki the specialists edit, drawn as a knowledge graph", "fit": "contain" },
+      "links": []
+    },
+    {
+      "id": "beanbots",
+      "title": "beanbots",
+      "meta": "write-up to come",
+      "status": "write-up to come",
+      "pillars": ["physics"],
+      "summary": "Write-up to come.",
+      "body": ["Write-up to come."],
+      "media": { "type": "tile", "text": "beanbots", "sub": "write-up to come", "color": "coral", "lined": true},
+      "links": []
+    },
+    {
+      "id": "napkin",
+      "title": "Napkin to CAD",
+      "meta": "a case study in Yeganeh Formula Studio",
+      "pillars": ["physics"],
+      "summary": "A wobbly napkin sketch of a gear becomes a clean CAD-style blueprint in 927 bytes of Python.",
+      "body": [
+        "One pass of upload, formula extraction and a text edit turned a deliberately wobbly hand-drawn gear into a clean, 6-fold-symmetric CAD-style blueprint in 927 bytes of Python source, in about 76 seconds end to end.",
+        "It is a case study inside Yeganeh Formula Studio, where Claude proposes a short formula, sees its own render next to the target, and iterates. For real engineering drawings, a second pipeline segments the page, reads the handwritten dimensions, and writes ISO-compliant DXF files in which every dimension is a named parameter."
+      ],
+      "media": { "type": "image", "src": "media/napkin.jpg", "w": 952, "h": 404, "alt": "A napkin sketch of a gear, the extracted formula, and the clean CAD-style result", "fit": "contain" },
+      "links": [
+        { "label": "live demo", "url": "https://yeganeh-formula-studio.netlify.app" }
+      ]
+    },
+    {
+      "id": "linesim",
+      "title": "LineSim",
+      "meta": "virtual commissioning",
+      "pillars": ["physics"],
+      "summary": "Model a production line and test the real PLC program against it before anything is built.",
+      "body": [
+        "Open virtual commissioning for production lines. You model a whole line, test the real PLC program against it before anything is built, then export the package an integrator builds from.",
+        "It is built around bringing your own: CAD in STEP, IGES or glTF, a PLC over Modbus TCP, OPC UA, MQTT or EtherNet/IP, and robots as built-in models or URDF. The line model is plain JSON you keep in git, and nothing leaves your network. CI runs the acceptance scenarios of all 21 example lines."
+      ],
+      "media": { "type": "image", "src": "media/linesim.jpg", "w": 1400, "h": 836, "alt": "LineSim with a robot cell in the 3D view, the objects tree and signal panels" },
+      "gallery": [
+        { "type": "image", "src": "media/linesim-ui.jpg", "w": 1400, "h": 875, "alt": "LineSim running the reference packaging line" }
+      ],
+      "links": []
+    },
+    {
+      "id": "drone-sim-bench",
+      "title": "Drone Sim Bench",
+      "meta": "synthetic training imagery",
+      "pillars": ["physics"],
+      "summary": "Labelled synthetic video for training a drone detector, and a study of which camera can see the target at range.",
+      "body": [
+        "Synthetic imagery for training a drone detector: a Raspberry Pi camera on a table watches a quadcopter overhead, and the bench generates labelled video of that. Everything is config-driven, so a new site, camera, airframe or season is a YAML edit, not a code change.",
+        "Before any rendering, an analytic trade study ranks the cameras and lenses. Its headline: a Raspberry Pi Camera Module 3 cannot do appearance-based detection anywhere in a 100 to 500 m band, because at 300 m the drone is 4.5 pixels across."
+      ],
+      "media": { "type": "tile", "text": "4.5 pixels at 300 m", "sub": "the trade study that comes before the rendering", "color": "coral", "lined": true},
+      "links": []
+    },
+    {
+      "id": "maze",
+      "title": "Humanoid maze navigation",
+      "meta": "RL · MuJoCo",
+      "pillars": ["physics"],
+      "summary": "A humanoid finds its way through unknown mazes: classical exploration, a learned policy and a pretrained controller.",
+      "body": [
+        "Training a humanoid to walk, navigate and explore a maze from scratch would take weeks, so the problem is split three ways. Frontier-based exploration builds an occupancy map from lidar and picks the next waypoint. A GRU policy trained with RL turns that waypoint into a target for the body. A pretrained, frozen Universal Humanoid Controller turns the target into joint torques in MuJoCo."
+      ],
+      "media": { "type": "tile", "text": "explore → navigate → walk", "sub": "three layers, one humanoid", "color": "coral" },
+      "links": []
+    },
+    {
+      "id": "plc-fpga",
+      "title": "PLC to FPGA converter",
+      "meta": "senior design, 2020 · with Don Blank and Tyler McGrew",
+      "pillars": ["physics"],
+      "summary": "Converts Allen Bradley ladder logic into Verilog for an FPGA. Where my PLC/HDL patent started.",
+      "body": [
+        "Our 2020 senior design project converts Allen Bradley ladder logic into Verilog HDL. It handles boolean logic, timers, counters, one-shots, comparisons and integer moves, and maps inputs to switches and outputs to LEDs on a DE2-115 board.",
+        "We published the method in the International Journal of Reconfigurable Computing in 2022, with Peter Jamieson and Giancarlo Corti: an industrial atomic layer deposition system run either by a conventional PLC or by an FPGA board programmed from its ladder logic.",
+        "This project is the origin of my PLC/HDL patent."
+      ],
+      "media": { "type": "tile", "text": "ladder logic → Verilog", "sub": "senior design, 2020", "color": "coral", "lined": true},
+      "gallery": [
+        { "type": "image", "src": "media/plc-ladder.jpg", "w": 1241, "h": 133, "alt": "An example ladder logic rung the converter accepts", "fit": "contain" }
+      ],
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/senior-design" },
+        { "label": "paper", "url": "https://doi.org/10.1155/2022/8827417" }
+      ]
+    },
+    {
+      "id": "steering-seal",
+      "title": "Steering vs. self-edits",
+      "meta": "experiment · BenchCAD",
+      "status": "in progress",
+      "pillars": ["physics"],
+      "summary": "Comparing model steering against SEAL self-edits on BenchCAD.",
+      "body": [
+        "An experiment that compares steering a model against SEAL self-edits, measured on the BenchCAD benchmark. It is in progress."
+      ],
+      "media": { "type": "tile", "text": "steer, or self-edit?", "sub": "measured on BenchCAD", "color": "coral" },
+      "links": []
+    },
+    {
+      "id": "adapter-portability",
+      "title": "Adapter portability",
+      "meta": "paper in progress · aiming for ICLR 2027",
+      "status": "in progress",
+      "pillars": ["foundations"],
+      "summary": "Move a LoRA adapter to a newer version of its base model without retraining it.",
+      "body": [
+        "A LoRA adapter is trained on one version of a base model. When the base model gets a new version, its internal geometry shifts and the adapter breaks. I fit per-module linear maps from a small unlabeled anchor set and re-express the adapter for the new version, with no task data and no extra inference cost.",
+        "On a synthetic test with planted drift, the aligned adapter removed 98.6% of the error of copying it over as is, and per-layer maps worked far better than one shared map. Training on real models needs a GPU and is the next step. I'm targeting ICLR 2027."
+      ],
+      "media": { "type": "tile", "text": "ΔW′ = P_out · ΔW · P_in", "size": "sm", "sub": "same adapter, newer base model", "color": "mint", "lined": true},
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/adapter-portability" }
+      ]
+    },
+    {
+      "id": "armwm",
+      "title": "armwm",
+      "meta": "world-model failure monitors · Amazon ARMBench",
+      "pillars": ["foundations"],
+      "summary": "Do video world models catch real robot-handling failures, online, on warehouse data?",
+      "body": [
+        "A benchmark harness and baselines for one question: do video world models catch real robot-handling failures, online, on production data? It is built on Amazon's ARMBench defect videos, about 104k warehouse picks, about 4.2k of them with packaging that opens or items that come apart.",
+        "It streams only the videos it needs out of a 254 GB archive and scores monitors on clips, frames and alarm latency, with thresholds set on held-out normal clips. A CPU pilot compares simple monitors with a supervised GRU, and a causal V-JEPA2 monitor is set up to run on a GPU."
+      ],
+      "media": { "type": "video", "src": "media/armwm.mp4", "poster": "media/armwm.jpg", "w": 1312, "h": 592, "alt": "Four ARMBench clips of a robot picking items from a bin" },
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/anomaly" }
+      ]
+    },
+    {
+      "id": "sonar",
+      "title": "Seabed segmentation",
+      "meta": "side-scan sonar · USGS and BenthiCat",
+      "pillars": ["foundations"],
+      "summary": "Labels every pixel of a side-scan sonar mosaic with a sediment class.",
+      "body": [
+        "A segmentation model that labels every pixel of a side-scan sonar mosaic with one of seven sediment classes from a USGS report. It was trained on five USGS surveys from Massachusetts and five sectors of the BenthiCat data set from Catalonia, in about 70 minutes on a 4-core CPU.",
+        "On held-out blocks of its training surveys it puts 75% of pixels in the right group of mud, sand, gravel or rock. On Boston Harbor, a survey it never trained on, that drops to 51%. It is a usable first-pass map, not a finished interpretation, and the failure cases are documented next to the good ones."
+      ],
+      "media": { "type": "image", "src": "media/sonar.jpg", "w": 1400, "h": 890, "alt": "Side-scan sonar of Cape Ann with the model's sediment map beside it" },
+      "gallery": [
+        { "type": "image", "src": "media/sonar-examples.jpg", "w": 1400, "h": 1222, "alt": "Four held-out tiles: sonar, the USGS reference map and the model's output with scores", "fit": "contain" }
+      ],
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/test" }
+      ]
+    },
+    {
+      "id": "steering-pruning",
+      "title": "Model steering and pruning",
+      "meta": "MIT Lincoln Laboratory",
+      "pillars": ["foundations"],
+      "summary": "Steering and pruning models, at Lincoln Lab.",
+      "body": ["Model steering and pruning work at MIT Lincoln Laboratory. There is no public code for it."],
+      "media": { "type": "tile", "text": "steer · prune", "sub": "at Lincoln Lab", "color": "mint" },
+      "links": []
+    },
+    {
+      "id": "label-free",
+      "title": "Label-free detection",
+      "meta": "diffusion pseudo-labels",
+      "status": "in progress",
+      "pillars": ["foundations"],
+      "summary": "Training detectors without hand labels, from diffusion pseudo-labels.",
+      "body": ["Object detection without hand labels, trained on pseudo-labels from a diffusion model. It is in progress."],
+      "media": { "type": "tile", "text": "no hand labels", "sub": "diffusion pseudo-labels", "color": "mint", "lined": true},
+      "links": []
+    },
+    {
+      "id": "hackathon2022",
+      "title": "Investor Knowledge Graph",
+      "meta": "hackathon, 2022",
+      "status": "write-up to come",
+      "pillars": ["foundations"],
+      "summary": "A 2022 hackathon project. Write-up to come.",
+      "body": ["Write-up to come."],
+      "media": { "type": "image", "src": "media/hackathon2022.jpg", "w": 1400, "h": 725, "alt": "The app: a company page with a funding prediction percentile, similar companies, potential investors and a graph of connections" },
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/hackathon2022" },
+        { "label": "neo4j hack", "url": "https://github.com/ghanemja/neo4j_hack" }
+      ]
+    },
+    {
+      "id": "neet",
+      "title": "Teaching in MIT NEET",
+      "meta": "co-instructor · MIT NEET",
+      "pillars": ["communication"],
+      "summary": "Co-instructor for Control, Dynamics, and Automation and for Autonomous Machines.",
+      "body": [
+        "I'm a co-instructor in MIT NEET for two classes: Control, Dynamics, and Automation, and Autonomous Machines.",
+        "Related materials are on my GitHub: a reinforcement learning tutorial on a MuJoCo cart-pole, a ROS 2 tutorial that streams a RealSense camera's RGB and IR feeds to a browser, a QNX real-time setup on a Raspberry Pi that publishes IMU readings over ROS 2, and the autonomy exercises."
+      ],
+      "media": { "type": "image", "src": "media/neet-minibot.jpg", "w": 1400, "h": 1775, "alt": "A small wheeled robot with a lidar, a Raspberry Pi and a camera, from the Autonomous Machines materials", "pos": "50% 60%" },
+      "gallery": [
+        { "type": "image", "src": "media/neet-gazebo.jpg", "w": 1350, "h": 575, "alt": "The robot in a simulated Gazebo world with traffic cones", "fit": "contain" },
+        { "type": "video", "src": "media/rl-misleading.mp4", "poster": "media/rl-misleading.jpg", "w": 720, "h": 712, "alt": "A MuJoCo cart-pole trained on a misleading reward" }
+      ],
+      "links": [
+        { "label": "RL tutorial", "url": "https://github.com/ghanemja/RL_Tutorial" },
+        { "label": "ROS 2 depth camera", "url": "https://github.com/ghanemja/ros2_depth_camera_tutorial" },
+        { "label": "QNX materials", "url": "https://github.com/ghanemja/qnx_materials" },
+        { "label": "autonomy exercises", "url": "https://github.com/ghanemja/autonomy" }
+      ]
+    },
+    {
+      "id": "rl-tutorial",
+      "title": "RL Tutorial",
+      "meta": "MuJoCo cart-pole · teaching material",
+      "pillars": ["communication"],
+      "summary": "Reinforcement learning on a MuJoCo cart-pole, from reward design to reward hacking.",
+      "body": [
+        "A reinforcement learning tutorial on the MuJoCo cart-pole: open-loop control, RL setup, reward design, training with PPO, and reward hacking demos.",
+        "The demo videos and plots compare a bad reward, a misleading reward and a correct one."
+      ],
+      "media": { "type": "video", "src": "media/rl-misleading.mp4", "poster": "media/rl-misleading.jpg", "w": 720, "h": 712, "alt": "A MuJoCo cart-pole trained on a misleading reward lets the pole fall" },
+      "gallery": [
+        { "type": "video", "src": "media/rl-bad.mp4", "poster": "media/rl-bad.jpg", "w": 720, "h": 712, "alt": "The cart-pole trained on a bad reward" },
+        { "type": "video", "src": "media/rl-correct.mp4", "poster": "media/rl-correct.jpg", "w": 720, "h": 712, "alt": "The cart-pole trained on the correct reward keeps the pole up" },
+        { "type": "image", "src": "media/rl-chart.jpg", "w": 1400, "h": 800, "alt": "Episode reward and length for the bad, misleading and correct rewards", "fit": "contain" }
+      ],
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/RL_Tutorial" }
+      ]
+    },
+    {
+      "id": "ros2-depth",
+      "title": "ROS 2 depth camera tutorial",
+      "meta": "teaching material · RealSense D435",
+      "pillars": ["communication"],
+      "summary": "Two ROS 2 nodes stream a RealSense camera's RGB and IR feeds to a browser.",
+      "body": [
+        "A tutorial where two ROS 2 Python nodes publish a RealSense D435's RGB and infrared frames and stream them to a browser as MJPEG, with a toggle between the two. The HTTP node acts like a tiny MJPEG server embedded inside the ROS 2 node.",
+        "It also explains what the IR stream is: the raw infrared image the camera uses internally for depth estimation, not a depth map."
+      ],
+      "media": { "type": "image", "src": "media/ros2-rgb.jpg", "w": 926, "h": 757, "alt": "The browser page showing the camera's RGB stream with an RGB and Stereo toggle" },
+      "gallery": [
+        { "type": "image", "src": "media/ros2-ir.jpg", "w": 926, "h": 757, "alt": "The same page showing the infrared stream" }
+      ],
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/ros2_depth_camera_tutorial" }
+      ]
+    },
+    {
+      "id": "qnx-imu",
+      "title": "QNX real-time IMU demo",
+      "meta": "teaching material · Raspberry Pi 4",
+      "pillars": ["communication"],
+      "summary": "Flash a Raspberry Pi 4 with the QNX real-time OS and publish IMU readings over ROS 2.",
+      "body": [
+        "Instructions for flashing a Raspberry Pi 4 with QNX, a real-time operating system, and running a ROS 2 Humble publish and subscribe demo in Python. The exercise publishes real IMU readings, and you watch roll, pitch and yaw stream in."
+      ],
+      "media": { "type": "tile", "text": "roll · pitch · yaw", "sub": "real time, on QNX and ROS 2", "color": "yolk", "lined": true},
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/qnx_materials" }
+      ]
+    },
+    {
+      "id": "agent-whiteboard",
+      "title": "Agent Whiteboard",
+      "meta": "open source · works with any ACP agent",
+      "pillars": ["communication"],
+      "summary": "A coding agent draws its plan, parts and decisions on a whiteboard, and you steer it by editing the board.",
+      "body": [
+        "A coding agent works in your repo and draws what it's doing on a whiteboard: its plan, the parts of the system, the decisions it makes and why, and its progress as it builds and tests. You read it at a glance, and you steer it by editing the board.",
+        "Each decision names a check, ticked or crossed from the real test output, and claims are checked against git and the test runner. It runs Claude by default, Codex, or any agent that speaks ACP. The agent asks before every shell command and never pushes or deploys."
+      ],
+      "media": { "type": "video", "src": "media/agent-whiteboard.mp4", "poster": "media/agent-whiteboard.jpg", "w": 760, "h": 476, "alt": "Agent Whiteboard: a coding agent draws its plan as parts, connections and decisions" },
+      "gallery": [
+        { "type": "image", "src": "media/whiteboard-run.jpg", "w": 1400, "h": 790, "alt": "The board at the end of a real run, with plan, build, verify and ship ticked" }
+      ],
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/whiteboard" }
+      ]
+    },
+    {
+      "id": "modelviz",
+      "title": "modelviz",
+      "meta": "slide-ready neural network diagrams",
+      "pillars": ["communication"],
+      "summary": "Clean, slide-ready neural network architecture diagrams straight from ML code.",
+      "body": [
+        "modelviz draws slide-clean neural network architecture diagrams from PyTorch, Keras or a plain JSON or YAML spec. PyTorch shapes come from a real traced forward pass, not from guessing at the source.",
+        "gitviz sits on top of it: point it at a GitHub repo and it reads the code without running it, lays the models out, flattens them into 16:9 slides and exports an editable PowerPoint in your team's brand."
+      ],
+      "media": { "type": "image", "src": "media/modelviz.jpg", "w": 1400, "h": 875, "alt": "gitviz showing a slide of nanoGPT's decoder-only transformer" },
+      "gallery": [
+        { "type": "image", "src": "media/modelviz-cnn.jpg", "w": 700, "h": 1260, "alt": "A modelviz diagram of a small convolutional network", "fit": "contain" }
+      ],
+      "links": []
+    },
+    {
+      "id": "deckengine",
+      "title": "DeckEngine",
+      "meta": "local-first slide generator",
+      "status": "in progress",
+      "pillars": ["communication"],
+      "summary": "A model writes the slide content and a deterministic engine does the layout.",
+      "body": [
+        "A local-first, open-source slide generator built on one idea: separate slide content from slide layout. A model writes the content and a deterministic engine resolves the geometry. When more than one layout would work, it asks you a taste question instead of guessing.",
+        "48 unit tests check the layout rules for every resolver. The local model isn't wired in yet; that swap is what's left for the next version."
+      ],
+      "media": { "type": "image", "src": "media/deckengine.jpg", "w": 1400, "h": 875, "alt": "The workspace asking what the deck is for before it writes anything" },
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/pptgpt" }
+      ]
+    },
+    {
+      "id": "brain-university",
+      "title": "Brain University",
+      "meta": "learning over a knowledge graph",
+      "status": "in progress",
+      "pillars": ["communication"],
+      "summary": "Self-paced learning over a knowledge graph an LLM curates, with a metro-map view called Train of Thought.",
+      "body": [
+        "Self-paced learning over an LLM-curated knowledge graph, with a 3D map, lesson tours, videos, quizzes and RL re-ranking. The same app certifies AI agents on a 7-layer pyramid modeled on human schooling.",
+        "Train of Thought redraws it as a metro map: topics are lines, concepts are stops, a lesson is a train ride, and reviews use SM-2 spaced repetition. The PoRA Atlas course is built into it. It is a working prototype."
+      ],
+      "media": { "type": "image", "src": "media/brain-u.jpg", "w": 1400, "h": 875, "alt": "Train of Thought: a topic map drawn as metro lines and stops" },
+      "gallery": [],
+      "links": [
+        { "label": "Brain University", "url": "https://github.com/ghanemja/brain-university" },
+        { "label": "Train of Thought", "url": "https://github.com/ghanemja/trainofthought" }
+      ]
+    },
+    {
+      "id": "pora",
+      "title": "PoRA Atlas",
+      "meta": "a study map for Principles of Robot Autonomy",
+      "pillars": ["communication"],
+      "summary": "An unofficial, interactive study map for the robotics textbook Principles of Robot Autonomy.",
+      "body": [
+        "An unofficial, interactive study map for Principles of Robot Autonomy (Gammelli, Lorenzetti, Luo, Zardini and Pavone), built into Brain University. It draws the book's autonomy stack directly: 69 concepts across all 19 chapters, each linked to its chapter, the matching runnable notebooks and the related Stanford lecture recordings. Every one of the 40 published notebooks is mapped to a concept.",
+        "It asks where you're starting from (new to robotics, or coming from ML, controls or software) and what you want to be able to do, such as follow a path, plan around obstacles, know where the robot is or build a map. Then it gives a short, ordered path of lessons that skips what your background already covers.",
+        "The summaries and concept checks are an independent reading of the book and haven't been reviewed by its authors."
+      ],
+      "media": { "type": "image", "src": "media/brain-u-pora.jpg", "w": 1400, "h": 875, "alt": "The robot autonomy course: a corkboard of lessons and the plain-language goals" },
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/brainu-pora" }
+      ]
+    },
+    {
+      "id": "bookstolooks",
+      "title": "Books to Looks",
+      "meta": "textbook PDF → 3D book",
+      "pillars": ["communication"],
+      "summary": "Turns a textbook PDF into an open book on a desk, in 3D, with figures that stand up off the page.",
+      "body": [
+        "Drop in a textbook PDF and it becomes an open book on a desk, in 3D, whose figures stand up off the page. Diagrams stand up as layers of cut paper and bar charts rise as solid 3D bars. The PDF is converted in the browser, and nothing is uploaded unless you turn on Claude scenes, which rebuild diagrams as 3D models.",
+        "Scanned books, whose pages are pictures with no text layer, don't work yet."
+      ],
+      "media": { "type": "image", "src": "media/bookstolooks.jpg", "w": 1400, "h": 875, "alt": "A sample earth science chapter as a 3D book with a volcano figure standing up off the page" },
+      "gallery": [
+        { "type": "image", "src": "media/bookstolooks-ready.jpg", "w": 1400, "h": 875, "alt": "The figures it found in the chapter, each with a pop-up style" }
+      ],
+      "links": []
+    },
+    {
+      "id": "processchamp",
+      "title": "ProcessChamp",
+      "meta": "a 3D factory floor website · three.js",
+      "pillars": ["communication"],
+      "summary": "A rebuild of processchamp.com whose home page is one continuous 3D factory floor you scroll through.",
+      "body": [
+        "A rebuild of processchamp.com as a React and Vite site whose home page is a single continuous 3D factory floor you scroll through, in place of the old WordPress theme. Nearly all of the old site's copy, videos and products carried over.",
+        "The robots are procedural geometry with no model downloads: six-axis arms on two-link inverse kinematics. The patents page shows each patent drawing as a page with its model rising out of it."
+      ],
+      "media": { "type": "image", "src": "media/processchamp.jpg", "w": 1400, "h": 875, "alt": "Robot arms on the scroll-through 3D factory floor" },
+      "gallery": [
+        { "type": "image", "src": "media/processchamp-hero.jpg", "w": 1400, "h": 875, "alt": "The home page: the factory floor behind the headline" }
+      ],
+      "links": []
+    },
+    {
+      "id": "humanplease",
+      "title": "humanplease",
+      "meta": "writing skills for Claude",
+      "pillars": ["communication"],
+      "summary": "Writing skills that keep Claude's prose sounding like a person wrote it.",
+      "body": [
+        "Two writing skills for Claude. natural-voice-writing covers rhythm, punctuation and the stock phrasing to avoid. natural-word-choice picks open-ended words the way a specific person would.",
+        "In a Mad Libs test on 10 held-out stories, Claude with no skill gave the same answer to the same blank 49.2% of the time. With natural-word-choice it was 14.0%, and for people, 1.0%, so it narrows the gap but doesn't close it. Across 20 documents, em dashes went from 54 to 0. The Two Cities page turns a chart of 61,575 stories into a hand-drawn map."
+      ],
+      "media": { "type": "image", "src": "media/humanplease.jpg", "w": 1400, "h": 875, "alt": "Two Cities: AI-written stories as one city and human writing as the countryside across the water" },
+      "links": []
+    },
+    {
+      "id": "mentoring",
+      "title": "Mentoring Air Force fellows",
+      "meta": "research mentor",
+      "pillars": ["communication"],
+      "summary": "I mentor Air Force fellows. We co-authored the CADME-1k dataset.",
+      "body": ["I mentor Air Force fellows. Together we co-authored the CADME-1k dataset."],
+      "media": { "type": "tile", "text": "CADME-1k", "sub": "co-authored with the fellows I mentor", "color": "yolk" },
+      "links": []
+    },
+    {
+      "id": "talks",
+      "title": "Talks and posters",
+      "meta": "talks",
+      "pillars": ["communication"],
+      "summary": "A best poster award at a defense conference, and division-wide talks at Lincoln Lab in 2025 and 2026.",
+      "body": [
+        "I won a best poster award at a defense conference, and gave division-wide talks at MIT Lincoln Laboratory in 2025 and 2026."
+      ],
+      "media": { "type": "tile", "text": "best poster", "sub": "at a defense conference", "color": "yolk", "lined": true},
+      "links": []
+    },
+    {
+      "id": "instagram",
+      "title": "@janelle.builds",
+      "meta": "Instagram",
+      "pillars": ["communication"],
+      "summary": "My Instagram.",
+      "body": ["I'm @janelle.builds on Instagram."],
+      "media": { "type": "tile", "text": "@janelle.builds", "sub": "on Instagram", "color": "yolk" },
+      "links": [
+        { "label": "@janelle.builds", "url": "https://www.instagram.com/janelle.builds/" }
+      ]
+    },
+    {
+      "id": "mylab",
+      "title": "mylab",
+      "meta": "free · open source · in the browser",
+      "pillars": ["access"],
+      "summary": "Run MATLAB-language code in the browser, for free.",
+      "body": [
+        "A free, open-source environment for MATLAB-language code, for students, researchers and engineers who can't afford a MATLAB license. It runs in the browser through WebAssembly, with an editor, command window, workspace, plots, a variable viewer and step-by-step debugging.",
+        "It has more than 2,800 functions, from ode45, fit and fft to image processing, computer vision and C/C++ MEX files. Of 82 public Simulink files tested, all 82 open and 31 of the 68 models run to the end. mylab is not affiliated with or endorsed by MathWorks."
+      ],
+      "media": { "type": "image", "src": "media/mylab.jpg", "w": 1400, "h": 787, "alt": "mylab in the browser: file tree, editor, command window, workspace and a plot" },
+      "gallery": [
+        { "type": "video", "src": "media/mylab-demo.mp4", "poster": "media/mylab-demo.jpg", "w": 1200, "h": 700, "alt": "A short demo of mylab running code in the browser" }
+      ],
+      "links": [
+        { "label": "try it", "url": "https://ghanemja.github.io/mylab/" },
+        { "label": "code", "url": "https://github.com/ghanemja/mylab" }
+      ]
+    },
+    {
+      "id": "vero",
+      "title": "vero (questa)",
+      "meta": "Questa-compatible Verilog simulation, no license server",
+      "status": "in progress",
+      "pillars": ["access"],
+      "summary": "Simulate Verilog and SystemVerilog with one command, and debug the waveforms in a browser.",
+      "body": [
+        "vero is my Verilog and SystemVerilog simulator, in the questa repo. One command simulates a design: no C++ compiler, no license server, no project setup. Existing Questa or ModelSim vlog and vsim commands and .do scripts work too, and vero gui opens a waveform debugger in the browser.",
+        "It simulates real 4-state logic, so uninitialised values are x, not a misleading 0. It is an early release, tested on Linux only, and classes, UVM and constraints are not supported yet."
+      ],
+      "media": { "type": "image", "src": "media/vero.jpg", "w": 1400, "h": 836, "alt": "vero's browser waveform debugger showing a FIFO test that passes" },
+      "links": []
+    },
+    {
+      "id": "localdesign",
+      "title": "localdesign",
+      "meta": "offline AI design tool",
+      "pillars": ["access"],
+      "summary": "AI design for teams whose work can't leave the building, on small local models.",
+      "body": [
+        "Prompts become UI screens on an infinite canvas, in your design system, and export as an implementation pack. It runs offline on a 4 to 14B local model as well as on frontier APIs.",
+        "The model writes a compact JSON layout and localdesign renders it with a built-in component library, which takes 10 to 20 times fewer output tokens. It is one pip install with no runtime dependencies and no telemetry, and every model call is logged to an audit file."
+      ],
+      "media": { "type": "image", "src": "media/localdesign.jpg", "w": 1400, "h": 788, "alt": "localdesign with a generated orders dashboard in a design system" },
+      "gallery": [
+        { "type": "video", "src": "media/localdesign-demo.mp4", "poster": "media/localdesign-demo.jpg", "w": 800, "h": 500, "alt": "A prompt turning into screens on the canvas" }
+      ],
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/localdesign" }
+      ]
+    },
+    {
+      "id": "uixbench",
+      "title": "UIX Bench",
+      "meta": "an open standard for UI and UX, planned",
+      "status": "in progress",
+      "pillars": ["access"],
+      "summary": "Explainable scores for how intuitive an interface is, for every kind of user.",
+      "body": [
+        "A planned open standard and evaluation harness for UI and UX. It places users on a persona spectrum and generates personas from it, splits a product into its objectives, services and tasks, and scores every task for every persona. Every score explains itself, and agents can optimise against the result.",
+        "Nothing is built yet. localdesign is meant to be its first reference implementation inside a design tool."
+      ],
+      "media": { "type": "tile", "text": "every task × every persona", "sub": "explainable UX scores", "color": "blush", "lined": true},
+      "links": []
+    },
+    {
+      "id": "charterscope",
+      "title": "charterscope",
+      "meta": "charter-anchored competitive intelligence",
+      "pillars": ["access"],
+      "summary": "Watches competitors every day and turns what they ship into ranked action items scored against your own goals.",
+      "body": [
+        "Define your goals and anti-goals once, and charterscope watches your competitors every day. It turns what they ship into ranked, costed action items scored against your charter, deduped against everything it has told you before.",
+        "It can't cite what it didn't fetch: every evidence URL is checked against the signals it actually retrieved, and fabricated citations are quarantined. It keeps a dated track record of its own calls with a Brier score, and watches GitHub, arXiv and Hacker News out of the box."
+      ],
+      "media": { "type": "image", "src": "media/charterscope.jpg", "w": 1400, "h": 501, "alt": "charterscope's demo page: a prompt forgets every morning; charterscope remembers what it already told you" },
+      "links": []
+    },
+    {
+      "id": "data-marketplace",
+      "title": "Data Marketplace",
+      "meta": "JPMorgan Chase · I led it",
+      "pillars": ["access"],
+      "summary": "I led the Data Marketplace at JPMorgan Chase, which was featured in Forbes.",
+      "body": [
+        "As a software engineer at JPMorgan Chase, I led the Data Marketplace. It was featured in Forbes, where JPMorgan Chase CIO Gill Haus talked about it."
+      ],
+      "media": { "type": "tile", "text": "Data Marketplace", "sub": "JPMorgan Chase · featured in Forbes", "color": "blush", "lined": true },
+      "links": [{ "label": "Forbes", "url": "https://www.forbes.com/sites/randybean/2022/08/17/executive-leadership-drives-jpmorgan-chases-delivery-of-customer-and-business-value-from-data-investments/" }]
+    },
+    {
+      "id": "coco",
+      "title": "coco",
+      "meta": "a coding agent on local models",
+      "status": "in progress",
+      "pillars": ["access"],
+      "summary": "A coding agent for the terminal that runs on local models.",
+      "body": [
+        "A coding agent for your terminal that runs on local models through Ollama, LM Studio, llama.cpp, vLLM or any OpenAI-compatible endpoint. It reads and edits files, runs commands and checks its own work, and nothing leaves your machine unless you ask it to fetch a web page.",
+        "An existing Claude Code setup of commands, agents, skills, hooks and permission rules carries over. So far it has been tested against a scripted model server, not against real models."
+      ],
+      "media": { "type": "tile", "color": "blush", "term": ["> fix the failing test in the parser", "● Bash(npm test)", "  └ Exit code 1", "● Read(src/parser.ts)", "● Edit(src/parser.ts)", "● Bash(npm test)", "● Fixed. All 42 tests pass now."], "text": "coco", "sub": "transcript from the README" },
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/cococode" }
+      ]
+    },
+    {
+      "id": "ide",
+      "title": "Offline engineering IDE",
+      "meta": "containerized · no cloud",
+      "pillars": ["access"],
+      "summary": "A containerized engineering IDE that keeps working with the network cable pulled.",
+      "body": [
+        "Browser VS Code with the Cline agent on local Ollama models, in a Podman container. Once the models are pulled, nothing talks to the cloud.",
+        "An open-source simulation toolchain is built in (ngspice, SimPy, python-control and SciPy), and MATLAB and Simulink plug in over MCP when you have a license."
+      ],
+      "media": { "type": "tile", "text": "pull the cable, keep working", "sub": "VS Code, Cline and Ollama in one container", "color": "blush", "lined": true},
+      "links": []
+    },
+    {
+      "id": "citizen-maker",
+      "title": "Citizen Maker",
+      "meta": "NPCs for games · in the browser",
+      "pillars": ["access"],
+      "summary": "Make game characters one at a time or in seeded batches of up to 200, then export them rigged and animated.",
+      "body": [
+        "A parametric production line of NPC characters for games that runs entirely in the browser: no server, no install, no build step. Make one person by hand or a seeded batch of up to 200, watch them stroll round a plaza, and export them as rigged, animated .glb files.",
+        "It has ten drawing styles, a 76-bone skeleton with clips for idle, walk, run, sit and bike, and a handoff note for Unity, Unreal, Godot, Blender or three.js."
+      ],
+      "media": { "type": "image", "src": "media/citizen-maker.jpg", "w": 1400, "h": 875, "alt": "Citizen Maker with one citizen on the turntable and a roster of 30 below" },
+      "links": [
+        { "label": "try it", "url": "https://ghanemja.github.io/citizen-maker/" },
+        { "label": "code", "url": "https://github.com/ghanemja/citizen-maker" }
+      ]
+    },
+    {
+      "id": "inbox-zero",
+      "title": "Inbox Zero Board",
+      "meta": "local-first email triage",
+      "status": "in progress",
+      "pillars": ["access"],
+      "summary": "Turns your inbox into a calm task board, sorted by a local model.",
+      "body": [
+        "Mail is read on your machine, sorted by a local model, and shown as a task board. Nothing is sent to any third party.",
+        "It works from a manual export fully offline, or from Gmail, Outlook or Microsoft 365. The live demo runs on fake data; its login is admin / password."
+      ],
+      "media": { "type": "image", "src": "media/inbox-zero.jpg", "w": 1400, "h": 875, "alt": "The board view with to-do, awareness and project columns" },
+      "links": [
+        { "label": "live demo", "url": "https://ghanemja.github.io/inbox-zero-board/" }
+      ]
+    },
+    {
+      "id": "os-toolbox",
+      "title": "os toolbox",
+      "meta": "zero-dependency open source",
+      "pillars": ["access"],
+      "summary": "Small, zero-dependency open-source projects: asset packs, tiny libraries, CLI tools and snippets.",
+      "body": [
+        "A collection of small, zero-dependency open-source projects: asset packs, tiny libraries, CLI tools and snippet collections. Each folder is a self-contained project with its own README, license and tests, and can be split out into its own repository.",
+        "Code is MIT and artwork is CC0."
+      ],
+      "media": { "type": "image", "src": "media/os-toolbox.jpg", "w": 1400, "h": 890, "alt": "Four of the toolbox demos: color names, fake data, an environment checker and confetti" },
+      "links": [
+        { "label": "color-name", "url": "https://ghanemja.github.io/color-name/" },
+        { "label": "tiny-confetti", "url": "https://ghanemja.github.io/tiny-confetti/" }
+      ]
+    },
+    {
+      "id": "doodles",
+      "title": "doodles",
+      "meta": "64 SVG scribbles",
+      "pillars": ["access"],
+      "summary": "64 hand-drawn-style SVG scribbles that take the color of the text around them.",
+      "body": [
+        "64 hand-drawn-style SVG scribbles for landing pages and docs that want a human touch. Each one uses currentColor, so it takes on the text color around it.",
+        "Each is a few points or a parametric curve, jittered with a seeded random generator and smoothed into Bezier curves, so the output is the same on every run."
+      ],
+      "media": { "type": "image", "src": "media/doodles.jpg", "w": 1400, "h": 729, "alt": "The doodles gallery: arrows, brackets, checks and circles" },
+      "links": []
+    },
+    {
+      "id": "mini-avatars",
+      "title": "mini-avatars",
+      "meta": "seeded SVG avatars",
+      "pillars": ["access"],
+      "summary": "The same line-drawn avatar from any seed string, every time.",
+      "body": [
+        "A one-file library that turns any seed string into a line-drawn SVG avatar: the same face every time, on every machine, with no network calls and no dependencies. That is over 240,000 combinations, each on one of 10 soft background colors."
+      ],
+      "media": { "type": "image", "src": "media/mini-avatars.jpg", "w": 1400, "h": 667, "alt": "A grid of line-drawn avatars on soft colored circles" },
+      "links": []
+    },
+    {
+      "id": "ui-kits",
+      "title": "UI kits",
+      "meta": "CSS, tokens and agent skills",
+      "pillars": ["access"],
+      "summary": "Two UI styles, Sketch and Pop, each with CSS, design tokens, a Tailwind preset and a skill for agents.",
+      "body": [
+        "Two UI styles, each shipped as a CSS library (plain classes, no JS, no build), design tokens, a Tailwind preset, and a SKILL.md that teaches an agent the rules of the style.",
+        "Sketch UI is the hand-drawn storybook look of The Vanishing Gallery and its Main Street: wobbly inked boxes on warm paper, tilted cards and Caveat lettering. Both styles respect reduced-motion settings."
+      ],
+      "media": { "type": "image", "src": "media/ui-kit.jpg", "w": 1400, "h": 826, "alt": "Sketch UI's Main Street kit: awning shopfronts and hand-lettered signs" },
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/ui" }
+      ]
+    },
+    {
+      "id": "splatform",
+      "title": "Splatform",
+      "meta": "UI components, painted",
+      "pillars": ["access"],
+      "summary": "A UI library whose buttons, cards and inputs are painted in watercolor, acrylic, charcoal, paper or marker.",
+      "body": [
+        "A UI component library where the components are made of art. Buttons, cards, inputs and nav bars are painted in a real medium instead of being flat rectangles, and every medium has a light and a dark theme.",
+        "Each component draws its paint on a layer behind its content, and that layer goes through an SVG filter, so the paint distorts but the text stays sharp. It is plain HTML, with no framework or build step."
+      ],
+      "media": { "type": "image", "src": "media/splatform.jpg", "w": 1200, "h": 630, "alt": "Splatform's hero: components drawn in marker" },
+      "gallery": [
+        { "type": "image", "src": "media/splatform-full.jpg", "w": 1280, "h": 1420, "alt": "The Splatform demo page with painted components", "fit": "contain" }
+      ],
+      "links": [
+        { "label": "live demo", "url": "https://ghanemja.github.io/art-asset/" },
+        { "label": "code", "url": "https://github.com/ghanemja/art-asset" }
+      ]
+    },
+    {
+      "id": "vanishing-gallery",
+      "title": "The Vanishing Gallery",
+      "meta": "browser game · three.js",
+      "pillars": ["side"],
+      "summary": "An art heist on a tiny hand-drawn planet.",
+      "body": [
+        "An art heist on a tiny hand-drawn planet: a 3D browser game in three.js. Its gouache-and-ink engine later became my portfolio town, Main Street.",
+        "A separate test harness boots it in headless Chromium and plays it like a person to catch broken story steps and controls."
+      ],
+      "media": { "type": "image", "src": "media/vanishing-gallery.jpg", "w": 1400, "h": 698, "alt": "The Vanishing Gallery: a detective on a hand-drawn street" },
+      "gallery": [
+        { "type": "image", "src": "media/vanishing-planet.jpg", "w": 1400, "h": 788, "alt": "The tiny planet seen from above" },
+        { "type": "video", "src": "media/vanishing-clip.mp4", "poster": "media/vanishing-clip.jpg", "w": 640, "h": 400, "alt": "The opening of the game" }
+      ],
+      "links": [
+        { "label": "play it", "url": "https://art-heist.netlify.app" },
+        { "label": "code", "url": "https://github.com/ghanemja/art-heist" }
+      ]
+    },
+    {
+      "id": "main-street",
+      "title": "Main Street",
+      "meta": "my walkable portfolio · three.js",
+      "pillars": ["side"],
+      "summary": "A tiny hand-drawn town you can walk around, where every shop is a real app.",
+      "body": [
+        "A portfolio you can walk around: a tiny hand-drawn town where every shop is a real app. Walk up to a door and the room inside is full of artifacts from that project, plus a counter that opens the live site.",
+        "It is built on The Vanishing Gallery's gouache-and-ink engine, with cel-banded toon fills, paper grain and boiling grease-pencil outlines."
+      ],
+      "media": { "type": "image", "src": "media/main-street.jpg", "w": 1280, "h": 800, "alt": "Janelle's Main Street: the title screen on a hand-drawn street" },
+      "links": [
+        { "label": "walk around", "url": "https://ghanemja.github.io" },
+        { "label": "code", "url": "https://github.com/ghanemja/ghanemja.github.io" }
+      ]
+    },
+    {
+      "id": "museum",
+      "title": "The floating museum",
+      "meta": "my paintings · three.js",
+      "pillars": ["side"],
+      "summary": "My paintings hang in a museum on a floating island. Fly around, walk in, and click one to see it close up.",
+      "body": [
+        "My paintings hang in a museum that floats on an island high above a painted landscape. Fly round the island, walk in through the open door, and click any painting to see it close up in its frame.",
+        "The visitors are people made in Citizen Maker, and the music is made live in the browser: a pad, a bass, a kalimba melody and chimes."
+      ],
+      "media": { "type": "image", "src": "media/museum.jpg", "w": 1400, "h": 875, "alt": "The museum on its floating island among autumn trees" },
+      "gallery": [
+        { "type": "image", "src": "media/painting-horses.jpg", "w": 1110, "h": 880, "alt": "Painting: horses at a waterfall" },
+        { "type": "image", "src": "media/painting-harbour.jpg", "w": 1110, "h": 868, "alt": "Painting: a harbour" },
+        { "type": "image", "src": "media/painting-castle.jpg", "w": 1110, "h": 866, "alt": "Painting: a castle" }
+      ],
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/art-portfolio" }
+      ]
+    },
+    {
+      "id": "borrowed-eyes",
+      "title": "Borrowed Eyes",
+      "meta": "browser game · animal vision",
+      "pillars": ["side"],
+      "summary": "Find and photograph 14 hidden animals, then see the world through their eyes.",
+      "body": [
+        "A browser game about how other animals see. Fourteen animals are hidden in a 3D valley, and when you find one and photograph it, you get to see the world through its eyes. Some only come out at night, so the eyes you collect early help you find the rest.",
+        "Each frame renders a color pass, an ultraviolet pass and a heat pass. The effects are approximations based on published research, and some are deliberately stylized."
+      ],
+      "media": { "type": "image", "src": "media/borrowed-eyes.jpg", "w": 1000, "h": 600, "alt": "Borrowed Eyes: a meadow in human vision, with the animal eyes still to collect along the bottom" },
+      "gallery": [
+        { "type": "image", "src": "media/borrowed-eyes-bat.jpg", "w": 540, "h": 675, "alt": "The same scene through a bat's echolocation and through human eyes", "fit": "contain" }
+      ],
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/borrowed_eyes" }
+      ]
+    },
+    {
+      "id": "qr-compass",
+      "title": "QR Compass",
+      "meta": "a 3D map of QR codes",
+      "pillars": ["side"],
+      "summary": "Every big US company as its own 3D model on a map, and every model turns into its QR code.",
+      "body": [
+        "A static site where every company's QR code is a 3D model, on a 3D map of the US. It covers the 2019 Fortune 500 plus a hand-picked set of US startups, and the build checks that no two companies share a look.",
+        "Click a region and it breaks off the map as a moving world with every company on its own lot. Tap a model and it is sampled into one pixel per dark square of its QR code, and each pixel flies to its square."
+      ],
+      "media": { "type": "image", "src": "media/qr-compass.jpg", "w": 900, "h": 505, "alt": "QR Compass: a 3D map of the US covered in small company models" },
+      "links": [
+        { "label": "open the map", "url": "https://ghanemja.github.io/qr/" },
+        { "label": "code", "url": "https://github.com/ghanemja/qr" }
+      ]
+    },
+    {
+      "id": "zen-garden",
+      "title": "Zen Garden",
+      "meta": "a 3D desk toy",
+      "pillars": ["side"],
+      "summary": "A little 3D zen garden: place stones and plants, and rake grooves into the sand.",
+      "body": [
+        "A little 3D desktop zen garden in your browser. Place stones, plants, decorations and animals, then rake grooves that are actually pressed into the sand, with grains spraying off the rake as you drag.",
+        "There are no audio files. Every sound is synthesized live."
+      ],
+      "media": { "type": "image", "src": "media/zen-garden.jpg", "w": 1280, "h": 800, "alt": "A wooden tray of raked sand with a pond, stones, a lantern and small animals" },
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/zen-garden" }
+      ]
+    },
+    {
+      "id": "doodle-libs",
+      "title": "Doodle Libs",
+      "meta": "Mad Libs that draw themselves",
+      "pillars": ["side"],
+      "summary": "Type a word into the blank and a stick-figure cartoon acts it out on the spot.",
+      "body": [
+        "Mad Libs that draw themselves: the moment a word comes in, a stick-figure cartoon acts it out. It draws from a library of about 95 doodles that knows about 700 words, with about 40 animations covering about 600 verbs, and it forgives typos like \"explpde\".",
+        "It can record the whole cartoon at 1280×720, with sound effects and the story as subtitles."
+      ],
+      "media": { "type": "video", "src": "media/doodle-libs.mp4", "poster": "media/doodle-libs.jpg", "w": 960, "h": 540, "alt": "A stick-figure cartoon where the tree begins to dance" },
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/madlibs" }
+      ]
+    },
+    {
+      "id": "equalizer",
+      "title": "equalizer",
+      "meta": "beats made from math",
+      "pillars": ["side"],
+      "summary": "A beat-making studio where every drum, bass line and melody is an equation.",
+      "body": [
+        "Every drum, bass line and melody is an equation you can read, tweak and share. There are no samples, no dependencies and no build step: every sound is computed from math, 44,100 times a second.",
+        "Post a beat and it shows up in a live feed where anyone can play, like and remix it. Songs travel as links, so equations are never run as JavaScript."
+      ],
+      "media": { "type": "image", "src": "media/equalizer.jpg", "w": 1400, "h": 875, "alt": "The equalizer studio: equations, a sound panel and a step sequencer" },
+      "links": [
+        { "label": "open the studio", "url": "https://ghanemja.github.io/equalizer/" },
+        { "label": "code", "url": "https://github.com/ghanemja/equalizer" }
+      ]
+    },
+    {
+      "id": "yarnflow",
+      "title": "YarnFlow",
+      "meta": "crochet patterns in 3D",
+      "pillars": ["side"],
+      "summary": "See a crochet pattern built in 3D, with a video tutorial cut for exactly that pattern.",
+      "body": [
+        "Give it a crochet pattern as text, a link or an image, and it builds the piece in 3D stitch by stitch and puts together a video tutorial for that pattern. Special techniques get an animated explainer the first time a row asks for them.",
+        "Bracketed stitch counts are checked row against row, and a picture that isn't a written pattern is turned into a colorwork chart."
+      ],
+      "media": { "type": "image", "src": "media/yarnflow.jpg", "w": 884, "h": 510, "alt": "Hands working pink yarn with a crochet hook" },
+      "gallery": [
+        { "type": "image", "src": "media/yarnflow-app.jpg", "w": 1280, "h": 800, "alt": "The YarnFlow studio with a 3D swatch and its stitch list" }
+      ],
+      "links": [
+        { "label": "open the app", "url": "https://ghanemja.github.io/crochet/" }
+      ]
+    },
+    {
+      "id": "hookpath",
+      "title": "Hookpath",
+      "meta": "crochet hook motion planning",
+      "pillars": ["side"],
+      "summary": "Plan a crochet hook's motion in 3D, shot by shot, without opening Blender.",
+      "body": [
+        "Plan a crochet hook's motion in 3D, shot by shot, without opening Blender, then export the whole take as a JSON plan that a renderer can follow.",
+        "Between keys, the tip follows a Catmull-Rom curve through the keyed tips, and the rotation is an eased slerp."
+      ],
+      "media": { "type": "image", "src": "media/hookpath.jpg", "w": 1280, "h": 800, "alt": "Hookpath: a hook keyframed over a swatch with a timeline below" },
+      "links": [
+        { "label": "open it", "url": "https://ghanemja.github.io/hookpath/" }
+      ]
+    },
+    {
+      "id": "test-harness",
+      "title": "3D test harness",
+      "meta": "Playwright regression tests",
+      "pillars": ["side"],
+      "summary": "Plays The Vanishing Gallery in headless Chromium like a person, to catch what a quick look misses.",
+      "body": [
+        "Regression tests that boot The Vanishing Gallery in headless Chromium and play it the way a person would: keys, clicks, walking up to things. Every browser suite fails on any page error, console error or failed request.",
+        "The static checks fail in 3 seconds. It is MIT licensed, to adapt to your own 3D world."
+      ],
+      "media": { "type": "image", "src": "media/harness.jpg", "w": 1400, "h": 808, "alt": "A worked example: a floating bench caught by the harness, then fixed" },
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/3js_test_harness" }
+      ]
+    }
+  ],
+  "timeline": [
+    { "when": "2021", "title": "Miami University", "text": "Computer science and mechanical engineering, on the tennis team. Our senior design PLC to FPGA converter became a 2022 journal paper and the origin of my PLC/HDL patent.", "color": "yolk" },
+    { "when": "JPMorgan Chase", "title": "Software engineer", "text": "I led the Data Marketplace, which was featured in Forbes.", "color": "blush" },
+    { "when": "MIT Lincoln Laboratory", "title": "First AI hire in my group", "text": "PI of CADME, which turns engineering drawings into parametric CAD checked against physics. It is now a government program of record.", "color": "coral" },
+    { "when": "MIT NEET", "title": "Co-instructor", "text": "Control, Dynamics, and Automation, and Autonomous Machines. I also mentor Air Force fellows.", "color": "mint" },
+    { "when": "now", "title": "Research in progress", "text": "A paper on adapter portability for ICLR 2027, and an experiment comparing steering with SEAL self-edits on BenchCAD.", "color": "blush" },
+    { "when": "next", "title": "A thesis-based SM", "text": "Graduate research in Mechanical Engineering on AI for CAD.", "color": "frame" }
+  ],
+  "recognition": [
+    "CADME became a government program of record",
+    "18 of the Last 9, Miami University Alumni Association",
+    "Best poster award at a defense conference",
+    "Division-wide talks at Lincoln Lab in 2025 and 2026",
+    "PLC/HDL patent, born in my senior design project",
+    "Journal paper, International Journal of Reconfigurable Computing, 2022",
+    "First AI hire in my group at Lincoln Lab",
+    "Co-author of the CADME-1k dataset"
+  ],
+  "offTheClock": {
+    "kicker": "off the clock",
+    "title": "Paint, yarn and math",
+    "text": [
+      "My paintings hang in a floating museum I built for them. YarnFlow and Hookpath are about crochet, and equalizer makes beats out of equations."
+    ],
+    "paintings": [
+      { "src": "media/painting-horses.jpg", "alt": "Painting: horses at a waterfall", "caption": "" },
+      { "src": "media/painting-harbour.jpg", "alt": "Painting: a harbour", "caption": "" },
+      { "src": "media/painting-castle.jpg", "alt": "Painting: a castle", "caption": "" }
+    ],
+    "links": [
+      { "label": "the floating museum", "open": "museum" },
+      { "label": "YarnFlow", "open": "yarnflow" },
+      { "label": "equalizer", "open": "equalizer" }
+    ]
+  },
+  "contact": [
+    { "label": "github.com/ghanemja", "url": "https://github.com/ghanemja" },
+    { "label": "@janelle.builds", "url": "https://www.instagram.com/janelle.builds/" },
+    { "label": "Main Street", "url": "https://ghanemja.github.io" }
+  ],
+  "press": [
+    {
+      "kind": "article",
+      "outlet": "DAF-MIT AI Accelerator",
+      "date": "Dec 2025",
+      "headline": "Deep learning breakthrough at DAF-MIT AI Accelerator modernizes U.S. nuclear surveillance",
+      "text": "An Air Force Phantom Fellow built a deep learning solution for a data analysis process in the Air Force's nuclear surveillance work. I was his mentor at Lincoln Laboratory.",
+      "url": "https://www.aiaccelerator.af.mil/News/News-Article-View/Article/4345578/deep-learning-breakthrough-at-daf-mit-ai-accelerator-modernizes-us-nuclear-surv/"
+    },
+    { "kind": "award", "outlet": "Miami University Alumni Association", "date": "Jan 2025", "headline": "18 of the Last 9", "text": "Named one of Miami's 18 of the Last 9, the alumni association's award for outstanding recent graduates.", "url": "https://miamiredhawks.com/news/2025/1/2/general-miami-alumni-ghanem-herald-honored-by-muaa" },
+    { "kind": "patent", "outlet": "U.S. patent application", "date": "published Jun 2024", "headline": "Systems and Methods for Leveraging a Knowledge Graph", "text": "A patent application I'm a named inventor on, filed in December 2022.", "url": "https://patents.justia.com/inventor/janelle-ghanem" },
+    { "kind": "article", "outlet": "Forbes", "date": "Aug 2022", "headline": "Executive Leadership Drives JPMorgan Chase's Delivery Of Customer And Business Value From Data Investments", "text": "JPMorgan Chase CIO Gill Haus talks about the Data Marketplace, which I led.", "url": "https://www.forbes.com/sites/randybean/2022/08/17/executive-leadership-drives-jpmorgan-chases-delivery-of-customer-and-business-value-from-data-investments/" },
+    {
+      "kind": "paper",
+      "outlet": "International Journal of Reconfigurable Computing",
+      "date": "2022",
+      "headline": "A Methodology for an FPGA Implementation of a Programmable Logic Controller to Control an Atomic Layer Deposition System",
+      "text": "With Peter Jamieson, Donald Blank, Tyler McGrew and Giancarlo Corti. Ladder logic for a PLC, converted to Verilog, runs a real industrial deposition system from an FPGA board.",
+      "url": "https://doi.org/10.1155/2022/8827417"
+    },
+    {
+      "kind": "podcast",
+      "outlet": "Major Insight, Miami University",
+      "date": "Apr 2021",
+      "headline": "Balancing Athletics, Academics, and AI: From Tennis Courts to Computer Code",
+      "quote": "Janelle Ghanem '21 has become extraordinarily adept at balancing two very different worlds.",
+      "text": "Episode 27: playing tennis for Miami while studying computer science and mechanical engineering, doing research, and finding mentors.",
+      "url": "https://miamioh.edu/podcasts/2021/04/janelle-ghanem.html"
+    }
+  ]
+}

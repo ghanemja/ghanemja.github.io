@@ -1,0 +1,131 @@
+// A project page: "<id>.part", opened inside the same workspace.
+// Its own sub-features (Overview, What I built, Media, Links and related) build in the tree as you read.
+import { D, proj, clusterOf, cluster, featureOf, feature, spriteOf } from './data.js';
+import { icon } from './icons.js';
+import { esc, md, thumb, mediaStill, TILE_COLORS } from './util.js';
+
+const newTab = '<span class="sr-only"> (opens in a new tab)</span>';
+
+function titleClass(t) {
+  const n = t.length;
+  return n <= 8 ? 't-xl' : n <= 14 ? 't-l' : n <= 22 ? 't-m' : 't-s';
+}
+
+function tileHTML(p, big = true) {
+  const m = p.media || {};
+  const [bg, fg] = TILE_COLORS[m.color] || TILE_COLORS.frame;
+  const term = Array.isArray(m.term) ? `<pre class="ptile-term" aria-label="${esc(m.sub || 'Code')}"><code>${esc(m.term.join('\n'))}</code></pre>` : '';
+  return `<div class="ptile${m.lined ? ' lined' : ''}${big ? '' : ' mini'}" style="--tbg:${bg};--tfg:${fg}">
+      <p class="ptile-text${m.size === 'sm' ? ' sm' : ''}">${esc(m.text || p.title)}</p>
+      ${m.sub ? `<p class="ptile-sub">${esc(m.sub)}</p>` : ''}
+      ${big ? term : ''}
+    </div>`;
+}
+
+function mediaHTML(m, cls = '') {
+  const fit = m.fit === 'contain' ? 'contain' : 'cover';
+  const ratio = m.w && m.h ? `aspect-ratio:${m.w}/${m.h};` : '';
+  if (m.type === 'video') {
+    return `<video class="${cls}" controls preload="metadata" playsinline poster="${esc(m.poster)}" ${m.w ? `width="${m.w}" height="${m.h}"` : ''} style="${ratio}object-fit:${fit}" aria-label="${esc(m.alt || 'Video')}"><source src="${esc(m.src)}" type="video/mp4"></video>`;
+  }
+  return `<img class="${cls}" src="${esc(m.src)}" alt="${esc(m.alt || '')}" ${m.w ? `width="${m.w}" height="${m.h}"` : ''} style="${ratio}object-fit:${fit};object-position:${esc(m.pos || '50% 50%')}" loading="lazy" decoding="async">`;
+}
+
+export function partsFor(p) {
+  const all = D.site.projectParts;
+  const hasMedia = (p.gallery || []).length > 0;
+  return all.filter((pt) => pt.key !== 'media' || hasMedia);
+}
+
+export function renderProject(root, id) {
+  const p = proj(id);
+  const k = clusterOf(id);
+  const c = cluster(k);
+  const fk = featureOf(id);
+  const f = feature(fk);
+  const parts = partsFor(p);
+  const idx = (key) => parts.findIndex((x) => x.key === key);
+
+  // Overview
+  const facts = [['Details', p.meta]];
+  facts.push(['Cluster', c.label]);
+  const also = p.pillars.slice(1).map((pl) => D.pillarToCluster[pl]).filter(Boolean).map((kk) => cluster(kk).label);
+  if (also.length) facts.push(['Also in', also.join(', ')]);
+  if (p.status) facts.push(['Status', p.status]);
+  facts.push(['Feature', `${f.op} · ${f.label}`]);
+  const factsHTML = facts.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+  const links = p.links || [];
+  const btns = links.map((l, i) => `<a class="btn ${i === 0 ? 'light' : 'clear'}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} <span aria-hidden="true">↗</span>${newTab}</a>`).join('');
+
+  const m = p.media || {};
+  const frame = m.type === 'tile' ? tileHTML(p) : mediaHTML({ ...m, src: m.src }, 'pp-media-main');
+  const caption = m.type === 'tile' ? '' : `<figcaption>${esc(m.alt || '')}</figcaption>`;
+
+  // What I built
+  const body = (p.body || []).map((t) => `<p>${md(t)}</p>`).join('');
+  const statusNote = p.status ? `<p class="pp-status"><span class="nc-dot" aria-hidden="true"></span> ${esc(p.status[0].toUpperCase() + p.status.slice(1))}</p>` : '';
+
+  // Media
+  const gallery = (p.gallery || []).map((g) => `<figure class="gal-item${g.fit === 'contain' ? ' contain' : ''}">${mediaHTML(g, 'gal-media')}<figcaption>${esc(g.alt || '')}</figcaption></figure>`).join('');
+
+  // Links and related
+  const linkList = links.length
+    ? `<ul class="pp-linklist">${links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${icon('mate')} <span>${esc(l.label)}</span> <span class="ll-url">${esc(l.url.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</span> <span aria-hidden="true">↗</span>${newTab}</a></li>`).join('')}</ul>`
+    : '<p class="pp-muted">No public links for this one.</p>';
+  const related = D.members[k].filter((x) => x.id !== id).map((r) => {
+    const still = mediaStill(r);
+    const pic = still
+      ? `<img src="${esc(thumb(still.src))}" alt="" loading="lazy" decoding="async">`
+      : `<span class="rel-crane"><img src="${spriteOf(r)}" alt="" loading="lazy"></span>`;
+    return `<li><a class="rel" href="#/p/${esc(r.id)}">${pic}<span class="rel-t">${esc(r.title)}</span><span class="rel-m">${esc(r.meta)}</span></a></li>`;
+  }).join('');
+
+  const pathLabel = fk === 'research' ? `${f.label} · ${f.op} · ${c.label}` : `${f.label} · ${f.op} · ${c.label}`;
+  const ph = (key) => { const pt = parts[idx(key)]; return `${icon(pt.icon)} <span>${esc(pt.label)}</span> <span class="op">${esc(pt.op)}</span>`; };
+
+  root.innerHTML = `
+  <article class="pp" aria-labelledby="pp-title" style="--c:${c.color}">
+    <img class="cloud" src="media/sky/cloud-day-b.webp" alt="" style="left:10%;top:560px;width:95%;opacity:.9">
+    <img class="cloud" src="media/sky/puff-day-a.webp" alt="" style="right:-40px;top:1200px;width:260px;opacity:.85" loading="lazy">
+    <img class="cloud" src="media/sky/cloud-gold.webp" alt="" style="left:-10%;bottom:180px;width:80%;opacity:.9" loading="lazy">
+    <div class="wrap">
+      <section class="pp-hero" id="pp-overview" data-part="${idx('overview')}" aria-label="Overview">
+        <div class="pp-left">
+          <p class="pp-eyebrow">${icon(f.icon)} <span>${esc(pathLabel)}</span></p>
+          <h1 id="pp-title" class="pp-title ${titleClass(p.title)}" tabindex="-1">${esc(p.title)}</h1>
+          <p class="pp-summary">${md(p.summary)}</p>
+          <dl class="pp-facts">${factsHTML}</dl>
+          ${btns ? `<div class="pp-btns">${btns}</div>` : ''}
+        </div>
+        <figure class="pp-figure${m.type === 'tile' ? ' is-tile' : ''}">
+          <span class="balloon b1" aria-hidden="true"><img src="media/sky/balloon-round.webp" alt="" width="526" height="1426"></span>
+          <span class="balloon b2" aria-hidden="true"><img src="media/sky/balloon-round.webp" alt="" width="526" height="1426"></span>
+          <div class="pp-frame">${frame}</div>
+          ${caption}
+        </figure>
+      </section>
+
+      <section class="pp-panel frost" id="pp-built" data-part="${idx('built')}" aria-labelledby="h-built">
+        <h2 class="pp-h" id="h-built">${ph('built')}</h2>
+        ${statusNote}
+        <div class="pp-body">${body}</div>
+      </section>
+
+      ${gallery ? `
+      <section class="pp-panel frost" id="pp-media" data-part="${idx('media')}" aria-labelledby="h-media">
+        <h2 class="pp-h" id="h-media">${ph('media')}</h2>
+        <div class="gallery">${gallery}</div>
+      </section>` : ''}
+
+      <section class="pp-panel frost" id="pp-links" data-part="${idx('links')}" aria-labelledby="h-links">
+        <h2 class="pp-h" id="h-links">${ph('links')}</h2>
+        ${linkList}
+        <h3 class="pp-sub">More in ${esc(c.label)} <span class="n">${D.members[k].length - 1}</span></h3>
+        <ul class="related">${related}</ul>
+      </section>
+
+      <p class="pp-back"><a href="#/" data-close>← Back to Janelle.asm</a></p>
+    </div>
+  </article>`;
+  return parts;
+}

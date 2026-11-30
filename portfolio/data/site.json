@@ -1,0 +1,708 @@
+{
+  "_about": "Copy and structure for the workspace design. Project words live in projects.json; this file holds section headings, the pillar bullets, the tree, recognition groups and the tour. Every line here comes from projects.json or the approved design frames. References like {\"rec\": 2} point at projects.json recognition[2]; {\"press\": 1} points at projects.json press[1].",
+  "cv": {
+    "url": "",
+    "label": "CV",
+    "placeholder": "CV · to confirm"
+  },
+  "email": {
+    "label": "Email · to confirm"
+  },
+  "clusters": {
+    "cad": {
+      "label": "AI for CAD",
+      "pillar": "physics",
+      "color": "#141A33",
+      "rgb": "20,26,51"
+    },
+    "fnd": {
+      "label": "Foundational ML",
+      "pillar": "foundations",
+      "color": "#2F55C9",
+      "rgb": "47,85,201"
+    },
+    "tch": {
+      "label": "Teaching and explaining",
+      "pillar": "communication",
+      "color": "#7A55C2",
+      "rgb": "122,85,194"
+    },
+    "tool": {
+      "label": "Open tools",
+      "pillar": "access",
+      "color": "#1F8A7A",
+      "rgb": "31,138,122"
+    },
+    "side": {
+      "label": "Side quests",
+      "pillar": "side",
+      "color": "#D9573F",
+      "rgb": "217,87,63"
+    }
+  },
+  "research": [
+    "cadme",
+    "caddy",
+    "smlibquery",
+    "behaviors"
+  ],
+  "features": [
+    {
+      "key": "hero",
+      "icon": "sketch",
+      "label": "Who I am",
+      "op": "Sketch1",
+      "step": 1
+    },
+    {
+      "key": "pillars",
+      "icon": "plane",
+      "label": "Three pillars",
+      "op": "Planes",
+      "step": 2,
+      "kids": [
+        {
+          "icon": "plane",
+          "label": "Teaching",
+          "target": "plane-teaching"
+        },
+        {
+          "icon": "plane",
+          "label": "Innovation and research",
+          "target": "plane-research"
+        },
+        {
+          "icon": "plane",
+          "label": "Mentoring",
+          "target": "plane-mentoring"
+        }
+      ]
+    },
+    {
+      "key": "research",
+      "icon": "extrude",
+      "label": "Research",
+      "op": "Extrude1",
+      "step": 3,
+      "kids": [
+        {
+          "icon": "body",
+          "label": "CADME",
+          "meta": "PI",
+          "project": "cadme"
+        },
+        {
+          "icon": "body",
+          "label": "caddy",
+          "project": "caddy"
+        },
+        {
+          "icon": "body",
+          "label": "smlibquery",
+          "project": "smlibquery"
+        },
+        {
+          "icon": "body",
+          "label": "Behavior Search",
+          "project": "behaviors"
+        }
+      ]
+    },
+    {
+      "key": "path",
+      "icon": "sweep",
+      "label": "Flight path",
+      "op": "Sweep1",
+      "step": 4,
+      "kids": [
+        {
+          "icon": "dot:#2F6BFF",
+          "label": "Miami, 2021",
+          "target": "stop-0"
+        },
+        {
+          "icon": "dot:#2F6BFF",
+          "label": "JPMorgan Chase",
+          "target": "stop-1"
+        },
+        {
+          "icon": "dot:#2F6BFF",
+          "label": "MIT Lincoln Laboratory",
+          "target": "stop-2"
+        },
+        {
+          "icon": "dot:#2F6BFF",
+          "label": "MIT NEET",
+          "target": "stop-3"
+        },
+        {
+          "icon": "dot:#FF7A45",
+          "label": "Now: in progress",
+          "target": "stop-now"
+        },
+        {
+          "icon": "dot:#FF7A45",
+          "label": "Next: a thesis SM",
+          "target": "stop-next"
+        }
+      ]
+    },
+    {
+      "key": "work",
+      "icon": "pattern",
+      "label": "All work",
+      "op": "Pattern1",
+      "step": 5,
+      "clusters": true
+    },
+    {
+      "key": "recog",
+      "icon": "fillet",
+      "label": "Recognition",
+      "op": "Fillet1",
+      "step": 6,
+      "groups": true
+    },
+    {
+      "key": "clock",
+      "icon": "appear",
+      "label": "Off the clock",
+      "op": "Appearance1",
+      "step": 7,
+      "kids": [
+        {
+          "icon": "body",
+          "label": "Paintings and the museum",
+          "target": "tile-museum"
+        },
+        {
+          "icon": "body",
+          "label": "YarnFlow and Hookpath",
+          "target": "tile-yarnflow"
+        },
+        {
+          "icon": "body",
+          "label": "equalizer",
+          "target": "tile-equalizer"
+        }
+      ]
+    }
+  ],
+  "hero": {
+    "eyebrow": "Janelle Ghanem · AI for CAD",
+    "alt": "The name Janelle as seven foil letter balloons and seven foil shape balloons (a tennis racket and ball, piano keys, my horse painting, yarn with a crochet hook, a small robot, a paper crane), all tied to one knot weighted by a machined hex part.",
+    "bom": {
+      "title": "Bill of materials",
+      "op": "Janelle · Assem1 · 7 parts",
+      "rows": [
+        {
+          "part": "Hex part",
+          "text": "AI for CAD, PI of CADME",
+          "href": "#/p/cadme"
+        },
+        {
+          "part": "Racket and ball",
+          "text": "Miami tennis team",
+          "href": "#stop-0"
+        },
+        {
+          "part": "Piano keys",
+          "text": "Piano, a hobby",
+          "href": "#clock"
+        },
+        {
+          "part": "Canvas",
+          "text": "My horse painting",
+          "href": "#/p/museum"
+        },
+        {
+          "part": "Yarn and hook",
+          "text": "Crochet, YarnFlow, Hookpath",
+          "href": "#/p/yarnflow"
+        },
+        {
+          "part": "Robot",
+          "text": "Teaching in MIT NEET",
+          "href": "#/p/neet"
+        },
+        {
+          "part": "Paper crane",
+          "text": "64 projects, plotted below",
+          "href": "#work"
+        }
+      ]
+    },
+    "_float": "Which bill of materials row each layer belongs to (its numbered tag and its link), and where its tag sits as [left %, top %] of the layer box. Layers without a row (the letters) only float.",
+    "float": {
+      "rows": {
+        "part": 1,
+        "obj-racket": 2,
+        "obj-ball": 2,
+        "obj-piano": 3,
+        "obj-canvas": 4,
+        "obj-yarn": 5,
+        "obj-robot": 6,
+        "obj-crane": 7
+      },
+      "tags": {
+        "part": [
+          100,
+          50
+        ],
+        "obj-racket": [
+          94,
+          6
+        ],
+        "obj-piano": [
+          97,
+          8
+        ],
+        "obj-canvas": [
+          95,
+          6
+        ],
+        "obj-yarn": [
+          92,
+          10
+        ],
+        "obj-robot": [
+          94,
+          8
+        ],
+        "obj-crane": [
+          86,
+          12
+        ]
+      }
+    }
+  },
+  "chooser": {
+    "label": "Who's visiting? Janelle rebuilds for you.",
+    "placeholder": "Or say what you are into: robotics, CAD agents, crochet",
+    "inputLabel": "What are you into?",
+    "button": "Rebuild ↵"
+  },
+  "_configs": "Configurations only reorder and emphasize what is already on the page. order: section keys top to bottom. up: features that get a green arrow in the tree. emphasis: clusters whose cranes stay full strength. pillarFirst: the pillar card shown first and raised. clusterConfig: which configuration a free-text search borrows its order from when most matches fall in one cluster.",
+  "configs": [
+    {
+      "id": "admissions",
+      "name": "Admissions",
+      "default": true,
+      "order": [
+        "hero",
+        "pillars",
+        "research",
+        "path",
+        "work",
+        "recog",
+        "clock"
+      ],
+      "up": [],
+      "emphasis": [],
+      "toast": "Rebuilt for admissions: the default order, from the three pillars down"
+    },
+    {
+      "id": "researcher",
+      "name": "Researcher",
+      "order": [
+        "hero",
+        "research",
+        "work",
+        "recog",
+        "pillars",
+        "path",
+        "clock"
+      ],
+      "up": [
+        "research",
+        "work",
+        "recog"
+      ],
+      "emphasis": [
+        "cad",
+        "fnd"
+      ],
+      "toast": "Rebuilt for a researcher: research, all work and recognition moved up"
+    },
+    {
+      "id": "educator",
+      "name": "Educator",
+      "order": [
+        "hero",
+        "pillars",
+        "work",
+        "research",
+        "path",
+        "recog",
+        "clock"
+      ],
+      "up": [
+        "pillars",
+        "work"
+      ],
+      "emphasis": [
+        "tch"
+      ],
+      "pillarFirst": "teaching",
+      "toast": "Rebuilt for an educator: the three pillars and the teaching flock moved up"
+    },
+    {
+      "id": "engineer",
+      "name": "Engineer",
+      "order": [
+        "hero",
+        "work",
+        "research",
+        "pillars",
+        "path",
+        "recog",
+        "clock"
+      ],
+      "up": [
+        "work"
+      ],
+      "emphasis": [
+        "tool",
+        "cad"
+      ],
+      "toast": "Rebuilt for an engineer: all work moved up, with open tools and AI for CAD in front"
+    },
+    {
+      "id": "curious",
+      "name": "Just curious",
+      "order": [
+        "hero",
+        "clock",
+        "work",
+        "pillars",
+        "research",
+        "path",
+        "recog"
+      ],
+      "up": [
+        "clock",
+        "work"
+      ],
+      "emphasis": [
+        "side"
+      ],
+      "toast": "Rebuilt for the curious: off the clock and all work moved up"
+    }
+  ],
+  "clusterConfig": {
+    "cad": "researcher",
+    "fnd": "researcher",
+    "tch": "educator",
+    "tool": "engineer",
+    "side": "curious"
+  },
+  "pillars": {
+    "eyebrow": "Planes · where the part starts",
+    "title": "Teaching, research and mentoring.",
+    "lead": "Like a CAD part, my work starts from three reference planes.",
+    "cards": [
+      {
+        "key": "teaching",
+        "n": 1,
+        "title": "Teaching",
+        "color": "#7A55C2",
+        "image": {
+          "src": "media/thumbs/neet-minibot.jpg",
+          "alt": "A small wheeled robot with a lidar, a Raspberry Pi and a camera, from the Autonomous Machines materials",
+          "pos": "50% 62%"
+        },
+        "bullets": [
+          "Co-instructor in MIT NEET for Control, Dynamics, and Automation and for Autonomous Machines.",
+          "Course materials: an RL tutorial on a MuJoCo cart-pole, a ROS 2 depth-camera tutorial and a QNX real-time IMU demo.",
+          "PoRA Atlas, a study map for Principles of Robot Autonomy."
+        ],
+        "link": {
+          "label": "All {n} in teaching and explaining →",
+          "clusters": [
+            "tch"
+          ]
+        }
+      },
+      {
+        "key": "research",
+        "n": 2,
+        "title": "Innovation and research",
+        "color": "#2F55C9",
+        "image": {
+          "src": "media/thumbs/caddy.jpg",
+          "alt": "caddy replaying a recorded Claude run: the whiteboard, the feature tree, 2D sketches and the aero tab",
+          "pos": "50% 50%"
+        },
+        "bullets": [
+          "CADME: PI, and the first AI hire in my group. Now a government program of record.",
+          "caddy and smlibquery: Claude designs the part, NVIDIA’s SMLib kernel checks it.",
+          "Behavior Search: 2,166 SimReady objects, searched by how they move.",
+          {
+            "text": "In progress: adapter portability, a paper aiming for ICLR 2027.",
+            "dot": "#FF7A45"
+          }
+        ],
+        "link": {
+          "label": "All {n} research projects →",
+          "clusters": [
+            "cad",
+            "fnd"
+          ]
+        }
+      },
+      {
+        "key": "mentoring",
+        "n": 3,
+        "title": "Mentoring",
+        "color": "#1F8A7A",
+        "press": 0,
+        "bullets": [
+          "I mentor Air Force fellows at MIT Lincoln Laboratory.",
+          "A Phantom Fellow I mentored built a deep learning solution for a data analysis process in the Air Force’s nuclear surveillance work.",
+          "With the fellows, I co-authored the CADME-1k dataset."
+        ],
+        "link": {
+          "label": "Read the AI Accelerator article ↗",
+          "press": 0
+        }
+      }
+    ]
+  },
+  "researchSection": {
+    "eyebrow": "Start here · research",
+    "title": "Four projects make the case.",
+    "lead": "Physics-based machine learning for design: drawings and sketches become CAD written as code, every part is checked, and the engineer sees each decision.",
+    "lead_card": {
+      "project": "cadme",
+      "tag": "PI · MIT Lincoln Laboratory",
+      "facts": [
+        [
+          "Role",
+          "PI, and the first AI hire in my group"
+        ],
+        [
+          "Evidence",
+          "Now a government program of record"
+        ],
+        [
+          "Also",
+          "Co-author of the CADME-1k dataset"
+        ]
+      ]
+    },
+    "cards": [
+      {
+        "project": "caddy",
+        "tag": "AI CAD on NVIDIA's SMLib kernel",
+        "image": "media/thumbs/caddy.jpg",
+        "alt": "caddy replaying a recorded Claude run: the whiteboard, the feature tree and the aero tab"
+      },
+      {
+        "project": "smlibquery",
+        "tag": "a CadQuery-style API on SMLib",
+        "image": "media/part-pearl.png",
+        "alt": "The part from the smlibquery README, a hex 30 mm across the flats with a 14 mm bore, rendered in pearl",
+        "fit": "contain"
+      },
+      {
+        "project": "behaviors",
+        "tag": "JEPA · MuJoCo and PhysX",
+        "image": "media/thumbs/behaviors.jpg",
+        "alt": "Behavior Search: objects compared by how they move",
+        "pos": "50% 30%"
+      }
+    ]
+  },
+  "path": {
+    "eyebrow": "Flight path · now and next",
+    "title": "From a tennis court to AI for CAD.",
+    "nowProjects": [
+      "adapter-portability",
+      "steering-seal"
+    ],
+    "planeAlt": "A paper plane at the end of the flight path, pointing at what comes next"
+  },
+  "work": {
+    "eyebrow": "Pattern1 · {n} instances",
+    "title": "Every paper crane is a project.",
+    "lead": "Placed by how new the method is and how creative the result is. The more folded the paper, the further along it is. Click a crane and it unfolds into the story.",
+    "legendTitle": "The fold is the stage",
+    "legend": [
+      [
+        "flat",
+        "Idea"
+      ],
+      [
+        "half",
+        "In progress"
+      ],
+      [
+        "a",
+        "Built"
+      ]
+    ]
+  },
+  "recognition": {
+    "eyebrow": "Recognition and press",
+    "title": "Recognized, published, in the news.",
+    "groups": [
+      {
+        "key": "pubs",
+        "icon": "doc",
+        "label": "Publications",
+        "items": [
+          {
+            "rec": 5,
+            "press": 4
+          },
+          {
+            "rec": 7
+          },
+          {
+            "text": "Adapter portability, a paper aiming for ICLR 2027",
+            "status": "in progress",
+            "project": "adapter-portability"
+          }
+        ]
+      },
+      {
+        "key": "patents",
+        "icon": "seal",
+        "label": "Patents",
+        "items": [
+          {
+            "rec": 4,
+            "project": "plc-fpga"
+          },
+          {
+            "text": "Systems and Methods for Leveraging a Knowledge Graph, a U.S. patent application published Jun 2024",
+            "press": 2
+          }
+        ]
+      },
+      {
+        "key": "awards",
+        "icon": "star",
+        "label": "Awards and talks",
+        "items": [
+          {
+            "rec": 0,
+            "project": "cadme"
+          },
+          {
+            "rec": 1,
+            "press": 1
+          },
+          {
+            "rec": 2
+          },
+          {
+            "rec": 3
+          },
+          {
+            "rec": 6
+          }
+        ]
+      }
+    ],
+    "pressLabel": "In the news"
+  },
+  "clock": {
+    "eyebrow": "Off the clock",
+    "tiles": [
+      {
+        "id": "tile-museum",
+        "project": "museum"
+      },
+      {
+        "id": "tile-painting",
+        "painting": 0,
+        "title": "Paintings",
+        "text": "Horses at a waterfall, a harbour, a castle.",
+        "project": "museum"
+      },
+      {
+        "id": "tile-yarnflow",
+        "project": "yarnflow"
+      },
+      {
+        "id": "tile-hookpath",
+        "project": "hookpath"
+      },
+      {
+        "id": "tile-equalizer",
+        "project": "equalizer"
+      }
+    ],
+    "moreLabel": "More side quests",
+    "more": [
+      "vanishing-gallery",
+      "borrowed-eyes",
+      "main-street",
+      "zen-garden",
+      "doodle-libs",
+      "qr-compass",
+      "test-harness"
+    ]
+  },
+  "footer": {
+    "name": "Janelle Ghanem",
+    "note": "The balloons, clouds and plane are three.js renders"
+  },
+  "projectParts": [
+    {
+      "key": "overview",
+      "icon": "sketch",
+      "label": "Overview",
+      "op": "Sketch"
+    },
+    {
+      "key": "built",
+      "icon": "extrude",
+      "label": "What I built",
+      "op": "Extrude"
+    },
+    {
+      "key": "media",
+      "icon": "measure",
+      "label": "Media",
+      "op": "Measure"
+    },
+    {
+      "key": "links",
+      "icon": "mate",
+      "label": "Links and related",
+      "op": "Mates"
+    }
+  ],
+  "tour": [
+    {
+      "key": "hero",
+      "text": "The tree on the left is this site's navigation. Scroll, and it builds the name Janelle one letter per section."
+    },
+    {
+      "key": "pillars",
+      "text": "Three reference planes: teaching, innovation and research, and mentoring."
+    },
+    {
+      "key": "research",
+      "text": "Four research projects: CADME, caddy, smlibquery and Behavior Search. Each one opens as its own part."
+    },
+    {
+      "key": "path",
+      "text": "The path so far, from Miami University to MIT Lincoln Laboratory and MIT NEET, then what is in progress now and what comes next."
+    },
+    {
+      "key": "work",
+      "text": "Every project as a paper crane. Click one and it unfolds into a letter, or switch to List for a plain list."
+    },
+    {
+      "key": "recog",
+      "text": "Publications, patents, awards, talks and press."
+    },
+    {
+      "key": "clock",
+      "text": "Paintings, crochet tools and beats made from math, then the contact links."
+    }
+  ]
+}

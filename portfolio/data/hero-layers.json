@@ -1,0 +1,194 @@
+{
+ "_about": "The floating hero: every layer is placed on the 1440 x 900 stage (x, y, w, h). tie is where its string attaches; knot is where all strings meet. part is the weight hanging under the knot.",
+ "size": [
+  1440,
+  900
+ ],
+ "knot": [
+  1006.3,
+  613.3
+ ],
+ "layers": [
+  {
+   "id": "letter0",
+   "src": "media/hero/letter0.webp",
+   "x": 429.0,
+   "y": 70.5,
+   "w": 227.0,
+   "h": 292.0,
+   "tie": [
+    471.8,
+    354.6
+   ]
+  },
+  {
+   "id": "letter1",
+   "src": "media/hero/letter1.webp",
+   "x": 621.5,
+   "y": 185.0,
+   "w": 160.0,
+   "h": 160.0,
+   "tie": [
+    665.4,
+    337.2
+   ]
+  },
+  {
+   "id": "letter2",
+   "src": "media/hero/letter2.webp",
+   "x": 781.0,
+   "y": 158.0,
+   "w": 154.5,
+   "h": 150.0,
+   "tie": [
+    904.5,
+    300.4
+   ]
+  },
+  {
+   "id": "letter3",
+   "src": "media/hero/letter3.webp",
+   "x": 962.5,
+   "y": 186.0,
+   "w": 123.5,
+   "h": 162.5,
+   "tie": [
+    1024.4,
+    340.5
+   ]
+  },
+  {
+   "id": "letter4",
+   "src": "media/hero/letter4.webp",
+   "x": 1085.5,
+   "y": 48.5,
+   "w": 126.5,
+   "h": 241.5,
+   "tie": [
+    1115.7,
+    282.2
+   ]
+  },
+  {
+   "id": "letter5",
+   "src": "media/hero/letter5.webp",
+   "x": 1174.0,
+   "y": 70.0,
+   "w": 90.0,
+   "h": 254.0,
+   "tie": [
+    1214.5,
+    316.3
+   ]
+  },
+  {
+   "id": "letter6",
+   "src": "media/hero/letter6.webp",
+   "x": 1242.5,
+   "y": 170.5,
+   "w": 137.0,
+   "h": 158.5,
+   "tie": [
+    1293.1,
+    320.9
+   ]
+  },
+  {
+   "id": "obj-racket",
+   "src": "media/hero/obj-racket.webp",
+   "x": 499.5,
+   "y": 367.0,
+   "w": 107.5,
+   "h": 226.0,
+   "tie": [
+    508.7,
+    587.3
+   ]
+  },
+  {
+   "id": "obj-ball",
+   "src": "media/hero/obj-ball.webp",
+   "x": 582.5,
+   "y": 517.5,
+   "w": 63.0,
+   "h": 63.0,
+   "tie": [
+    613.8,
+    577.4
+   ]
+  },
+  {
+   "id": "obj-piano",
+   "src": "media/hero/obj-piano.webp",
+   "x": 655.5,
+   "y": 400.0,
+   "w": 186.0,
+   "h": 79.5,
+   "tie": [
+    826.2,
+    468.4
+   ]
+  },
+  {
+   "id": "obj-canvas",
+   "src": "media/hero/obj-canvas.webp",
+   "x": 830.0,
+   "y": 437.0,
+   "w": 143.0,
+   "h": 120.0,
+   "tie": [
+    958,
+    549.1
+   ]
+  },
+  {
+   "id": "obj-yarn",
+   "src": "media/hero/obj-yarn.webp",
+   "x": 1070.5,
+   "y": 392.5,
+   "w": 139.0,
+   "h": 123.5,
+   "tie": [
+    1139.4,
+    510.3
+   ]
+  },
+  {
+   "id": "obj-robot",
+   "src": "media/hero/obj-robot.webp",
+   "x": 1208.0,
+   "y": 469.5,
+   "w": 137.5,
+   "h": 112.5,
+   "tie": [
+    1242.7,
+    578.9
+   ]
+  },
+  {
+   "id": "obj-crane",
+   "src": "media/hero/obj-crane.webp",
+   "x": 1280.5,
+   "y": 350.0,
+   "w": 159.5,
+   "h": 111.5,
+   "tie": [
+    1356.4,
+    458.5
+   ]
+  },
+  {
+   "id": "part",
+   "src": "media/hero/part.webp",
+   "x": 932.0,
+   "y": 690.5,
+   "w": 154.0,
+   "h": 170.5,
+   "tie": [
+    1001.3,
+    701.7
+   ]
+  }
+ ],
+ "sky": "media/hero/sky.jpg"
+}
