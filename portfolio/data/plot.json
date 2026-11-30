@@ -308,6 +308,10 @@
   "patent-book": {
    "novelty": 4.8,
    "creativity": 8.8
+  },
+  "fixtureless-factory": {
+   "novelty": 4.6,
+   "creativity": 6.6
   }
  }
 }

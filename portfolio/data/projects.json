@@ -614,6 +614,29 @@
       "links": []
     },
     {
+      "id": "fixtureless-factory",
+      "title": "The fixtureless factory",
+      "meta": "ProcessChamp's vision · drawn on the 3D floor",
+      "pillars": ["communication"],
+      "summary": "ProcessChamp's vision of autonomous, AI-driven manufacturing, drawn on its 3D factory floor: the robots are the fixture, so the same cell builds the next product in software.",
+      "body": [
+        "ProcessChamp's own copy calls it autonomous AI-driven manufacturing: modular smart work cells with factory mobility. \"AGVs make the line flexible, we make the cell flexible.\" Today every model needs its own welded steel: jigs, clamps and locators designed, built, proven out and stored, with the floor laid out around them. In the vision, mobile cells of robots and 3D vision hold and locate the parts themselves, so the same floor space is re-pointed at the next product in software.",
+        "I illustrated it as the walk on the home page of my rebuild of the site. It opens on one cell building job after job with the same robots and no jig: it welds an underbody frame, rivets a rib and skin, and presses a part home. Then each stop opens on the conventional plant, and your scroll sweeps it into the cell that replaces it. A steel jig with twelve clamps gives way to two robots holding the body in free space, a fixture table for every part to holders that re-space themselves for the next one, and a line that stops to fit the wheels to robots that ride alongside while it keeps moving."
+      ],
+      "media": { "type": "image", "src": "media/factory-cell-frame.jpg", "w": 1600, "h": 1000, "alt": "The opening cell welds an underbody frame while its robots hold the parts, with no jig, under the headline Autonomous AI-driven manufacturing" },
+      "gallery": [
+        { "type": "image", "src": "media/factory-cell-airframe.jpg", "w": 1600, "h": 1000, "alt": "The same cell and robots rivet a rib and skin" },
+        { "type": "image", "src": "media/factory-cell-insertion.jpg", "w": 1600, "h": 1000, "alt": "The same cell and robots press a part home" },
+        { "type": "image", "src": "media/factory-assemble-before.jpg", "w": 1600, "h": 1000, "alt": "Before: a steel jig cut for one body, with twelve clamps, loaded by crane" },
+        { "type": "image", "src": "media/factory-assemble-after.jpg", "w": 1600, "h": 1000, "alt": "After: two robots hold the body side in free space, and the next model is a software change" },
+        { "type": "image", "src": "media/factory-table-before.jpg", "w": 1600, "h": 1000, "alt": "Before: a fixture table for every part, hand clamped and hand loaded" },
+        { "type": "image", "src": "media/factory-table-after.jpg", "w": 1600, "h": 1000, "alt": "After: the holders re-space themselves for the next part" },
+        { "type": "image", "src": "media/factory-motion-before.jpg", "w": 1600, "h": 1000, "alt": "Before: the line stops so an operator can line the studs up by eye" },
+        { "type": "image", "src": "media/factory-motion-after.jpg", "w": 1600, "h": 1000, "alt": "After: robots ride alongside and the line never stops" }
+      ],
+      "links": []
+    },
+    {
       "id": "humanplease",
       "title": "humanplease",
       "meta": "writing skills for Claude",
