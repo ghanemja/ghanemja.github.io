@@ -1,4 +1,8 @@
-// Cloud banks between sections, and ambient cloud drift inside them.
+// Transitions between sections, and ambient cloud drift inside them.
+//
+// The transition is liquid ink (js/inkflow.js): a WebGL layer that rides on the seam between two
+// sections, flows as marbled ink over the section you leave and condenses into clouds and ink
+// outlines over the one you reach. Where WebGL is missing, the image cloud bank below is used.
 //
 // At each section boundary a bank of real soft clouds mixed with ink-outlined clouds rolls up from
 // below as you scroll, covers briefly, then parts to the sides to reveal the next section. One fixed
@@ -9,6 +13,7 @@
 // exist at all under prefers-reduced-motion. The motion is render() from the approved prototype
 // (scratchpad ink-mock/motion.js), driven by each boundary's own scroll progress.
 import { reducedMotion, isPhone } from './util.js';
+import { createInk } from './inkflow.js';
 
 const DIR = 'media/ink/clouds/';
 // [src, x, y, width, side (-1 left, 1 right), depth, delay] on a 1440 x 900 frame (from the prototype, ten of them)
@@ -39,7 +44,7 @@ const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 
 const eo = (t) => 1 - Math.pow(1 - t, 3);
 const ein = (t) => t * t;
 
-let bank = null, fog = null, clouds = [], frame = null;
+let bank = null, fog = null, clouds = [], frame = null, ink = null, sentinels = [];
 let active = new Set();
 let raf = 0, current = null, rest = 0, lastScroll = 0, restFrom = 0;
 
@@ -64,8 +69,9 @@ function initBank() {
   fog.className = 'bank-fog';
   bank.appendChild(fog);
   document.body.appendChild(bank);
-  build();
-  window.addEventListener('resize', () => { build(); if (active.size) render(performance.now()); });
+  ink = createInk(bank, { phone: isPhone() });
+  if (ink) bank.classList.add('ink'); else build();
+  window.addEventListener('resize', () => { if (ink) ink.resize(); else build(); if (active.size) render(performance.now()); });
 
   // One sentinel at the top of every section after the hero; sections reordered by a
   // configuration carry their sentinel with them.
@@ -76,6 +82,7 @@ function initBank() {
   document.querySelectorAll('#home > .sec, #home > .night').forEach((s) => {
     let t = s.querySelector(':scope > .bank-sentinel');
     if (!t) { t = document.createElement('span'); t.className = 'bank-sentinel'; t.setAttribute('aria-hidden', 'true'); s.prepend(t); }
+    sentinels.push(t);
     io.observe(t);
   });
   window.addEventListener('scroll', () => { lastScroll = performance.now(); wake(); }, { passive: true });
@@ -144,6 +151,7 @@ function render(now) {
   if (!hit) { hide(); return; }
   if (current !== hit.t) { current = hit.t; rest = 0; restFrom = 0; }
   const p = hit.p;
+  if (ink) { ink.draw(p, now, Math.max(0, sentinels.indexOf(hit.t)) + 1, now - lastScroll > 220); return; }
   // Not scrolling for a moment while covered: part the bank so content is never left hidden.
   const idle = now - lastScroll > 220;
   if (idle && p > 0.08 && rest < 1) { if (!restFrom) restFrom = now; rest = clamp((now - restFrom) / 650); }
@@ -166,15 +174,17 @@ function render(now) {
 }
 
 function hide() {
+  if (ink) { ink.clear(); return; }
   clouds.forEach((c) => { c.el.style.opacity = '0'; });
   fog.style.opacity = '0';
 }
 
 // For tests and recordings: read-only state.
-window.__cloudBank = () => ({ on: !!bank && bank.classList.contains('on'), rest, lastScroll, now: performance.now(), current: current ? current.parentElement.id : null, cover: bankCovering() });
+window.__cloudBank = () => ({ ink: !!ink, on: !!bank && bank.classList.contains('on'), rest, lastScroll, now: performance.now(), current: current ? current.parentElement.id : null, cover: bankCovering() });
 
 // Is anything covering the page right now?
 export function bankCovering() {
   if (!bank || !bank.classList.contains('on')) return 0;
+  if (ink) return ink.coverage();
   return Math.max(Number(fog.style.opacity) || 0, ...clouds.map((c) => Number(c.el.style.opacity) || 0));
 }

@@ -24,7 +24,7 @@ css/fonts.css       @font-face for the self-hosted fonts
 css/site.css        all styles: tokens at the top, then shell, sections in page order, dialogs, project page, phone
 css/hero-ink.css    the ink hero: sky, clouds, glass planter bar, balloons, intro and bill of materials, its layouts
 css/persona.css     the "Open as" file-type picker and its phone sheet
-css/sections-ink.css the ink look for every section below the hero, the project pages, the letter and the cloud banks
+css/sections-ink.css the ink look for every section below the hero, the project pages, the letter and the transition layer
 js/main.js          boot, hash routing (#/p/<id>), scroll tracking (IntersectionObserver), tabs, ⌘K / Ctrl+K
 js/data.js          loads the three data files; cluster, crane sprite and stage helpers
 js/tree.js          the feature tree, rollback bar, filter, preview and the phone drawer
@@ -35,7 +35,8 @@ js/palette.js       the ⌘K command palette
 js/tour.js          the 2-minute tour stepper
 js/config.js        configurations: presets, the PERSONAS file list, free-text matching, emphasis, ?for= and localStorage
 js/persona.js       the "Open as janelle.ext" picker, in the hero bar and the tree, kept in sync
-js/clouds.js        cloud banks that roll between sections, and the ambient clouds inside them
+js/clouds.js        when the transition between sections runs (and its image fallback), and the ambient clouds inside them
+js/inkflow.js       the liquid ink transition: a WebGL layer that rides on the seam between sections
 js/hero-ink.js      the ink hero: letters, glass planter garden, hobby balloons on strings, wind and pointer physics
 js/reveal.js        scroll reveals: each section builds once, like its CAD feature
 js/icons.js         CAD feature icons (SVG)
@@ -122,13 +123,13 @@ The ink hero is `js/hero-ink.js` (scene, garden, physics), `css/hero-ink.css` (l
 
 ## Sections and clouds
 
-Everything below the hero is drawn in ink on pastel paper, and banks of clouds roll between the sections. Files: `css/sections-ink.css` (all of the styling below, loaded after `site.css` and scoped to `#home` sections, `.project`, `.letter-dialog` and `.cloud-bank`), `js/clouds.js` (the banks and ambient drift), `js/reveal.js` (the builds), and the section builders in `js/home.js` (everything except the hero). Cloud images live in `media/ink/clouds/` (`real-*` are the soft clouds, `ink-*` the ink-outlined ones), shared with the hero.
+Everything below the hero is drawn in ink on pastel paper, and liquid ink flows between the sections. Files: `css/sections-ink.css` (all of the styling below, loaded after `site.css` and scoped to `#home` sections, `.project`, `.letter-dialog` and `.cloud-bank`), `js/clouds.js` (the banks and ambient drift), `js/reveal.js` (the builds), and the section builders in `js/home.js` (everything except the hero). Cloud images live in `media/ink/clouds/` (`real-*` are the soft clouds, `ink-*` the ink-outlined ones), shared with the hero.
 
 - **The look**: every card is paper (`--paper-glass`) with a 1.2px ink line and an offset shadow; headings are ink Fraunces with a hand-drawn ink line underneath that draws in when the section builds; labels are ink red. A paper grain (multiply) lies over each section's sky and clouds, under its content. The sky tint shifts a little from section to section (periwinkle, blush, lavender, paper, gold, dusk, then an ink night in the footer), like gaining altitude. The tints follow position, not section, so a page reordered by a persona still runs from day to dusk.
 - **Three pillars**: each card stands on its reference plane, a skewed parallelogram drawn in ink with a faint plane colour and a "Plane1/2/3" label in JetBrains Mono. `layoutPlanes()` in `js/home.js` sizes each plane to its card in real pixels (kept in step by a ResizeObserver), so the line stays even and draws in smoothly.
 - **Research, flight path, all work, recognition, off the clock, footer**: the same ink cards; the blueprint is ink on gridded paper; the contrail is a soft white trail with an ink dashed line, ink-outlined stops and an ink-outlined paper plane; the plot has ink axes, labels and cluster chips on the paper sky; the footer is an ink night under an ink-outlined dusk cloud.
 - **Project pages and the letter**: the same paper sky and ink cards; titles are ink; the carrier-pigeon letter is paper with an ink line and offset shadow over a paper-tinted backdrop.
-- **Cloud banks** (`js/clouds.js`): at each section boundary a bank of real and ink clouds rolls up from below as you scroll, covers briefly, then parts to the sides (the motion is `render()` from the approved prototype). One fixed layer of ten images (six on phone) is reused for every boundary; only transform and opacity change. A 1px sentinel at the top of each section and an IntersectionObserver switch the bank on only while a boundary is on screen, and `will-change` is set only then. Progress for a boundary runs from 0 (the next section's top at the bottom of the screen) to 1 (at the top); the bank covers around 0.45. It never takes clicks (`pointer-events: none`), sits under the tree and tabs, causes no layout shift, and if you stop scrolling while it covers, it parts on its own after about a fifth of a second. No banks at all under prefers-reduced-motion.
+- **Liquid ink between sections** (`js/inkflow.js`, driven by `js/clouds.js`): one WebGL layer rides on the seam between two sections and scrolls with it. Above the seam, marbled ink (pastel washes with pigment at their edges, a few fine ink veins and a red thread) flows up over the section you are leaving; below it, the liquid condenses into two rows of clouds, thins to ink outlines and clears to the new section. It flows faster while you scroll and dries away within about a second when you stop, so content is never left under ink. It never takes clicks, runs only while a boundary is on screen, lowers its resolution on software GL or when frames run slow, and is absent under prefers-reduced-motion. Where WebGL is missing, the earlier image cloud bank (real and ink clouds that roll up, cover and part) is used instead.
 - **Ambient clouds**: two or so per section, real and ink mixed, drifting gently (CSS, translate only); they pause while their section is off screen and stop under reduced motion.
 - **Checks**: the Playwright suite in the Sections session's scratchpad (`ink-rebuild/sections/test/verify.js`) covers the ink cards, planes and sketch lines, the bank rolling in, covering and parting, the bank never blocking clicks and parting when idle, ambient drift pausing off screen, layout shift and reduced motion, at 1440x900 and 390x844.
 
