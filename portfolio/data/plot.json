@@ -296,6 +296,14 @@
   "test-harness": {
    "novelty": 5.4,
    "creativity": 4.2
+  },
+  "space-station": {
+   "novelty": 4,
+   "creativity": 7.6
+  },
+  "accessible-patterns": {
+   "novelty": 2.8,
+   "creativity": 2.6
   }
  }
 }

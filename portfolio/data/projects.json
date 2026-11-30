@@ -50,6 +50,10 @@
         "It is now a government program of record. The Air Force fellows I mentor and I co-authored its dataset, CADME-1k."
       ],
       "media": { "type": "tile", "text": "drawing → CAD as code", "sub": "checked against physics", "color": "coral", "lined": true},
+      "gallery": [
+        { "type": "image", "src": "media/napkin-cadme.jpg", "w": 1778, "h": 680, "alt": "Built with CADME: a working engineer's notebook sketch of a gear, the parametric involute gear CADME built from it, and its CNC-ready drawing", "fit": "contain" },
+        { "type": "image", "src": "media/cadme-drawings.jpg", "w": 1600, "h": 1149, "alt": "Drawings CADME generated for a spur gear, a 4-bolt flange, a finned heat sink and a gusset bracket, each with a title block and dimensions", "fit": "contain" }
+      ],
       "links": []
     },
     {
@@ -212,14 +216,18 @@
     {
       "id": "napkin",
       "title": "Napkin to CAD",
-      "meta": "a case study in Yeganeh Formula Studio",
+      "meta": "two examples · CADME and Yeganeh Formula Studio",
       "pillars": ["physics"],
-      "summary": "A wobbly napkin sketch of a gear becomes a clean CAD-style blueprint in 927 bytes of Python.",
+      "summary": "Two routes from a napkin to CAD: CADME builds a real engineer's notebook gear with a CNC-ready drawing, and a formula pipeline redraws a wobbly gear in 927 bytes of Python.",
       "body": [
-        "One pass of upload, formula extraction and a text edit turned a deliberately wobbly hand-drawn gear into a clean, 6-fold-symmetric CAD-style blueprint in 927 bytes of Python source, in about 76 seconds end to end.",
-        "It is a case study inside Yeganeh Formula Studio, where Claude proposes a short formula, sees its own render next to the target, and iterates. For real engineering drawings, a second pipeline segments the page, reads the handwritten dimensions, and writes ISO-compliant DXF files in which every dimension is a named parameter."
+        "The first example was built with CADME. The input is an actual notebook sketch from a working mechanical engineer: a friend's page of a multi-part assembly, with eight or more overlapping mechanical sketches and bleed-through. CADME picks out the gear, extracts its dimensions and builds it as a parametric involute gear, with a CNC-ready drawing (GD&T to ASME Y14.5) and a STEP AP242 export.",
+        "The second is a case study inside Yeganeh Formula Studio, where Claude proposes a short formula, sees its own render next to the target, and iterates. One pass of upload, formula extraction and a text edit turned a deliberately wobbly hand-drawn gear into a clean, 6-fold-symmetric CAD-style blueprint in 927 bytes of Python source, in about 76 seconds end to end.",
+        "For real engineering drawings, a second pipeline in that project segments the page, reads the handwritten dimensions, and writes ISO-compliant DXF files in which every dimension is a named parameter."
       ],
-      "media": { "type": "image", "src": "media/napkin.jpg", "w": 952, "h": 404, "alt": "A napkin sketch of a gear, the extracted formula, and the clean CAD-style result", "fit": "contain" },
+      "media": { "type": "image", "src": "media/napkin-cadme.jpg", "w": 1778, "h": 680, "alt": "Built with CADME: a working engineer's notebook sketch of a 10-tooth gear, the parametric involute gear CADME built from it, and its CNC-ready drawing", "fit": "contain" },
+      "gallery": [
+        { "type": "image", "src": "media/napkin.jpg", "w": 952, "h": 404, "alt": "Yeganeh Formula Studio: a wobbly napkin gear, the extracted formula, and the clean CAD-style blueprint in 927 bytes of Python", "fit": "contain" }
+      ],
       "links": [
         { "label": "live demo", "url": "https://yeganeh-formula-studio.netlify.app" }
       ]
@@ -629,8 +637,11 @@
         "A free, open-source environment for MATLAB-language code, for students, researchers and engineers who can't afford a MATLAB license. It runs in the browser through WebAssembly, with an editor, command window, workspace, plots, a variable viewer and step-by-step debugging.",
         "It has more than 2,800 functions, from ode45, fit and fft to image processing, computer vision and C/C++ MEX files. Of 82 public Simulink files tested, all 82 open and 31 of the 68 models run to the end. mylab is not affiliated with or endorsed by MathWorks."
       ],
-      "media": { "type": "image", "src": "media/mylab.jpg", "w": 1400, "h": 787, "alt": "mylab in the browser: file tree, editor, command window, workspace and a plot" },
+      "media": { "type": "image", "src": "media/mylab-blocks.jpg", "w": 1600, "h": 1000, "alt": "mylab running the van der Pol example in its block diagram editor, with the scope and the XY graph of the result" },
       "gallery": [
+        { "type": "image", "src": "media/mylab-surface.jpg", "w": 1600, "h": 1000, "alt": "A 3-D surface drawn by surface_demo.m, enlarged over the app in the dark theme" },
+        { "type": "image", "src": "media/mylab-fit.jpg", "w": 1600, "h": 1000, "alt": "Curve fitting with fit: a cup of tea cooling, fitted with the exp1 model, its coefficients and 95% bounds in the command window" },
+        { "type": "image", "src": "media/mylab.jpg", "w": 1400, "h": 787, "alt": "mylab in the browser: file tree, editor, command window, workspace and a plot" },
         { "type": "video", "src": "media/mylab-demo.mp4", "poster": "media/mylab-demo.jpg", "w": 1200, "h": 700, "alt": "A short demo of mylab running code in the browser" }
       ],
       "links": [
@@ -846,6 +857,25 @@
       ]
     },
     {
+      "id": "accessible-patterns",
+      "title": "Accessible patterns",
+      "meta": "WAI-ARIA APG · vanilla JS · no dependencies",
+      "pillars": ["access"],
+      "summary": "Correct ARIA markup and keyboard handling for ten common widgets, each a small module with a demo page.",
+      "body": [
+        "Correct ARIA markup and keyboard handling for common UI widgets, following the WAI-ARIA Authoring Practices Guide: a modal dialog, tabs, a disclosure, an accordion, a menu button, a combobox, a toggle button, a tooltip, alerts and live regions, and a skip link. Each is a small vanilla ES module with no dependencies, a demo page, and a README that documents its keyboard interaction and its ARIA roles, states and properties.",
+        "The keyboard and state logic lives in pure functions, such as the tab index arithmetic, the focus trap and the tooltip's state machine, so it can be reused in React, Vue or Svelte and unit tested with node:test without a browser. Native HTML comes first: every trigger is a button. The scripts read and write the ARIA states and the CSS styles off the same attributes, so what you see and what a screen reader announces can't drift apart. The demos have light and dark modes, visible focus, and respect reduced motion."
+      ],
+      "media": { "type": "image", "src": "media/accessible-patterns.jpg", "w": 1600, "h": 1000, "alt": "The accessible-patterns gallery, with keyboard focus on the Combobox card" },
+      "gallery": [
+        { "type": "image", "src": "media/accessible-combobox.jpg", "w": 1600, "h": 1000, "alt": "The combobox after typing \"an\": matches that start with \"an\" come first, and the highlighted option is tracked with aria-activedescendant" },
+        { "type": "image", "src": "media/accessible-menu.jpg", "w": 1600, "h": 1000, "alt": "The menu button in dark mode, opened with Enter and moved with the arrow keys" },
+        { "type": "image", "src": "media/accessible-tabs.jpg", "w": 1600, "h": 1000, "alt": "Tabs in dark mode: with automatic activation, the arrow keys select the tab as focus moves" },
+        { "type": "image", "src": "media/accessible-tooltip.jpg", "w": 1600, "h": 1000, "alt": "A tooltip shown on keyboard focus and linked with aria-describedby" }
+      ],
+      "links": []
+    },
+    {
       "id": "vanishing-gallery",
       "title": "The Vanishing Gallery",
       "meta": "browser game · three.js",
@@ -1027,6 +1057,25 @@
       "media": { "type": "image", "src": "media/harness.jpg", "w": 1400, "h": 808, "alt": "A worked example: a floating bench caught by the harness, then fixed" },
       "links": [
         { "label": "code", "url": "https://github.com/ghanemja/3js_test_harness" }
+      ]
+    },
+    {
+      "id": "space-station",
+      "title": "Space station portfolio",
+      "meta": "my earlier site · React · three.js",
+      "pillars": ["side"],
+      "summary": "My earlier portfolio: a robot whose screen is the menu, floating beside a 3D space station.",
+      "body": [
+        "My earlier portfolio site, a Create React App built with three.js and React Three Fiber. A robot model floats on the left, and the buttons on its screen change what the screen shows: about me, innovation (patents, publications, conferences and research), industry, volunteering and contact.",
+        "Beside it a space station model hangs in a field of 100,000 stars."
+      ],
+      "media": { "type": "image", "src": "media/space-station.jpg", "w": 1600, "h": 1000, "alt": "The robot with its screen menu, beside the space station in a field of stars" },
+      "gallery": [
+        { "type": "image", "src": "media/space-station-patents.jpg", "w": 1600, "h": 1000, "alt": "Innovation chosen on the robot's screen: the patents page" },
+        { "type": "image", "src": "media/space-station-close.jpg", "w": 1480, "h": 1000, "alt": "The space station up close" }
+      ],
+      "links": [
+        { "label": "code", "url": "https://github.com/ghanemja/portfolio" }
       ]
     }
   ],
