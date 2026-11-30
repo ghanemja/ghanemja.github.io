@@ -605,6 +605,7 @@
       ],
       "media": { "type": "image", "src": "media/patent-book.jpg", "w": 1600, "h": 1000, "alt": "Spread 03 of the patent book: the multi-function robotic end effector stands up off its drawing" },
       "gallery": [
+        { "type": "video", "src": "media/patent-book-turn.mp4", "poster": "media/patent-book-turn.jpg", "w": 1200, "h": 750, "alt": "Turning from spread 03 to 04: the end effector fades back to paper, the page turns, and the joining table rises off its drawing in ink, then colour" },
         { "type": "image", "src": "media/patent-book-cover.jpg", "w": 1600, "h": 1000, "alt": "The closed book on the desk: 16 issued US patents and 14 published applications, six of them opened" },
         { "type": "image", "src": "media/patent-book-open.jpg", "w": 1600, "h": 1000, "alt": "The cover opens on US 12,226,911 B2 and its drawing" },
         { "type": "image", "src": "media/patent-book-cell.jpg", "w": 1600, "h": 1000, "alt": "Spread 01: the reconfigurable, fixtureless cell standing on FIG. 11" },
