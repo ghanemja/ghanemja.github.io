@@ -3,7 +3,8 @@ import { load, D, proj, featureOf } from './data.js';
 import { S, initTree, render as renderTree, preloadBuilds, closeDrawer, clearBuildStatus } from './tree.js';
 import { renderHome, layoutFlight, wireHero, reorderHome, orderPillars, SECTION_KEYS } from './home.js';
 import { renderPlot, setFilters, applyEmphasis } from './plot.js';
-import { C, resolve, currentOrder, readSaved, save, clearSaved } from './config.js';
+import { C, resolve, currentOrder, readSaved, save, clearSaved, currentFile } from './config.js';
+import { initPersona, fileGlyph } from './persona.js';
 import { renderProject } from './project.js';
 import { initPalette, openPalette, kbdLabel } from './palette.js';
 import { initTour, startTour, endTour, tourActive } from './tour.js';
@@ -82,6 +83,7 @@ function afterRebuild(text) {
 function configure(value) {
   const r = resolve(value);
   if (r.error === 'empty') return;
+  if (r.reset) { resetConfig(); return; }
   if (r.error === 'nomatch') {
     toast(`Nothing matches “${r.query}”, so the order stays as it is`);
     return;
@@ -104,15 +106,17 @@ function wireChooser() {
 }
 
 // ---------- tabs ----------
+// The home tab carries the file Janelle is open as (janelle.asm, janelle.step, ...); js/persona.js keeps it in sync.
+const docFile = () => { const f = currentFile(); return `<span class="doc-glyph" data-doc-glyph="${f}">${fileGlyph(f, 15)}</span><span class="doc-name" data-doc-name>${f}</span>`; };
 function renderTabs() {
   const home = S.view === 'home';
   const id = S.project;
   $('#doc-tabs').innerHTML =
-    `<a class="doc-tab${home ? ' on' : ''}" href="#/"${home ? ' aria-current="page"' : ''}>${icon('part')}<span>Janelle.asm</span></a>` +
+    `<a class="doc-tab${home ? ' on' : ''}" href="#/"${home ? ' aria-current="page"' : ''}>${docFile()}</a>` +
     (id ? `<span class="doc-tab on proj"><a href="#/p/${esc(id)}" aria-current="page">${icon('body')}<span>${esc(id)}.part</span></a><button type="button" class="tab-x" data-close aria-label="Close ${esc(id)}.part">×</button></span>` : '');
   $('#pb-doc').innerHTML = id
     ? `<span class="pb-name">${icon('body')}<span>${esc(id)}.part</span></span><button type="button" class="tab-x" data-close aria-label="Close ${esc(id)}.part">×</button>`
-    : `<span class="pb-name">${icon('part')}<span>Janelle.asm</span></span>`;
+    : `<span class="pb-name">${docFile()}</span>`;
 }
 
 // ---------- scroll tracking: which feature is being built ----------
@@ -277,6 +281,7 @@ async function boot() {
   wireHero();
   renderPlot();
   initTree(nav);
+  initPersona({ configure, reset: resetConfig, closeDrawer });
   initPalette(nav);
   initTour(nav);
   setKbdLabels();

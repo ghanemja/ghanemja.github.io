@@ -1,8 +1,9 @@
 // Scroll reveals: each section builds the way its CAD feature works, once, the first time it
-// enters view. Only transform, opacity and clip-path animate (the CSS lives in site.css under
-// "reveals"). Under prefers-reduced-motion everything is shown in its final state.
-//   Sketch1     the balloons rise (js/float.js), a sketch line draws under the h1, chips pop in
-//   Planes      cards swing up from flat wireframe planes, middle first
+// enters view. The ink versions live in css/sections-ink.css (they override the older rules in
+// site.css): ink lines draw in with stroke-dashoffset, everything else is transform, opacity and
+// clip-path. Under prefers-reduced-motion everything is shown in its final state.
+//   every head  a hand-drawn ink line draws under the section heading
+//   Planes      the ink reference planes draw, middle first, then the cards rise onto them
 //   Extrude1    cards extrude from a dashed footprint, CADME first
 //   Sweep1      the contrail draws with scroll and the plane rides it (js/home.js setFlight)
 //   Pattern1    a seed crane, then a ripple of cranes folding as they appear (js/plot.js)
@@ -12,7 +13,8 @@ import { feature } from './data.js';
 import { reducedMotion, isPhone } from './util.js';
 import { flashBuilt } from './tree.js';
 import { preparePlotBuild, runPlotBuild } from './plot.js';
-import { setFlight, onFlightDone, flightReady, revealStopsInView } from './home.js';
+import { setFlight, onFlightDone, flightReady, revealStopsInView, layoutPlanes } from './home.js';
+import { initClouds } from './clouds.js';
 
 // How long each build runs before it is marked done (ms).
 const DUR = { hero: 1900, pillars: 1350, research: 1600, recog: 1500, clock: 1750, notes: 1900 };
@@ -21,6 +23,11 @@ export function motionOn() { return document.documentElement.classList.contains(
 
 export function initReveal() {
   const secs = [...document.querySelectorAll('[data-build]')];
+  // The planes are sized to their cells; keep them in step with layout changes.
+  layoutPlanes();
+  const grid = document.querySelector('#pillars .pillars');
+  if (grid && 'ResizeObserver' in window) new ResizeObserver(() => layoutPlanes()).observe(grid);
+  initClouds();
   if (!motionOn()) {
     secs.forEach((s) => s.classList.add('built', 'done'));
     setFlight(1);
@@ -65,8 +72,9 @@ function trackFlight() {
 function build(sec) {
   const key = sec.dataset.build;
   if (key === 'pillars') {
-    // Middle card first, then left and right.
-    const cards = [...sec.querySelectorAll('.pillar')];
+    // Middle plane first, then left and right.
+    layoutPlanes();
+    const cards = [...sec.querySelectorAll('.pcell')];
     const order = [1, 0, 2];
     cards.forEach((c, i) => c.style.setProperty('--o', String(Math.max(0, order.indexOf(i)))));
   }

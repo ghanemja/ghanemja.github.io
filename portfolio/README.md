@@ -22,6 +22,9 @@ It also works from the parent folder (`cd /home/user/portfolio && python3 -m htt
 index.html          the shell: phone bar, feature tree, document tabs, empty views, dialogs
 css/fonts.css       @font-face for the self-hosted fonts
 css/site.css        all styles: tokens at the top, then shell, sections in page order, dialogs, project page, phone
+css/hero-ink.css    the ink hero: sky, clouds, glass planter bar, balloons, intro and bill of materials, its layouts
+css/persona.css     the "Open as" file-type picker and its phone sheet
+css/sections-ink.css the ink look for every section below the hero, the project pages, the letter and the cloud banks
 js/main.js          boot, hash routing (#/p/<id>), scroll tracking (IntersectionObserver), tabs, ⌘K / Ctrl+K
 js/data.js          loads the three data files; cluster, crane sprite and stage helpers
 js/tree.js          the feature tree, rollback bar, filter, preview and the phone drawer
@@ -30,27 +33,29 @@ js/plot.js          All work: crane plot, list view, cluster filters, the letter
 js/project.js       project pages ("<id>.part")
 js/palette.js       the ⌘K command palette
 js/tour.js          the 2-minute tour stepper
-js/config.js        configurations: presets, free-text matching, emphasis, ?for= and localStorage
-js/float.js         the floating hero: balloon layers, strings, knot and weight, animated in the page
+js/config.js        configurations: presets, the PERSONAS file list, free-text matching, emphasis, ?for= and localStorage
+js/persona.js       the "Open as janelle.ext" picker, in the hero bar and the tree, kept in sync
+js/clouds.js        cloud banks that roll between sections, and the ambient clouds inside them
+js/hero-ink.js      the ink hero: letters, glass planter garden, hobby balloons on strings, wind and pointer physics
 js/reveal.js        scroll reveals: each section builds once, like its CAD feature
 js/icons.js         CAD feature icons (SVG)
 js/util.js          small helpers
 data/projects.json  every word about the work (a copy of ../projects.json)
 data/site.json      section copy, the tree, pillar bullets, recognition groups, tour steps, CV link
 data/plot.json      plot scores per project
-data/hero-layers.json  the hero layers: position and size on the 1440 x 900 stage, tie points, the knot
-media/              project images and videos (+ media/thumbs, 640px), hero/ (sky and the floating balloon layers),
+data/hero-ink.json  the hero: where each letter, balloon, tie point, plant and cloud sits (desk and phone)
+media/              project images and videos (+ media/thumbs, 640px), ink/ (the hero's letters, balloons and paper sky; ink/clouds shared),
                     sky/ (clouds, plane, balloons),
                     build/ (tree previews build-1..7), crane/ (origami crane sprites)
 fonts/              Fraunces (variable, weight + optical size), Inter 400 to 700, JetBrains Mono 500
-review/             screenshots, checks.txt and the scroll captures (scroll-demo.mp4, scroll-demo-phone.mp4) from the last Playwright run
+lab/                the ink design prototype (hero physics and one cloud transition), kept for reference
 ```
 
 ## Where things live
 
 - **Project words** (titles, summaries, body, meta, status, media, links, timeline, recognition, press, contact): `data/projects.json`. It is a copy of the main site's `projects.json`; copy it over again after editing the original.
 - **Plot scores**: `data/plot.json` → `points`, keyed by project id. `novelty` is across, `creativity` is up, both 0 to 10. `label: true` prints the title on the plot (or give a short string, as for `neet`). `chips` places the white cluster labels in the same units. The plot says "Placements are my own read of each project." (`note`).
-- **Section copy and structure**: `data/site.json`. The hero (alt text, which layer belongs to which bill of materials row and where its tag sits in `float`, and the rows in `bom`), the visitor chooser and configurations, pillar bullets, the research cards, flight path, All work header, recognition groups (they point at `projects.json` recognition and press entries by index), off-the-clock tiles, footer, project sub-features and the tour text.
+- **Section copy and structure**: `data/site.json`. The hero (which balloon belongs to which bill of materials row and where its tag sits in `float`, and the rows in `bom`; the scene's alt text and layout are in `data/hero-ink.json`), the visitor chooser and configurations, pillar bullets, the research cards, flight path, All work header, recognition groups (they point at `projects.json` recognition and press entries by index), off-the-clock tiles, footer, project sub-features and the tour text.
 - **Clusters**: `data/site.json` → `clusters`. A project's cluster is its first pillar in `projects.json` (physics = AI for CAD, foundations = Foundational ML, communication = Teaching and explaining, access = Open tools, side = Side quests). Colors are set there too.
 - **Crane fold (stage)**: from `status` in `projects.json`. "in progress" gives the half-folded crane; "in progress" with "planned" in the meta (UIX Bench) gives the flat sheet; anything else is a folded crane.
 - **CV**: `data/site.json` → `cv.url`. It is empty for now, so the site shows "CV · to confirm". Put a PDF in this folder and set `"url": "cv.pdf"` to turn every CV link on. Email stays a visible placeholder ("Email · to confirm") on purpose.
@@ -58,27 +63,56 @@ review/             screenshots, checks.txt and the scroll captures (scroll-demo
 
 ## Configurations: Janelle rebuilds for the visitor
 
-The hero asks "Who's visiting?" with five chips (Admissions, Researcher, Educator, Engineer, Just curious) and a free-text field. A configuration only reorders sections and emphasizes what is already there; it never adds content.
+The visitor picks a persona with the "Open as" file-type control (see "Shell and persona": janelle.edu, .bib, .step, .ipynb, .obj, or janelle.asm for everything) or types into the free-text field. A configuration only reorders sections and emphasizes what is already there; it never adds content.
 
 - **Where they are defined**: `data/site.json` → `configs`. Each has `order` (section keys, top to bottom), `up` (features that get a green ↑ in the tree), `emphasis` (clusters whose cranes stay full strength), an optional `pillarFirst` (Educator puts and raises the Teaching card first) and the `toast` text. Admissions is also the default order.
 - **What changes**: the home sections move in the DOM (so reading order, tab order, the tree and the tour all agree), the tree lists features in the new order with ↑ marks, and the build steps follow the order (one letter per section, whatever the order). The sky follows position, not section, so it still runs from day to dusk. In All work, emphasized cranes stay full strength and a little larger, the rest dim to about 35%, and the List view puts emphasized clusters (and matching projects) first.
 - **Free text** (`js/config.js` → `matchProjects`): words are matched case-insensitively at word starts in title, meta, summary and body (title counts most). Matching cranes are emphasized and listed first. If more than half the matches fall in one cluster, the page takes that cluster's configuration order (`clusterConfig` in `site.json`); otherwise the current order stays. If nothing matches, the toast says so and nothing changes.
 - **After a rebuild**: a toast near the top says what moved up (or how many projects match), and the page scrolls to the section right after the hero so the rollback bar builds again from there.
-- **Tree**: under the preview, a "Configuration" row shows Default ▾ (opens the list of visitors) or the active name with ↺ Reset and a light blue tint; the footer reads "Rebuilt for <name>". On phone the row sits at the top of the tree drawer.
+- **Tree**: under the preview, the "Open as" row shows the current file (janelle.asm ▾) with ↺ to reset; the status line reads "Rebuilt as janelle.step". On phone the row sits at the top of the tree drawer.
 - **Persistence**: `?for=educator` in the URL (free text is stored the same way, for example `?for=crochet`) and `localStorage` key `janelle.for` (access is wrapped in try/catch). The URL wins over storage. Reset clears both.
 
-## The hero
+## Shell and persona
 
-The balloons float. `data/hero-layers.json` places each layer on the 1440 x 900 stage: `media/hero/sky.jpg`, the seven foil letters, seven foil shape balloons (racket, ball, piano keys, canvas, yarn, robot, paper crane) and the machined hex part, which is the weight under the knot. `js/float.js` animates them in the page: each balloon bobs a few px and sways 1 to 2 degrees around its own tie point (each with its own speed and phase), the knot drifts about 3px, the hex part hangs from the knot and swings about 2 degrees around its top, and the strings are SVG paths redrawn every frame. On first load the balloons rise about 40px into place, letters staggered. The loop pauses when the hero is off screen (IntersectionObserver) or the tab is hidden; under prefers-reduced-motion everything stays still at t = 0.
+The shell (feature tree, build preview, doc tabs, phone bar, ⌘K palette, 2-minute tour, toasts, status line, buttons and focus rings) is drawn in ink on pastel paper. The visitor picks a persona with an "Open as" file-type control, which replaces the "Who's visiting?" chips and the tree's "Configuration Default ▾" row described above.
 
-Each object carries its numbered tag (a child of its layer, so it floats with it; the racket and ball share tag 2, the hex part's tag sits at its right edge). The compact bill of materials (`hero.bom`) links each part to where it is told (CADME, the Miami stop, Off the clock, the floating museum, YarnFlow, NEET, All work). Hovering or focusing a row lights its tag and lifts its object; hovering a balloon lifts it about 6px and lights its row; clicking an object follows its row's link. From 1280px wide the intro and the bill of materials sit on the stage; below that they stack under it (offset for the tree on desktop). On phone the stage is cropped to x 400 to 1440 (letters, objects and weight) and all layers and tags use the same crop.
+- **Tokens**: `:root` in `css/site.css` holds the shared ink tokens every part of the site uses: `--ink` #1E2033, `--ink-soft` #4A4560, `--accent` #C2463A (ink red), `--paper` #F3E6EA, `--paper-glass` rgba(252,247,244,.9), `--pink`, `--peri`, `--blush`, `--sage`, `--gold` #E3B23C, `--plum`, `--blue` #3A4FA0, `--teal`, plus shell helpers (`--accent-soft`, `--accent-ring`, `--ink-faint`, `--ink-line`, `--ink-shadow`, the 6px offset ink shadow). The old sky's gold band is now `--sky-gold`.
+- **Shell look**: the tree panel is paper glass with ink text; the row in view, the rollback bar and "Scroll to build" are ink red; later features are ghosted. The preview sits on a peri-to-blush sky. The palette, the tour card and the toast are paper with a 1.2px ink outline and the offset ink shadow; the toast's dot, the green ↑ marks and the "built" check use `--teal`. Focus rings are 2px ink red (white in the night footer). The shell's CAD icons were drawn in sky blue; CSS redraws those strokes in ink red inside the shell (`[stroke="#2F6BFF"]`), so `js/icons.js` is unchanged.
+- **Open as** (`js/persona.js`, `css/persona.css`): a small "Open as" label and a trigger with a file glyph and the file name in JetBrains Mono (`janelle.asm ▾`). The popup lists one file type per configuration, with a glyph, the name, a one-line descriptor and a check on the current one:
+
+  | File | Descriptor | Configuration |
+  | --- | --- | --- |
+  | janelle.asm | Everything, in build order. | Default (no configuration) |
+  | janelle.edu | For admissions and faculty: research fit, thesis direction, teaching. | Admissions |
+  | janelle.bib | For researchers: papers, datasets, patents, and what's in progress. | Researcher |
+  | janelle.step | For engineers: the tools and systems, and how they're built. | Engineer |
+  | janelle.ipynb | For educators and students: tutorials, course materials, mentoring. | Educator |
+  | janelle.obj | For the curious: the art, the hobbies, the playful builds. | Just curious |
+
+  The list and the descriptors are `PERSONAS` in `js/config.js`. Choosing a file runs the same configuration logic the chips did (reorder, ↑ marks, crane emphasis, toast, scroll to the section after the hero); choosing janelle.asm resets to the default order.
+- **Where it appears**: in the hero's search bar (the hero renders `#persona-mount`, with the old chips inside as a fallback; `persona.js` replaces its contents, also if the mount appears later) and as the tree's Configuration row (`#persona-tree` in `index.html`, "Open as janelle.step ▾", with ↺ to reset). Both triggers share one popup and stay in sync. The home doc tab (and the phone bar) shows the current file name, and the status line reads "Rebuilt as janelle.step". A free-text search still works: the hero trigger then reads janelle.asm with the query beside it, the narrower tree trigger shows just the query, the tab stays janelle.asm and the status line reads "Rebuilt for “crochet”".
+- **Links**: `?for=engineer` still works, and a link can name the file: `?for=janelle.step` (or `?for=.step`). `?for=janelle.asm` opens the default order.
+- **Keyboard and screen readers**: the trigger is a select-only combobox (`role="combobox"`, `aria-haspopup="listbox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`) and the popup is a `role="listbox"` of options. Enter, Space, ↓ or ↑ open it; arrows, Home and End move; typing jumps to a file type ("s" for .step); Enter or Space chooses; Esc closes and focus stays on the trigger; Tab closes without choosing; a click outside closes it.
+- **Phone**: under 700px wide the popup is a full-width sheet from the bottom with a scrim, an "Open as" header and a close button; rows are at least 56px tall and the triggers 44px (40px in the tree drawer).
+
+## Hero
+
+The ink hero is `js/hero-ink.js` (scene, garden, physics), `css/hero-ink.css` (layout, glass, reveal) and `data/hero-ink.json` (where everything sits); `hero()` in `js/home.js` puts them together with the intro and the bill of materials from `data/site.json`. Images are in `media/ink/` (the seven foil letters, the seven hobby balloons, the hex part and the paper sky, each webp at 2x its 1440-wide size); the clouds come from `media/ink/clouds/`, shared with the section clouds.
+
+- **The scene**: a pastel paper sky with real soft clouds and ink-outlined clouds at three depths (far clouds behind the letters, near clouds along the bottom edge, both drifting slowly), and a paper grain over the sky. The name is the seven foil letter balloons, wrapping the top edge of the search bar: some dip in front of the glass, some sit behind it and show blurred through it.
+- **The bar is a glass planter**: frosted glass, and along its bottom edge a strip of ink-drawn soil (wavy ink top line, clay fill, stipple, pebbles) with small ink-outlined plants (bloom, daisy, tulip, bud, sprig, bell, grass tufts), taller at the two ends and a low meadow along the middle. The drawing is ported from the prototype (`soil_y` and `plant()`); the plants are listed in `hero-ink.json` → `garden`. The bar holds the free-text search ("What are you into?", the Rebuild button; `#into-form` and `#into`, wired by `main.js` as before) and `#persona-mount`, where `js/persona.js` renders "Open as janelle.ext"; the visitor chips inside it are the fallback. While that popup is open the bar comes in front of the balloons.
+- **Hobby balloons hang from the letters**, each on one string from that letter's tie point down, behind the glass, to the balloon's own tie point (its nozzle): J to the racket and to the ball, a to the piano keys, n to the hex part, e to the canvas, l to the yarn, l to the robot, e to the paper crane. Tie points are the prototype's (`tie` in `hero-ink.json`).
+- **Layout**: positions are in the approved prototype's units (its 1440 x 900 page). CSS lays out the bar; the script measures it and places the letters on its top edge and the balloons under its bottom edge, so a taller bar (a wrapped row, a bigger font) never breaks the composition. From 1280px wide the intro and the bill of materials sit on the scene, which scales with the width up to 1728px; from 1000 to 1279 they stack under it beside the tree; from 700 to 999 the scene is cropped to x 400 to 1440. Under 700px the phone layout (`phone` in `hero-ink.json`) puts the name on top, the bar full width under it, the hobby balloons in two staggered rows below, then the intro and the bill of materials.
+- **Motion** (the prototype's `motion.js`): slightly windy gusts; each balloon springs back to its own slow wander; every so often it drifts behind the glass and back out (rising a little while behind, blurred through the glass); balloons at the same depth push each other softly, at different depths they pass in front of and behind each other. A pointer moving past bumps them (a resting pointer only nudges, so a balloon can still be clicked); on touch a swipe or tap through them does the same. A hobby balloon's string is slack until stretched, then tugs the balloon and its letter together. The letters move least and are clamped, so they always read Janelle. The plants sway with the wind and lean away from the pointer. On first load the balloons rise about 40 units into place, letters left to right. Only transforms change each frame; the loop and the cloud drift pause when the hero is off screen or the tab is hidden, and under prefers-reduced-motion nothing moves (the approved still).
+- **Bill of materials**: a paper glass card with ink-outlined number circles (`hero.bom` in `site.json`, links to CADME, the Miami stop, Off the clock, the floating museum, YarnFlow, NEET, All work). Each hobby balloon carries its numbered tag (`hero.float` in `site.json`; the racket and ball share tag 2). Hovering or focusing a row lights its tag and lifts its balloon (and brings it in front of the glass); hovering a balloon lights its row; clicking a balloon follows its row's link. The balloons are out of the tab order and the scene is one labelled image (`alt` in `hero-ink.json`); the rows are the accessible links.
+- **Sketch1**: the glass bar, the eyebrow, the hint and the bill of materials fade up, the h1 follows with an ink red line sketched under it.
 
 ## Scroll reveals
 
 `js/reveal.js` builds each section once, the first time it enters view (IntersectionObserver, plus scroll progress for the flight path). Only transform, opacity and clip-path animate (ease-out `cubic-bezier(.2,.8,.2,1)`), final sizes are reserved so nothing shifts (the Playwright check measures cumulative layout shift), and sections reordered by a configuration still build when they first show up. The CSS is under "reveals" in `css/site.css`; it only applies when `html.motion` is set, which happens only without prefers-reduced-motion, so reduced-motion visitors (and anyone without JavaScript animations) get every section in its final state.
 
-- **Sketch1 (hero)**: the balloons rise, a thin blue sketch line draws under the h1 and the text fades up behind it, the chips pop in.
-- **Planes**: each card swings up from a flat blue wireframe plane (rotateX 70deg, perspective 900px), then the outline fades as the card fills in; middle card first.
+- **Sketch1 (hero)**: the balloons rise, the glass bar and the words fade up, an ink red line sketches under the h1 (see Hero).
+- **Planes**: the ink reference planes draw in with stroke-dashoffset (middle first), their "Plane1/2/3" labels fade in, then the cards rise onto them (see "Sections and clouds").
 - **Extrude1**: a dashed footprint and a blue ↑ arrow, then each card extrudes up from its base (scaleY from .04) and its shadow fades in; CADME first.
 - **Sweep1**: the contrail draws with stroke-dashoffset tied to scroll, the paper plane rides the path (getPointAtLength), each stop pops in as the plane passes it, and "Next" comes last. On phone, each stop pops in as it scrolls into view.
 - **Pattern1**: CADME's crane appears first, then the rest ripple outward by distance (15ms apart), each folding flat, half, then its final sprite; glows fade in and the cluster chips slide in last. List rows slide in, staggered.
@@ -86,14 +120,26 @@ Each object carries its numbered tag (a child of its layer, so it floats with it
 - **Appearance1**: tiles start grey with a light wireframe border, a colour wash sweeps left to right (clip-path on the coloured copy), then the side-quest chips pop in. In the footer the stars twinkle in.
 - **Feedback**: when a feature finishes building its tree row shows a green ✓ and a soft pulse, and the footer status reads "<op> rebuilt" (for example "Extrude1 rebuilt") for two seconds. Numbers count up the first time they are seen (64, the cluster counts, 2,166, and the "All 15" and "All 23" links), inside a reserved width.
 
+## Sections and clouds
+
+Everything below the hero is drawn in ink on pastel paper, and banks of clouds roll between the sections. Files: `css/sections-ink.css` (all of the styling below, loaded after `site.css` and scoped to `#home` sections, `.project`, `.letter-dialog` and `.cloud-bank`), `js/clouds.js` (the banks and ambient drift), `js/reveal.js` (the builds), and the section builders in `js/home.js` (everything except the hero). Cloud images live in `media/ink/clouds/` (`real-*` are the soft clouds, `ink-*` the ink-outlined ones), shared with the hero.
+
+- **The look**: every card is paper (`--paper-glass`) with a 1.2px ink line and an offset shadow; headings are ink Fraunces with a hand-drawn ink line underneath that draws in when the section builds; labels are ink red. A paper grain (multiply) lies over each section's sky and clouds, under its content. The sky tint shifts a little from section to section (periwinkle, blush, lavender, paper, gold, dusk, then an ink night in the footer), like gaining altitude. The tints follow position, not section, so a page reordered by a persona still runs from day to dusk.
+- **Three pillars**: each card stands on its reference plane, a skewed parallelogram drawn in ink with a faint plane colour and a "Plane1/2/3" label in JetBrains Mono. `layoutPlanes()` in `js/home.js` sizes each plane to its card in real pixels (kept in step by a ResizeObserver), so the line stays even and draws in smoothly.
+- **Research, flight path, all work, recognition, off the clock, footer**: the same ink cards; the blueprint is ink on gridded paper; the contrail is a soft white trail with an ink dashed line, ink-outlined stops and an ink-outlined paper plane; the plot has ink axes, labels and cluster chips on the paper sky; the footer is an ink night under an ink-outlined dusk cloud.
+- **Project pages and the letter**: the same paper sky and ink cards; titles are ink; the carrier-pigeon letter is paper with an ink line and offset shadow over a paper-tinted backdrop.
+- **Cloud banks** (`js/clouds.js`): at each section boundary a bank of real and ink clouds rolls up from below as you scroll, covers briefly, then parts to the sides (the motion is `render()` from the approved prototype). One fixed layer of ten images (six on phone) is reused for every boundary; only transform and opacity change. A 1px sentinel at the top of each section and an IntersectionObserver switch the bank on only while a boundary is on screen, and `will-change` is set only then. Progress for a boundary runs from 0 (the next section's top at the bottom of the screen) to 1 (at the top); the bank covers around 0.45. It never takes clicks (`pointer-events: none`), sits under the tree and tabs, causes no layout shift, and if you stop scrolling while it covers, it parts on its own after about a fifth of a second. No banks at all under prefers-reduced-motion.
+- **Ambient clouds**: two or so per section, real and ink mixed, drifting gently (CSS, translate only); they pause while their section is off screen and stop under reduced motion.
+- **Checks**: the Playwright suite in the Sections session's scratchpad (`ink-rebuild/sections/test/verify.js`) covers the ink cards, planes and sketch lines, the bank rolling in, covering and parting, the bank never blocking clicks and parting when idle, ambient drift pausing off screen, layout shift and reduced motion, at 1440x900 and 390x844.
+
 ## How it behaves
 
 - Scrolling: an IntersectionObserver watches a thin band at 38% of the viewport. The section crossing it becomes the active feature; the tree re-renders with the rollback bar under it, later features ghosted, and the preview set to `build-N`, where N is the section's position in the current order (in the default order: hero 1, pillars 2, research 3, flight path 4, all work 5, recognition 6, off the clock 7).
 - Project pages: `#/p/<id>` opens one in place, adds a `<id>.part` tab and expands the project in the tree under Research (CADME, caddy, smlibquery, Behavior Search) or under All work › its cluster, with its own Overview / What I built / Media / Links and related sub-features and a "Reading" bar. Closing the tab returns to the same spot on the home page.
 - All work: Plot or List (List is the default on screens under 1000px wide; Plot is still available, scaled to fit). Cluster chips filter both views. Clicking a crane flies it to you and opens a `<dialog>` letter; Esc or "Fold it back up" closes it and returns focus to the crane.
 - ⌘K or Ctrl+K (or the search box) opens the palette: projects, sections, press and actions. Arrow keys, Enter, Esc.
-- Phone (under 1000px): the tree becomes a drawer behind the "Tree" button, with the configuration row and a "2-minute tour" button at its top; the tab strip collapses into the top bar; the hero stacks image, intro with the visitor chips (at least 44px tall) and a full-width field, then the bill of materials; the numbered tags stay on the (cropped) image.
-- `prefers-reduced-motion` turns off the floating balloons (they stay still at t = 0), the scroll reveals (every section renders in its final state), the floating cranes, the crane flight and smooth scrolling.
+- Phone (under 1000px): the tree becomes a drawer behind the "Tree" button, with the configuration row and a "2-minute tour" button at its top; the tab strip collapses into the top bar; the hero has its own phone layout (see Hero).
+- `prefers-reduced-motion` turns off the hero's motion (the balloons, plants and clouds stay still), the scroll reveals (every section renders in its final state), the floating cranes, the crane flight and smooth scrolling.
 
 ## Adding a project
 

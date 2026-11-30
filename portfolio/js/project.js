@@ -85,9 +85,9 @@ export function renderProject(root, id) {
 
   root.innerHTML = `
   <article class="pp" aria-labelledby="pp-title" style="--c:${c.color}">
-    <img class="cloud" src="media/sky/cloud-day-b.webp" alt="" style="left:10%;top:560px;width:95%;opacity:.9">
-    <img class="cloud" src="media/sky/puff-day-a.webp" alt="" style="right:-40px;top:1200px;width:260px;opacity:.85" loading="lazy">
-    <img class="cloud" src="media/sky/cloud-gold.webp" alt="" style="left:-10%;bottom:180px;width:80%;opacity:.9" loading="lazy">
+    <img class="cloud" src="media/ink/clouds/ink-bank-blue.webp" alt="" style="left:10%;top:560px;width:95%;opacity:.85;--dd:24s;--dx:30px">
+    <img class="cloud" src="media/ink/clouds/real-puff-day-a.webp" alt="" style="right:-40px;top:1200px;width:260px;opacity:.85;--dd:19s;--dl:-6s" loading="lazy">
+    <img class="cloud" src="media/ink/clouds/real-cloud-gold.webp" alt="" style="left:-10%;bottom:180px;width:80%;opacity:.9;--dd:26s;--dl:-11s" loading="lazy">
     <div class="wrap">
       <section class="pp-hero" id="pp-overview" data-part="${idx('overview')}" aria-label="Overview">
         <div class="pp-left">

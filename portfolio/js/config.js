@@ -1,12 +1,39 @@
 // Configurations: Janelle rebuilds for whoever is visiting.
 // A configuration only reorders the home sections and emphasizes clusters or projects that are
-// already there. It never adds content. The choice persists as ?for=<id> and in localStorage.
+// already there. It never adds content. The choice persists as ?for=<id> and in localStorage;
+// a link can also name the persona's file, as in ?for=janelle.step.
 import { D, clusterOf } from './data.js';
 
 const KEY = 'janelle.for';
 const STOP = new Set('a an and the for of to in on into with my me i im what you are or about at by from like love lot things stuff some just'.split(' '));
 
 export const C = { active: null }; // { id, name, order, up, emphasis:Set<cluster>|null, matches:Set<id>|null, query, toast, pillarFirst }
+
+// The "Open as" picker (js/persona.js) shows each configuration as a file type of Janelle.
+// janelle.asm is the default order (no configuration); the others map to the presets in site.json.
+export const PERSONAS = [
+  { file: 'janelle.asm', config: null, desc: 'Everything, in build order.' },
+  { file: 'janelle.edu', config: 'admissions', desc: 'For admissions and faculty: research fit, thesis direction, teaching.' },
+  { file: 'janelle.bib', config: 'researcher', desc: 'For researchers: papers, datasets, patents, and what\u2019s in progress.' },
+  { file: 'janelle.step', config: 'engineer', desc: 'For engineers: the tools and systems, and how they\u2019re built.' },
+  { file: 'janelle.ipynb', config: 'educator', desc: 'For educators and students: tutorials, course materials, mentoring.' },
+  { file: 'janelle.obj', config: 'curious', desc: 'For the curious: the art, the hobbies, the playful builds.' }
+];
+
+// Index of the persona that is open now: 0 (janelle.asm) by default, -1 while a free-text search is active.
+export function personaIndex() {
+  const a = C.active;
+  if (!a) return 0;
+  if (!a.preset) return -1;
+  return PERSONAS.findIndex((p) => p.config === a.id);
+}
+export const currentFile = () => PERSONAS[Math.max(0, personaIndex())].file;
+
+// 'janelle.step' or '.step' (any case) names a persona; anything else is not a file name.
+function personaFor(v) {
+  const m = /^(?:janelle)?\.([a-z]+)$/i.exec(v);
+  return m ? PERSONAS.find((p) => p.file === 'janelle.' + m[1].toLowerCase()) || null : null;
+}
 
 export const configs = () => D.site.configs;
 export const defaultConfig = () => D.site.configs.find((c) => c.default) || D.site.configs[0];
@@ -45,11 +72,16 @@ function fromPreset(c) {
   return { id: c.id, name: c.name, order: c.order.slice(), up: c.up.slice(), emphasis: c.emphasis.length ? new Set(c.emphasis) : null, matches: null, query: '', toast: c.toast, pillarFirst: c.pillarFirst || null, preset: true };
 }
 
-// Turns a chip id or free text into a configuration. Returns { config } or { error }.
+// Turns a configuration id, a persona file name or free text into a configuration.
+// Returns { config }, { reset } (janelle.asm: the default order) or { error }.
 export function resolve(value) {
   const v = String(value || '').trim();
   if (!v) return { error: 'empty' };
-  const preset = D.site.configs.find((c) => c.id === v.toLowerCase() || c.name.toLowerCase() === v.toLowerCase());
+  // A file name from the "Open as" picker or a link (?for=janelle.step): janelle.asm means the default order.
+  const file = personaFor(v);
+  if (file && !file.config) return { reset: true };
+  const key = file ? file.config : v.toLowerCase();
+  const preset = D.site.configs.find((c) => c.id === key || c.name.toLowerCase() === key);
   if (preset) return { config: fromPreset(preset) };
   const hits = matchProjects(v);
   if (!hits.length) return { error: 'nomatch', query: v };

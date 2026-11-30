@@ -2,7 +2,7 @@
 import { D, proj, feature, cluster, recItemText } from './data.js';
 import { icon } from './icons.js';
 import { esc, md, plain, thumb, mediaStill, isPhone } from './util.js';
-import { floatHTML, initFloat, poke } from './float.js';
+import { heroSkyHTML, heroSceneHTML, heroGardenHTML, heroNearHTML, initHeroInk, pokeHero } from './hero-ink.js';
 
 
 function eyebrow(key, text, raw = false) {
@@ -16,65 +16,85 @@ function eyebrow(key, text, raw = false) {
 const countSpan = (n, shown = String(n)) => `<span class="count" data-to="${n}">${shown}</span>`;
 const countify = (escaped) => escaped.replace(/\b(\d{1,3}(?:,\d{3})+)\b/g, (m) => countSpan(Number(m.replace(/,/g, '')), m));
 
+// Ambient clouds inside sections: real soft clouds and ink-outlined ones (media/ink/clouds).
+// They drift gently (css/sections-ink.css); reorderHome retints them by position.
+let cloudN = 0;
 function cloud(src, style, cls = '') {
-  const kind = src.startsWith('puff') ? 'puff' : 'cloud';
-  return `<img class="cloud ${cls}" data-kind="${kind}" src="media/sky/${src}" alt="" style="${style}" loading="lazy" decoding="async">`;
+  const kind = /puff/.test(src) ? 'puff' : 'cloud';
+  const n = cloudN++;
+  const drift = `--dd:${18 + (n * 7) % 11}s;--dl:${-((n * 5) % 13)}s;--dx:${24 + (n * 13) % 26}px`;
+  return `<img class="cloud ${cls}" data-kind="${kind}" src="media/ink/clouds/${src}" alt="" style="${style};${drift}" loading="lazy" decoding="async">`;
 }
+
+// A hand-drawn ink line under each section heading; it draws in when the section builds.
+const sketch = () => '<svg class="sketch" viewBox="0 0 320 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="100" d="M2 8 C 52 3, 96 10, 150 6 S 236 3, 318 7"/></svg>';
+
+// Ink colours for the three reference planes.
+const PLANE_INK = { teaching: 'var(--plum, #8A4F9E)', research: 'var(--blue, #3A4FA0)', mentoring: 'var(--teal, #3E8A7A)' };
 
 const ext = (url) => /^https?:/.test(url) ? ' target="_blank" rel="noopener"' : '';
 const newTab = '<span class="sr-only"> (opens in a new tab)</span>';
 
 // ---------- 1. hero (Sketch1) ----------
-// A 16:10 stage that scales with the window. The balloons are separate layers that float
-// (js/float.js); each object carries its numbered tag, and the bill of materials lists them.
-// Hovering or focusing a row lights its tag and lifts its object, and the reverse.
+// The ink hero (js/hero-ink.js, css/hero-ink.css): foil letters wrap the top edge of a glass planter
+// that holds the interest search and the "Open as" persona picker (js/persona.js renders it into
+// #persona-mount; the visitor chips inside are the fallback). The hobby balloons hang under it, each
+// from a letter, and carry their numbered tags; the bill of materials lists them. Hovering or
+// focusing a row lights its tag and lifts its balloon, and the reverse.
 function hero() {
   const h = D.site.hero;
   const ch = D.site.chooser;
+  const ink = D.hero.copy;
   const chips = D.site.configs.map((c, i) => `<button type="button" class="vchip" data-config="${esc(c.id)}" aria-pressed="false" style="--i:${i}">${esc(c.name)}</button>`).join('');
   const bom = h.bom;
-  const rows = bom.rows.map((r, i) => `<li><a class="bom-row" data-n="${i + 1}" href="${esc(r.href)}"><span class="bom-n" aria-hidden="true">${i + 1}</span><span class="bom-part"><span class="sr-only">${i + 1}. </span>${esc(r.part)}</span><span class="bom-text">${esc(r.text)}</span></a></li>`).join('');
+  const rows = bom.rows.map((r, i) => `<li><a class="ih-row" data-n="${i + 1}" href="${esc(r.href)}"><span class="ih-n" aria-hidden="true">${i + 1}</span><span class="ih-part"><span class="sr-only">${i + 1}. </span>${esc(r.part)}</span><span class="ih-what">${esc(r.text)}</span></a></li>`).join('');
   return `
-  <section id="hero" class="sec-hero" data-key="hero" data-build="hero" aria-labelledby="hero-title">
-    <div class="stage" id="stage">
-      <div class="stage-sky">${floatHTML()}</div>
-      <div class="hero-intro">
-        <p class="eyebrow r-up">${esc(h.eyebrow)}</p>
-        <h1 id="hero-title" class="hero-title"><span class="ht">${md(D.src.site.intro[0])}</span></h1>
-        <p class="chooser-label r-up" id="chooser-label">${esc(ch.label)}</p>
-        <div class="vchips" role="group" aria-labelledby="chooser-label">${chips}</div>
-        <form class="into r-up" id="into-form" role="search" autocomplete="off">
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          <label class="sr-only" for="into">${esc(ch.inputLabel)}</label>
-          <input id="into" name="into" type="text" placeholder="${esc(ch.placeholder)}" spellcheck="false" enterkeyhint="go">
-          <button type="submit" class="btn dark into-go">${esc(ch.button)}</button>
-        </form>
+  <section id="hero" class="ih" data-key="hero" data-build="hero" aria-labelledby="hero-title">
+    ${heroSkyHTML()}
+    <div class="ih-stage" id="ih-stage">
+      ${heroSceneHTML()}
+      <form class="ih-bar ih-rv" id="into-form" role="search" autocomplete="off" style="--d:80ms">
+        ${heroGardenHTML()}
+        <div class="ih-search">
+          <label class="ih-label" for="into"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 14.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>${esc(ink.label)}</label>
+          <input class="ih-input" id="into" name="into" type="text" placeholder="${esc(ink.placeholder)}" spellcheck="false" enterkeyhint="go">
+          <button type="submit" class="ih-go">${esc(ch.button)}</button>
+        </div>
+        <div id="persona-mount" class="ih-persona"><span class="ih-or" aria-hidden="true">${esc(ink.or)}</span><div class="vchips" role="group" aria-label="${esc(ch.label)}">${chips}</div></div>
+      </form>
+    </div>
+    ${heroNearHTML()}
+    <div class="ih-text">
+      <div class="ih-intro">
+        <p class="ih-eyebrow ih-rv" style="--d:300ms">${esc(h.eyebrow)}</p>
+        <h1 id="hero-title" class="ih-title"><span class="ih-t">${md(D.src.site.intro[0])}</span></h1>
+        <p class="ih-hint ih-rv" style="--d:520ms">${esc(ink.hint)}</p>
       </div>
-      <aside class="bom r-up" aria-labelledby="bom-title">
-        <p class="bom-title" id="bom-title">${icon('part')} ${esc(bom.title)} <span class="op">${esc(bom.op)}</span></p>
-        <ol class="bom-rows">${rows}</ol>
+      <aside class="ih-bom ih-rv" aria-labelledby="bom-title" style="--d:450ms">
+        <p class="ih-bom-title" id="bom-title">${icon('part')} ${esc(bom.title)} <span class="ih-op">${esc(bom.op)}</span></p>
+        <ol class="ih-rows">${rows}</ol>
       </aside>
     </div>
   </section>`;
 }
 
-// Row, tag and object light each other up on hover or focus.
+// Row, tag and balloon light each other up on hover or focus.
 export function wireHero() {
-  const stage = document.getElementById('stage');
-  if (!stage || stage.dataset.wired) return;
-  stage.dataset.wired = '1';
-  initFloat();
+  const sec = document.getElementById('hero');
+  if (!sec || sec.dataset.wired) return;
+  sec.dataset.wired = '1';
+  initHeroInk();
   const set = (n) => {
-    stage.querySelectorAll('.ctag, .bom-row, .lay[data-n]').forEach((el) => el.classList.toggle('hot', !!n && el.dataset.n === n));
-    poke();
+    sec.querySelectorAll('.ih-tag, .ih-row, .ih-obj[data-n]').forEach((el) => el.classList.toggle('hot', !!n && el.dataset.n === n));
+    pokeHero();
   };
-  const sel = '.bom-row, .lay[data-n]';
+  const sel = '.ih-row, .ih-obj[data-n]';
   const on = (e) => { const t = e.target.closest(sel); if (t) set(t.dataset.n); };
   const off = (e) => { const t = e.target.closest(sel); if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) set(null); };
-  stage.addEventListener('mouseover', on);
-  stage.addEventListener('mouseout', off);
-  stage.addEventListener('focusin', on);
-  stage.addEventListener('focusout', off);
+  sec.addEventListener('mouseover', on);
+  sec.addEventListener('mouseout', off);
+  sec.addEventListener('focusin', on);
+  sec.addEventListener('focusout', off);
 }
 
 // ---------- 2. three pillars (Planes) ----------
@@ -88,9 +108,10 @@ function pillars() {
     } else {
       media = `<img class="pillar-media" src="${esc(c.image.src)}" alt="${esc(c.image.alt)}" style="object-position:${esc(c.image.pos || '50% 50%')}" loading="lazy" decoding="async" width="640" height="400">`;
     }
+    const ink = PLANE_INK[c.key] || c.color;
     const bullets = c.bullets.map((b) => {
       const t = typeof b === 'string' ? b : b.text;
-      const dot = typeof b === 'string' ? c.color : b.dot;
+      const dot = typeof b === 'string' ? 'var(--pc)' : b.dot;
       return `<li><span class="dot" style="background:${dot}" aria-hidden="true"></span><span>${countify(esc(t))}</span></li>`;
     }).join('');
     let link = '';
@@ -100,25 +121,31 @@ function pillars() {
     } else if (typeof c.link.press === 'number') {
       link = `<a class="more" href="${esc(D.src.press[c.link.press].url)}" target="_blank" rel="noopener">${esc(c.link.label)}${newTab}</a>`;
     }
+    // Each card stands on its reference plane: a skewed parallelogram drawn in ink (layoutPlanes).
     return `
-      <article class="card pillar${c.key === 'research' ? ' raised' : ''}" id="plane-${c.key}" data-pillar="${c.key}" style="--pc:${c.color}">
-        ${media}
-        <div class="pillar-body">
-          <p class="plane-tag">${icon('plane')} Plane ${c.n}</p>
-          <h3 class="h3">${esc(c.title)}</h3>
-          <ul class="bullets">${bullets}</ul>
-          ${link}
-        </div>
-      </article>`;
+      <div class="pcell${c.key === 'research' ? ' raised' : ''}" data-pillar="${c.key}" style="--pc:${ink}">
+        <svg class="iplane" aria-hidden="true" focusable="false"><path pathLength="100"/></svg>
+        <span class="iplane-label" aria-hidden="true">Plane${c.n}</span>
+        <article class="card pillar" id="plane-${c.key}" data-pillar="${c.key}">
+          ${media}
+          <div class="pillar-body">
+            <p class="plane-tag">${icon('plane')} Plane ${c.n}</p>
+            <h3 class="h3">${esc(c.title)}</h3>
+            <ul class="bullets">${bullets}</ul>
+            ${link}
+          </div>
+        </article>
+      </div>`;
   }).join('');
   return `
   <section id="pillars" class="sec sky-1" data-key="pillars" data-build="pillars" aria-labelledby="pillars-title">
-    ${cloud('puff-day-a.webp', 'right:-2%;top:40px;width:clamp(160px,21vw,300px);opacity:.9')}
-    ${cloud('cloud-day-b.webp', 'left:12%;bottom:-120px;width:90%;opacity:.9')}
+    ${cloud('real-puff-day-a.webp', 'right:-2%;top:40px;width:clamp(160px,21vw,300px);opacity:.9')}
+    ${cloud('ink-bank-blue.webp', 'left:20%;bottom:-70px;width:70%;opacity:.75')}
     <div class="wrap">
       <header class="sec-head">
         ${eyebrow('pillars', P.eyebrow)}
         <h2 id="pillars-title" class="h2">${esc(P.title)}</h2>
+        ${sketch()}
         <p class="lead">${esc(P.lead)}</p>
       </header>
       <div class="pillars">${cards}</div>
@@ -173,11 +200,12 @@ function research() {
   }).join('');
   return `
   <section id="research" class="sec sky-2" data-key="research" data-build="research" aria-labelledby="research-title">
-    ${cloud('puff-day-b.webp', 'left:-60px;top:46%;width:clamp(140px,18vw,260px);opacity:.85')}
+    ${cloud('ink-puff-blush.webp', 'left:-60px;top:46%;width:clamp(120px,15vw,220px);opacity:.9')}
     <div class="wrap">
       <header class="sec-head">
         ${eyebrow('research', R.eyebrow)}
         <h2 id="research-title" class="h2">${esc(R.title)}</h2>
+        ${sketch()}
         <p class="lead">${esc(R.lead)}</p>
       </header>
       <div class="xcell xcell-lead" style="--o:0"><span class="xarrow" aria-hidden="true">↑</span>
@@ -214,12 +242,13 @@ function path() {
   }).join('');
   return `
   <section id="path" class="sec sky-3" data-key="path" data-build="path" aria-labelledby="path-title">
-    ${cloud('cloud-day-a.webp', 'right:-10%;top:-90px;width:min(62%,900px);opacity:.85')}
+    ${cloud('real-cloud-day-b.webp', 'right:-10%;top:-90px;width:min(62%,900px);opacity:.85')}
     <div class="wrap">
       <div class="path-head">
         <header class="sec-head">
           ${eyebrow('path', P.eyebrow)}
           <h2 id="path-title" class="h2">${esc(P.title)}</h2>
+          ${sketch()}
         </header>
         <div class="next-card" id="stop-next">
           <p class="when"><span class="nc-dot" aria-hidden="true"></span> Next</p>
@@ -304,8 +333,8 @@ export function layoutFlight() {
       </mask>
     </defs>
     <g mask="url(#trail-mask)">
-      <path d="${d}" fill="none" stroke="url(#trail)" stroke-width="9" stroke-linecap="round" filter="url(#soft)"/>
-      <path d="${d}" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 9"/>
+      <path class="trail-soft" d="${d}" fill="none" stroke="url(#trail)" stroke-width="9" stroke-linecap="round" filter="url(#soft)"/>
+      <path class="trail-ink" d="${d}" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 9"/>
     </g>
     ${leaders}`;
   const path = svg.querySelector('#trail-reveal');
@@ -353,12 +382,13 @@ function work() {
   const legend = Wk.legend.map(([s, l]) => `<span class="lg"><img src="media/crane/crane-cad-${s}.webp" alt="" width="36" height="24">${esc(l)}</span>`).join('');
   return `
   <section id="work" class="sec sky-4" data-key="work" data-build="work" aria-labelledby="work-title">
-    ${cloud('cloud-day-a.webp', 'right:-6%;bottom:-150px;width:min(60%,820px);opacity:.92')}
+    ${cloud('ink-bank-blue.webp', 'right:-6%;bottom:-150px;width:min(60%,820px);opacity:.9')}
     <div class="wrap">
       <div class="work-head">
         <header class="sec-head">
           ${eyebrow('work', esc(Wk.eyebrow).replace('{n}', countSpan(D.projects.length)), true)}
           <h2 id="work-title" class="h2">${esc(Wk.title)}</h2>
+          ${sketch()}
           <p class="lead">${esc(Wk.lead)}</p>
         </header>
         <div class="work-tools">
@@ -401,12 +431,13 @@ function recognition() {
       </a></li>`).join('');
   return `
   <section id="recog" class="sec sky-5" data-key="recog" data-build="recog" aria-labelledby="recog-title">
-    ${cloud('cloud-gold.webp', 'left:8%;top:-110px;width:min(70%,980px);opacity:.95')}
-    ${cloud('puff-gold.webp', 'right:-3%;bottom:8%;width:clamp(140px,18vw,260px);opacity:.9')}
+    ${cloud('real-cloud-gold.webp', 'left:8%;top:-110px;width:min(70%,980px);opacity:.92')}
+    ${cloud('ink-puff-gold.webp', 'right:-3%;bottom:8%;width:clamp(120px,15vw,220px);opacity:.9')}
     <div class="wrap">
       <header class="sec-head">
         ${eyebrow('recog', R.eyebrow)}
         <h2 id="recog-title" class="h2">${esc(R.title)}</h2>
+        ${sketch()}
       </header>
       <div class="recog frost">
         <div class="recog-groups">${groups}</div>
@@ -440,12 +471,13 @@ function clock() {
   const more = C.more.map((id, i) => `<a class="chip glass" href="#/p/${id}" style="--i:${i}">${esc(proj(id).title)}</a>`).join('');
   return `
   <section id="clock" class="sec sky-6" data-key="clock" data-build="clock" aria-labelledby="clock-title">
-    ${cloud('cloud-dusk.webp', 'right:-8%;top:-120px;width:min(70%,980px);opacity:.95')}
-    ${cloud('puff-dusk.webp', 'left:-40px;bottom:16%;width:clamp(140px,16vw,240px);opacity:.85')}
+    ${cloud('ink-bank-dusk.webp', 'right:-8%;top:-120px;width:min(70%,980px);opacity:.9')}
+    ${cloud('real-puff-dusk.webp', 'left:-40px;bottom:16%;width:clamp(140px,16vw,240px);opacity:.85')}
     <div class="wrap">
       <header class="sec-head on-dark">
         ${eyebrow('clock', C.eyebrow)}
         <h2 id="clock-title" class="h2">${esc(O.title)}.</h2>
+        ${sketch()}
         <p class="lead">${esc(O.text[0])}</p>
       </header>
       <div class="tiles">${tiles}</div>
@@ -471,6 +503,7 @@ function footer() {
   return `
   <footer id="notes" class="night" data-key="clock" data-build="notes" aria-label="CV and contact">
     <div class="stars" aria-hidden="true">${stars}</div>
+    <img class="night-cloud" src="media/ink/clouds/ink-bank-dusk.webp" alt="" loading="lazy" decoding="async">
     <div class="wrap foot">
       <div>
         <p class="foot-name">${esc(F.name)}</p>
@@ -501,11 +534,13 @@ export function reorderHome(order) {
     if (!el) return;
     for (let n = 1; n <= 6; n++) el.classList.remove('sky-' + n);
     el.classList.add('sky-' + (i + 1));
-    const tone = i < 4 ? 'day' : i === 4 ? 'gold' : 'dusk';
+    // Clouds follow the sky too: blue, then blush, gold, dusk; real and ink-outlined alternate.
+    const tone = i < 2 ? 'blue' : i < 4 ? 'blush' : i === 4 ? 'gold' : 'dusk';
+    const REAL = { blue: ['real-cloud-day-a', 'real-puff-day-a'], blush: ['real-cloud-day-b', 'real-puff-day-b'], gold: ['real-cloud-gold', 'real-puff-gold'], dusk: ['real-cloud-dusk', 'real-puff-dusk'] };
     el.querySelectorAll('img.cloud[data-kind]').forEach((img, j) => {
-      const kind = img.dataset.kind;
-      const file = tone === 'day' ? `${kind}-day-${(i + j) % 2 ? 'b' : 'a'}.webp` : `${kind}-${tone}.webp`;
-      if (!img.getAttribute('src').endsWith(file)) img.setAttribute('src', 'media/sky/' + file);
+      const puff = img.dataset.kind === 'puff';
+      const file = (i + j) % 2 ? `ink-${puff ? 'puff' : 'bank'}-${tone}.webp` : `${REAL[tone][puff ? 1 : 0]}.webp`;
+      if (!img.getAttribute('src').endsWith(file)) img.setAttribute('src', 'media/ink/clouds/' + file);
     });
   });
 }
@@ -516,8 +551,24 @@ export function orderPillars(first) {
   if (!grid) return;
   const keys = D.site.pillars.cards.map((c) => c.key);
   const order = first ? [first, ...keys.filter((k) => k !== first)] : keys;
-  order.forEach((k) => { const el = grid.querySelector(`[data-pillar="${k}"]`); if (el) grid.appendChild(el); });
-  grid.querySelectorAll('.pillar').forEach((el) => el.classList.toggle('raised', el.dataset.pillar === (first || 'research')));
+  order.forEach((k) => { const el = grid.querySelector(`.pcell[data-pillar="${k}"]`); if (el) grid.appendChild(el); });
+  grid.querySelectorAll('.pcell').forEach((el) => el.classList.toggle('raised', el.dataset.pillar === (first || 'research')));
+  layoutPlanes();
+}
+
+// The ink reference planes: one skewed parallelogram behind each pillar card, sized to its cell
+// in real pixels (so the 1.3px line stays even and its draw-in, by stroke-dashoffset, is smooth).
+export function layoutPlanes() {
+  document.querySelectorAll('#pillars .pcell').forEach((cell) => {
+    const svg = cell.querySelector('.iplane');
+    const path = svg && svg.querySelector('path');
+    if (!path || !cell.offsetWidth) return;
+    const w = Math.round(svg.getBoundingClientRect().width) || cell.offsetWidth + 34;
+    const h = Math.round(svg.getBoundingClientRect().height) || cell.offsetHeight + 18;
+    const sk = Math.min(22, w * 0.06);
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    path.setAttribute('d', `M${(2 * sk + 1).toFixed(1)} 1 L${w - 1} 1 L${(w - 2 * sk - 1).toFixed(1)} ${h - 1} L1 ${h - 1} Z`);
+  });
 }
 
 export function renderHome(root) {

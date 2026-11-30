@@ -1,0 +1,131 @@
+{
+ "_about": "The ink hero (js/hero-ink.js). Units are the approved prototype's 1440 x 900 page: x, y, w, h place each layer, tie is where its string attaches. Letters wrap the top edge of the glass bar (front: dips in front of the glass); each hobby balloon hangs from a letter (letter is its index in Janelle). js scales everything to the bar as laid out, and shifts the balloons down if the bar is taller than bar[3]. garden plants are [x, height, kind, lean, colour, size] in garden units (desk 750 = the bar width; phone 600). clouds are [file in media/ink/clouds, x, y, width, opacity, drift px, drift period s].",
+ "alt": "The name Janelle as seven foil letter balloons around a glass planter search bar. Under it, each on a string tied to a letter, hang foil balloons of a tennis racket and ball, piano keys, my horse painting, yarn with a crochet hook, a small robot and a paper crane, and a machined hex part.",
+ "copy": {
+  "label": "What are you into?",
+  "placeholder": "robotics, CAD agents, crochet",
+  "or": "or I'm",
+  "hint": "Search or pick who you are, and the tree rebuilds Janelle for you."
+ },
+ "desk": {
+  "frame": [1440, 900],
+  "bar": [530, 316, 750, 186],
+  "letters": [
+    {"id": "letter0", "src": "media/ink/letter0.webp", "x": 488.8, "y": 103.9, "w": 194.5, "h": 251.7, "tie": [523.8, 351.2], "front": false},
+    {"id": "letter1", "src": "media/ink/letter1.webp", "x": 658.2, "y": 204.6, "w": 135.5, "h": 135.5, "tie": [694.2, 335.9], "front": true},
+    {"id": "letter2", "src": "media/ink/letter2.webp", "x": 798.5, "y": 180.9, "w": 130.7, "h": 126.7, "tie": [904.6, 303.6], "front": false},
+    {"id": "letter3", "src": "media/ink/letter3.webp", "x": 958.2, "y": 205.5, "w": 103.4, "h": 137.7, "tie": [1010.1, 338.8], "front": true},
+    {"id": "letter4", "src": "media/ink/letter4.webp", "x": 1066.5, "y": 84.5, "w": 106.0, "h": 207.2, "tie": [1090.4, 287.5], "front": false},
+    {"id": "letter5", "src": "media/ink/letter5.webp", "x": 1144.4, "y": 103.4, "w": 73.9, "h": 218.2, "tie": [1177.4, 317.5], "front": false},
+    {"id": "letter6", "src": "media/ink/letter6.webp", "x": 1204.6, "y": 191.9, "w": 115.3, "h": 134.2, "tie": [1246.5, 321.6], "front": true}
+  ],
+  "objects": [
+    {"id": "obj-racket", "src": "media/ink/obj-racket.webp", "letter": 0, "x": 465.7, "y": 523.9, "w": 71.0, "h": 154.0, "tie": [470, 676]},
+    {"id": "obj-ball", "src": "media/ink/obj-ball.webp", "letter": 0, "x": 559.5, "y": 600.8, "w": 51.3, "h": 51.3, "tie": [585, 652]},
+    {"id": "obj-piano", "src": "media/ink/obj-piano.webp", "letter": 1, "x": 614.2, "y": 549.0, "w": 140.4, "h": 57.3, "tie": [745, 600]},
+    {"id": "part", "src": "media/ink/part.webp", "letter": 2, "x": 842.0, "y": 632.2, "w": 140.6, "h": 156.3, "tie": [905, 640]},
+    {"id": "obj-canvas", "src": "media/ink/obj-canvas.webp", "letter": 3, "x": 965.0, "y": 527.1, "w": 104.1, "h": 86.6, "tie": [1060, 610]},
+    {"id": "obj-yarn", "src": "media/ink/obj-yarn.webp", "letter": 4, "x": 1078.6, "y": 570.5, "w": 103.7, "h": 91.7, "tie": [1130, 660]},
+    {"id": "obj-robot", "src": "media/ink/obj-robot.webp", "letter": 5, "x": 1190.3, "y": 517.0, "w": 102.6, "h": 83.1, "tie": [1215, 600]},
+    {"id": "obj-crane", "src": "media/ink/obj-crane.webp", "letter": 6, "x": 1291.7, "y": 565.6, "w": 123.2, "h": 84.4, "tie": [1350, 650]}
+  ],
+  "garden": {
+   "w": 750,
+   "plants": [
+     [24, 18, "tuft", 0, null, 1],
+     [36, 72, "bloom", 4, "pink", 1.25],
+     [56, 88, "sprig", -4, "pink", 1],
+     [74, 52, "tulip", 3, "blush", 1.15],
+     [676, 60, "daisy", -3, "peri", 1.2],
+     [700, 80, "bell", -12, "blush", 1],
+     [722, 48, "bloom", 2, "pink", 1.1],
+     [690, 16, "tuft", 0, null, 1],
+     [104, 16, "tuft", 0, "pink", 0.85],
+     [136, 26, "bud", -2, "pink", 0.85],
+     [176, 32, "daisy", 3, "peri", 0.85],
+     [222, 14, "tuft", 0, "pink", 0.85],
+     [262, 34, "sprig", 2, "peri", 0.85],
+     [312, 28, "bloom", -2, "blush", 0.85],
+     [356, 15, "tuft", 0, "pink", 0.85],
+     [398, 24, "bud", 2, "peri", 0.85],
+     [444, 32, "daisy", -3, "pink", 0.85],
+     [490, 15, "tuft", 0, "pink", 0.85],
+     [530, 30, "tulip", 2, "peri", 0.85],
+     [574, 26, "bloom", -2, "pink", 0.85],
+     [614, 33, "sprig", 3, "blush", 0.85],
+     [646, 14, "tuft", 0, "pink", 0.85]
+   ]
+  },
+  "clouds": {
+   "far": [
+     ["real-cloud-dusk.webp", 250, 40, 620, 0.9, 46, 19],
+     ["real-puff-gold.webp", 1110, 58, 330, 0.95, 34, 15],
+     ["ink-puff-blue.webp", 340, 92, 140, 0.92, 18, 11],
+     ["real-puff-day-b.webp", 1240, 236, 210, 0.85, 28, 13],
+     ["ink-puff-blush.webp", 1335, 150, 96, 1, 14, 9]
+   ],
+   "near": [
+     ["real-cloud-gold.webp", 860, 812, 620, 1, 40, 17],
+     ["ink-bank-blush.webp", 330, 866, 860, 1, 30, 21],
+     ["real-puff-dusk.webp", 250, 852, 280, 0.95, 24, 12]
+   ]
+  }
+ },
+ "phone": {
+  "frame": [860, 0],
+  "bar": [35.3, 239.5, 789.4, 186],
+  "letters": [
+    {"id": "letter0", "src": "media/ink/letter0.webp", "x": 14.4, "y": 27.4, "w": 194.5, "h": 251.7, "tie": [49.4, 274.7], "front": false},
+    {"id": "letter1", "src": "media/ink/letter1.webp", "x": 183.9, "y": 128.1, "w": 135.5, "h": 135.5, "tie": [219.9, 259.4], "front": true},
+    {"id": "letter2", "src": "media/ink/letter2.webp", "x": 324.1, "y": 104.4, "w": 130.7, "h": 126.7, "tie": [430.2, 227.1], "front": false},
+    {"id": "letter3", "src": "media/ink/letter3.webp", "x": 483.9, "y": 129.0, "w": 103.4, "h": 137.7, "tie": [535.8, 262.3], "front": true},
+    {"id": "letter4", "src": "media/ink/letter4.webp", "x": 592.1, "y": 8.0, "w": 106.0, "h": 207.2, "tie": [616.1, 211.0], "front": false},
+    {"id": "letter5", "src": "media/ink/letter5.webp", "x": 670.1, "y": 26.9, "w": 73.9, "h": 218.2, "tie": [703.1, 241.0], "front": false},
+    {"id": "letter6", "src": "media/ink/letter6.webp", "x": 730.2, "y": 115.4, "w": 115.3, "h": 134.2, "tie": [772.1, 245.1], "front": true}
+  ],
+  "objects": [
+    {"id": "obj-racket", "src": "media/ink/obj-racket.webp", "letter": 0, "x": 28.4, "y": 434.9, "w": 91.4, "h": 198.0, "tie": [34, 630.5]},
+    {"id": "obj-ball", "src": "media/ink/obj-ball.webp", "letter": 0, "x": 120.3, "y": 615.8, "w": 59.9, "h": 59.9, "tie": [150, 675.5]},
+    {"id": "obj-piano", "src": "media/ink/obj-piano.webp", "letter": 1, "x": 132.3, "y": 452.1, "w": 180.0, "h": 73.5, "tie": [300, 517.5]},
+    {"id": "part", "src": "media/ink/part.webp", "letter": 2, "x": 365.0, "y": 567.7, "w": 140.6, "h": 156.3, "tie": [428, 575.5]},
+    {"id": "obj-canvas", "src": "media/ink/obj-canvas.webp", "letter": 3, "x": 437.5, "y": 448.6, "w": 134.3, "h": 111.7, "tie": [560, 555.5]},
+    {"id": "obj-yarn", "src": "media/ink/obj-yarn.webp", "letter": 4, "x": 567.4, "y": 568.0, "w": 130.3, "h": 115.1, "tie": [632, 680.5]},
+    {"id": "obj-robot", "src": "media/ink/obj-robot.webp", "letter": 5, "x": 659.9, "y": 449.4, "w": 124.9, "h": 101.2, "tie": [690, 550.5]},
+    {"id": "obj-crane", "src": "media/ink/obj-crane.webp", "letter": 6, "x": 708.7, "y": 587.3, "w": 146.3, "h": 100.2, "tie": [778, 687.5]}
+  ],
+  "garden": {
+   "w": 600,
+   "plants": [
+     [20, 16, "tuft", 0, null, 1],
+     [34, 58, "bloom", 4, "pink", 1.15],
+     [54, 70, "sprig", -4, "pink", 1],
+     [72, 44, "tulip", 3, "blush", 1.05],
+     [528, 50, "daisy", -3, "peri", 1.1],
+     [550, 66, "bell", -10, "blush", 1],
+     [572, 42, "bloom", 2, "pink", 1.05],
+     [540, 14, "tuft", 0, null, 1],
+     [104, 15, "tuft", 0, "pink", 0.85],
+     [138, 26, "bud", -2, "pink", 0.85],
+     [180, 30, "daisy", 3, "peri", 0.85],
+     [224, 14, "tuft", 0, "pink", 0.85],
+     [262, 32, "sprig", 2, "peri", 0.85],
+     [306, 27, "bloom", -2, "blush", 0.85],
+     [348, 15, "tuft", 0, "pink", 0.85],
+     [386, 24, "bud", 2, "peri", 0.85],
+     [428, 30, "daisy", -3, "pink", 0.85],
+     [470, 15, "tuft", 0, "pink", 0.85],
+     [500, 26, "tulip", 2, "peri", 0.85]
+   ]
+  },
+  "clouds": {
+   "far": [
+     ["real-cloud-dusk.webp", -210, -10, 760, 0.9, 40, 19],
+     ["real-puff-gold.webp", 520, 40, 400, 0.95, 30, 15],
+     ["ink-puff-blue.webp", 40, 30, 170, 0.92, 16, 11],
+     ["ink-puff-blush.webp", 720, 150, 120, 1, 12, 9],
+     ["real-puff-day-b.webp", -90, 560, 300, 0.85, 24, 13]
+   ],
+   "near": []
+  }
+ }
+}

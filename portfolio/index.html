@@ -5,13 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Janelle Ghanem · AI for CAD</title>
 <meta name="description" content="Janelle Ghanem builds machine learning that understands physics and engineering design, and teaches how it works. A portfolio built like one CAD part.">
-<meta name="theme-color" content="#6F9CEB">
+<meta name="theme-color" content="#F3E6EA">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.5 14 4.8v6.4L8 14.5 2 11.2V4.8z' fill='%23F4C64E' stroke='%238A6A12' stroke-width='.8'/%3E%3Cpath d='M2 4.8 8 8l6-3.2M8 8v6.5' stroke='%238A6A12' stroke-width='.8' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/fraunces-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/sections-ink.css">
+<link rel="stylesheet" href="css/persona.css">
+<link rel="stylesheet" href="css/hero-ink.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -49,18 +52,8 @@
       <span class="pbar" aria-hidden="true"><span id="build-fill"></span></span>
     </div>
   </div>
-  <div class="config" id="config">
-    <div class="config-row" id="config-row">
-      <button type="button" class="cfg-open" id="cfg-open" aria-expanded="false" aria-controls="cfg-menu">
-        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><rect x="2" y="2" width="5" height="5" fill="#F4C64E" stroke="#8A6A12" stroke-width=".7"/><rect x="9" y="9" width="5" height="5" fill="#9FB0E3" stroke="#2F6BFF" stroke-width=".7"/><path d="M7 4.5h4.5V9" stroke="#6B7390" fill="none"/></svg>
-        <span class="cfg-k">Configuration</span>
-        <span class="cfg-name" id="cfg-name">Default</span>
-        <span class="cfg-caret" id="cfg-caret" aria-hidden="true">▾</span>
-      </button>
-      <button type="button" class="cfg-reset" id="cfg-reset" hidden><span aria-hidden="true">↺</span> Reset</button>
-    </div>
-    <div class="cfg-menu" id="cfg-menu" role="group" aria-label="Rebuild Janelle for" hidden></div>
-  </div>
+  <!-- Configuration: the "Open as" persona picker (js/persona.js fills it) -->
+  <div class="config" id="config"><div class="persona persona--tree" id="persona-tree"></div></div>
   <div class="filter">
     <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
     <input id="tree-filter" type="search" placeholder="Filter features" aria-label="Filter features" autocomplete="off" spellcheck="false">

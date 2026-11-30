@@ -16,7 +16,7 @@ export async function load() {
     getJSON('data/projects.json'),
     getJSON('data/site.json'),
     getJSON('data/plot.json'),
-    getJSON('data/hero-layers.json')
+    getJSON('data/hero-ink.json')
   ]);
   D.hero = hero;
   D.src = src;

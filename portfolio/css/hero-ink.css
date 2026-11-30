@@ -1,0 +1,215 @@
+/* The ink hero (js/hero-ink.js): a pastel paper sky with soft and ink-outlined clouds, the name as
+   foil letter balloons wrapped around a glass planter search bar, the hobby balloons hanging under it
+   on strings tied to the letters, the intro and the bill of materials.
+   Owned by the Hero session. Loaded after site.css; uses its ink tokens (with fallbacks).
+
+   --u is one unit of the approved prototype (one px of its 1440 x 900 page), so the scene keeps the
+   approved proportions at any width. The bar is laid out here; js measures it and hangs everything
+   else from it. Stacking, all inside #hero: sky and far clouds 0, strings 1, balloons behind the
+   glass 90 to 99, the glass bar 100, balloons in front 101 to 110, near clouds 200, text 210.
+   Layouts: from 1280px the intro and the bill of materials sit on the scene; 1000 to 1279 they stack
+   under it (beside the tree); 700 to 999 the scene is cropped to x 400 to 1440; under 700 the phone
+   layout puts the name on top, the bar full width under it and the balloons below. */
+
+#hero.ih {
+  --h-ink: var(--ink, #1E2033);
+  --h-soft: var(--ink-soft, #4A4560);
+  --h-accent: var(--accent, #C2463A);
+  --h-paper: var(--paper-glass, rgba(252, 247, 244, .9));
+  --h-ease: cubic-bezier(.2, .8, .2, 1);
+  --fw: 1440;               /* frame width in units */
+  --x0: 0;                  /* crop: the frame starts at this x */
+  --pt: 0px;                /* room above the frame (the phone bar) */
+  --u: calc(min(100cqw, 1728px) / 1440);
+  position: relative; z-index: 2;
+  container-type: inline-size;
+  overflow: clip;
+  padding-top: var(--pt);
+  background: #E9DCE6;
+}
+
+/* ---------- sky, far clouds and paper grain ---------- */
+.ih-back { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.ih-sky { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; }
+.ih-far, .ih-near { position: absolute; left: 0; right: 0; height: 0; margin-inline: auto; width: calc(var(--fw) * var(--u)); }
+.ih-far { top: var(--pt); }
+.ih-near { bottom: 0; z-index: 200; pointer-events: none; }
+.ih-cloud {
+  position: absolute; display: block; max-width: none; height: auto;
+  left: calc((var(--x) - var(--x0)) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u));
+}
+.ih-c-phone { display: none; }
+/* the bottom edge fades into the first section's paper sky (sections-ink.css .sky-1 starts at #D3D3EE) */
+.ih-back::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(90px, 14%, 170px); background: linear-gradient(180deg, rgba(211, 211, 238, 0), #D3D3EE 96%); }
+/* and the near clouds dissolve into it at the edge instead of being cut (above them, under the words) */
+#hero.ih::after { content: ''; position: absolute; z-index: 205; left: 0; right: 0; bottom: 0; height: 24px; pointer-events: none; background: linear-gradient(180deg, rgba(211, 211, 238, 0), #D3D3EE); }
+.ih-grain {
+  position: absolute; inset: 0; mix-blend-mode: multiply; opacity: .55;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .36  0 0 0 0 .40  0 0 0 .22 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+@keyframes ih-drift { from { translate: calc(var(--amp) * var(--u) * -1) 0; } to { translate: calc(var(--amp) * var(--u)) 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ih-cloud { animation: ih-drift var(--per) ease-in-out var(--del) infinite alternate; animation-play-state: paused; }
+  #hero.ih-run .ih-cloud { animation-play-state: running; }
+}
+
+/* ---------- the scene: strings, letters, hobby balloons ---------- */
+.ih-stage {
+  position: relative; margin-inline: auto; width: calc(var(--fw) * var(--u));
+  padding-top: calc(316 * var(--u)); padding-bottom: calc(398 * var(--u));
+}
+.ih-scene { position: absolute; inset: 0; pointer-events: none; }
+.ih-strings { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; fill: none; stroke: var(--h-ink); stroke-opacity: .6; stroke-width: 1.1; }
+.ih-body { position: absolute; left: 0; top: 0; width: 0; z-index: 99; display: block; will-change: transform; }
+.ih-body img { display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
+.ih-obj { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ih-obj:focus-visible { outline: none; }
+/* numbered tags float with their balloons */
+.ih-tag {
+  position: absolute; display: grid; place-items: center; width: 18px; height: 18px; transform: translate(-50%, -50%);
+  border-radius: 50%; border: 1.1px solid var(--h-ink); background: var(--h-paper); font: 600 10.5px/1 var(--sans); color: var(--h-ink);
+  pointer-events: none; transition: transform .15s ease, background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.ih-tag.hot { background: var(--h-accent); border-color: var(--h-accent); color: #fff; transform: translate(-50%, -50%) scale(1.25); box-shadow: 0 0 0 4px rgba(194, 70, 58, .2); }
+
+/* ---------- the glass planter: the search bar ---------- */
+.ih-bar {
+  position: relative; z-index: 100; display: block; box-sizing: border-box;
+  margin: 0 0 0 calc((530 - var(--x0)) * var(--u)); width: calc(750 * var(--u)); min-height: calc(186 * var(--u));
+  padding: calc(30 * var(--u)) calc(16 * var(--u)) calc(62 * var(--u)) calc(22 * var(--u));
+  border-radius: calc(30 * var(--u)); border: 1px solid rgba(255, 255, 255, .85);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .2));
+  -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3);
+  box-shadow: 0 30px 60px -28px rgba(70, 40, 100, .45), inset 0 1px 0 rgba(255, 255, 255, .9);
+  transition: box-shadow .15s ease, border-color .15s ease;
+}
+.ih-bar:has(.ih-input:focus) { border-color: rgba(194, 70, 58, .55); box-shadow: 0 0 0 3px var(--accent-ring, rgba(194, 70, 58, .18)), 0 30px 60px -28px rgba(70, 40, 100, .45), inset 0 1px 0 rgba(255, 255, 255, .9); }
+/* while the "Open as" popup is open from the bar, the bar comes in front of the balloons */
+.ih-bar:has([aria-expanded="true"]) { z-index: 205; }
+/* the strip of soil with its plants, inside the glass's bottom edge */
+.ih-garden {
+  position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 750 / 186; overflow: hidden; pointer-events: none;
+  border-radius: 0 0 calc(30 * var(--u) - 1px) calc(30 * var(--u) - 1px);
+}
+.ih-garden svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+.ih-search { position: relative; display: flex; align-items: center; gap: calc(10 * var(--u)); }
+.ih-label { flex: none; display: flex; align-items: center; gap: calc(12 * var(--u)); font: 400 clamp(16px, calc(21 * var(--u)), 25px)/1.2 var(--serif); font-optical-sizing: auto; color: var(--h-ink); white-space: nowrap; cursor: text; }
+.ih-label svg { flex: none; width: clamp(16px, calc(20 * var(--u)), 23px); height: auto; }
+.ih-input {
+  flex: 1; min-width: 0; margin: 0; padding: 6px 0; border: 0; outline: 0; border-radius: 0; background: none;
+  font: 400 clamp(16px, calc(21 * var(--u)), 25px)/1.2 var(--serif); font-optical-sizing: auto; color: var(--h-ink); text-overflow: ellipsis;
+}
+.ih-input::placeholder { color: rgba(30, 32, 51, .5); opacity: 1; }
+.ih-go {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: clamp(9px, calc(11 * var(--u)), 13px) clamp(13px, calc(16 * var(--u)), 19px);
+  border: 0; border-radius: 999px; background: var(--h-ink); color: #FCF7F4; font: 600 clamp(13px, calc(13.5 * var(--u)), 15px)/1 var(--sans); white-space: nowrap; cursor: pointer;
+  transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.ih-go:hover { background: #34365A; transform: translateY(-1px); box-shadow: 0 10px 20px -10px rgba(30, 32, 51, .6); }
+/* where the persona picker goes (js/persona.js); the visitor chips are the fallback */
+.ih-persona { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: calc(14 * var(--u)); min-height: 30px; }
+.ih-or { margin-right: 2px; font: 500 12.5px/1 var(--sans); color: rgba(30, 32, 51, .72); }
+.ih-persona .vchips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; }
+.ih-persona .vchip { padding: 8px 13px; border: 1px solid rgba(255, 255, 255, .8); background: rgba(255, 255, 255, .5); color: var(--h-ink); font: 600 12.5px/1 var(--sans); }
+.ih-persona .vchip:hover { background: rgba(255, 255, 255, .85); }
+.ih-persona .vchip[aria-pressed="true"] { background: var(--h-ink); border-color: var(--h-ink); color: #FCF7F4; }
+
+/* ---------- intro and bill of materials: on the scene from 1280px ---------- */
+.ih-text { position: absolute; z-index: 210; left: 0; right: 0; bottom: 0; height: 0; margin-inline: auto; width: calc(var(--fw) * var(--u)); }
+.ih-intro { position: absolute; left: calc((340 - var(--x0)) * var(--u)); bottom: calc(50 * var(--u)); width: calc(470 * var(--u)); min-width: 380px; }
+.ih-eyebrow { margin: 0; font: 600 clamp(12px, calc(13 * var(--u)), 15px)/1.3 var(--sans); color: #7A3A4A; }
+.ih-title { margin: 8px 0 0; font: 400 clamp(22px, calc(27 * var(--u)), 32px)/1.15 var(--serif); font-optical-sizing: auto; letter-spacing: -.02em; color: var(--h-ink); }
+.ih-title strong { font-weight: 500; }
+.ih-t { display: block; }
+.ih-hint { margin: 10px 0 0; font: 400 clamp(12.5px, calc(13 * var(--u)), 15px)/1.4 var(--sans); color: var(--h-soft); }
+.ih-bom {
+  position: absolute; right: calc((1440 - 1428) * var(--u)); bottom: calc(12 * var(--u)); width: calc(336 * var(--u)); min-width: 300px;
+  padding: calc(9 * var(--u)) calc(13 * var(--u)) calc(4 * var(--u)); border-radius: 14px;
+  background: var(--h-paper); border: 1px solid rgba(30, 32, 51, .1);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 24px 50px -28px rgba(90, 60, 110, .45);
+  font: 400 max(11px, calc(12 * var(--u)))/1.3 var(--sans); color: #3A3550;
+}
+.ih-bom-title { display: flex; align-items: center; gap: 7px; margin: 0 0 3px; font: 600 max(11.5px, calc(12.5 * var(--u)))/1 var(--sans); color: var(--h-ink); white-space: nowrap; }
+.ih-bom-title svg { flex: none; }
+.ih-op { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 500 max(9.5px, calc(10.5 * var(--u)))/1 var(--mono); color: #8E88A2; }
+.ih-rows { list-style: none; margin: 0; padding: 0; }
+.ih-row {
+  display: grid; grid-template-columns: max(16px, calc(18 * var(--u))) max(88px, calc(98 * var(--u))) minmax(0, 1fr); gap: 8px; align-items: center;
+  padding: max(3px, calc(4 * var(--u))) 4px; margin: 0 -4px; border-top: 1px solid rgba(30, 32, 51, .1); border-radius: 6px; color: inherit;
+  transition: background-color .15s ease;
+}
+.ih-n {
+  display: grid; place-items: center; width: max(16px, calc(18 * var(--u))); height: max(16px, calc(18 * var(--u))); border-radius: 50%;
+  border: 1.1px solid var(--h-ink); background: rgba(252, 247, 244, .8); font: 600 max(9.5px, calc(10.5 * var(--u)))/1 var(--sans); color: var(--h-ink);
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.ih-part { font-weight: 600; color: var(--h-ink); }
+.ih-row:hover, .ih-row.hot { background: rgba(194, 70, 58, .08); }
+.ih-row.hot .ih-n { background: var(--h-accent); border-color: var(--h-accent); color: #fff; }
+.ih-row:focus-visible { outline-offset: 0; }
+
+/* ---------- Sketch1: the bar and the words fade up, an ink line sketches under the h1 ---------- */
+@keyframes ih-up { from { opacity: 0; translate: 0 14px; } }
+@keyframes ih-sketch { 0% { scale: 0 1; opacity: 1; } 42% { scale: 1 1; opacity: 1; } 78% { scale: 1 1; opacity: 1; } 100% { scale: 1 1; opacity: 0; } }
+html.motion #hero:not(.built) :is(.ih-rv, .ih-t) { opacity: 0; }
+#hero.built:not(.done) .ih-rv { animation: ih-up 650ms var(--h-ease) var(--d, 0ms) both; }
+#hero.built:not(.done) .ih-t { animation: ih-up 650ms var(--h-ease) 380ms both; }
+html.motion .ih-title { position: relative; }
+html.motion .ih-title::after { content: ''; position: absolute; left: 0; bottom: -6px; width: 100%; height: 1.5px; background: var(--h-accent); transform-origin: left center; scale: 0 1; opacity: 0; pointer-events: none; }
+#hero.built:not(.done) .ih-title::after { animation: ih-sketch 1200ms var(--h-ease) 120ms both; }
+
+/* ---------- 1000 to 1279: the words stack under the scene, beside the tree ---------- */
+@media (max-width: 1279px) {
+  #hero.ih { --u: calc(100cqw / 1440); }
+  .ih-stage { padding-bottom: calc(310 * var(--u)); }
+  .ih-text {
+    position: relative; height: auto; width: auto; margin: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 22px 40px;
+    padding: 4px var(--gutter) 40px calc(var(--side) + var(--gutter));
+  }
+  .ih-intro, .ih-bom { position: relative; left: auto; right: auto; bottom: auto; min-width: 0; }
+  .ih-intro { flex: 1 1 420px; max-width: 600px; }
+  .ih-bom { flex: 0 1 380px; width: auto; padding: 10px 14px 5px; font-size: 12.5px; }
+  .ih-title { font-size: 28px; }
+  .ih-eyebrow { font-size: 13px; }
+  .ih-hint { font-size: 13.5px; }
+  .ih-bom-title { font-size: 13px; }
+  .ih-op { font-size: 10.5px; }
+  .ih-row { grid-template-columns: 20px 104px minmax(0, 1fr); padding: 5px 6px; margin: 0 -6px; }
+  .ih-n { width: 20px; height: 20px; font-size: 11px; }
+}
+
+/* ---------- 700 to 999: no tree; the scene is cropped to x 400 to 1440 ---------- */
+@media (max-width: 999px) {
+  #hero.ih { --fw: 1040; --x0: 400; --pt: 56px; --u: calc(100cqw / 1040); }
+  .ih-text { padding: 4px var(--gutter) 36px; }
+}
+
+/* ---------- phone: name on top, the bar full width, the balloons under it, then the words ---------- */
+@media (max-width: 699px) {
+  #hero.ih { --fw: 860; --x0: 0; --pt: 62px; --u: calc(min(100cqw, 520px) / 860); }
+  .ih-c-desk { display: none; }
+  .ih-c-phone { display: block; }
+  .ih-stage { padding-top: calc(239.5 * var(--u)); padding-bottom: calc(340 * var(--u)); }
+  .ih-bar {
+    margin-left: calc(35.3 * var(--u)); width: calc(789.4 * var(--u)); min-height: 0;
+    padding: 14px 14px calc(68 * 789.4 / 600 * var(--u)); border-radius: 22px;
+  }
+  .ih-garden { aspect-ratio: 600 / 186; border-radius: 0 0 21px 21px; }
+  .ih-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .ih-label { grid-column: 1 / -1; gap: 9px; font-size: 19px; }
+  .ih-label svg { width: 18px; }
+  .ih-input { min-height: 44px; padding: 0 12px 0 14px; border: 1px solid rgba(30, 32, 51, .16); border-radius: 999px; background: rgba(255, 255, 255, .55); font-size: 16px; }
+  .ih-input::placeholder { font-size: 14px; }
+  .ih-bar:has(.ih-input:focus) .ih-input { border-color: rgba(194, 70, 58, .55); }
+  .ih-go { min-height: 44px; padding: 0 14px; font-size: 14px; }
+  .ih-persona { margin-top: 10px; }
+  .ih-or { font-size: 13px; }
+  .ih-persona .vchip { min-height: 40px; padding: 0 14px; font-size: 13.5px; }
+  .ih-text { padding: 2px var(--gutter) 34px; gap: 22px; }
+  .ih-intro, .ih-bom { flex: 1 1 100%; max-width: none; }
+  .ih-title { font-size: 26px; }
+  .ih-bom { padding: 10px 12px 4px; font-size: 13px; }
+  .ih-row { grid-template-columns: 22px 108px minmax(0, 1fr); min-height: 40px; padding: 6px; }
+  .ih-n { width: 22px; height: 22px; font-size: 11.5px; }
+}

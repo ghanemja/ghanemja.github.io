@@ -3,7 +3,8 @@
 import { D, feature, cluster, proj, featureOf, clusterOf, recogCounts } from './data.js';
 import { icon } from './icons.js';
 import { $, esc, isPhone } from './util.js';
-import { C, currentOrder, currentUp } from './config.js';
+import { C, currentOrder, currentUp, currentFile } from './config.js';
+import { syncPersona } from './persona.js';
 
 export const S = {
   view: 'home',        // 'home' | 'project'
@@ -68,21 +69,7 @@ export function initTree(callbacks) {
     else if (e.key === 'ArrowLeft' && caret && caret.getAttribute('aria-expanded') === 'true') { e.preventDefault(); caret.click(); }
   });
 
-  // Configuration row: ▾ opens the list of visitors; ↺ Reset goes back to Default.
-  const menu = $('#cfg-menu');
-  menu.innerHTML = D.site.configs.map((c) => `<button type="button" class="cfg-item" data-config="${esc(c.id)}" aria-pressed="false">${esc(c.name)}</button>`).join('');
-  $('#cfg-open').addEventListener('click', () => toggleCfgMenu(menu.hidden));
-  $('#cfg-reset').addEventListener('click', () => { toggleCfgMenu(false); closeDrawer(); nav.resetConfig(); });
-  menu.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-config]');
-    if (!b) return;
-    toggleCfgMenu(false);
-    closeDrawer();
-    nav.configure(b.dataset.config);
-  });
-  menu.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { e.stopPropagation(); toggleCfgMenu(false); $('#cfg-open').focus(); }
-  });
+  // The Configuration row is the "Open as" picker (js/persona.js), mounted by main.js.
 
   const filter = $('#tree-filter');
   filter.addEventListener('input', () => { S.filter = filter.value.trim().toLowerCase(); render(); });
@@ -95,13 +82,6 @@ export function initTree(callbacks) {
   $('#scrim').addEventListener('click', closeDrawer);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('drawer-open')) closeDrawer(true); });
   window.matchMedia('(max-width: 999px)').addEventListener('change', () => closeDrawer());
-}
-
-function toggleCfgMenu(open) {
-  const menu = $('#cfg-menu');
-  menu.hidden = !open;
-  $('#cfg-open').setAttribute('aria-expanded', String(!!open));
-  if (open) { const first = menu.querySelector('[aria-pressed="true"]') || menu.querySelector('button'); if (first) first.focus(); }
 }
 
 // When a feature finishes building: a green check and a soft pulse on its row, and the
@@ -125,11 +105,8 @@ export function clearBuildStatus() { statusText = null; clearTimeout(statusTimer
 export function renderConfigRow() {
   const a = C.active;
   $('#config').classList.toggle('on', !!a);
-  $('#cfg-name').textContent = a ? a.name : 'Default';
-  $('#cfg-caret').hidden = !!a;
-  $('#cfg-reset').hidden = !a;
-  $('#tree-status').textContent = statusText || (a ? `Rebuilt for ${a.name}` : 'Rebuilt, no errors');
-  document.querySelectorAll('#cfg-menu [data-config]').forEach((b) => b.setAttribute('aria-pressed', String(!!a && a.preset && a.id === b.dataset.config)));
+  $('#tree-status').textContent = statusText || (!a ? 'Rebuilt, no errors' : a.preset ? `Rebuilt as ${currentFile()}` : `Rebuilt for ${a.name}`);
+  syncPersona();
 }
 
 export function openDrawer() {

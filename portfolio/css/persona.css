@@ -1,0 +1,94 @@
+/* "Open as": the persona picker (js/persona.js), like the file-type popup in an OS Open dialog.
+   One trigger in the hero's search bar (#persona-mount), one in the tree's Configuration row
+   (#persona-tree), one shared popup that becomes a full-width sheet on phones. Uses the tokens in site.css. */
+
+.persona { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ps-label { flex: none; font: 500 12px/1 var(--sans); color: var(--ink-soft); white-space: nowrap; }
+
+/* the trigger: a file glyph and the file name in mono, an ink outline like the hanging objects */
+.ps-trigger {
+  display: inline-flex; align-items: center; gap: 7px; min-width: 0; height: 32px; padding: 0 10px 0 8px;
+  border-radius: 9px; border: 1.2px solid var(--ink); background: #fff; color: var(--ink);
+  box-shadow: 2px 2px 0 rgba(30, 32, 51, .12);
+  font: 500 12.5px/1 var(--mono); cursor: pointer; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow .15s ease, background-color .15s ease, transform .15s ease;
+}
+.ps-trigger:hover { background: #FFFBF8; box-shadow: 3px 3px 0 rgba(30, 32, 51, .16); }
+.ps-trigger[aria-expanded="true"] { background: #FFFBF8; box-shadow: 0 0 0 3px var(--accent-ring); }
+.ps-glyph { flex: none; display: grid; place-items: center; }
+.ps-name { flex: none; white-space: nowrap; }
+.ps-q { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 12px/1 var(--sans); color: var(--accent); }
+.ps-q[hidden] { display: none; }
+.ps-caret { flex: none; margin-left: 1px; font: 400 10px/1 var(--sans); color: var(--ink-soft); transition: transform .15s ease; }
+.ps-trigger[aria-expanded="true"] .ps-caret { transform: rotate(180deg); }
+
+/* in the tree: the Configuration row, "Open as [janelle.step ▾] ↺" */
+.persona--tree { padding: 0 0 0 2px; }
+.persona--tree .ps-trigger { flex: 1; height: 34px; }
+.persona--tree .ps-caret { margin-left: auto; }
+.persona--tree.on .ps-trigger { background: #FFF5F1; }
+/* a free-text search: the narrow tree row shows the query in place of janelle.asm */
+.persona--tree .ps-trigger.has-q .ps-name { display: none; }
+.persona--tree .ps-q { font-size: 12.5px; }
+.ps-reset { flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--accent); font: 600 15px/1 var(--sans); cursor: pointer; }
+.ps-reset:hover { background: var(--accent-soft); }
+.ps-reset[hidden] { display: none; }
+
+/* in the hero's glass search bar, where the visitor chips were */
+.persona--hero { gap: 10px; }
+.persona--hero .ps-label { font-size: 13px; }
+.persona--hero .ps-trigger { height: 36px; padding: 0 12px 0 10px; font-size: 13.5px; border-radius: 10px; }
+
+/* ---------- the popup ---------- */
+.ps-pop {
+  position: fixed; z-index: 85; left: 0; top: 0; width: 480px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px);
+  overflow-y: auto; overscroll-behavior: contain; padding: 6px; border-radius: 14px;
+  background: rgba(252, 247, 244, .97); border: 1.2px solid var(--ink); color: var(--ink);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: var(--ink-shadow), 0 30px 60px -30px rgba(60, 40, 90, .55);
+  opacity: 0; transform: translateY(-4px); transition: opacity .14s ease, transform .14s ease;
+}
+.ps-pop.in { opacity: 1; transform: none; }
+.ps-pop[hidden] { display: none; }
+.ps-head { display: none; }
+.ps-list { list-style: none; margin: 0; padding: 0; }
+.ps-opt { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) 14px; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 9px; cursor: pointer; }
+/* janelle.asm (everything) sits apart from the five readers, like "All files" */
+.ps-opt:first-child { margin-bottom: 7px; }
+.ps-opt:first-child::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -4px; border-bottom: 1px solid var(--ink-line); }
+.ps-opt[aria-selected="true"] { background: var(--accent-soft); }
+.ps-oglyph { display: grid; place-items: center; }
+.ps-otext { min-width: 0; }
+.ps-ofile { display: block; font: 600 13px/1.2 var(--mono); color: var(--ink); }
+.ps-odesc { display: block; margin-top: 3px; font: 400 12px/1.38 var(--sans); color: var(--ink-soft); }
+.ps-check { visibility: hidden; font: 700 13px/1 var(--sans); color: var(--accent); text-align: center; }
+.ps-opt.is-current .ps-check { visibility: visible; }
+.ps-opt.is-current .ps-ofile { color: var(--accent); }
+
+.ps-scrim { position: fixed; inset: 0; z-index: 84; background: rgba(30, 32, 51, .32); }
+.ps-scrim[hidden] { display: none; }
+
+/* ---------- phone and tablet ---------- */
+@media (max-width: 999px) {
+  .persona--tree .ps-trigger { height: 40px; font-size: 13px; }
+  .ps-reset { width: 40px; height: 40px; }
+  .persona--hero .ps-trigger { height: 44px; font-size: 14px; }
+  .persona--hero .ps-label { font-size: 14px; }
+}
+
+/* phones: the popup is a full-width sheet from the bottom */
+@media (max-width: 699px) {
+  .ps-pop.sheet {
+    left: 0; right: 0; top: auto; bottom: 0; width: 100%; max-width: none; max-height: calc(100dvh - 48px);
+    padding: 2px 10px calc(12px + env(safe-area-inset-bottom)); border-width: 1.2px 0 0; border-radius: 18px 18px 0 0;
+    box-shadow: 0 -24px 50px -24px rgba(60, 40, 90, .5); transform: translateY(28px);
+  }
+  .ps-pop.sheet.in { transform: none; }
+  .ps-pop.sheet .ps-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 4px 8px 8px; font: 600 14px/1 var(--sans); color: var(--ink-soft); }
+  .ps-x { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px var(--ink-line); font: 400 22px/1 var(--sans); color: var(--ink); cursor: pointer; }
+  .ps-pop.sheet .ps-opt { min-height: 58px; padding: 9px 10px; grid-template-columns: 28px minmax(0, 1fr) 16px; gap: 12px; }
+  .ps-pop.sheet .ps-ofile { font-size: 14px; }
+  .ps-pop.sheet .ps-odesc { font-size: 13px; }
+  body.ps-sheet-open { overflow: hidden; }
+}
