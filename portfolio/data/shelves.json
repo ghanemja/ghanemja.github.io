@@ -1,0 +1,107 @@
+{
+  "_about": "All work as shelves. startHere: about six standout projects per persona (default is janelle.asm; the others are the configuration ids behind janelle.edu, .bib, .step, .ipynb, .obj). hooks: a one-line hook per project, always an exact fragment of its summary in projects.json (projects without a hook show their summary, clamped). recognition: the order things appear in, most notable first. Copy here is interface text only.",
+  "copy": {
+    "title": "All {n} projects, by theme.",
+    "lead": "Start with the six below, or browse a theme. Hover or tap any card for a quick look.",
+    "startHere": "Start here",
+    "picked": "Picked for {file}",
+    "seeAll": "See all {n}",
+    "seeLess": "Show fewer",
+    "shelves": "Shelves",
+    "map": "Map",
+    "mapNote": "The same projects as paper cranes, placed by how new the method is and how creative the result is. Placements are my own read of each project. Click a crane to unfold its letter.",
+    "openPage": "Open the page",
+    "peekHint": "Quick look"
+  },
+  "startHere": {
+    "default": [
+      "cadme",
+      "caddy",
+      "behaviors",
+      "neet",
+      "mylab",
+      "museum"
+    ],
+    "admissions": [
+      "cadme",
+      "caddy",
+      "behaviors",
+      "adapter-portability",
+      "smlibquery",
+      "neet"
+    ],
+    "researcher": [
+      "cadme",
+      "behaviors",
+      "adapter-portability",
+      "armwm",
+      "caddy",
+      "sonar"
+    ],
+    "engineer": [
+      "caddy",
+      "smlibquery",
+      "mylab",
+      "linesim",
+      "accessible-patterns",
+      "localdesign"
+    ],
+    "educator": [
+      "neet",
+      "rl-tutorial",
+      "agent-whiteboard",
+      "pora",
+      "bookstolooks",
+      "modelviz"
+    ],
+    "curious": [
+      "museum",
+      "vanishing-gallery",
+      "yarnflow",
+      "equalizer",
+      "borrowed-eyes",
+      "main-street"
+    ]
+  },
+  "hooks": {
+    "cadme": "Engineering drawings in, parametric CAD out",
+    "caddy": "Claude designs the part, NVIDIA's SMLib kernel proves it",
+    "behaviors": "Search 2,166 NVIDIA SimReady objects by how they move",
+    "neet": "Co-instructor for Control, Dynamics, and Automation",
+    "mylab": "Run MATLAB-language code in the browser, for free",
+    "museum": "My paintings hang in a museum on a floating island",
+    "adapter-portability": "Move a LoRA adapter to a newer version of its base model",
+    "smlibquery": "CadQuery's call names on NVIDIA's SMLib kernel",
+    "armwm": "Do video world models catch real robot-handling failures",
+    "sonar": "Labels every pixel of a side-scan sonar mosaic",
+    "linesim": "Model a production line and test the real PLC program against it",
+    "accessible-patterns": "Correct ARIA markup and keyboard handling for ten common widgets",
+    "localdesign": "AI design for teams whose work can't leave the building",
+    "rl-tutorial": "Reinforcement learning on a MuJoCo cart-pole",
+    "agent-whiteboard": "A coding agent draws its plan, parts and decisions on a whiteboard",
+    "pora": "An unofficial, interactive study map",
+    "bookstolooks": "Turns a textbook PDF into an open book on a desk, in 3D",
+    "modelviz": "Clean, slide-ready neural network architecture diagrams",
+    "vanishing-gallery": "An art heist on a tiny hand-drawn planet",
+    "yarnflow": "See a crochet pattern built in 3D",
+    "equalizer": "A beat-making studio where every drum, bass line and melody is an equation",
+    "borrowed-eyes": "Find and photograph 14 hidden animals",
+    "main-street": "A tiny hand-drawn town you can walk around"
+  },
+  "recognition": {
+    "_about": "Group keys from site.json recognition.groups, most notable first; press indexes into projects.json press, most notable first.",
+    "groups": [
+      "awards",
+      "pubs",
+      "patents"
+    ],
+    "press": [
+      0,
+      3,
+      1,
+      4,
+      2,
+      5
+    ]
+  }
+}
