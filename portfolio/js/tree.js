@@ -166,7 +166,9 @@ function buildRows() {
   if (notesOpen) {
     rows.push(cv.url ? { depth: 2, icon: 'doc', label: 'CV (PDF)', act: 'link', href: cv.url, parent: 'Notes', rid: 'n:cv' }
                      : { depth: 2, icon: 'doc', label: cv.placeholder, state: 'note', parent: 'Notes', rid: 'n:cv' });
-    rows.push({ depth: 2, icon: 'annot', label: D.site.email.label, state: 'note', parent: 'Notes', rid: 'n:email' });
+    const mail = D.site.email.address;
+    rows.push(mail ? { depth: 2, icon: 'annot', label: mail, act: 'link', href: `mailto:${mail}`, parent: 'Notes', rid: 'n:email' }
+                   : { depth: 2, icon: 'annot', label: D.site.email.label, state: 'note', parent: 'Notes', rid: 'n:email' });
     contact.forEach((c, i) => rows.push({ depth: 2, icon: 'mate', label: c.label, act: 'link', href: c.url, ext: true, parent: 'Notes', rid: 'n:' + i }));
   }
 

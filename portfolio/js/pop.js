@@ -27,6 +27,17 @@ export function alphaAt(img, u, v) {
   return m.a[(y * m.w + x) * 4 + 3];
 }
 
+// Where a viewport point falls on an element's own, untransformed box (its transform undone), or null.
+export function localPoint(el, cx, cy) {
+  const par = el.offsetParent;
+  if (!par) return null;
+  const st = getComputedStyle(el), pr = par.getBoundingClientRect();
+  const [ox, oy] = st.transformOrigin.split(' ').map(parseFloat);
+  const m = st.transform && st.transform !== 'none' ? new DOMMatrix(st.transform) : new DOMMatrix();
+  const p = m.inverse().transformPoint(new DOMPoint(cx - pr.left - par.clientLeft - el.offsetLeft - ox, cy - pr.top - par.clientTop - el.offsetTop - oy));
+  return { x: p.x + ox, y: p.y + oy, w: el.offsetWidth, h: el.offsetHeight };
+}
+
 // x, y are relative to host, which must be positioned
 export function burst(host, x, y, kind = '') {
   const el = document.createElementNS(NS, 'svg');

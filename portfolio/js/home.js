@@ -2,6 +2,7 @@
 import { D, proj, feature, cluster, recItemText } from './data.js';
 import { icon } from './icons.js';
 import { esc, md, plain, thumb, mediaStill, isPhone, reducedMotion } from './util.js';
+import { alphaAt, burst, localPoint } from './pop.js';
 import { heroSkyHTML, heroSceneHTML, heroGardenHTML, heroNearHTML, initHeroInk, pokeHero } from './hero-ink.js';
 
 
@@ -303,7 +304,7 @@ export function onFlightDone(fn) { flightDone = fn; }
 // On wider screens the ink ribbon (js/ribbon.js) draws the flight path: it comes down the left margin,
 // runs along the contrail, and the plane rides its head. When the ink reaches the end, the plane
 // takes off to the right and leaves the page. While the ink drives, scroll does not (js/reveal.js).
-let inkDrives = false, launched = false;
+let inkDrives = false, launched = false, planeBusy = false;
 export function flightByInk(on) { inkDrives = !!on; const f = document.getElementById('flight'); if (f) f.classList.toggle('inked', inkDrives); }
 export const inkDrivesFlight = () => inkDrives;
 
@@ -317,6 +318,53 @@ function launchPlane(rot, cx, cy) {
     { transform: at(cx + 620, cy - 240, rot - 24, 0.78), opacity: 0 },
   ], { duration: 1500, easing: 'cubic-bezier(.45, 0, .8, .3)', fill: 'forwards' });
   a.onfinish = () => { p.style.visibility = 'hidden'; };
+}
+
+// Easter egg: click the paper plane and it pops into paper scraps; a new one swoops in and carries on.
+// Popped as it takes off, it is simply gone. Only the plane's real shape counts (its image's alpha).
+function onPlane(cx, cy) {
+  if (!FL || planeBusy) return false;
+  const p = FL.plane;
+  if (p.style.visibility === 'hidden' || getComputedStyle(p).opacity < 0.5) return false;
+  const q = localPoint(p, cx, cy);
+  return !!q && q.x >= 0 && q.y >= 0 && q.x <= q.w && q.y <= q.h && alphaAt(p, q.x / q.w, q.y / q.h) >= 60;
+}
+function popPlane(cx, cy) {
+  const p = FL.plane, sky = p.offsetParent, calm = reducedMotion();
+  planeBusy = true;
+  p.style.cursor = '';
+  if (!calm) { const r = sky.getBoundingClientRect(); burst(sky, cx - r.left, cy - r.top, 'paper'); }
+  const flyingOff = launched;
+  p.getAnimations().forEach((a) => a.cancel());
+  const cur = p.style.transform;
+  p.animate(calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: cur, opacity: 1 }, { transform: `${cur} scale(1.18)`, opacity: 1, offset: 0.5 }, { transform: `${cur} scale(1.3)`, opacity: 0 }],
+    { duration: calm ? 160 : 150, easing: 'ease-out', fill: 'forwards' });
+  setTimeout(() => {
+    if (flyingOff) { p.style.visibility = 'hidden'; planeBusy = false; return; }   // it was leaving anyway
+    p.getAnimations().forEach((a) => a.cancel());
+    // the new plane swoops in from behind, low and to the left, and takes up the flight where it is
+    const a = p.animate(calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ translate: '-170px 70px', opacity: 0 }, { translate: '-60px 18px', opacity: 1, offset: 0.4 }, { translate: '0px 0px', opacity: 1 }],
+      { duration: calm ? 300 : 1100, easing: 'cubic-bezier(.2, .7, .3, 1)' });
+    a.onfinish = () => {
+      planeBusy = false;
+      if (flightP >= 0.999 && inkDrives) setFlight(flightP);   // if the ink reached the end meanwhile, take off now
+    };
+  }, 420);
+}
+function wirePlanePop(plane) {
+  if (plane.dataset.pop) return;
+  plane.dataset.pop = '1';
+  plane.addEventListener('click', (e) => {
+    if (!onPlane(e.clientX, e.clientY)) return;
+    e.preventDefault();
+    popPlane(e.clientX, e.clientY);
+  });
+  plane.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const on = onPlane(e.clientX, e.clientY);
+    if (on !== (plane.style.cursor === 'pointer')) plane.style.cursor = on ? 'pointer' : '';
+  }, { passive: true });
+  plane.addEventListener('pointerleave', () => { plane.style.cursor = ''; });
 }
 
 // Phone: no contrail, so each stop pops in as it scrolls into view, and "Next" comes last.
@@ -375,6 +423,7 @@ export function layoutFlight() {
     ${leaders}`;
   const path = svg.querySelector('#trail-reveal');
   FL = { svg, plane, path, len: path.getTotalLength(), xs, stops, pw: 150, ph: 150 * 202 / 483, sent: !!FL && FL.sent };
+  wirePlanePop(plane);
   setFlight(flightP);
   flight.classList.toggle('inked', inkDrives);
   window.dispatchEvent(new Event('flightlayout'));   // the ink ribbon re-routes along the new contrail
@@ -404,7 +453,7 @@ export function setFlight(p) {
     FL.plane.style.cssText = `width:${FL.pw}px;left:0;top:0;transform:translate(${(cx - FL.pw / 2).toFixed(1)}px, ${(cy - FL.ph / 2).toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scaleX(-1)`;
     FL.plane.classList.toggle('flying', flightP > 0.002);
     if (launched) FL.plane.style.visibility = 'hidden';
-    else if (flightP >= 0.999 && inkDrives && !reducedMotion()) launchPlane(rot, cx, cy);
+    else if (flightP >= 0.999 && inkDrives && !reducedMotion() && !planeBusy) launchPlane(rot, cx, cy);
     FL.xs.forEach((x, i) => {
       const passed = tailPt.x >= x - 2 || flightP >= 0.999;
       if (FL.stops[i]) FL.stops[i].classList.toggle('passed', passed);
@@ -558,6 +607,7 @@ function clock() {
 function footer() {
   const F = D.site.footer;
   const cv = D.site.cv;
+  const mail = D.site.email.address;
   const contact = D.src.contact || [];
   const gh = contact.find((c) => /github/.test(c.url));
   const ig = contact.find((c) => /instagram/.test(c.url));
@@ -575,12 +625,12 @@ function footer() {
     <div class="wrap foot">
       <div>
         <p class="foot-name">${esc(F.name)}</p>
-        <p class="foot-note">${esc(D.src.site.footer)} · ${esc(F.note)}</p>
+        <p class="foot-note">${esc(D.src.site.footer)}${F.note ? ` · ${esc(F.note)}` : ''}</p>
       </div>
       <div class="foot-links">
         ${cvBtn}
         <div class="foot-row">
-          <span class="btn glass ghosted" aria-disabled="true">${esc(D.site.email.label)}</span>
+          ${mail ? `<a class="btn glass" href="mailto:${esc(mail)}">${esc(mail)}</a>` : `<span class="btn glass ghosted" aria-disabled="true">${esc(D.site.email.label)}</span>`}
           ${gh ? `<a class="btn glass" href="${esc(gh.url)}" target="_blank" rel="noopener">GitHub${newTab}</a>` : ''}
           ${ig ? `<a class="btn glass" href="${esc(ig.url)}" target="_blank" rel="noopener">${esc(ig.label)}${newTab}</a>` : ''}
           ${others.map((c) => `<a class="btn glass" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.label)}${newTab}</a>`).join('')}

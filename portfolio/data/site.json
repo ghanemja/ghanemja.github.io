@@ -6,7 +6,8 @@
     "placeholder": "CV · to confirm"
   },
   "email": {
-    "label": "Email · to confirm"
+    "label": "Email · to confirm",
+    "address": "janghanem@gmail.com"
   },
   "clusters": {
     "cad": {
@@ -662,8 +663,7 @@
     ]
   },
   "footer": {
-    "name": "Janelle Ghanem",
-    "note": "The balloons, clouds and plane are three.js renders"
+    "name": "Janelle Ghanem"
   },
   "projectParts": [
     {

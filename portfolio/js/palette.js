@@ -130,7 +130,8 @@ function build(qRaw) {
   const acts = [
     cv.url ? { label: 'Download the CV (PDF)', meta: 'file', url: cv.url, ic: 'doc', same: true }
            : { label: cv.placeholder, meta: 'to confirm', ic: 'doc', disabled: true },
-    { label: D.site.email.label, meta: 'to confirm', ic: 'annot', disabled: true },
+    D.site.email.address ? { label: `Email ${D.site.email.address}`, meta: 'email', url: `mailto:${D.site.email.address}`, ic: 'annot', same: true }
+                         : { label: D.site.email.label, meta: 'to confirm', ic: 'annot', disabled: true },
     ...contact.map((c) => ({ label: `Open ${c.label}`, meta: 'link', url: c.url, ic: 'mate' })),
     { label: 'Take the 2-minute tour', meta: 'tour', ic: 'sweep', run: () => nav.tour() }
   ];
