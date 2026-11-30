@@ -578,10 +578,16 @@
       "summary": "A rebuild of processchamp.com whose home page is one continuous 3D factory floor you scroll through.",
       "body": [
         "A rebuild of processchamp.com as a React and Vite site whose home page is a single continuous 3D factory floor you scroll through, in place of the old WordPress theme. Nearly all of the old site's copy, videos and products carried over.",
-        "The robots are procedural geometry with no model downloads: six-axis arms on two-link inverse kinematics. The patents page shows each patent drawing as a page with its model rising out of it."
+        "The robots are procedural geometry with no model downloads: six-axis arms on two-link inverse kinematics. The patents page shows each patent drawing as a page with its model rising out of it.",
+        "The walk has five stops. Each bay a patent covers exists twice, and your scroll sweeps it from the conventional plant to ProcessChamp's. As the last new piece lands, the floor stops for a beat, a freeze frame, and a callout pinned to that piece names the patent it is drawn from. Some stops can stand on their patent's drawing, laid on the slab in lines of light. One setting, carbon, signal or paper, styles both the robots' finish and the callouts.",
+        "The camera is kept gentle: no whip pans, no roll and no zoom in flight, and reduced motion opens on the wide shot with no freeze. The Work with us form ties every label to its field, and its join cards are a radio group with one tab stop and arrow keys."
       ],
-      "media": { "type": "image", "src": "media/processchamp.jpg", "w": 1400, "h": 875, "alt": "Robot arms on the scroll-through 3D factory floor" },
+      "media": { "type": "image", "src": "media/processchamp-metrology.jpg", "w": 1600, "h": 1000, "alt": "02 Metrology: the floor holds a freeze frame as the door is driven home, and the callout names its patent" },
       "gallery": [
+        { "type": "video", "src": "media/processchamp-sweep.mp4", "poster": "media/processchamp-sweep.jpg", "w": 1200, "h": 750, "alt": "03 Joining table: scroll sweeps the bay from a fixture table for every part to holders that re-space themselves" },
+        { "type": "image", "src": "media/processchamp-drawing.jpg", "w": 1600, "h": 1000, "alt": "04 In motion on its drawing: the patent sheet laid on the slab in lines of light under the bay" },
+        { "type": "image", "src": "media/processchamp-signal.jpg", "w": 1600, "h": 1000, "alt": "The signal style: white robots under a hard clear coat, yellow tags on dark bands" },
+        { "type": "image", "src": "media/processchamp-paper.jpg", "w": 1600, "h": 1000, "alt": "The paper style: azure robots, black type on white bands and blue tags" },
         { "type": "image", "src": "media/processchamp-hero.jpg", "w": 1400, "h": 875, "alt": "The home page: the factory floor behind the headline" }
       ],
       "links": []
