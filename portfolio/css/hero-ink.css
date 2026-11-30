@@ -63,7 +63,8 @@
 .ih-body { position: absolute; left: 0; top: 0; width: 0; z-index: 99; display: block; will-change: transform; }
 .ih-body img { display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
 .ih-obj { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-/* the easter egg: a popped letter balloon (js/hero-ink.js popLetter) */
+/* the easter egg: a popped balloon (js/hero-ink.js popBalloon); its number tag goes with it */
+.ih-body.popped .ih-tag { opacity: 0; transition: opacity .12s ease-out; }
 .ih-pop { position: absolute; z-index: 150; overflow: visible; pointer-events: none; }
 .ih-pop-ray { stroke: var(--h-ink, #1E2033); stroke-width: 1.6; stroke-linecap: round; }
 .ih-pop-scrap { fill: #DAD8EC; stroke: var(--h-ink, #1E2033); stroke-width: .9; stroke-linejoin: round; }

@@ -209,6 +209,7 @@ function route() {
 // ---------- events ----------
 function wire() {
   document.addEventListener('click', (e) => {
+    if (e.defaultPrevented) return;   // already handled (for example a hobby balloon that popped)
     const close = e.target.closest('[data-close]');
     if (close) { e.preventDefault(); closeDrawer(); location.hash = '#/'; return; }
     const go = e.target.closest('[data-go]');

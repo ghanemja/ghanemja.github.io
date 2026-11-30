@@ -12,7 +12,7 @@
 // past bumps them; a hobby balloon's string is slack until stretched, then tugs it and its letter
 // together. The plants in the soil sway and lean away from the pointer. Only transform changes per
 // frame. The loop pauses off screen and in a hidden tab; under prefers-reduced-motion it never runs.
-// Easter egg: click a letter balloon and it pops; a new one floats up into its place (popLetter).
+// Easter egg: click any balloon and it pops; a new one floats up into its place (popBalloon).
 import { D } from './data.js';
 import { esc, reducedMotion } from './util.js';
 
@@ -342,7 +342,7 @@ function paint(dt, instant) {
     const P = (u, v) => `${(ox + (u - bx) * s).toFixed(1)} ${(oy + (v - by) * s).toFixed(1)}`;
     // while its letter is popped the string has nothing to hang from, so it is hidden until the new one rises
     const sp = paths[n++];
-    sp.style.opacity = l.pop != null ? '0' : '';
+    sp.style.opacity = l.pop != null || o.pop != null ? '0' : '';
     sp.setAttribute('d', `M${P(x1, y1)} Q${P((x1 + x2) / 2 + 4 + wx * 0.12, (y1 + y2) / 2)} ${P(x2, y2)}`);
   }
   // plants lean with the wind, and away from the pointer when it brushes the bar
@@ -397,10 +397,12 @@ function wirePointer() {
   stage.addEventListener('touchcancel', end, { passive: true });
 }
 
-// ---------- easter egg: click a letter balloon and it pops; a new one floats up into its place ----------
-// Letters stay out of the way of the bar (pointer-events none); a click on the hero is hit-tested
-// against each letter's real shape (its image's alpha), so the transparent corners never catch it,
-// and nothing pops through the search box, the chips or a link. The hobby balloons stay links.
+// ---------- easter egg: click a balloon and it pops; a new one floats up into its place ----------
+// Every balloon pops: the letters and the hobby balloons (the machined hex part is the weight, not a
+// balloon, so it stays a link). A click on the hero is hit-tested against each balloon's real shape
+// (its image's alpha), so transparent corners never catch it, and nothing pops through the search box,
+// the chips or the picker. The hobby balloons used to open their projects; their bill of materials
+// rows are the links now (they always were the accessible ones).
 const REBORN = 260, REBORN_S = 1.7, POP_GAP = 420;
 const masks = new Map();
 function alphaAt(img, u, v) {
@@ -417,11 +419,12 @@ function alphaAt(img, u, v) {
   const x = Math.min(m.w - 1, Math.max(0, Math.floor(u * m.w))), y = Math.min(m.h - 1, Math.max(0, Math.floor(v * m.h)));
   return m.a[(y * m.w + x) * 4 + 3];
 }
-function letterAt(cx, cy) {
+function balloonAt(cx, cy) {
   if (!stage || !lay.ready) return null;
   const sr = stage.getBoundingClientRect();
   let best = null;
-  for (const b of letters) {
+  for (const b of bodies) {
+    if (b.heavy) continue;
     const el = b.el, st = el && el.style;
     if (!st || b.pop != null) continue;
     const w = parseFloat(st.width), h = parseFloat(st.height);
@@ -439,29 +442,33 @@ function letterAt(cx, cy) {
 const NOT_HERE = 'input, button, a, label, select, textarea, .vchip, .ps-trigger, .ih-bom, .ih-search';
 function wirePop() {
   sec.addEventListener('click', (e) => {
-    if (e.target.closest(NOT_HERE)) return;
-    const b = letterAt(e.clientX, e.clientY);
+    const obj = e.target.closest('.ih-obj');
+    if (obj && obj.dataset.id === 'part') return;           // the weight: still a link to its row
+    if (!obj && e.target.closest(NOT_HERE)) return;
+    if (obj) e.preventDefault();                            // a hobby balloon pops instead of opening its project
+    const b = balloonAt(e.clientX, e.clientY);
     if (!b) return;
     if (b.layer === 'back' && e.target.closest('#into-form')) return;   // behind the glass: the glass is in the way
-    popLetter(b, e.clientX, e.clientY);
+    popBalloon(b, e.clientX, e.clientY);
   });
-  // a pointer over a balloon's shape (not over the search) shows it can be pressed
-  // a pointer over a balloon's shape (not over the search) calms it and brings it forward, so it holds
-  // still to be pressed, and shows it can be
-  const hover = (lb) => {
-    for (const l of letters) l.el.classList.toggle('hot', l === lb);
-    const on = !!lb;
+  // a pointer over a letter's shape (not over the search) calms it and brings it forward, so it holds
+  // still to be pressed (the hobby balloons do this already through their rows), and shows a pointer
+  const hover = (hb) => {
+    for (const l of letters) l.el.classList.toggle('hot', l === hb);
+    const on = !!hb;
     if (on !== (sec.style.cursor === 'pointer')) sec.style.cursor = on ? 'pointer' : '';
   };
   sec.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
-    hover(e.target.closest(NOT_HERE) ? null : letterAt(e.clientX, e.clientY));
+    const obj = e.target.closest('.ih-obj');
+    hover(!obj && e.target.closest(NOT_HERE) ? null : balloonAt(e.clientX, e.clientY));
   }, { passive: true });
   sec.addEventListener('pointerleave', () => hover(null));
 }
-function popLetter(b, cx, cy) {
+function popBalloon(b, cx, cy) {
   b.pop = T; b.reborn = null;
   b.el.classList.remove('hot');
+  b.el.classList.add('popped');
   const img = b.el.querySelector('img');
   const calm = !running;                                   // reduced motion: a quiet fade out and back
   if (!calm) burst(cx, cy);
@@ -471,6 +478,7 @@ function popLetter(b, cx, cy) {
   setTimeout(() => {
     img.getAnimations().forEach((a) => a.cancel());
     b.pop = null;
+    b.el.classList.remove('popped');
     b.reborn = calm ? null : T;                            // the new balloon starts below and floats up
     b.vx = b.vy = 0;
     img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: calm ? 300 : 380, easing: 'ease-out' });
