@@ -240,11 +240,17 @@
       "summary": "Model a production line and test the real PLC program against it before anything is built.",
       "body": [
         "Open virtual commissioning for production lines. You model a whole line, test the real PLC program against it before anything is built, then export the package an integrator builds from.",
-        "It is built around bringing your own: CAD in STEP, IGES or glTF, a PLC over Modbus TCP, OPC UA, MQTT or EtherNet/IP, and robots as built-in models or URDF. The line model is plain JSON you keep in git, and nothing leaves your network. CI runs the acceptance scenarios of all 21 example lines."
+        "It is built around bringing your own: CAD in STEP, IGES or glTF, a PLC over Modbus TCP, OPC UA, MQTT or EtherNet/IP, and robots as built-in models or URDF. The line model is plain JSON you keep in git, and nothing leaves your network. CI runs the acceptance scenarios of all 21 example lines.",
+        "The interface follows the layout of the established line simulation tools, studied from public material: a ribbon, Objects and Operations trees, a 3D view with a view cube and a player, and docked windows for signals, tests and sequences. Ten extension packs add clash checks, planned robot moves, robot programs in four robot languages (never yet run on a real controller), safety functions, operators at manual stations, glue, weld and spray paths, review tools and CAD import."
       ],
-      "media": { "type": "image", "src": "media/linesim.jpg", "w": 1400, "h": 836, "alt": "LineSim with a robot cell in the 3D view, the objects tree and signal panels" },
+      "media": { "type": "image", "src": "media/linesim-ml12.jpg", "w": 1600, "h": 988, "alt": "ML-12 running under the built-in soft PLC: twelve machining and assembly cells in a serpentine, all built from one cell template" },
       "gallery": [
-        { "type": "image", "src": "media/linesim-ui.jpg", "w": 1400, "h": 875, "alt": "LineSim running the reference packaging line" }
+        { "type": "image", "src": "media/linesim-ui.jpg", "w": 1400, "h": 875, "alt": "LineSim running the reference packaging line" },
+        { "type": "image", "src": "media/linesim-safety.jpg", "w": 1600, "h": 988, "alt": "The safety example: a fenced cell with a light curtain, a safety scanner and a guard door" },
+        { "type": "image", "src": "media/linesim-human.jpg", "w": 1600, "h": 988, "alt": "A manual station: an operator walks round the equipment with a cart" },
+        { "type": "image", "src": "media/linesim-layout.jpg", "w": 1600, "h": 922, "alt": "ML-12's layout drawing from the integrator package: a plan view with tags and dimensions", "fit": "contain" },
+        { "type": "image", "src": "media/linesim-tests.jpg", "w": 1600, "h": 1000, "alt": "The test report from the packaging line's integrator package: each acceptance scenario and its checks" },
+        { "type": "image", "src": "media/linesim.jpg", "w": 1400, "h": 836, "alt": "LineSim with a robot cell in the 3D view, the objects tree and signal panels" }
       ],
       "links": []
     },
