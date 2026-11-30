@@ -14,6 +14,7 @@
 // so cards hide it and it shows in the open sky. Under prefers-reduced-motion it is drawn whole and
 // still, with the blots already pooled.
 import { reducedMotion, isPhone } from './util.js';
+import { setFlight, flightByInk } from './home.js';
 
 // the tastebook's palette; read from css/tastebook.css when the ribbon is built (these are the fallbacks)
 const C = { ink: '#0B0D0F', paper: '#F7F1EC', cloud: '#AAB0BE', mist: '#D0D4E5', blush: '#F3D3D1', marble: '#7481AD', vermilion: '#A9483B' };
@@ -31,6 +32,7 @@ const TAU = Math.PI * 2;
 let canvas, ctx, home, dpr = 1, raf = 0, still = false;
 let M = null;              // the main ribbon: x, y, s, key, h, a, nx, ny, my (running max y), sy (suffix min y)
 let spirals = [], drips = [];
+let flightRange = null, flightSent = 0;   // the stretch of ink that runs along the Timeline's contrail
 let total = 0, drawn = 0, target = 0, maxTip = 0, lastT = 0, lastPaint = 0, lastScroll = -1;
 // scratch buffers for the band being drawn
 let ox = new Float32Array(4096), oy = new Float32Array(4096), oh = new Float32Array(4096);
@@ -53,7 +55,23 @@ export function initInkRibbon() {
   new MutationObserver(() => { later(); wake(); }).observe(home, { childList: true, attributes: true, attributeFilter: ['hidden'] });
   addEventListener('resize', () => { size(); later(); wake(); });
   addEventListener('scroll', wake, { passive: true });
+  addEventListener('flightlayout', later);
   wake();
+}
+
+// The Timeline's contrail, in page coordinates, sampled every 3px (null where there is none: phones).
+function flightGeom() {
+  const path = document.getElementById('trail-reveal');
+  const svg = document.getElementById('contrail');
+  const flight = document.getElementById('flight');
+  if (!path || !svg || !flight) return null;
+  const r = svg.getBoundingClientRect();
+  if (!r.width) return null;
+  const L = path.getTotalLength();
+  if (!(L > 100)) return null;
+  const pts = [];
+  for (let s = 0; s <= L; s += 3) { const p = path.getPointAtLength(s); pts.push([r.left + p.x, r.top + scrollY + p.y]); }
+  return { pts, top: flight.getBoundingClientRect().top + scrollY };
 }
 
 function size() {
@@ -159,7 +177,7 @@ function build(first) {
     return out;
   };
 
-  spirals = []; drips = [];
+  spirals = []; drips = []; flightRange = null;
   const maxKey = document.documentElement.scrollHeight - innerHeight * (1 - TIP) - 4;
   const addSpiral = (at, dir, up, budgetH, budgetW, k) => {
     if (budgetH < (phone ? 18 : 26)) return;
@@ -180,7 +198,9 @@ function build(first) {
   let nightTop = Infinity;
   ext.forEach((e, k) => {
     const prev = k ? ext[k - 1] : null;
-    const A = side, B = e.night ? side : sides[k % 2];
+    // through the Timeline the ink starts on the left, so it can run along the flight path to the plane
+    const fl = !phone && !still && !e.night && secs[k].id === 'path' ? flightGeom() : null;
+    const A = side, B = e.night ? side : fl || k === 0 ? sides[0] : (A === sides[0] ? sides[1] : sides[0]);
     // the seam's open sky; the first one rises from under the hero, so only its lower half shows
     const g0 = prev ? prev.c1 : e.T, g1 = e.c0;
     const first = k === 0;
@@ -208,6 +228,30 @@ function build(first) {
       ramps.push([i0, X.length - 1, yc - rad, Math.min(maxKey, yc + 120)]);
       return;
     }
+    // The Timeline: down the left margin to where the contrail starts, along the contrail (the plane rides
+    // the ink's head, js/home.js setFlight), then after the launch out to the right margin and down it.
+    // The contrail stretch is scroll-linked while the flight block crosses the screen, from 80% to 30%.
+    const flightRoute = (prevKey) => {
+      const Lm = sides[0], Rm = sides[1], P0 = fl.pts, vh = innerHeight;
+      side = Lm;
+      const iA = X.length;
+      runDown(Lm.x, P0[0][1] - 70);
+      const j0 = Math.min(P0.length - 1, 24);
+      cubic(px, py + 45, P0[j0][0] - 45, P0[j0][1] + 4, P0[j0][0], P0[j0][1], 0, 0.55);
+      const iC = X.length;
+      for (let j = j0 + 1; j < P0.length; j++) push(P0[j][0], P0[j][1], 0.55);
+      px = X[X.length - 1]; py = Y[Y.length - 1];
+      const iE = X.length - 1;
+      const K0 = Math.max(fl.top - vh * 0.2, prevKey + 30), K1 = Math.max(fl.top + vh * 0.3, K0 + vh * 0.3);
+      if (iC - 1 > iA) ramps.push([iA, iC - 1, prevKey, K0]);
+      ramps.push([iC, iE, K0, K1]);
+      flightRange = { i0: iC, i1: iE };
+      const [bx, by] = P0[Math.max(0, P0.length - 6)];
+      const tx = px - bx, ty = py - by, tl = Math.hypot(tx, ty) || 1;
+      cubic(px + (tx / tl) * 90, py + (ty / tl) * 90, Rm.x, py - 10, Rm.x, py + 80, 0.55, 0);
+      side = Rm;
+    };
+    if (fl && A === B) { flightRoute(Y[Y.length - 1]); return; }
     const dir = Math.sign(B.x - xa) || 1;
     const i0 = X.length;
     const drop = !first ? { x: xa, y: yc - rad + Math.sqrt(2 * rad * ((A.hm + hs) / 2) + ((A.hm + hs) / 2) ** 2), i: X.length } : null;
@@ -231,6 +275,7 @@ function build(first) {
       const fall = phone ? g1 - 16 - drop.y : Math.min(250, e.c1 - drop.y - 40);
       if (fall > (phone ? 34 : 60)) drips.push({ x: drop.x, y0: drop.y, y1: drop.y + fall, i: drop.i, t0: 0, seed: r() * 10, R: phone ? 5.5 : 8, d: phone ? 3.2 : 4.4 });
     }
+    if (fl) flightRoute(yc + rad + (phone ? 50 : 80));
   });
 
   // flatten into typed arrays
@@ -257,6 +302,8 @@ function build(first) {
   M = { x, y, s, key, h, a, nx, ny, my, sy, n, nightTop };
   if (n > ox.length) { const m = n + 512; ox = new Float32Array(m); oy = new Float32Array(m); oh = new Float32Array(m); onx = new Float32Array(m); ony = new Float32Array(m); os = new Float32Array(m); }
   spirals.forEach((sp) => { sp.s0 = s[sp.i]; });
+  if (flightRange) { flightRange.s0 = s[flightRange.i0]; flightRange.s1 = s[flightRange.i1]; }
+  flightByInk(!!flightRange);
   drips.forEach((d) => { d.s = s[d.i] + 40; });
   total = s[n - 1];
   maxTip = Math.max(maxTip, scrollY + innerHeight * TIP);
@@ -294,6 +341,11 @@ function frame(now) {
     if (target - drawn > pace * 1.6) drawn = target - pace * 1.6;
     const gap = target - drawn;
     if (gap > 0.5) { drawn += Math.min(gap, pace * Math.min(1, 0.25 + gap / 400) * dt); busy = true; }
+    // the plane rides the ink's head along the Timeline, and takes off when the ink reaches the end
+    if (flightRange) {
+      const p = clamp01((drawn - flightRange.s0) / (flightRange.s1 - flightRange.s0));
+      if (p > flightSent + 0.0005 || (p >= 1 && flightSent < 1)) { flightSent = p; setFlight(p); }
+    }
     for (const d of drips) {
       if (!d.t0 && drawn >= d.s && d.y0 > scrollY - 40 && d.y0 < scrollY + innerHeight) d.t0 = now;
       if (d.t0 && now - d.t0 < 4200) busy = true;

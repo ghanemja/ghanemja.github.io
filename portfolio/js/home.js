@@ -1,7 +1,7 @@
 // Renders the home page: one CAD part built section by section.
 import { D, proj, feature, cluster, recItemText } from './data.js';
 import { icon } from './icons.js';
-import { esc, md, plain, thumb, mediaStill, isPhone } from './util.js';
+import { esc, md, plain, thumb, mediaStill, isPhone, reducedMotion } from './util.js';
 import { heroSkyHTML, heroSceneHTML, heroGardenHTML, heroNearHTML, initHeroInk, pokeHero } from './hero-ink.js';
 
 
@@ -300,6 +300,25 @@ let flightDone = null;    // called once when the plane reaches "Next"
 
 export function onFlightDone(fn) { flightDone = fn; }
 
+// On wider screens the ink ribbon (js/ribbon.js) draws the flight path: it comes down the left margin,
+// runs along the contrail, and the plane rides its head. When the ink reaches the end, the plane
+// takes off to the right and leaves the page. While the ink drives, scroll does not (js/reveal.js).
+let inkDrives = false, launched = false;
+export function flightByInk(on) { inkDrives = !!on; const f = document.getElementById('flight'); if (f) f.classList.toggle('inked', inkDrives); }
+export const inkDrivesFlight = () => inkDrives;
+
+function launchPlane(rot, cx, cy) {
+  launched = true;
+  const p = FL.plane, w = FL.pw, h = FL.ph;
+  const at = (x, y, r, sc) => `translate(${(x - w / 2).toFixed(1)}px, ${(y - h / 2).toFixed(1)}px) rotate(${r.toFixed(1)}deg) scaleX(-1) scale(${sc})`;
+  const a = p.animate([
+    { transform: at(cx, cy, rot, 1), opacity: 1 },
+    { transform: at(cx + 170, cy - 60, rot - 10, 0.94), opacity: 1, offset: 0.45 },
+    { transform: at(cx + 620, cy - 240, rot - 24, 0.78), opacity: 0 },
+  ], { duration: 1500, easing: 'cubic-bezier(.45, 0, .8, .3)', fill: 'forwards' });
+  a.onfinish = () => { p.style.visibility = 'hidden'; };
+}
+
 // Phone: no contrail, so each stop pops in as it scrolls into view, and "Next" comes last.
 export function revealStopsInView() {
   const vh = window.innerHeight;
@@ -357,6 +376,8 @@ export function layoutFlight() {
   const path = svg.querySelector('#trail-reveal');
   FL = { svg, plane, path, len: path.getTotalLength(), xs, stops, pw: 150, ph: 150 * 202 / 483, sent: !!FL && FL.sent };
   setFlight(flightP);
+  flight.classList.toggle('inked', inkDrives);
+  window.dispatchEvent(new Event('flightlayout'));   // the ink ribbon re-routes along the new contrail
 }
 
 // The contrail draws with stroke-dashoffset as you scroll; the plane rides the path
@@ -382,6 +403,8 @@ export function setFlight(p) {
     // Moved with a transform only, so riding the path never shifts layout.
     FL.plane.style.cssText = `width:${FL.pw}px;left:0;top:0;transform:translate(${(cx - FL.pw / 2).toFixed(1)}px, ${(cy - FL.ph / 2).toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scaleX(-1)`;
     FL.plane.classList.toggle('flying', flightP > 0.002);
+    if (launched) FL.plane.style.visibility = 'hidden';
+    else if (flightP >= 0.999 && inkDrives && !reducedMotion()) launchPlane(rot, cx, cy);
     FL.xs.forEach((x, i) => {
       const passed = tailPt.x >= x - 2 || flightP >= 0.999;
       if (FL.stops[i]) FL.stops[i].classList.toggle('passed', passed);

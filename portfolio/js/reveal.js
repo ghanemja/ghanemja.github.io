@@ -15,7 +15,7 @@ import { feature } from './data.js';
 import { reducedMotion, isPhone } from './util.js';
 import { flashBuilt } from './tree.js';
 import { runPlotBuild } from './plot.js';
-import { setFlight, onFlightDone, flightReady, revealStopsInView, layoutPlanes } from './home.js';
+import { setFlight, onFlightDone, flightReady, revealStopsInView, layoutPlanes, inkDrivesFlight } from './home.js';
 import { initClouds } from './clouds.js';
 
 // How long each build runs before it is marked done (ms).
@@ -77,6 +77,7 @@ function trackFlight() {
   const flight = document.getElementById('flight');
   if (!flight || !flight.offsetParent) return;
   if (!flightReady()) { revealStopsInView(); return; }
+  if (inkDrivesFlight()) return;   // the ink ribbon draws the flight path (js/ribbon.js)
   const r = flight.getBoundingClientRect();
   const vh = window.innerHeight;
   // From the flight block's top at 85% of the viewport to its top at 30%.
