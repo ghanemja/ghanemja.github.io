@@ -5,12 +5,12 @@
 .persona { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ps-label { flex: none; font: 500 12px/1 var(--sans); color: var(--ink-soft); white-space: nowrap; }
 
-/* the trigger: a file glyph and the file name in mono, an ink outline like the hanging objects */
+/* the trigger: a file glyph and the plain name of who the page is arranged for, an ink outline like the hanging objects */
 .ps-trigger {
   display: inline-flex; align-items: center; gap: 7px; min-width: 0; height: 32px; padding: 0 10px 0 8px;
   border-radius: 9px; border: 1.2px solid var(--ink); background: #fff; color: var(--ink);
   box-shadow: 2px 2px 0 rgba(30, 32, 51, .12);
-  font: 500 12.5px/1 var(--mono); cursor: pointer; user-select: none; -webkit-user-select: none;
+  font: 600 13px/1 var(--sans); cursor: pointer; user-select: none; -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition: box-shadow .15s ease, background-color .15s ease, transform .15s ease;
 }
@@ -60,7 +60,7 @@
 .ps-opt[aria-selected="true"] { background: var(--accent-soft); }
 .ps-oglyph { display: grid; place-items: center; }
 .ps-otext { min-width: 0; }
-.ps-ofile { display: block; font: 600 13px/1.2 var(--mono); color: var(--ink); }
+.ps-ofile { display: block; font: 600 13.5px/1.2 var(--sans); color: var(--ink); }
 .ps-odesc { display: block; margin-top: 3px; font: 400 12px/1.38 var(--sans); color: var(--ink-soft); }
 .ps-check { visibility: hidden; font: 700 13px/1 var(--sans); color: var(--accent); text-align: center; }
 .ps-opt.is-current .ps-check { visibility: visible; }

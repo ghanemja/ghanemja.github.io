@@ -5,11 +5,10 @@ import { esc, md, plain, thumb, mediaStill, isPhone } from './util.js';
 import { heroSkyHTML, heroSceneHTML, heroGardenHTML, heroNearHTML, initHeroInk, pokeHero } from './hero-ink.js';
 
 
+// A section's eyebrow: its plain name first, the CAD feature name after it as a small grey tag.
 function eyebrow(key, text, raw = false) {
   const f = feature(key);
-  const op = f.op;
-  const t = text.startsWith(op) ? text : `${op} · ${text}`;
-  return `<p class="eyebrow r-up">${icon(f.icon)} <span>${raw ? t : esc(t)}</span></p>`;
+  return `<p class="eyebrow r-up">${icon(f.icon)} <span>${raw ? text : esc(text)}</span> <span class="op-tag">${esc(f.op)}</span></p>`;
 }
 
 // Numbers that count up the first time their section builds.
@@ -86,7 +85,7 @@ function hero() {
       <div class="ih-intro">
         <p class="ih-eyebrow ih-rv" style="--d:300ms">${esc(h.eyebrow)}</p>
         <h1 id="hero-title" class="ih-title"><span class="ih-t">${md(D.src.site.intro[0])}</span></h1>
-        <p class="ih-hint ih-rv" style="--d:520ms">${esc(ink.hint)}</p>
+        <p class="ih-roles ih-rv" style="--d:520ms">${esc(h.roles)}</p>
       </div>
       <aside class="ih-bom ih-rv" aria-labelledby="bom-title" style="--d:450ms">
         <p class="ih-bom-title" id="bom-title">${icon('part')} ${esc(bom.title)} <span class="ih-op">${esc(bom.op)}</span></p>

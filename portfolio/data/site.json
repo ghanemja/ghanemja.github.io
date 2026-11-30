@@ -57,7 +57,7 @@
     {
       "key": "pillars",
       "icon": "plane",
-      "label": "Three pillars",
+      "label": "Teaching, research, mentoring",
       "op": "Planes",
       "step": 2,
       "kids": [
@@ -111,7 +111,7 @@
     {
       "key": "path",
       "icon": "sweep",
-      "label": "Flight path",
+      "label": "Timeline",
       "op": "Sweep1",
       "step": 4,
       "kids": [
@@ -150,7 +150,7 @@
     {
       "key": "work",
       "icon": "pattern",
-      "label": "All work",
+      "label": "All projects",
       "op": "Pattern1",
       "step": 5,
       "clusters": true
@@ -158,7 +158,7 @@
     {
       "key": "recog",
       "icon": "fillet",
-      "label": "Recognition",
+      "label": "Publications and awards",
       "op": "Fillet1",
       "step": 6,
       "groups": true
@@ -274,13 +274,14 @@
           12
         ]
       }
-    }
+    },
+    "roles": "PI of CADME at MIT Lincoln Laboratory · Co-instructor in MIT NEET"
   },
   "chooser": {
     "label": "Who's visiting? Janelle rebuilds for you.",
     "placeholder": "Or say what you are into: robotics, CAD agents, crochet",
-    "inputLabel": "What are you into?",
-    "button": "Rebuild ↵"
+    "inputLabel": "Search projects",
+    "button": "Search"
   },
   "_configs": "Configurations only reorder and emphasize what is already on the page. order: section keys top to bottom. up: features that get a green arrow in the tree. emphasis: clusters whose cranes stay full strength. pillarFirst: the pillar card shown first and raised. clusterConfig: which configuration a free-text search borrows its order from when most matches fall in one cluster.",
   "configs": [
@@ -293,8 +294,8 @@
         "pillars",
         "research",
         "path",
-        "work",
         "recog",
+        "work",
         "clock"
       ],
       "up": [],
@@ -307,8 +308,8 @@
       "order": [
         "hero",
         "research",
-        "work",
         "recog",
+        "work",
         "pillars",
         "path",
         "clock"
@@ -397,7 +398,7 @@
     "side": "curious"
   },
   "pillars": {
-    "eyebrow": "Planes · where the part starts",
+    "eyebrow": "What I do",
     "title": "Teaching, research and mentoring.",
     "lead": "Like a CAD part, my work starts from three reference planes.",
     "cards": [
@@ -443,7 +444,7 @@
           }
         ],
         "link": {
-          "label": "All {n} research projects →",
+          "label": "All {n} research projects, by theme →",
           "clusters": [
             "cad",
             "fnd"
@@ -469,7 +470,7 @@
     ]
   },
   "researchSection": {
-    "eyebrow": "Start here · research",
+    "eyebrow": "Featured research",
     "title": "Four research projects.",
     "lead": "Physics-based machine learning for design: drawings and sketches become CAD written as code, every part is checked, and the engineer sees each decision.",
     "lead_card": {
@@ -514,7 +515,7 @@
     ]
   },
   "path": {
-    "eyebrow": "Flight path · now and next",
+    "eyebrow": "Timeline · now and next",
     "title": "From a tennis court to AI for CAD.",
     "nowProjects": [
       "adapter-portability",
@@ -523,7 +524,7 @@
     "planeAlt": "A paper plane at the end of the flight path, pointing at what comes next"
   },
   "work": {
-    "eyebrow": "Pattern1 · {n} instances",
+    "eyebrow": "All {n} projects",
     "title": "Every project, by theme.",
     "lead": "A handful to start with, then a shelf for each theme. Hover or tap any picture for a quick look, and open it for the whole story.",
     "legendTitle": "The fold is the stage",
@@ -543,7 +544,7 @@
     ]
   },
   "recognition": {
-    "eyebrow": "Recognition and press",
+    "eyebrow": "Publications, patents, awards and press",
     "title": "Recognized, published, in the news.",
     "groups": [
       {

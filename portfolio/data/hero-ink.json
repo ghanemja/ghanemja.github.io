@@ -2,10 +2,10 @@
  "_about": "The ink hero (js/hero-ink.js). Units are the approved prototype's 1440 x 900 page: x, y, w, h place each layer, tie is where its string attaches: a letter's nozzle, and for a hobby balloon its visual centre (the string runs in behind it), or high on the hex part where the metal is solid. Letters wrap the top edge of the glass bar (front: dips in front of the glass); each hobby balloon hangs from a letter (letter is its index in Janelle). js scales everything to the bar as laid out, and shifts the balloons down if the bar is taller than bar[3]. garden plants are [x, height, kind, lean, colour, size] in garden units (desk 750 = the bar width; phone 600). clouds are [file in media/ink/clouds, x, y, width, opacity, drift px, drift period s].",
  "alt": "The name Janelle as seven foil letter balloons around a glass planter search bar. Under it, each on a string tied to a letter, hang foil balloons of a tennis racket and ball, piano keys, my horse painting, yarn with a crochet hook, a small robot and a paper crane, and a machined hex part.",
  "copy": {
-  "label": "What are you into?",
-  "placeholder": "robotics, CAD agents, crochet",
-  "or": "or I'm",
-  "hint": "Search or pick who you are, and the tree rebuilds Janelle for you."
+  "label": "Search projects",
+  "placeholder": "CAD agents, robotics, crochet",
+  "or": "Show me first",
+  "hint": ""
  },
  "desk": {
   "frame": [

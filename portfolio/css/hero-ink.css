@@ -92,7 +92,7 @@
   border-radius: 0 0 calc(30 * var(--u) - 1px) calc(30 * var(--u) - 1px);
 }
 .ih-garden svg { display: block; width: 100%; height: 100%; overflow: hidden; }
-.ih-search { position: relative; display: flex; align-items: center; gap: calc(10 * var(--u)); }
+.ih-search { position: relative; z-index: 2; display: flex; align-items: center; gap: calc(10 * var(--u)); }
 .ih-label { flex: none; display: flex; align-items: center; gap: calc(12 * var(--u)); font: 400 clamp(16px, calc(21 * var(--u)), 25px)/1.2 var(--serif); font-optical-sizing: auto; color: var(--h-ink); white-space: nowrap; cursor: text; }
 .ih-label svg { flex: none; width: clamp(16px, calc(20 * var(--u)), 23px); height: auto; }
 .ih-input {
@@ -107,11 +107,11 @@
 }
 .ih-go:hover { background: #34365A; transform: translateY(-1px); box-shadow: 0 10px 20px -10px rgba(30, 32, 51, .6); }
 /* where the persona picker goes (js/persona.js); the visitor chips are the fallback */
-.ih-persona { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: calc(14 * var(--u)); min-height: 30px; }
-.ih-or { margin-right: 2px; font: 500 12.5px/1 var(--sans); color: rgba(30, 32, 51, .72); }
+.ih-persona { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: calc(14 * var(--u)); min-height: 30px; }
+.ih-or { margin-right: 2px; padding: 6px 9px; border-radius: 999px; background: rgba(247, 241, 236, .88); font: 500 12.5px/1 var(--sans); color: rgba(30, 32, 51, .78); }
 .ih-persona .vchips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; }
-.ih-persona .vchip { padding: 8px 13px; border: 1px solid rgba(255, 255, 255, .8); background: rgba(255, 255, 255, .5); color: var(--h-ink); font: 600 12.5px/1 var(--sans); }
-.ih-persona .vchip:hover { background: rgba(255, 255, 255, .85); }
+.ih-persona .vchip { padding: 8px 13px; border: 1px solid rgba(255, 255, 255, .8); background: rgba(247, 241, 236, .94); color: var(--h-ink); font: 600 12.5px/1 var(--sans); }
+.ih-persona .vchip:hover { background: #FFFCF9; }
 .ih-persona .vchip[aria-pressed="true"] { background: var(--h-ink); border-color: var(--h-ink); color: #FCF7F4; }
 
 /* ---------- intro and bill of materials: on the scene from 1280px ---------- */

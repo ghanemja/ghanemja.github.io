@@ -48,11 +48,10 @@ export function renderProject(root, id) {
 
   // Overview
   const facts = [['Details', p.meta]];
-  facts.push(['Cluster', c.label]);
+  facts.push(['Theme', c.label]);
   const also = p.pillars.slice(1).map((pl) => D.pillarToCluster[pl]).filter(Boolean).map((kk) => cluster(kk).label);
   if (also.length) facts.push(['Also in', also.join(', ')]);
   if (p.status) facts.push(['Status', p.status]);
-  facts.push(['Feature', `${f.op} · ${f.label}`]);
   const factsHTML = facts.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
   const links = p.links || [];
   const btns = links.map((l, i) => `<a class="btn ${i === 0 ? 'light' : 'clear'}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} <span aria-hidden="true">↗</span>${newTab}</a>`).join('');
@@ -80,7 +79,7 @@ export function renderProject(root, id) {
     return `<li><a class="rel" href="#/p/${esc(r.id)}">${pic}<span class="rel-t">${esc(r.title)}</span><span class="rel-m">${esc(r.meta)}</span></a></li>`;
   }).join('');
 
-  const pathLabel = fk === 'research' ? `${f.label} · ${f.op} · ${c.label}` : `${f.label} · ${f.op} · ${c.label}`;
+  const pathLabel = `${f.label} · ${c.label}`;
   const ph = (key) => { const pt = parts[idx(key)]; return `${icon(pt.icon)} <span>${esc(pt.label)}</span> <span class="op">${esc(pt.op)}</span>`; };
 
   root.innerHTML = `
@@ -89,9 +88,10 @@ export function renderProject(root, id) {
     <img class="cloud" src="media/ink/clouds/real-puff-day-a.webp" alt="" style="right:-40px;top:1200px;width:260px;opacity:.85;--dd:19s;--dl:-6s" loading="lazy">
     <img class="cloud" src="media/ink/clouds/real-cloud-gold.webp" alt="" style="left:-10%;bottom:180px;width:80%;opacity:.9;--dd:26s;--dl:-11s" loading="lazy">
     <div class="wrap">
+      <p class="pp-top"><a href="#/" data-close>← Back to the portfolio</a></p>
       <section class="pp-hero" id="pp-overview" data-part="${idx('overview')}" aria-label="Overview">
         <div class="pp-left">
-          <p class="pp-eyebrow">${icon(f.icon)} <span>${esc(pathLabel)}</span></p>
+          <p class="pp-eyebrow">${icon(f.icon)} <span>${esc(pathLabel)}</span> <span class="op-tag">${esc(f.op)}</span></p>
           <h1 id="pp-title" class="pp-title ${titleClass(p.title)}" tabindex="-1">${esc(p.title)}</h1>
           <p class="pp-summary">${md(p.summary)}</p>
           <dl class="pp-facts">${factsHTML}</dl>
@@ -124,7 +124,7 @@ export function renderProject(root, id) {
         <ul class="related">${related}</ul>
       </section>
 
-      <p class="pp-back"><a href="#/" data-close>← Back to Janelle.asm</a></p>
+      <p class="pp-back"><a href="#/" data-close>← Back to the portfolio</a></p>
     </div>
   </article>`;
   return parts;

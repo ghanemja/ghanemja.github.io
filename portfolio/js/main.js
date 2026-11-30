@@ -52,7 +52,7 @@ function toast(text) {
 
 function syncChooser() {
   const a = C.active;
-  $$('.vchip').forEach((b) => b.setAttribute('aria-pressed', String(!!a && a.preset && a.id === b.dataset.config)));
+  $$('.vchip[data-config]').forEach((b) => b.setAttribute('aria-pressed', String(!!a && a.preset && a.id === b.dataset.config)));
   const input = $('#into');
   if (input) input.value = a && !a.preset ? a.query : '';
 }
@@ -100,9 +100,10 @@ function resetConfig() {
 }
 
 function wireChooser() {
-  $$('.vchip').forEach((b) => b.addEventListener('click', () => configure(b.dataset.config)));
+  $$('.vchip[data-config]').forEach((b) => b.addEventListener('click', () => configure(b.dataset.config)));
+  // The hero's search box searches the projects (the same search as Ctrl K), starting from what was typed.
   const form = $('#into-form');
-  if (form) form.addEventListener('submit', (e) => { e.preventDefault(); configure($('#into').value); });
+  if (form) form.addEventListener('submit', (e) => { e.preventDefault(); openPalette($('#into').value); });
 }
 
 // ---------- tabs ----------
@@ -278,6 +279,7 @@ async function boot() {
   // Reveal animations only when the visitor has not asked for reduced motion.
   document.documentElement.classList.toggle('motion', !reducedMotion());
   renderHome($('#home'));
+  reorderHome(currentOrder());   // the default order is the one in site.json, not the render order
   wireHero();
   renderPlot();
   initTree(nav);

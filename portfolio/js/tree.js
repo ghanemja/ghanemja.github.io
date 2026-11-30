@@ -3,7 +3,7 @@
 import { D, feature, cluster, proj, featureOf, clusterOf, recogCounts } from './data.js';
 import { icon } from './icons.js';
 import { $, esc, isPhone } from './util.js';
-import { C, currentOrder, currentUp, currentFile } from './config.js';
+import { C, currentOrder, currentUp, currentName } from './config.js';
 import { syncPersona } from './persona.js';
 
 export const S = {
@@ -85,13 +85,13 @@ export function initTree(callbacks) {
 }
 
 // When a feature finishes building: a green check and a soft pulse on its row, and the
-// footer reads "<op> rebuilt" for two seconds.
+// footer names the section now being read for two seconds.
 let flashKey = null, flashTimer = 0, statusText = null, statusTimer = 0;
 export function flashBuilt(key) {
   const f = feature(key);
   if (!f) return;
   flashKey = key;
-  statusText = `${f.op} rebuilt`;
+  statusText = `Now reading: ${f.label}`;
   clearTimeout(flashTimer);
   clearTimeout(statusTimer);
   render();
@@ -99,13 +99,13 @@ export function flashBuilt(key) {
   statusTimer = setTimeout(() => { statusText = null; renderConfigRow(); }, 2000);
 }
 
-// A configuration change speaks for itself: drop any "<op> rebuilt" note still showing.
+// A configuration change speaks for itself: drop any "now reading" note still showing.
 export function clearBuildStatus() { statusText = null; clearTimeout(statusTimer); }
 
 export function renderConfigRow() {
   const a = C.active;
   $('#config').classList.toggle('on', !!a);
-  $('#tree-status').textContent = statusText || (!a ? 'Rebuilt, no errors' : a.preset ? `Rebuilt as ${currentFile()}` : `Rebuilt for ${a.name}`);
+  $('#tree-status').textContent = statusText || (!a ? 'Showing everything' : a.preset ? `Arranged for ${currentName()}` : `Arranged for “${a.query}”`);
   syncPersona();
 }
 
@@ -147,9 +147,8 @@ function featureKids(f) {
 function partRows(depth, pstate) {
   const out = [];
   S.parts.forEach((pt, j) => {
-    const st = j === S.part ? 'active' : j < S.part ? 'built' : 'ghost';
-    out.push({ depth, icon: pt.icon, label: pt.label, op: pt.op, state: pstate === 'ghost' ? 'ghost' : st, act: 'part', arg: String(j), rid: 'part:' + pt.key });
-    if (j === S.part) out.push({ bar: 'Reading', depth });
+    const st = j === S.part ? 'active' : 'built';
+    out.push({ depth, icon: pt.icon, label: pt.label, op: pt.op, state: st, act: 'part', arg: String(j), rid: 'part:' + pt.key });
   });
   return out;
 }
@@ -162,15 +161,8 @@ function buildRows() {
 
   rows.push({ depth: 0, icon: 'part', label: 'Janelle', op: 'Assem1', caret: 'fixed', act: 'top', rid: 'root' });
 
-  const histOpen = filtering || S.expanded.has('history');
-  rows.push({ depth: 1, icon: 'history', label: 'History', caret: histOpen ? 'open' : 'closed', key: 'history', act: 'toggle', rid: 'history' });
-  if (histOpen) {
-    if (S.recent.length) S.recent.forEach((id) => rows.push({ depth: 2, icon: 'body', label: proj(id).title, meta: 'opened', act: 'project', arg: id, parent: 'History', rid: 'hist:' + id }));
-    else rows.push({ depth: 2, icon: 'doc', label: 'No parts opened yet', state: 'note', parent: 'History', rid: 'hist:none' });
-  }
-
   const notesOpen = filtering || S.expanded.has('notes');
-  rows.push({ depth: 1, icon: 'annot', label: 'Notes: CV and contact', caret: notesOpen ? 'open' : 'closed', key: 'notes', act: 'target', arg: 'notes', rid: 'notes' });
+  rows.push({ depth: 1, icon: 'annot', label: 'CV and contact', caret: notesOpen ? 'open' : 'closed', key: 'notes', act: 'target', arg: 'notes', rid: 'notes' });
   if (notesOpen) {
     rows.push(cv.url ? { depth: 2, icon: 'doc', label: 'CV (PDF)', act: 'link', href: cv.url, parent: 'Notes', rid: 'n:cv' }
                      : { depth: 2, icon: 'doc', label: cv.placeholder, state: 'note', parent: 'Notes', rid: 'n:cv' });
@@ -178,8 +170,11 @@ function buildRows() {
     contact.forEach((c, i) => rows.push({ depth: 2, icon: 'mate', label: c.label, act: 'link', href: c.url, ext: true, parent: 'Notes', rid: 'n:' + i }));
   }
 
-  rows.push({ depth: 1, icon: 'material', label: 'Material', meta: 'Foil', state: 'note', rid: 'material' });
-  rows.push({ depth: 1, icon: 'origin', label: 'Origin', meta: 'Miami, 2021', act: 'target', arg: 'stop-0', rid: 'origin' });
+  if (S.recent.length) {
+    const histOpen = filtering || S.expanded.has('history');
+    rows.push({ depth: 1, icon: 'history', label: 'Recently opened', meta: String(S.recent.length), caret: histOpen ? 'open' : 'closed', key: 'history', act: 'toggle', rid: 'history' });
+    if (histOpen) S.recent.forEach((id) => rows.push({ depth: 2, icon: 'body', label: proj(id).title, act: 'project', arg: id, parent: 'Recently opened', rid: 'hist:' + id }));
+  }
 
   const feats = currentOrder().map((k) => feature(k)).filter(Boolean);
   const up = currentUp();
@@ -189,15 +184,14 @@ function buildRows() {
 
   feats.forEach((f, i) => {
     const kids = featureKids(f);
-    const fstate = inProject ? (i <= idx ? 'built' : 'ghost')
-      : (i === idx && !S.sub ? 'active' : i <= idx ? 'built' : 'ghost');
+    const fstate = !inProject && i === idx && !S.sub ? 'active' : 'built';
     const autoOpen = inProject ? f.key === pfKey : f.key === S.active;
     const open = kids.length > 0 && (filtering || ((autoOpen && !S.collapsed.has(f.key)) || S.expanded.has(f.key)));
     rows.push({ depth: 1, icon: f.icon, label: f.label, op: f.op, up: up.has(f.key), flash: f.key === flashKey, meta: f.key === 'work' ? String(D.projects.length) : '', state: fstate, caret: kids.length ? (open ? 'open' : 'closed') : null, key: f.key, act: 'section', arg: f.key, rid: 'f:' + f.key, feature: true });
 
     if (open) {
       for (const k of kids) {
-        const kstate = (S.sub && S.sub === k.label && !inProject) ? 'active' : (i <= idx ? 'built' : 'ghost');
+        const kstate = (S.sub && S.sub === k.label && !inProject) ? 'active' : 'built';
         const hostsProject = inProject && ((k.pid && k.pid === S.project) || (k.ckey && f.key === 'work' && k.ckey === clusterOf(S.project) && pfKey === 'work'));
         if (hostsProject && k.pid) {
           rows.push({ depth: 2, icon: k.icon, label: k.label, meta: k.meta, caret: 'fixed', act: 'project', arg: k.pid, state: 'built', parent: f.label, rid: 'k:' + k.label });
@@ -212,7 +206,6 @@ function buildRows() {
         }
       }
     }
-    if (!inProject && i === idx && !filtering) rows.push({ bar: 'Scroll to build', depth: 1 });
   });
 
   if (!filtering) return rows;
@@ -233,7 +226,14 @@ function buildRows() {
     }
   });
   const out = rows.filter((_, i) => keep.has(i));
-  if (out.length <= 1) out.push({ depth: 1, icon: 'doc', label: 'No features match', state: 'note', rid: 'none' });
+  const ps = D.projects.filter((p) => `${p.title} ${p.id} ${p.summary || ''}`.toLowerCase().includes(q))
+    .sort((a, b) => (b.title.toLowerCase().startsWith(q) ? 1 : 0) - (a.title.toLowerCase().startsWith(q) ? 1 : 0)).slice(0, 8);
+  if (ps.length) {
+    if (out.length <= 1) out.length = 0;
+    out.push({ depth: 1, icon: 'pattern', label: 'Projects', meta: String(ps.length), caret: 'fixed', act: 'section', arg: 'work', rid: 'fp' });
+    ps.forEach((p) => out.push({ depth: 2, icon: 'body', label: p.title, act: 'project', arg: p.id, parent: 'Projects', rid: 'fp:' + p.id }));
+  }
+  if (!out.length || (out.length <= 1 && !ps.length)) { out.length = 0; out.push({ depth: 1, icon: 'doc', label: 'Nothing matches. Try the search (top right).', state: 'note', rid: 'none' }); }
   return out;
 }
 
@@ -303,7 +303,7 @@ export function updateStep() {
   const img = $('#build-img');
   img.src = src;
   img.alt = `Preview: ${n} of 7 letters of Janelle built`;
-  $('#build-text').textContent = `Janelle · ${n} of 7 built`;
+  $('#build-text').textContent = `Section ${n} of 7`;
   $('#build-fill').style.width = `${Math.round((n / 7) * 100)}%`;
   $('#pb-build').src = src;
   $('#pb-count').textContent = `${n} of 7`;

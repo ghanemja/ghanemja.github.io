@@ -478,3 +478,15 @@ html.motion #recog:not(.built) .fillet path { stroke-dashoffset: 100; }
   .press-grid > li { scroll-snap-align: start; }
   .pc-head { font-size: 18px; }
 }
+
+/* ---------- plain first, CAD as flavour ----------
+   Section eyebrows and project eyebrows lead with a plain name; the CAD feature name follows as a small grey tag. */
+.op-tag { font: 500 10.5px/1 var(--mono, 'JetBrains Mono', ui-monospace, monospace); color: var(--ink-faint, #8E88A2); letter-spacing: .02em; text-transform: none; }
+/* the hero: current roles under the headline */
+.ih-roles { margin: 12px 0 0; font: 600 clamp(13px, calc(13.5 * var(--u, 1px)), 15.5px)/1.4 var(--sans); color: var(--ink, #1E2033); }
+/* project pages: a way back at the top as well as the bottom */
+.pp-top { margin: 0 0 14px; }
+.pp-top a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--tb-paper-solid, #F7F1EC); border: 1px solid var(--tb-edge, rgba(30, 32, 51, .22)); box-shadow: 0 0 0 2.5px var(--tb-halo, #D0D4E5), 0 0 0 3.5px var(--tb-hairline, rgba(11, 13, 15, .62)); color: var(--ink); font: 600 13px/1 var(--sans); text-decoration: none; }
+.pp-top a:hover { box-shadow: 0 0 0 4px var(--tb-halo, #D0D4E5), 0 0 0 5px var(--tb-hairline, rgba(11, 13, 15, .62)); }
+/* the "Visiting as" picker: a plain name, with the file type as flavour */
+.ps-oext { margin-left: 4px; font: 500 11px/1 var(--mono, 'JetBrains Mono', ui-monospace, monospace); color: var(--ink-faint, #8E88A2); }

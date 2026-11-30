@@ -12,12 +12,12 @@ export const C = { active: null }; // { id, name, order, up, emphasis:Set<cluste
 // The "Open as" picker (js/persona.js) shows each configuration as a file type of Janelle.
 // janelle.asm is the default order (no configuration); the others map to the presets in site.json.
 export const PERSONAS = [
-  { file: 'janelle.asm', config: null, desc: 'Everything, in build order.' },
-  { file: 'janelle.edu', config: 'admissions', desc: 'For admissions and faculty: research fit, thesis direction, teaching.' },
-  { file: 'janelle.bib', config: 'researcher', desc: 'For researchers: papers, datasets, patents, and what\u2019s in progress.' },
-  { file: 'janelle.step', config: 'engineer', desc: 'For engineers: the tools and systems, and how they\u2019re built.' },
-  { file: 'janelle.ipynb', config: 'educator', desc: 'For educators and students: tutorials, course materials, mentoring.' },
-  { file: 'janelle.obj', config: 'curious', desc: 'For the curious: the art, the hobbies, the playful builds.' }
+  { name: 'Everything', file: 'janelle.asm', config: null, desc: 'Everything, in the default order.' },
+  { name: 'Admissions', file: 'janelle.edu', config: 'admissions', desc: 'For admissions and faculty: research fit, thesis direction, teaching.' },
+  { name: 'Researchers', file: 'janelle.bib', config: 'researcher', desc: 'For researchers: papers, datasets, patents, and what\u2019s in progress.' },
+  { name: 'Engineers', file: 'janelle.step', config: 'engineer', desc: 'For engineers: the tools and systems, and how they\u2019re built.' },
+  { name: 'Educators', file: 'janelle.ipynb', config: 'educator', desc: 'For educators and students: tutorials, course materials, mentoring.' },
+  { name: 'Just curious', file: 'janelle.obj', config: 'curious', desc: 'For the curious: the art, the hobbies, the playful builds.' }
 ];
 
 // Index of the persona that is open now: 0 (janelle.asm) by default, -1 while a free-text search is active.
@@ -28,6 +28,7 @@ export function personaIndex() {
   return PERSONAS.findIndex((p) => p.config === a.id);
 }
 export const currentFile = () => PERSONAS[Math.max(0, personaIndex())].file;
+export const currentName = () => PERSONAS[Math.max(0, personaIndex())].name;
 
 // 'janelle.step' or '.step' (any case) names a persona; anything else is not a file name.
 function personaFor(v) {

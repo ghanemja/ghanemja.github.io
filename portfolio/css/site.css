@@ -165,8 +165,8 @@ kbd, .kbd { font: 500 10.5px/1 var(--sans); }
 .node.static { cursor: default; }
 a.node:hover .lb { text-decoration: underline; text-decoration-color: rgba(30, 32, 51, .3); text-underline-offset: 2px; }
 .node .ic { width: 16px; flex: none; display: grid; place-items: center; }
-.node .lb { margin-left: 6px; overflow: hidden; text-overflow: ellipsis; }
-.node .op { margin-left: 6px; flex: none; font: 500 10px/1 var(--mono); color: var(--ink-faint); }
+.node .lb { margin-left: 6px; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.node .op { margin-left: 6px; flex: 0 100 auto; min-width: 0; overflow: hidden; white-space: nowrap; font: 500 10px/1 var(--mono); color: var(--ink-faint); }
 .node .mt { margin-left: auto; padding-left: 8px; flex: none; font: 500 11px/1 var(--sans); color: var(--ink-faint); }
 .row.is-active { background: linear-gradient(var(--accent-soft), var(--accent-soft)), rgba(255, 250, 247, .75); box-shadow: inset 2px 0 0 var(--accent); color: var(--ink); }
 .row.is-active .lb { font-weight: 600; }

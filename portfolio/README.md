@@ -24,18 +24,18 @@ css/tastebook.css   the tastebook as tokens (--tb-*): palette, line, motion; loa
 css/fonts.css       @font-face for the self-hosted fonts
 css/site.css        all styles: tokens at the top, then shell, sections in page order, dialogs, project page, phone
 css/hero-ink.css    the ink hero: sky, clouds, glass planter bar, balloons, intro and bill of materials, its layouts
-css/persona.css     the "Open as" file-type picker and its phone sheet
+css/persona.css     the tree's "Visiting as" picker and its phone sheet
 css/sections-ink.css the ink look for every section below the hero, the project pages, the letter and the ink ribbon's layer
 js/main.js          boot, hash routing (#/p/<id>), scroll tracking (IntersectionObserver), tabs, ⌘K / Ctrl+K
 js/data.js          loads the data files; cluster, crane sprite and stage helpers
-js/tree.js          the feature tree, rollback bar, filter, preview and the phone drawer
+js/tree.js          the feature tree (plain names first, CAD names as grey tags), its filter (sections and projects), preview and the phone drawer
 js/home.js          home sections: hero, pillars, research, flight path, recognition, off the clock, footer
 js/plot.js          All work: Start here, theme shelves, the quick look, filters, the crane map and its letter dialog
 js/project.js       project pages ("<id>.part")
 js/palette.js       the ⌘K command palette
 js/tour.js          the 2-minute tour stepper
 js/config.js        configurations: presets, the PERSONAS file list, free-text matching, emphasis, ?for= and localStorage
-js/persona.js       the "Open as janelle.ext" picker, in the hero bar and the tree, kept in sync
+js/persona.js       "Visiting as": plain chips in the hero bar and a compact picker in the tree, kept in sync
 js/clouds.js        starts the ink ribbon, and drifts the ambient clouds inside sections
 js/ribbon.js        the ink ribbon: a grey cloud ribbon in the tastebook's line that flows down the page as you scroll
 js/hero-ink.js      the ink hero: letters, glass planter garden, hobby balloons on strings, wind and pointer physics
@@ -67,22 +67,33 @@ lab/                the ink design prototype (hero physics and one cloud transit
 
 ## Configurations: Janelle rebuilds for the visitor
 
-The visitor picks a persona with the "Open as" file-type control (see "Shell and persona": janelle.edu, .bib, .step, .ipynb, .obj, or janelle.asm for everything) or types into the free-text field. A configuration only reorders sections and emphasizes what is already there; it never adds content.
+The visitor picks who they are with the "Show me first" chips in the hero (Everything, Admissions, Researchers, Engineers, Educators, Just curious) or the tree's "Visiting as" picker. Each persona keeps a file type as flavour (janelle.edu, .bib, .step, .ipynb, .obj, janelle.asm for everything), shown small and grey. Free text still reorders through `?for=` links (`?for=crochet`); the hero's search box itself searches the projects. A configuration only reorders sections and emphasizes what is already there; it never adds content.
 
 - **Where they are defined**: `data/site.json` → `configs`. Each has `order` (section keys, top to bottom), `up` (features that get a green ↑ in the tree), `emphasis` (clusters whose cranes stay full strength), an optional `pillarFirst` (Educator puts and raises the Teaching card first) and the `toast` text. Admissions is also the default order.
 - **What changes**: the home sections move in the DOM (so reading order, tab order, the tree and the tour all agree), the tree lists features in the new order with ↑ marks, and the build steps follow the order (one letter per section, whatever the order). The sky follows position, not section, so it still runs from day to dusk. In All work, Start here shows that persona's picks (`data/shelves.json`), the emphasized themes' shelves come first, and on the map emphasized cranes stay full strength and a little larger while the rest dim to about 35%.
 - **Free text** (`js/config.js` → `matchProjects`): words are matched case-insensitively at word starts in title, meta, summary and body (title counts most). Start here shows the top six matches, the shelves holding the most matches come first with the matching cards first and outlined in ink red (the rest a little quieter), and matching cranes are emphasized on the map. If more than half the matches fall in one cluster, the page takes that cluster's configuration order (`clusterConfig` in `site.json`); otherwise the current order stays. If nothing matches, the toast says so and nothing changes.
-- **After a rebuild**: a toast near the top says what moved up (or how many projects match), and the page scrolls to the section right after the hero so the rollback bar builds again from there.
-- **Tree**: under the preview, the "Open as" row shows the current file (janelle.asm ▾) with ↺ to reset; the status line reads "Rebuilt as janelle.step". On phone the row sits at the top of the tree drawer.
+- **After a rebuild**: a toast near the top says what moved up (or how many projects match), and the page scrolls to the section right after the hero.
+- **Tree**: under the preview, the "Visiting as" row shows the current persona by name (Everything ▾, Engineers ▾) with ↺ to reset; the status line reads "Arranged for Engineers" ("Showing everything" by default). On phone the row sits at the top of the tree drawer.
 - **Persistence**: `?for=educator` in the URL (free text is stored the same way, for example `?for=crochet`) and `localStorage` key `janelle.for` (access is wrapped in try/catch). The URL wins over storage. Reset clears both.
+
+## Finding things (plain first, CAD as flavour)
+
+A first-visit review found the CAD metaphor was hiding content from readers who don't use CAD software, so every label now leads with plain words and keeps the CAD name as a small grey tag (`.op-tag`, `.node .op`):
+- **First screen**: the headline, then the current roles ("PI of CADME at MIT Lincoln Laboratory · Co-instructor in MIT NEET", `site.json` → `hero.roles`). The bar's box is "Search projects": Enter opens the ⌘K search with what was typed. Under it, "Show me first" chips choose a persona.
+- **Tree**: CV and contact first; "Recently opened" only once a project has been opened; sections named in plain words (Who I am, Teaching, research, mentoring, Research, Timeline, Publications and awards, All projects, Off the clock), every one at full strength. "Find a section or project" filters the sections and also lists matching projects, so a project name always finds something.
+- **Search** (⌘K or the hero box): projects, sections, themes, press, and the publications, patents, awards and talks themselves; asking by kind ("paper", "publication", "patent", "award", "talk") lists those first.
+- **Section eyebrows**: a plain name, then the CAD feature as a grey tag ("Featured research Extrude1", "All 68 projects Pattern1").
+- **Order**: publications and awards come before the 68 project cards in the default and researcher orders.
+- **Project pages**: "← Back to the portfolio" at the top and the bottom; the facts read Details, Theme, Also in, Status (no CAD feature row); the eyebrow is "Research · AI for CAD" with the CAD name as a grey tag.
+- CV and email still read "to confirm" until Janelle provides them.
 
 ## Shell and persona
 
 The shell (feature tree, build preview, doc tabs, phone bar, ⌘K palette, 2-minute tour, toasts, status line, buttons and focus rings) is drawn in ink on pastel paper. The visitor picks a persona with an "Open as" file-type control, which replaces the "Who's visiting?" chips and the tree's "Configuration Default ▾" row described above.
 
 - **Tokens**: `:root` in `css/site.css` holds the shared ink tokens every part of the site uses: `--ink` #1E2033, `--ink-soft` #4A4560, `--accent` (the tastebook's vermilion, #A9483B), `--paper` (the tastebook's paper, #EFE6E1), `--paper-glass` rgba(252,247,244,.9), `--pink`, `--peri`, `--blush`, `--sage`, `--gold` #E3B23C, `--plum`, `--blue` #3A4FA0, `--teal`, plus shell helpers (`--accent-soft`, `--accent-ring`, `--ink-faint`, `--ink-line`, `--ink-shadow`, the 6px offset ink shadow). The old sky's gold band is now `--sky-gold`.
-- **Shell look**: the tree panel is paper glass with ink text; the row in view, the rollback bar and "Scroll to build" are ink red; later features are ghosted. The preview sits on a peri-to-blush sky. The palette, the tour card and the toast are paper with a 1.2px ink outline and the offset ink shadow; the toast's dot, the green ↑ marks and the "built" check use `--teal`. Focus rings are 2px ink red (white in the night footer). The shell's CAD icons were drawn in sky blue; CSS redraws those strokes in ink red inside the shell (`[stroke="#2F6BFF"]`), so `js/icons.js` is unchanged.
-- **Open as** (`js/persona.js`, `css/persona.css`): a small "Open as" label and a trigger with a file glyph and the file name in JetBrains Mono (`janelle.asm ▾`). The popup lists one file type per configuration, with a glyph, the name, a one-line descriptor and a check on the current one:
+- **Shell look**: the tree panel is paper glass with ink text; the row in view is marked in vermilion, and every other row reads at full strength (nothing is greyed out, so nothing looks locked). The preview sits on a peri-to-blush sky. The palette, the tour card and the toast are paper with a 1.2px ink outline and the offset ink shadow; the toast's dot, the green ↑ marks and the "built" check use `--teal`. Focus rings are 2px ink red (white in the night footer). The shell's CAD icons were drawn in sky blue; CSS redraws those strokes in ink red inside the shell (`[stroke="#2F6BFF"]`), so `js/icons.js` is unchanged.
+- **Visiting as** (`js/persona.js`, `css/persona.css`): in the tree, a small "Visiting as" label and a trigger with a file glyph and the persona's plain name (`Everything ▾`). The popup lists one persona per configuration, with a glyph, the plain name, its file type small and grey, a one-line descriptor and a check on the current one:
 
   | File | Descriptor | Configuration |
   | --- | --- | --- |
@@ -94,7 +105,7 @@ The shell (feature tree, build preview, doc tabs, phone bar, ⌘K palette, 2-min
   | janelle.obj | For the curious: the art, the hobbies, the playful builds. | Just curious |
 
   The list and the descriptors are `PERSONAS` in `js/config.js`. Choosing a file runs the same configuration logic the chips did (reorder, ↑ marks, crane emphasis, toast, scroll to the section after the hero); choosing janelle.asm resets to the default order.
-- **Where it appears**: in the hero's search bar (the hero renders `#persona-mount`, with the old chips inside as a fallback; `persona.js` replaces its contents, also if the mount appears later) and as the tree's Configuration row (`#persona-tree` in `index.html`, "Open as janelle.step ▾", with ↺ to reset). Both triggers share one popup and stay in sync. The home doc tab (and the phone bar) shows the current file name, and the status line reads "Rebuilt as janelle.step". A free-text search still works: the hero trigger then reads janelle.asm with the query beside it, the narrower tree trigger shows just the query, the tab stays janelle.asm and the status line reads "Rebuilt for “crochet”".
+- **Where it appears**: in the hero's search bar as plain chips under "Show me first" (the hero renders `#persona-mount`; `persona.js` fills it with one `button.vchip[data-pi]` per persona, also if the mount appears later; the pressed chip is the current persona), and as the tree's Configuration row (`#persona-tree` in `index.html`, "Visiting as Engineers ▾", with ↺ to reset). Chips, picker and doc tab stay in sync; the doc tab (and the phone bar) shows the file type as flavour. A free-text configuration from a `?for=` link shows its query beside the tree trigger and the status line reads "Arranged for “crochet”".
 - **Links**: `?for=engineer` still works, and a link can name the file: `?for=janelle.step` (or `?for=.step`). `?for=janelle.asm` opens the default order.
 - **Keyboard and screen readers**: the trigger is a select-only combobox (`role="combobox"`, `aria-haspopup="listbox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`) and the popup is a `role="listbox"` of options. Enter, Space, ↓ or ↑ open it; arrows, Home and End move; typing jumps to a file type ("s" for .step); Enter or Space chooses; Esc closes and focus stays on the trigger; Tab closes without choosing; a click outside closes it.
 - **Phone**: under 700px wide the popup is a full-width sheet from the bottom with a scrim, an "Open as" header and a close button; rows are at least 56px tall and the triggers 44px (40px in the tree drawer).
@@ -122,7 +133,7 @@ The ink hero is `js/hero-ink.js` (scene, garden, physics), `css/hero-ink.css` (l
 - **Pattern1**: the Start here cards unfold one after another from a dashed centre crease (clip-path), and each theme shelf, the first time it scrolls into view, slides its cards in from the right, staggered, while its count counts up. The crane ripple (CADME's crane first, the rest outward by distance, each folding flat, half, then its final sprite) now plays the first time the Map opens.
 - **Fillet1**: each recognition card rises, an ink fillet arc draws into its rounded top-left corner and a soft shine sweeps across it once; the items and press cards follow, staggered.
 - **Appearance1**: tiles start grey with a light wireframe border, a colour wash sweeps left to right (clip-path on the coloured copy), then the side-quest chips pop in (each "More side quests" chip carries a small round picture of its project, so they scan as pictures too). In the footer the stars twinkle in.
-- **Feedback**: when a feature finishes building its tree row shows a green ✓ and a soft pulse, and the footer status reads "<op> rebuilt" (for example "Extrude1 rebuilt") for two seconds. Numbers count up the first time they are seen (64, the cluster counts, 2,166, and the "All 15" and "All 23" links), inside a reserved width.
+- **Feedback**: when a feature finishes building its tree row shows a green ✓ and a soft pulse, and the footer status reads "Now reading: <section>" (for example "Now reading: Research") for two seconds. Numbers count up the first time they are seen (64, the cluster counts, 2,166, and the "All 15" and "All 23" links), inside a reserved width.
 
 ## Sections and clouds
 
@@ -140,7 +151,7 @@ Everything below the hero is drawn in ink on pastel paper, to the tastebook (`TA
 
 ## How it behaves
 
-- Scrolling: an IntersectionObserver watches a thin band at 38% of the viewport. The section crossing it becomes the active feature; the tree re-renders with the rollback bar under it, later features ghosted, and the preview set to `build-N`, where N is the section's position in the current order (in the default order: hero 1, pillars 2, research 3, flight path 4, all work 5, recognition 6, off the clock 7).
+- Scrolling: an IntersectionObserver watches a thin band at 38% of the viewport. The section crossing it becomes the active feature; the tree re-renders with that row marked, and the preview set to `build-N` ("Section N of 7"), where N is the section's position in the current order (in the default order: who I am 1, teaching/research/mentoring 2, research 3, timeline 4, publications and awards 5, all projects 6, off the clock 7). The home is put in that order on load (`reorderHome(currentOrder())` in `js/main.js`), so the page and the tree always agree.
 - Project pages: `#/p/<id>` opens one in place, adds a `<id>.part` tab and expands the project in the tree under Research (CADME, caddy, smlibquery, Behavior Search) or under All work › its cluster, with its own Overview / What I built / Media / Links and related sub-features and a "Reading" bar. Closing the tab returns to the same spot on the home page.
 - All work: Start here, then a shelf per theme (see "Sections and clouds"). Hover or tap a card for its quick look; open the page from there. The Map toggle shows the crane plot: clicking a crane flies it to you and opens a `<dialog>` letter; Esc or "Fold it back up" closes it and returns focus to the crane.
 - ⌘K or Ctrl+K (or the search box) opens the palette: projects, sections, press and actions. Arrow keys, Enter, Esc.

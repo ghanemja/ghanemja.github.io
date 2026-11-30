@@ -1,5 +1,5 @@
 // ⌘K / Ctrl+K: search projects, sections and press, plus a few actions.
-import { D, proj, cluster, clusterOf, recogCounts } from './data.js';
+import { D, proj, cluster, clusterOf, recogCounts, recItemText } from './data.js';
 import { icon } from './icons.js';
 import { $, esc, isMac } from './util.js';
 import { currentOrder } from './config.js';
@@ -46,15 +46,15 @@ export function initPalette(callbacks) {
   dlg.addEventListener('close', () => { if (opener && opener.isConnected) opener.focus({ preventScroll: true }); opener = null; });
 }
 
-export function openPalette() {
+export function openPalette(q = '') {
   const dlg = $('#palette');
   if (dlg.open) { $('#pal-input').select(); return; }
   opener = document.activeElement;
   dlg.showModal();
   const input = $('#pal-input');
-  input.value = '';
+  input.value = typeof q === 'string' ? q.trim() : '';
   sel = 0;
-  draw('');
+  draw(input.value);
   input.focus();
 }
 
@@ -95,9 +95,30 @@ function build(qRaw) {
   if (q) {
     D.clusterKeys.forEach((k) => {
       const c = cluster(k);
-      if (c.label.toLowerCase().includes(q)) out.push({ group: 'Go to', ic: 'dot:' + c.color, label: `All work: ${c.label}`, meta: `${D.members[k].length} projects`, run: () => nav.cluster(k) });
+      if (c.label.toLowerCase().includes(q)) out.push({ group: 'Go to', ic: 'dot:' + c.color, label: `All projects: ${c.label}`, meta: `${D.members[k].length} projects`, run: () => nav.cluster(k) });
     });
   }
+  // Publications, patents, awards and talks: matched on their text, their kind, their group, or a
+  // plain word for the group ("paper", "publication", "patent", "award", "talk"). Asked for by kind,
+  // they lead the results.
+  const recStart = out.length;
+  let byKind = false;
+  if (q) {
+    const WORDS = { pubs: 'publication publications paper papers journal dataset', patents: 'patent patents', awards: 'award awards talk talks prize poster honor' };
+    D.site.recognition.groups.forEach((g) => {
+      const word = (WORDS[g.key] || '') + ' ' + g.label.toLowerCase();
+      g.items.forEach((it) => {
+        const text = recItemText(it);
+        const hay = `${text} ${it.kind || ''} ${it.when || ''}`.toLowerCase();
+        const kind = q.length >= 3 && word.split(' ').some((w) => w && (w.startsWith(q) || q.startsWith(w)));
+        if (kind) byKind = true;
+        if (hay.includes(q) || kind) {
+          out.push({ group: g.label, ic: g.icon || 'doc', label: it.line || text, sub: it.line && it.line !== text ? text : '', meta: [it.kind, it.when].filter(Boolean).join(' · '), run: () => nav.target('rec-' + g.key) });
+        }
+      });
+    });
+  }
+  if (byKind && out.length > recStart) out.unshift(...out.splice(recStart));
   // Press
   D.src.press.forEach((c) => {
     const hay = `${c.headline} ${c.outlet} ${c.kind} ${c.text}`.toLowerCase();
@@ -121,7 +142,7 @@ function draw(q) {
   opts = build(q);
   const list = $('#pal-list');
   if (!opts.length) {
-    list.innerHTML = `<p class="pal-empty" role="presentation">Nothing matches “${esc(q)}”. Try a project name, a cluster or a press outlet.</p>`;
+    list.innerHTML = `<p class="pal-empty" role="presentation">Nothing matches “${esc(q)}”. Try a project name, a theme, “paper”, “patent” or a press outlet.</p>`;
     $('#pal-input').removeAttribute('aria-activedescendant');
     return;
   }

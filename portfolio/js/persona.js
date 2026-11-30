@@ -1,9 +1,10 @@
-// "Open as": the persona picker, shaped like the file-type popup in an OS Open dialog.
-// Each persona is a file type of Janelle (janelle.asm, janelle.edu, ...) mapped to a configuration
-// in js/config.js. The same control sits in the hero's search bar (#persona-mount, when the hero
-// provides it) and in the tree's Configuration row (#persona-tree); both share one popup and stay in sync.
+// "Visiting as": who the page is arranged for. Each persona has a plain name (Admissions, Researchers, ...)
+// and, as flavour, a file type of Janelle (janelle.edu, janelle.bib, ...), mapped to a configuration in
+// js/config.js. In the hero's search bar (#persona-mount) they are plain chips anyone can read at a
+// glance; in the tree's Configuration row (#persona-tree) the same choice is a compact picker whose popup
+// is shaped like the file-type list in an OS Open dialog. Both stay in sync.
 // ARIA: a select-only combobox (focus stays on the trigger, aria-activedescendant points at the option).
-import { C, PERSONAS, personaIndex, currentFile } from './config.js';
+import { C, PERSONAS, personaIndex, currentFile, currentName } from './config.js';
 import { esc } from './util.js';
 
 const INK = '#1E2033';
@@ -45,7 +46,7 @@ export function initPersona(callbacks) {
   syncPersona();
   // The hero may draw its bar after boot (or again later): fill the mount whenever it shows up.
   const home = document.getElementById('home');
-  if (home) new MutationObserver(() => { const m = document.getElementById('persona-mount'); if (m && !m.querySelector('.ps-trigger')) syncPersona(); }).observe(home, { childList: true, subtree: true });
+  if (home) new MutationObserver(() => { const m = document.getElementById('persona-mount'); if (m && !m.querySelector('[data-pi]')) syncPersona(); }).observe(home, { childList: true, subtree: true });
 
   document.addEventListener('pointerdown', (e) => {
     if (!openFor) return;
@@ -58,22 +59,33 @@ export function initPersona(callbacks) {
   sheetMQ.addEventListener('change', () => { if (openFor) close(false); });
 }
 
-// The hero provides #persona-mount inside its search bar (with the old chips as a fallback).
-// Replace its contents once; called again on every sync in case the hero renders it later.
+// The hero provides #persona-mount inside its search bar. Fill it once with one plain chip per
+// persona; called again on every sync in case the hero renders it later.
 function mountHero() {
   const m = document.getElementById('persona-mount');
-  if (m && !m.querySelector('.ps-trigger')) mount(m, 'hero');
+  if (!m || m.querySelector('[data-pi]')) return;
+  m.classList.add('persona', 'persona--hero');
+  m.innerHTML = `<span class="ih-or" id="ps-l-hero">Show me first</span><div class="vchips" role="group" aria-labelledby="ps-l-hero">` +
+    PERSONAS.map((p, i) => `<button type="button" class="vchip" data-pi="${i}" aria-pressed="false" title="${esc(p.desc)}" style="--i:${i}">${esc(p.name)}</button>`).join('') + `</div>`;
+  m.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pi]');
+    if (!b) return;
+    const i = Number(b.dataset.pi);
+    if (i === personaIndex()) return;
+    const p = PERSONAS[i];
+    if (p.config) cb.configure(p.config); else cb.reset();
+  });
 }
 
 function mount(host, where) {
   if (!host) return;
   host.classList.add('persona', `persona--${where}`);
   host.innerHTML =
-    `<span class="ps-label" id="ps-l-${where}">Open as</span>` +
+    `<span class="ps-label" id="ps-l-${where}">Visiting as</span>` +
     `<div class="ps-trigger" id="ps-t-${where}" role="combobox" tabindex="0" aria-haspopup="listbox" aria-expanded="false" aria-controls="ps-list" aria-labelledby="ps-l-${where}">` +
       `<span class="ps-glyph"></span><span class="ps-name"></span><span class="ps-q"></span><span class="ps-caret" aria-hidden="true">▾</span>` +
     `</div>` +
-    (where === 'tree' ? `<button type="button" class="ps-reset" hidden title="Back to janelle.asm, the default order"><span aria-hidden="true">↺</span><span class="sr-only">Reset to janelle.asm</span></button>` : '');
+    (where === 'tree' ? `<button type="button" class="ps-reset" hidden title="Back to everything, in the default order"><span aria-hidden="true">↺</span><span class="sr-only">Reset to everything</span></button>` : '');
   const t = host.querySelector('.ps-trigger');
   t.addEventListener('click', () => (openFor === t ? close(true) : open(t)));
   t.addEventListener('keydown', onKey);
@@ -92,12 +104,12 @@ function buildPopup() {
   pop.id = 'ps-pop';
   pop.hidden = true;
   pop.innerHTML =
-    `<div class="ps-head"><span class="ps-head-t" aria-hidden="true">Open as</span><button type="button" class="ps-x" data-x tabindex="-1" aria-label="Close">×</button></div>` +
-    `<ul class="ps-list" id="ps-list" role="listbox" aria-label="Open as">` +
+    `<div class="ps-head"><span class="ps-head-t" aria-hidden="true">Visiting as</span><button type="button" class="ps-x" data-x tabindex="-1" aria-label="Close">×</button></div>` +
+    `<ul class="ps-list" id="ps-list" role="listbox" aria-label="Visiting as">` +
     PERSONAS.map((p, i) =>
       `<li class="ps-opt" role="option" id="${optId(i)}" data-i="${i}" aria-selected="false">` +
         `<span class="ps-oglyph">${fileGlyph(p.file, 22)}</span>` +
-        `<span class="ps-otext"><span class="ps-ofile">${esc(p.file)}</span><span class="ps-odesc">${esc(p.desc)}</span></span>` +
+        `<span class="ps-otext"><span class="ps-ofile">${esc(p.name)} <span class="ps-oext">${esc(p.file)}</span></span><span class="ps-odesc">${esc(p.desc)}</span></span>` +
         `<span class="ps-check" aria-hidden="true">✓</span><span class="sr-only ps-cur"></span>` +
       `</li>`).join('') +
     `</ul>`;
@@ -234,7 +246,7 @@ function paintTrigger(t) {
   if (t.dataset.shows === key) return; // the tree re-renders often; only touch the DOM on a change
   t.dataset.shows = key;
   t.querySelector('.ps-glyph').innerHTML = fileGlyph(file, 16);
-  t.querySelector('.ps-name').textContent = file;
+  t.querySelector('.ps-name').textContent = currentName();
   const qe = t.querySelector('.ps-q');
   qe.textContent = q ? `“${q}”` : '';
   qe.hidden = !q;
@@ -249,6 +261,8 @@ export function syncPersona() {
   if (!pop) return;
   mountHero();
   triggers().forEach(paintTrigger);
+  const cur = personaIndex();
+  document.querySelectorAll('#persona-mount [data-pi]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.pi) === cur)));
   const file = currentFile();
   document.querySelectorAll('[data-doc-name]').forEach((el) => { el.textContent = file; });
   document.querySelectorAll('[data-doc-glyph]').forEach((el) => { if (el.dataset.docGlyph !== file) { el.dataset.docGlyph = file; el.innerHTML = fileGlyph(file, 15); } });
