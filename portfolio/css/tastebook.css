@@ -1,0 +1,30 @@
+/* The tastebook as tokens. TASTEBOOK.md explains each one and where it was measured in the inspo reel.
+   Loaded first, so site.css, sections-ink.css, hero-ink.css and js/ribbon.js can all read it. */
+:root {
+  /* ---- palette (reel samples in TASTEBOOK.md §2) ----
+     The reel's paper is darker than a screen wants, so the site lifts it by 10 points of lightness (Lab)
+     and lifts the pastel tones by the same amount, which keeps the reel's contrasts. Lines and darks stay as filmed. */
+  --tb-paper: #EFE6E1;        /* reel #D6C8C4 */
+  --tb-paper-solid: #F7F1EC;  /* card fill: the lightest the reel ever gets, never pure white */
+  --tb-cloud: #AAB0BE;        /* the grey cloud ribbons; reel #8F94A3 */
+  --tb-mist: #D0D4E5;         /* the pale band around a shape; reel #B4B8C9 */
+  --tb-blush: #F3D3D1;        /* pink cloud lobes; reel #D5B6B5 */
+  --tb-marble: #7481AD;       /* the one saturated note, marbled blue; reel #596892 */
+  --tb-navy: #2A3048;         /* deep water, the night (as filmed) */
+  --tb-ink: #0B0D0F;          /* outlines, drops, pools (as filmed) */
+  --tb-vermilion: #A9483B;    /* thin lines and dots only, never a fill (as filmed) */
+  --tb-halo: var(--tb-mist);
+
+  /* ---- line (§3): fill, then a pale halo, then a hairline ---- */
+  --tb-hairline: rgba(11, 13, 15, .62);
+  --tb-edge: rgba(30, 32, 51, .22);           /* the faint inner edge where a fill meets its halo */
+  --tb-halo-ring: 0 0 0 4px var(--tb-halo), 0 0 0 5px var(--tb-hairline);
+  --tb-halo-ring-sm: 0 0 0 3px var(--tb-halo), 0 0 0 4px var(--tb-hairline);
+  --tb-halo-ring-up: 0 0 0 6px var(--tb-halo), 0 0 0 7px var(--tb-hairline);  /* hover: the halo widens */
+
+  /* ---- motion (§7): steady, no overshoot ---- */
+  --tb-ease: cubic-bezier(.33, 0, .2, 1);
+  --tb-quick: 240ms;
+  --tb-mid: 600ms;
+  --tb-slow: 1000ms;
+}

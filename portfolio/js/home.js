@@ -26,8 +26,26 @@ function cloud(src, style, cls = '') {
   return `<img class="cloud ${cls}" data-kind="${kind}" src="media/ink/clouds/${src}" alt="" style="${style};${drift}" loading="lazy" decoding="async">`;
 }
 
-// A hand-drawn ink line under each section heading; it draws in when the section builds.
-const sketch = () => '<svg class="sketch" viewBox="0 0 320 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="100" d="M2 8 C 52 3, 96 10, 150 6 S 236 3, 318 7"/></svg>';
+// A vermilion brush stroke under each section heading (TASTEBOOK.md §8): it presses in, swells,
+// and lifts off thin with a few dry bristle streaks; it draws in along its length when the section builds.
+const BRUSH = (() => {
+  const P = [[2, 8], [52, 3], [96, 10], [150, 6], [204, 2], [236, 3], [318, 7]];   // the old hand line's two curves
+  const at = (t) => {
+    const seg = t < 0.5 ? 0 : 1, u = seg ? (t - 0.5) * 2 : t * 2, o = seg * 3, v = 1 - u;
+    const pt = (k) => v * v * v * P[o][k] + 3 * v * v * u * P[o + 1][k] + 3 * v * u * u * P[o + 2][k] + u * u * u * P[o + 3][k];
+    return [pt(0), pt(1)];
+  };
+  const n = 48, L = [], R = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, [x, y] = at(t), [x2, y2] = at(Math.min(1, t + 0.01)), [x0, y0] = at(Math.max(0, t - 0.01));
+    const dx = x2 - x0, dy = y2 - y0, l = Math.hypot(dx, dy) || 1;
+    const w = 0.35 + 2.1 * Math.sin(Math.PI * Math.pow(t, 0.62)) * (1 - 0.25 * t);    // press, swell, lift
+    L.push(`${(x - (dy / l) * w).toFixed(1)} ${(y + (dx / l) * w).toFixed(1)}`);
+    R.unshift(`${(x + (dy / l) * w).toFixed(1)} ${(y - (dx / l) * w).toFixed(1)}`);
+  }
+  return `M${L.join(' L')} L${R.join(' L')} Z`;
+})();
+const sketch = () => `<svg class="sketch" viewBox="0 0 320 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="sk-brush" d="${BRUSH}"/><path class="sk-dry" d="M150 8.2 S 236 5, 312 8.6"/></svg>`;
 
 // Ink colours for the three reference planes.
 const PLANE_INK = { teaching: 'var(--plum, #8A4F9E)', research: 'var(--blue, #3A4FA0)', mentoring: 'var(--teal, #3E8A7A)' };

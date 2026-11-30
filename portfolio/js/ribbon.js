@@ -1,21 +1,30 @@
-// The ink ribbon: one pastel cloud ribbon, outlined in ink, that flows down the page as you scroll.
-// It borrows the language of Janelle's inspo reel rather than a pen line:
-//  - a thick band in layers, like the reel's cloud ribbons: an ink edge, a paper rim, a periwinkle
-//    body and a pink core inside a hairline of ink, with a thin red thread down the middle;
-//  - it pours out from under the hero and unrolls as you scroll; at each seam between sections it
-//    sweeps across the open sky in a wave and throws off cloud curls that unroll as it passes,
-//    then runs down the margin, alternating sides;
-//  - where it turns out of a margin a drop of ink gathers, falls on a thread and pools into a blot;
-//  - everything sways a little, all the time, like the tendrils in the reel;
+// The ink ribbon: one cloud ribbon that flows down the page as you scroll, drawn to the tastebook
+// (TASTEBOOK.md, extracted from Janelle's inspo reel; colours and tempo come from css/tastebook.css):
+//  - the main ribbon is the reel's grey cloud ribbon: a flat cloud-grey body inside an ink hairline,
+//    with contour lines that follow the flow, hug one edge and break off (one of them vermilion),
+//    and a fine pale speckle like mineral pigment;
+//  - it pours out from under the hero and unrolls steadily as you scroll; at each seam between sections
+//    it sweeps across the open sky in a wave and throws off curls (blush or marbled blue, each inside a
+//    pale halo and a hairline) that unroll as it passes, then runs down the margin, alternating sides;
+//  - where it turns out of a margin a drop of ink gathers, pours on a thread and pools into a blot,
+//    on the reel's timing;
+//  - the ribbon and its curls sway all the time, slowly, a wave travelling along their length;
 //  - it ends in one large curl over the night footer.
 // One fixed, screen-sized canvas above the section skies and under their content (.wrap is z 2),
 // so cards hide it and it shows in the open sky. Under prefers-reduced-motion it is drawn whole and
 // still, with the blots already pooled.
 import { reducedMotion, isPhone } from './util.js';
 
-const INK = '30, 32, 51';
-const PAPER = '#FCF7F4', PERI = '#A9B7E6', PINK = '#F3B9C8', CORAL = 'rgba(194, 70, 58, .6)';
-const MAIN = { body: PERI, core: PINK }, ALT = { body: PINK, core: PERI };
+// the tastebook's palette; read from css/tastebook.css when the ribbon is built (these are the fallbacks)
+const C = { ink: '#0B0D0F', paper: '#F7F1EC', cloud: '#AAB0BE', mist: '#D0D4E5', blush: '#F3D3D1', marble: '#7481AD', vermilion: '#A9483B' };
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`; };
+function readPalette() {
+  const cs = getComputedStyle(document.documentElement);
+  for (const [k, v] of Object.entries({ ink: '--tb-ink', paper: '--tb-paper-solid', cloud: '--tb-cloud', mist: '--tb-mist', blush: '--tb-blush', marble: '--tb-marble', vermilion: '--tb-vermilion' })) {
+    const val = cs.getPropertyValue(v).trim();
+    if (/^#[0-9a-f]{6}$/i.test(val)) C[k] = val;
+  }
+}
 const TIP = 0.62;          // the ribbon's head follows this point of the screen
 const TAU = Math.PI * 2;
 
@@ -25,7 +34,7 @@ let spirals = [], drips = [];
 let total = 0, drawn = 0, target = 0, maxTip = 0, lastT = 0, lastPaint = 0, lastScroll = -1;
 // scratch buffers for the band being drawn
 let ox = new Float32Array(4096), oy = new Float32Array(4096), oh = new Float32Array(4096);
-let onx = new Float32Array(4096), ony = new Float32Array(4096);
+let onx = new Float32Array(4096), ony = new Float32Array(4096), os = new Float32Array(4096);
 
 export function initInkRibbon() {
   home = document.getElementById('home');
@@ -81,6 +90,7 @@ function build(first) {
   const hero = kids.find((e) => e.id === 'hero');
   const secs = kids.filter((e) => e !== hero && (e.classList.contains('sec') || e.classList.contains('night')));
   if (!hero || !secs.length || home.hidden) { M = null; return; }
+  readPalette();
   const phone = isPhone();
   const docTop = (el) => el.getBoundingClientRect().top + scrollY;
   const wrap = secs[0].querySelector(':scope > .wrap');
@@ -163,7 +173,7 @@ function build(first) {
       lh[j] = h0 + (h1 - h0) * Math.pow(j / (n - 1), 0.8);
       if (j) ls[j] = ls[j - 1] + Math.hypot(lx[j] - lx[j - 1], ly[j] - ly[j - 1]);
     }
-    spirals.push({ i: at.i, x: X[at.i], y: Y[at.i], lx, ly, lh, ls, len: ls[n - 1], up, scheme: k % 2 ? MAIN : ALT, seed: r() * 10,
+    spirals.push({ i: at.i, x: X[at.i], y: Y[at.i], lx, ly, lh, ls, len: ls[n - 1], up, look: k % 3 === 2 ? 'marble' : 'blush', seed: r() * 10,
       y0: Y[at.i] + (up ? -budgetH - h0 : -h0), y1: Y[at.i] + (up ? h0 : budgetH + h0) });
   };
 
@@ -232,8 +242,8 @@ function build(first) {
   for (let i = 0; i < n; i++) {
     key[i] = y[i];
     const q = smooth(Q[i]);
-    h[i] = (HM[i] + (hs - HM[i]) * q) * (0.88 + 0.12 * Math.sin(s[i] / 140)) * TP[i];
-    a[i] = (AM[i] + ((phone ? 3 : 5) - AM[i]) * q) * TP[i];
+    h[i] = (HM[i] + (hs - HM[i]) * q) * (0.8 + 0.14 * Math.sin(s[i] / 170) + 0.07 * Math.sin(s[i] / 53 + 1)) * TP[i];   // swells and narrows, like smoke
+    a[i] = (AM[i] + ((phone ? 4 : 7) - AM[i]) * q) * TP[i];
     const i0 = Math.max(0, i - 2), i1 = Math.min(n - 1, i + 2);
     const tx = x[i1] - x[i0], ty = y[i1] - y[i0], tl = Math.hypot(tx, ty) || 1;
     nx[i] = -ty / tl; ny[i] = tx / tl;
@@ -245,7 +255,7 @@ function build(first) {
   for (let i = 0; i < n; i++) { key[i] = Math.min(maxKey, i ? Math.max(key[i], key[i - 1]) : key[i]); my[i] = i ? Math.max(my[i - 1], y[i]) : y[i]; }
   for (let i = n - 1; i >= 0; i--) sy[i] = i < n - 1 ? Math.min(sy[i + 1], y[i]) : y[i];
   M = { x, y, s, key, h, a, nx, ny, my, sy, n, nightTop };
-  if (n > ox.length) { const m = n + 512; ox = new Float32Array(m); oy = new Float32Array(m); oh = new Float32Array(m); onx = new Float32Array(m); ony = new Float32Array(m); }
+  if (n > ox.length) { const m = n + 512; ox = new Float32Array(m); oy = new Float32Array(m); oh = new Float32Array(m); onx = new Float32Array(m); ony = new Float32Array(m); os = new Float32Array(m); }
   spirals.forEach((sp) => { sp.s0 = s[sp.i]; });
   drips.forEach((d) => { d.s = s[d.i] + 40; });
   total = s[n - 1];
@@ -278,13 +288,15 @@ function frame(now) {
   if (!still) {
     maxTip = Math.max(maxTip, scrollY + innerHeight * TIP);
     target = Math.max(target, targetFor(maxTip));            // ink, once out, stays out
-    // after a jump (the tree, the end key) skip ahead, so only the last stretch flows in
-    if (target - drawn > 1800) drawn = target - 1800;
+    // unroll steadily, about a third of the screen's width a second (the reel's ribbons grow at ~22% a second);
+    // after a jump (the tree, the End key) skip ahead, so only the last stretch flows in
+    const pace = Math.max(260, innerWidth * 0.36);
+    if (target - drawn > pace * 1.6) drawn = target - pace * 1.6;
     const gap = target - drawn;
-    if (gap > 0.5) { drawn += Math.min(gap, Math.min(2400, Math.max(320, gap * 5)) * dt); busy = true; }
+    if (gap > 0.5) { drawn += Math.min(gap, pace * Math.min(1, 0.25 + gap / 400) * dt); busy = true; }
     for (const d of drips) {
       if (!d.t0 && drawn >= d.s && d.y0 > scrollY - 40 && d.y0 < scrollY + innerHeight) d.t0 = now;
-      if (d.t0 && now - d.t0 < 2600) busy = true;
+      if (d.t0 && now - d.t0 < 4200) busy = true;
     }
   }
   // the ribbon sways all the time, so keep painting; at a calmer rate when nothing else moves
@@ -308,7 +320,7 @@ function paint(now) {
 }
 
 function drawMain(c, t, top, bottom) {
-  const { x, y, s, h, a, nx, ny, my, sy, n } = M;
+  const { x, y, s: S, h, a, nx, ny, my, sy, n } = M;
   // the window of samples that can be on screen
   let lo = 0, hi = n - 1;
   while (lo < hi) { const m = (lo + hi) >> 1; if (my[m] < top) lo = m + 1; else hi = m; }
@@ -318,39 +330,52 @@ function drawMain(c, t, top, bottom) {
   let i1 = lo;
   // clip to the ink that is out
   lo = i0; hi = i1;
-  if (s[i0] > drawn) return;
-  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (s[m] <= drawn) lo = m; else hi = m - 1; }
+  if (S[i0] > drawn) return;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (S[m] <= drawn) lo = m; else hi = m - 1; }
   i1 = lo;
   if (i1 - i0 < 1) return;
   const growing = !still && drawn < total - 1;
   const m = i1 - i0 + 1;
   for (let i = i0, j = 0; i <= i1; i++, j++) {
-    let u = a[i] * (0.65 * Math.sin(s[i] / 88 - t * 1.2) + 0.35 * Math.sin(s[i] / 31 + t * 0.75));
+    // a slow wave travels along the ribbon
+    let u = a[i] * (0.65 * Math.sin(S[i] / 88 - t * 1.0) + 0.35 * Math.sin(S[i] / 31 + t * 0.6));
     let hh = h[i];
     if (growing) {
-      const dd = drawn - s[i];
-      if (dd < 70) u += (1 - dd / 70) * h[i] * 0.3 * Math.sin(t * 4.2);
+      const dd = drawn - S[i];
+      if (dd < 70) u += (1 - dd / 70) * h[i] * 0.25 * Math.sin(t * 3);
       if (dd < 46) hh *= 0.62 + 0.38 * (dd / 46);
     }
-    if (s[i] < 30) hh *= 0.5 + 0.5 * (s[i] / 30);
-    ox[j] = x[i] + nx[i] * u; oy[j] = y[i] + ny[i] * u; oh[j] = hh;
+    if (S[i] < 30) hh *= 0.5 + 0.5 * (S[i] / 30);
+    ox[j] = x[i] + nx[i] * u; oy[j] = y[i] + ny[i] * u; oh[j] = hh; os[j] = S[i];
   }
   normals(m);
-  layers(c, m, MAIN, true, i0 === 0);
+  // the reel's grey cloud ribbon: ink hairline, flat cloud body
+  band(c, m, (q) => q + 1.1, rgba(C.ink, 0.72), true, i0 === 0);
+  band(c, m, (q) => q, C.cloud, true, i0 === 0);
+  speckle(c, m, 0.72);
+  // contour lines that follow the flow, hug one edge and break off; one of them vermilion
+  contour(c, m, 0.42, rgba(C.ink, 0.5), 1.1, 1, 7);
+  contour(c, m, -0.34, rgba(C.vermilion, 0.9), 1.05, 2, 0);
+  contour(c, m, -0.74, rgba(C.paper, 0.5), 0.9, 3, 7);
 }
 
 function drawSpiral(c, sp, g, t) {
   const n = sp.lx.length, end = sp.len * g;
-  const phi = still ? 0 : 0.07 * Math.sin(t * 0.8 + sp.seed) + 0.03 * Math.sin(t * 1.9 + sp.seed * 2);
+  const phi = still ? 0 : 0.1 * Math.sin(t * 0.7 + sp.seed) + 0.03 * Math.sin(t * 1.6 + sp.seed * 2);
   let m = 0;
   for (let j = 0; j < n && sp.ls[j] <= end; j++, m++) {
     const f = Math.pow(j / (n - 1), 1.3), ang = phi * f * (sp.up ? 1 : -1), ca = Math.cos(ang), sa = Math.sin(ang);
     ox[m] = sp.x + sp.lx[j] * ca - sp.ly[j] * sa; oy[m] = sp.y + sp.lx[j] * sa + sp.ly[j] * ca;
-    oh[m] = sp.lh[j] * (g < 1 ? Math.min(1, 0.6 + 0.4 * ((end - sp.ls[j]) / 30)) : 1);
+    oh[m] = sp.lh[j] * (g < 1 ? Math.min(1, 0.6 + 0.4 * ((end - sp.ls[j]) / 30)) : 1); os[m] = sp.ls[j] + sp.seed * 97;
   }
   if (m < 2) return;
   normals(m);
-  layers(c, m, sp.scheme, true, false);
+  // a curl: flat fill inside a pale halo inside a hairline (the reel's cloud scarf and tendrils)
+  const halo = (q) => Math.max(1.4, Math.min(3.6, q * 0.34));
+  band(c, m, (q) => q + halo(q) + 1, rgba(C.ink, 0.66), true, false);
+  band(c, m, (q) => q + halo(q), sp.look === 'blush' ? C.mist : C.paper, true, false);
+  band(c, m, (q) => q, sp.look === 'blush' ? C.blush : C.marble, true, false);
+  if (sp.look === 'marble') inkMarks(c, m); else contour(c, m, 0.3, rgba(C.vermilion, 0.75), 0.9, 5, 6);
 }
 
 function normals(m) {
@@ -361,23 +386,8 @@ function normals(m) {
   }
 }
 
-// the ribbon's layers, outside in: ink edge, paper rim, body, a hairline of ink, the core, a red thread
-const LAYERS = [
-  [(h) => h + 1.4, () => `rgba(${INK}, .88)`],
-  [(h) => h, () => PAPER],
-  [(h) => Math.max(0, h - 2.2), (sc) => sc.body],
-  [(h) => (h >= 7 ? Math.min(h - 3.2, h * 0.48 + 0.7) : 0), () => `rgba(${INK}, .42)`],
-  [(h) => (h >= 7 ? Math.min(h - 4.2, h * 0.48 - 0.35) : 0), (sc) => sc.core],
-  [(h) => (h > 9 ? 0.85 : 0), () => CORAL],
-];
-function layers(c, m, scheme, head, tail) {
-  for (const [f, col] of LAYERS) band(c, m, f, col(scheme), head, tail);
-}
-
+// one filled band along the scratch path; f gives its half-width from the ribbon's
 function band(c, m, f, fill, head, tail) {
-  let any = false;
-  for (let j = 0; j < m; j += 6) if (f(oh[j]) > 0.15) { any = true; break; }
-  if (!any) return;
   c.fillStyle = fill;
   c.beginPath();
   let hw = f(oh[0]);
@@ -393,57 +403,99 @@ function band(c, m, f, fill, head, tail) {
   c.fill();
 }
 
+const hash = (v) => { const x = Math.sin(v * 12.9898) * 43758.5453; return x - Math.floor(x); };
+
+// A drawn line inside the band at offset k (a fraction of the half-width): it runs in strokes of
+// 140 to 440px with gaps between, and each stroke tapers in and out. Skipped where the band is
+// narrower than minH (on a phone's margin only the vermilion one shows).
+function contour(c, m, k, col, w, seed, minH) {
+  c.fillStyle = col;
+  const strokeAt = (sv) => {            // where in its stroke this point is: [0..1] or -1 in a gap
+    const cyc = 260 + 180 * hash(seed);
+    const ph = (sv + seed * 131) % (cyc * 2);
+    const n = Math.floor(ph / cyc), local = ph - n * cyc;
+    const on = cyc * (0.55 + 0.4 * hash(n * 7.1 + seed));
+    return local < on ? local / on : -1;
+  };
+  let open = false, L = [], R = [];
+  const flush = () => {
+    if (L.length > 2) { c.beginPath(); c.moveTo(L[0][0], L[0][1]); for (const p of L) c.lineTo(p[0], p[1]); for (let q = R.length - 1; q >= 0; q--) c.lineTo(R[q][0], R[q][1]); c.closePath(); c.fill(); }
+    L = []; R = []; open = false;
+  };
+  for (let j = 0; j < m; j++) {
+    if (oh[j] < minH) { if (open) flush(); continue; }
+    const p = strokeAt(os[j]);
+    if (p < 0) { if (open) flush(); continue; }
+    const taper = Math.min(1, p / 0.12, (1 - p) / 0.2);
+    const hw = (w * Math.max(0.15, taper)) / 2;
+    const cx = ox[j] + onx[j] * oh[j] * k, cy = oy[j] + ony[j] * oh[j] * k;
+    L.push([cx + onx[j] * hw, cy + ony[j] * hw]); R.push([cx - onx[j] * hw, cy - ony[j] * hw]); open = true;
+  }
+  flush();
+}
+
+// fine pale specks in the fill, like the mineral pigment in the reel's clouds
+function speckle(c, m, spread) {
+  c.fillStyle = rgba(C.paper, 0.42);
+  for (let j = 0; j < m; j += 2) {
+    const v = Math.floor(os[j] / 6);
+    if (os[j] % 6 > 3 || oh[j] < 6) continue;
+    const off = (hash(v) * 2 - 1) * spread * oh[j], r = 0.5 + hash(v + 0.5) * 0.7;
+    c.fillRect(ox[j] + onx[j] * off - r / 2, oy[j] + ony[j] * off - r / 2, r, r);
+  }
+}
+
+// small dark marks along a marbled-blue curl, like the brushed characters on the reel's tendrils
+function inkMarks(c, m) {
+  c.strokeStyle = rgba(C.ink, 0.5); c.lineCap = 'round'; c.lineWidth = 1.1;
+  for (let j = 6; j < m - 6; j += 9) {
+    if (oh[j] < 4) break;
+    const v = os[j] + j, off = (hash(v) - 0.5) * oh[j] * 0.9, len = 2 + hash(v + 1) * 3.5;
+    const px = ox[j] + onx[j] * off, py = oy[j] + ony[j] * off, a = hash(v + 2) * Math.PI;
+    c.beginPath(); c.moveTo(px - Math.cos(a) * len / 2, py - Math.sin(a) * len / 2); c.lineTo(px + Math.cos(a) * len / 2, py + Math.sin(a) * len / 2); c.stroke();
+  }
+}
+
 // ---------- ink drops ----------
-// A drop gathers under the turn, falls on a thread, pools into a blot with a few splashes,
-// and the thread draws back up. Under reduced motion only the pooled blot is drawn.
+// On the reel's timing: a drop gathers under the turn (0.7s), pours on a thread in about 0.4s,
+// the pool grows steadily for 1.6s while the thread still feeds it, then the thread thins, breaks
+// into beads and draws back up (0.9s). Under reduced motion only the pooled blot is drawn.
+const TG = 700, TF = 420, TP = 1600, TR = 900;
 function drawDrip(c, d, now) {
-  const fall = d.y1 - d.y0, G = 2200;
-  const tg = 520, tf = Math.sqrt((2 * fall) / G) * 1000, tl = tg + tf;
   const T = still ? 1e9 : d.t0 ? now - d.t0 : -1;
   if (T < 0) return;
-  const ink = `rgba(${INK}, .92)`;
+  const ink = rgba(C.ink, 0.92);
   c.fillStyle = ink;
-  // the bead at the top
-  if (T < tl + 650) {
-    const grow = clamp01(T / tg), shrink = T > tl ? clamp01((T - tl) / 650) : 0;
-    const rb = d.d * smooth(grow) * (1 - shrink * 0.85);
-    if (rb > 0.3) { c.beginPath(); c.ellipse(d.x, d.y0 + rb * 0.7, rb * 0.9, rb * 1.15, 0, 0, TAU); c.fill(); }
-  }
-  // falling, on a thread
-  if (T >= tg && T < tl + 650) {
-    const fy = T < tl ? d.y0 + 0.5 * G * ((T - tg) / 1000) ** 2 : d.y1;
-    let th = d.y0;                                  // after landing the thread draws back up
-    let bot = fy;
-    if (T >= tl) { const k = clamp01((T - tl) / 600); bot = d.y1 - (d.y1 - d.y0) * k * k; }
-    const brk = T < tl ? Math.max(0, (T - tg) / tf - 0.55) / 0.45 : 1;   // the thread breaks into beads near the end
-    const solidTo = bot - (bot - th) * 0.32 * brk;
-    const w0 = 1.3, w1 = 0.75;
-    if (solidTo > th + 1) {
+  const tl = TG + TF, tb = tl + TP;          // landed, thread breaks
+  const grow = clamp01(T / TG), back = clamp01((T - tb) / TR);
+  // the bead at the top, which shrinks as the thread draws back into it
+  const rb = d.d * smooth(grow) * (1 - back * 0.9);
+  if (rb > 0.3 && back < 1) { c.beginPath(); c.ellipse(d.x, d.y0 + rb * 0.7, rb * 0.9, rb * 1.15, 0, 0, TAU); c.fill(); }
+  // the thread: pours (accelerating), feeds the pool, then breaks and draws back up
+  if (T >= TG && back < 1) {
+    const k = clamp01((T - TG) / TF), front = T < tl ? d.y0 + (d.y1 - d.y0) * k * k : d.y1;
+    const thin = T < tl ? 1 : Math.max(0.45, 1 - (T - tl) / TP * 0.55);
+    const bot = back > 0 ? d.y1 - (d.y1 - d.y0) * back * back : front;
+    const solidTo = back > 0 ? bot - (bot - d.y0) * 0.3 : bot;
+    const w0 = 1.3 * thin, w1 = 0.8 * thin;
+    if (solidTo > d.y0 + 1) {
       c.beginPath();
-      c.moveTo(d.x - w0, th); c.lineTo(d.x + w0, th); c.lineTo(d.x + w1, solidTo); c.lineTo(d.x - w1, solidTo); c.closePath(); c.fill();
+      c.moveTo(d.x - w0, d.y0); c.lineTo(d.x + w0, d.y0); c.lineTo(d.x + w1, solidTo); c.lineTo(d.x - w1, solidTo); c.closePath(); c.fill();
     }
-    if (brk > 0) {
-      for (let k = 1; k <= 3; k++) {
-        const yy = solidTo + ((bot - solidTo) * k) / 4;
-        c.beginPath(); c.arc(d.x, yy, 1.1 + 0.25 * k, 0, TAU); c.fill();
-      }
-    }
-    if (T < tl) {                                   // the falling drop
-      const sp = 1 + Math.min(0.6, (T - tg) / tf);
-      c.beginPath(); c.ellipse(d.x, fy, d.d * 0.82, d.d * 0.82 * sp, 0, 0, TAU); c.fill();
-    }
+    if (back > 0) for (let q = 1; q <= 3; q++) { c.beginPath(); c.arc(d.x, solidTo + ((bot - solidTo) * q) / 4, (1 + 0.2 * q) * thin, 0, TAU); c.fill(); }
+    if (T < tl) { c.beginPath(); c.ellipse(d.x, front, d.d * 0.8, d.d * (0.8 + 0.5 * k), 0, 0, TAU); c.fill(); }
   }
-  // the blot: a round pool that bleeds a little into the paper, with two small splashes
+  // the pool grows steadily (no overshoot) and bleeds a little into the paper
   if (T >= tl) {
-    const k = clamp01((T - tl) / 560), e = 1 - Math.pow(1 - k, 3) * (1 - 1.6 * k * (1 - k));
-    const R = d.R * Math.min(1.06, e);
-    blob(c, d.x, d.y1, R * 1.7, d.seed + 2, `rgba(${INK}, ${(0.1 * Math.min(1, k * 1.5)).toFixed(3)})`);
+    const k = clamp01((T - tl) / TP), e = 1 - Math.pow(1 - k, 2.2);
+    const R = d.R * (0.25 + 0.75 * e);
+    blob(c, d.x, d.y1, R * 1.7, d.seed + 2, rgba(C.ink, (0.1 * e).toFixed(3)));
     blob(c, d.x, d.y1, R, d.seed, ink);
     c.fillStyle = ink;
     const a0 = d.seed * 2.3;
     for (let j = 0; j < 2; j++) {
-      const ang = a0 + j * 0.5, dist = R * (1.55 + j * 0.5) * Math.min(1, k * 1.6), rad = (j ? 0.9 : 1.3) * (d.R / 8 + 0.4);
-      c.beginPath(); c.arc(d.x + Math.cos(ang) * dist, d.y1 + Math.sin(ang) * dist, rad * Math.min(1, k * 2), 0, TAU); c.fill();
+      const ang = a0 + j * 0.5, dist = d.R * (1.55 + j * 0.5), rad = (j ? 0.9 : 1.3) * (d.R / 8 + 0.4) * Math.min(1, k * 4);
+      c.beginPath(); c.arc(d.x + Math.cos(ang) * dist, d.y1 + Math.sin(ang) * dist, rad, 0, TAU); c.fill();
     }
   }
 }

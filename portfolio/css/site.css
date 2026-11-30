@@ -6,8 +6,8 @@
   /* ink and clouds on pastel paper: the shared tokens (every part of the site uses these through var()) */
   --ink: #1E2033;
   --ink-soft: #4A4560;
-  --accent: #C2463A;          /* ink red */
-  --paper: #F3E6EA;
+  --accent: var(--tb-vermilion, #A9483B);   /* the tastebook's vermilion */
+  --paper: var(--tb-paper, #EFE6E1);
   --paper-glass: rgba(252, 247, 244, .9);
   --pink: #F4B6C7;
   --peri: #B7C3EE;
@@ -18,8 +18,8 @@
   --blue: #3A4FA0;
   --teal: #3E8A7A;
   /* derived, for the shell */
-  --accent-soft: rgba(194, 70, 58, .1);
-  --accent-ring: rgba(194, 70, 58, .18);
+  --accent-soft: rgba(169, 72, 59, .1);
+  --accent-ring: rgba(169, 72, 59, .18);
   --ink-faint: #8E88A2;       /* placeholders, carets, quiet labels on paper */
   --ink-line: rgba(30, 32, 51, .1);
   --ink-shadow: 6px 6px 0 rgba(30, 32, 51, .12);
