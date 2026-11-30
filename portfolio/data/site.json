@@ -470,7 +470,7 @@
   },
   "researchSection": {
     "eyebrow": "Start here · research",
-    "title": "Four projects make the case.",
+    "title": "Four research projects.",
     "lead": "Physics-based machine learning for design: drawings and sketches become CAD written as code, every part is checked, and the engineer sees each decision.",
     "lead_card": {
       "project": "cadme",
