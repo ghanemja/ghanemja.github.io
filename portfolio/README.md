@@ -79,7 +79,7 @@ The visitor picks who they are with the "Show me first" chips in the hero (Every
 ## Finding things (plain first, CAD as flavour)
 
 A first-visit review found the CAD metaphor was hiding content from readers who don't use CAD software, so every label now leads with plain words and keeps the CAD name as a small grey tag (`.op-tag`, `.node .op`):
-- **First screen**: the headline, then the current roles ("PI of CADME at MIT Lincoln Laboratory · Co-instructor in MIT NEET", `site.json` → `hero.roles`). The bar's box is "Search projects": Enter opens the ⌘K search with what was typed. Under it, "Show me first" chips choose a persona.
+- **First screen**: the headline, then the current roles ("Technical Staff and PI at MIT Lincoln Laboratory, leading AI research · Co-instructor in MIT NEET", `site.json` → `hero.roles`). The bar's box is "Search projects": Enter opens the ⌘K search with what was typed. Under it, "Show me first" chips choose a persona.
 - **Tree**: CV and contact first; "Recently opened" only once a project has been opened; sections named in plain words (Who I am, Teaching, research, mentoring, Research, Timeline, Publications and awards, All projects, Off the clock), every one at full strength. "Find a section or project" filters the sections and also lists matching projects, so a project name always finds something.
 - **Search** (⌘K or the hero box): projects, sections, themes, press, and the publications, patents, awards and talks themselves; asking by kind ("paper", "publication", "patent", "award", "talk") lists those first.
 - **Section eyebrows**: a plain name, then the CAD feature as a grey tag ("Featured research Extrude1", "All 68 projects Pattern1").

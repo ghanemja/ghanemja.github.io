@@ -2,7 +2,7 @@
   "site": {
     "intro": [
       "I build machine learning that understands physics and engineering design, and I teach how it works.",
-      "At MIT Lincoln Laboratory I was the first AI hire in my group and PI of **CADME**, which turns engineering drawings into parametric CAD and is now a government program of record.",
+      "At MIT Lincoln Laboratory I am on the Technical Staff and a PI, leading and contributing AI research; that work is becoming a government program of record. On my own I built **CADME**, which turns engineering drawings into parametric CAD.",
       "I also co-teach in MIT NEET."
     ],
     "hint": "drag the desk, toss a card, click one to open it",
@@ -42,12 +42,12 @@
     {
       "id": "cadme",
       "title": "CADME",
-      "meta": "PI · MIT Lincoln Laboratory",
+      "meta": "personal project",
       "pillars": ["physics"],
       "summary": "Engineering drawings in, parametric CAD out, written as code and checked against physics.",
       "body": [
-        "CADME turns engineering drawings into parametric CAD models, written as code and checked against physics. I was its principal investigator at MIT Lincoln Laboratory, where I was the first AI hire in my group.",
-        "It is now a government program of record. The Air Force fellows I mentor and I co-authored its dataset, CADME-1k."
+        "CADME is a personal project. It turns engineering drawings into parametric CAD models, written as code and checked against physics.",
+        "The Air Force fellows I mentor and I co-authored its dataset, CADME-1k."
       ],
       "media": { "type": "tile", "text": "drawing → CAD as code", "sub": "checked against physics", "color": "coral", "lined": true},
       "gallery": [
@@ -1139,13 +1139,13 @@
   "timeline": [
     { "when": "2021", "title": "Miami University", "text": "Computer science and mechanical engineering, on the tennis team. Our senior design PLC to FPGA converter became a 2022 journal paper and the origin of my PLC/HDL patent.", "color": "yolk" },
     { "when": "JPMorgan Chase", "title": "Software engineer", "text": "I led the Data Marketplace, which was featured in Forbes.", "color": "blush" },
-    { "when": "MIT Lincoln Laboratory", "title": "First AI hire in my group", "text": "PI of CADME, which turns engineering drawings into parametric CAD checked against physics. It is now a government program of record.", "color": "coral" },
+    { "when": "MIT Lincoln Laboratory", "title": "Technical Staff and PI", "text": "I joined as the first AI hire in my group and now lead and contribute to its AI research as a PI. That work is becoming a government program of record (in progress).", "color": "coral" },
     { "when": "MIT NEET", "title": "Co-instructor", "text": "Control, Dynamics, and Automation, and Autonomous Machines. I also mentor Air Force fellows.", "color": "mint" },
     { "when": "now", "title": "Research in progress", "text": "A paper on adapter portability for ICLR 2027, and an experiment comparing steering with SEAL self-edits on BenchCAD.", "color": "blush" },
     { "when": "next", "title": "A thesis-based SM", "text": "Graduate research in Mechanical Engineering on AI for CAD.", "color": "frame" }
   ],
   "recognition": [
-    "CADME became a government program of record",
+    "My Lincoln Lab AI work is becoming a government program of record",
     "18 of the Last 9, Miami University Alumni Association",
     "Best poster award at a defense conference",
     "Division-wide talks at Lincoln Lab in 2025 and 2026",

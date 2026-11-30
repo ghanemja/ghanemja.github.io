@@ -88,7 +88,7 @@
         {
           "icon": "body",
           "label": "CADME",
-          "meta": "PI",
+          "meta": "personal",
           "project": "cadme"
         },
         {
@@ -197,7 +197,7 @@
       "rows": [
         {
           "part": "Hex part",
-          "text": "AI for CAD, PI of CADME",
+          "text": "AI for CAD: CADME, caddy",
           "href": "#/p/cadme"
         },
         {
@@ -275,7 +275,7 @@
         ]
       }
     },
-    "roles": "PI of CADME at MIT Lincoln Laboratory · Co-instructor in MIT NEET"
+    "roles": "Technical Staff and PI at MIT Lincoln Laboratory, leading AI research · Co-instructor in MIT NEET"
   },
   "chooser": {
     "label": "Who's visiting? Janelle rebuilds for you.",
@@ -435,7 +435,7 @@
           "pos": "50% 50%"
         },
         "bullets": [
-          "CADME: PI, and the first AI hire in my group. Now a government program of record.",
+          "At MIT Lincoln Laboratory: Technical Staff and a PI, leading AI research that is becoming a government program of record.",
           "caddy and smlibquery: Claude designs the part, NVIDIA’s SMLib kernel checks it.",
           "Behavior Search: 2,166 SimReady objects, searched by how they move.",
           {
@@ -475,19 +475,11 @@
     "lead": "Physics-based machine learning for design: drawings and sketches become CAD written as code, every part is checked, and the engineer sees each decision.",
     "lead_card": {
       "project": "cadme",
-      "tag": "PI · MIT Lincoln Laboratory",
+      "tag": "Personal project",
       "facts": [
         [
-          "Role",
-          "PI, and the first AI hire in my group"
-        ],
-        [
-          "Evidence",
-          "Now a government program of record"
-        ],
-        [
-          "Also",
-          "Co-author of the CADME-1k dataset"
+          "Dataset",
+          "CADME-1k, co-authored with the Air Force fellows I mentor"
         ]
       ]
     },
@@ -554,8 +546,7 @@
         "items": [
           {
             "rec": 0,
-            "project": "cadme",
-            "kind": "Program of record",
+            "kind": "Program of record, in progress",
             "icon": "flag"
           },
           {
@@ -575,11 +566,6 @@
             "kind": "Talks",
             "icon": "mic",
             "when": "2025, 2026"
-          },
-          {
-            "rec": 6,
-            "kind": "Role",
-            "icon": "person"
           }
         ]
       },
