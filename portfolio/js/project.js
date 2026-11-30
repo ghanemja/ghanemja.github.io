@@ -3,6 +3,7 @@
 import { D, proj, clusterOf, cluster, featureOf, feature, spriteOf } from './data.js';
 import { icon } from './icons.js';
 import { esc, md, thumb, mediaStill, TILE_COLORS } from './util.js';
+import { wirePageBalloons } from './pop.js';
 
 const newTab = '<span class="sr-only"> (opens in a new tab)</span>';
 
@@ -127,5 +128,6 @@ export function renderProject(root, id) {
       <p class="pp-back"><a href="#/" data-close>← Back to the portfolio</a></p>
     </div>
   </article>`;
+  wirePageBalloons(root.querySelector('.pp-figure'));   // easter egg: the two balloons pop (js/pop.js)
   return parts;
 }

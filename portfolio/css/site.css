@@ -523,10 +523,13 @@ a.node:hover .lb { text-decoration: underline; text-decoration-color: rgba(30, 3
 .pp-facts dt:last-of-type, .pp-facts dd:last-of-type { border-bottom: 0; }
 .pp-btns { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
 .pp-figure { --bw: 110px; position: relative; margin: 290px 0 0; }
-.balloon { position: absolute; bottom: 100%; width: var(--bw); overflow: hidden; z-index: 1; }
-.balloon img { display: block; width: 100%; height: auto; }
-.balloon.b1 { left: calc(5% - var(--bw) * .377); height: calc(var(--bw) * 2.38); }
-.balloon.b2 { left: calc(95% - var(--bw) * .367); height: calc(var(--bw) * 2.65); }
+.pp-figure { transform-origin: 50% 0; }   /* it swings while a balloon is popped (js/pop.js) */
+/* each balloon's box ends at the picture's top edge and clips only there, so a popping balloon can
+   swell past its sides and a new one rises from behind the picture; it turns about its knot */
+.balloon { position: absolute; bottom: 100%; width: var(--bw); z-index: 1; clip-path: inset(-60% -60% 0 -60%); -webkit-tap-highlight-color: transparent; }
+.balloon img { display: block; width: 100%; height: auto; transform-origin: 50% 19%; }
+.balloon.b1 { left: calc(5% - var(--bw) * .377); height: calc(var(--bw) * 2.38); transform-origin: 37.7% 100%; }
+.balloon.b2 { left: calc(95% - var(--bw) * .367); height: calc(var(--bw) * 2.65); transform-origin: 36.7% 100%; }
 .pp-frame { position: relative; z-index: 2; padding: 9px; background: rgba(255, 255, 255, .92); border-radius: 15px; box-shadow: 0 50px 80px -40px rgba(20, 50, 120, .55); }
 .pp-frame > img, .pp-frame > video { display: block; width: 100%; height: auto; max-height: 520px; border-radius: 9px; background: #101830; }
 .pp-frame > img { background: #EEF2FA; }

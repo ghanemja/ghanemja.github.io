@@ -15,6 +15,7 @@
 // Easter egg: click any balloon and it pops; a new one floats up into its place (popBalloon).
 import { D } from './data.js';
 import { esc, reducedMotion } from './util.js';
+import { alphaAt, burst as popBurst } from './pop.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const INK = '#1E2033';
@@ -404,21 +405,6 @@ function wirePointer() {
 // the chips or the picker. The hobby balloons used to open their projects; their bill of materials
 // rows are the links now (they always were the accessible ones).
 const REBORN = 260, REBORN_S = 1.7, POP_GAP = 420;
-const masks = new Map();
-function alphaAt(img, u, v) {
-  let m = masks.get(img.currentSrc || img.src);
-  if (!m) {
-    if (!img.complete || !img.naturalWidth) return 255;
-    const w = 96, h = Math.max(1, Math.round((96 * img.naturalHeight) / img.naturalWidth));
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const g = c.getContext('2d', { willReadFrequently: true });
-    g.drawImage(img, 0, 0, w, h);
-    m = { w, h, a: g.getImageData(0, 0, w, h).data };
-    masks.set(img.currentSrc || img.src, m);
-  }
-  const x = Math.min(m.w - 1, Math.max(0, Math.floor(u * m.w))), y = Math.min(m.h - 1, Math.max(0, Math.floor(v * m.h)));
-  return m.a[(y * m.w + x) * 4 + 3];
-}
 function balloonAt(cx, cy) {
   if (!stage || !lay.ready) return null;
   const sr = stage.getBoundingClientRect();
@@ -491,40 +477,10 @@ function reborn(b) {
   if (k >= 1) { b.reborn = null; return 0; }
   return REBORN * (1 - easeOut(k));
 }
-// foil scraps, a ring of ink strokes and a small "pop!"
+// foil scraps, a ring of ink strokes and a small "pop!" (js/pop.js)
 function burst(cx, cy) {
   const sr = stage.getBoundingClientRect();
-  const x = cx - sr.left, y = cy - sr.top;
-  const el = document.createElementNS(NS, 'svg');
-  el.setAttribute('class', 'ih-pop');
-  el.setAttribute('width', '1'); el.setAttribute('height', '1');
-  el.style.left = `${x}px`; el.style.top = `${y}px`;
-  let g = '';
-  for (let k = 0; k < 12; k++) {
-    const a = (k / 12) * TAU + 0.2 * S(k * 7.3), r0 = 16 + 6 * S(k * 3.1), r1 = r0 + 14 + 8 * S(k * 5.7);
-    g += `<line class="ih-pop-ray" x1="${f1(Math.cos(a) * r0)}" y1="${f1(Math.sin(a) * r0)}" x2="${f1(Math.cos(a) * r1)}" y2="${f1(Math.sin(a) * r1)}"/>`;
-  }
-  const scraps = [];
-  for (let k = 0; k < 10; k++) {
-    const s = 4 + (k % 3) * 2;
-    g += `<path class="ih-pop-scrap" data-k="${k}" d="M${-s} ${-s * 0.6}L${s} ${-s * 0.9}L${s * 0.8} ${s * 0.7}L${-s * 0.9} ${s * 0.5}Z"/>`;
-    scraps.push(k);
-  }
-  g += `<text class="ih-pop-word" x="0" y="-34" text-anchor="middle">pop!</text>`;
-  el.innerHTML = g;
-  stage.appendChild(el);
-  el.querySelectorAll('.ih-pop-ray').forEach((r) => r.animate([{ opacity: 1, transform: 'scale(.6)' }, { opacity: 0, transform: 'scale(1.35)' }], { duration: 420, easing: 'ease-out', fill: 'forwards' }));
-  el.querySelectorAll('.ih-pop-scrap').forEach((p, k) => {
-    const a = (k / 10) * TAU + 0.5 * S(k * 2.7), d = 50 + 30 * ((k * 37) % 10) / 10, rot = (k % 2 ? 1 : -1) * (160 + 40 * k);
-    const dx = Math.cos(a) * d, dy = Math.sin(a) * d;
-    p.animate([
-      { transform: 'translate(0px, 0px) rotate(0deg)', opacity: 1 },
-      { transform: `translate(${f1(dx * 0.7)}px, ${f1(dy * 0.7 - 12)}px) rotate(${rot / 2}deg)`, opacity: 1, offset: 0.35 },
-      { transform: `translate(${f1(dx)}px, ${f1(dy + 90)}px) rotate(${rot}deg)`, opacity: 0 },
-    ], { duration: 1100, easing: 'cubic-bezier(.2, .6, .4, 1)', fill: 'forwards' });
-  });
-  el.querySelector('.ih-pop-word').animate([{ opacity: 0, transform: 'translateY(6px) scale(.7)' }, { opacity: 1, transform: 'translateY(0) scale(1)', offset: 0.25 }, { opacity: 0, transform: 'translateY(-14px) scale(1)' }], { duration: 900, easing: 'ease-out', fill: 'forwards' });
-  setTimeout(() => el.remove(), 1200);
+  popBurst(stage, cx - sr.left, cy - sr.top);
 }
 
 // ---------- loop ----------
