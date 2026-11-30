@@ -467,7 +467,7 @@ a.node:hover .lb { text-decoration: underline; text-decoration-color: rgba(30, 3
 .kbd { display: inline-block; border: 1px solid rgba(30, 32, 51, .22); border-radius: 5px; padding: 3px 6px; font-family: var(--mono); color: var(--ink-soft); background: #fff; }
 .pal-esc { cursor: pointer; }
 .pal-esc:hover { border-color: var(--ink); color: var(--ink); }
-.pal-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 0 8px; }
+.pal-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 0 8px; } /* auto basis: Safari sizes the dialog from the basis, so 0 collapsed the list */
 .grp { padding: 12px 18px 6px; font: 600 10.5px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); }
 .opt { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 12px; align-items: start; margin: 0 8px; padding: 10px 12px; border-radius: 10px; cursor: pointer; }
 .opt[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
