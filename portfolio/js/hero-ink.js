@@ -12,6 +12,7 @@
 // past bumps them; a hobby balloon's string is slack until stretched, then tugs it and its letter
 // together. The plants in the soil sway and lean away from the pointer. Only transform changes per
 // frame. The loop pauses off screen and in a hidden tab; under prefers-reduced-motion it never runs.
+// Easter egg: click a letter balloon and it pops; a new one floats up into its place (popLetter).
 import { D } from './data.js';
 import { esc, reducedMotion } from './util.js';
 
@@ -324,7 +325,7 @@ function paint(dt, instant) {
   for (const b of bodies) {
     const liftTo = b.el.classList.contains('hot') ? 10 : 0;
     b.lift = instant || !running ? liftTo : b.lift + (liftTo - b.lift) * Math.min(1, dt * 10);
-    b.dy = b.y + rise(b) - b.lift;
+    b.dy = b.y + rise(b) + reborn(b) - b.lift;
     // in front of or behind the glass, with a little hysteresis so it does not flicker at the edge
     const layer = b.z > 0.12 ? 'front' : b.z < -0.12 ? 'back' : (b.layer || (b.z >= 0 ? 'front' : 'back'));
     b.layer = layer;
@@ -339,7 +340,10 @@ function paint(dt, instant) {
     const x1 = l.tx + l.x, y1 = l.ty + l.dy, x2 = o.tx + o.x, y2 = o.ty + o.dy;
     const [wx] = running ? wind(T, (x1 + x2) / 2, (y1 + y2) / 2) : [6];
     const P = (u, v) => `${(ox + (u - bx) * s).toFixed(1)} ${(oy + (v - by) * s).toFixed(1)}`;
-    paths[n++].setAttribute('d', `M${P(x1, y1)} Q${P((x1 + x2) / 2 + 4 + wx * 0.12, (y1 + y2) / 2)} ${P(x2, y2)}`);
+    // while its letter is popped the string has nothing to hang from, so it is hidden until the new one rises
+    const sp = paths[n++];
+    sp.style.opacity = l.pop != null ? '0' : '';
+    sp.setAttribute('d', `M${P(x1, y1)} Q${P((x1 + x2) / 2 + 4 + wx * 0.12, (y1 + y2) / 2)} ${P(x2, y2)}`);
   }
   // plants lean with the wind, and away from the pointer when it brushes the bar
   const G = H()[mode].garden;
@@ -393,6 +397,128 @@ function wirePointer() {
   stage.addEventListener('touchcancel', end, { passive: true });
 }
 
+// ---------- easter egg: click a letter balloon and it pops; a new one floats up into its place ----------
+// Letters stay out of the way of the bar (pointer-events none); a click on the hero is hit-tested
+// against each letter's real shape (its image's alpha), so the transparent corners never catch it,
+// and nothing pops through the search box, the chips or a link. The hobby balloons stay links.
+const REBORN = 260, REBORN_S = 1.7, POP_GAP = 420;
+const masks = new Map();
+function alphaAt(img, u, v) {
+  let m = masks.get(img.currentSrc || img.src);
+  if (!m) {
+    if (!img.complete || !img.naturalWidth) return 255;
+    const w = 96, h = Math.max(1, Math.round((96 * img.naturalHeight) / img.naturalWidth));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0, w, h);
+    m = { w, h, a: g.getImageData(0, 0, w, h).data };
+    masks.set(img.currentSrc || img.src, m);
+  }
+  const x = Math.min(m.w - 1, Math.max(0, Math.floor(u * m.w))), y = Math.min(m.h - 1, Math.max(0, Math.floor(v * m.h)));
+  return m.a[(y * m.w + x) * 4 + 3];
+}
+function letterAt(cx, cy) {
+  if (!stage || !lay.ready) return null;
+  const sr = stage.getBoundingClientRect();
+  let best = null;
+  for (const b of letters) {
+    const el = b.el, st = el && el.style;
+    if (!st || b.pop != null) continue;
+    const w = parseFloat(st.width), h = parseFloat(st.height);
+    const [ox, oy] = st.transformOrigin.split(' ').map(parseFloat);
+    const tf = getComputedStyle(el).transform;
+    const inv = (tf && tf !== 'none' ? new DOMMatrix(tf) : new DOMMatrix()).inverse();
+    const p = inv.transformPoint(new DOMPoint(cx - sr.left - parseFloat(st.left) - ox, cy - sr.top - parseFloat(st.top) - oy));
+    const lx = p.x + ox, ly = p.y + oy;
+    if (!(lx >= 0 && ly >= 0 && lx <= w && ly <= h)) continue;
+    if (alphaAt(el.querySelector('img'), lx / w, ly / h) < 60) continue;
+    if (!best || b.zi > best.zi) best = b;
+  }
+  return best;
+}
+const NOT_HERE = 'input, button, a, label, select, textarea, .vchip, .ps-trigger, .ih-bom, .ih-search';
+function wirePop() {
+  sec.addEventListener('click', (e) => {
+    if (e.target.closest(NOT_HERE)) return;
+    const b = letterAt(e.clientX, e.clientY);
+    if (!b) return;
+    if (b.layer === 'back' && e.target.closest('#into-form')) return;   // behind the glass: the glass is in the way
+    popLetter(b, e.clientX, e.clientY);
+  });
+  // a pointer over a balloon's shape (not over the search) shows it can be pressed
+  // a pointer over a balloon's shape (not over the search) calms it and brings it forward, so it holds
+  // still to be pressed, and shows it can be
+  const hover = (lb) => {
+    for (const l of letters) l.el.classList.toggle('hot', l === lb);
+    const on = !!lb;
+    if (on !== (sec.style.cursor === 'pointer')) sec.style.cursor = on ? 'pointer' : '';
+  };
+  sec.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    hover(e.target.closest(NOT_HERE) ? null : letterAt(e.clientX, e.clientY));
+  }, { passive: true });
+  sec.addEventListener('pointerleave', () => hover(null));
+}
+function popLetter(b, cx, cy) {
+  b.pop = T; b.reborn = null;
+  b.el.classList.remove('hot');
+  const img = b.el.querySelector('img');
+  const calm = !running;                                   // reduced motion: a quiet fade out and back
+  if (!calm) burst(cx, cy);
+  img.getAnimations().forEach((a) => a.cancel());
+  img.animate(calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.14)', opacity: 1, offset: 0.55 }, { transform: 'scale(1.3)', opacity: 0 }],
+    { duration: calm ? 160 : 150, easing: 'ease-out', fill: 'forwards' });
+  setTimeout(() => {
+    img.getAnimations().forEach((a) => a.cancel());
+    b.pop = null;
+    b.reborn = calm ? null : T;                            // the new balloon starts below and floats up
+    b.vx = b.vy = 0;
+    img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: calm ? 300 : 380, easing: 'ease-out' });
+    if (calm) paint(0, true);
+  }, POP_GAP);
+}
+function reborn(b) {
+  if (b.reborn == null) return 0;
+  const k = (T - b.reborn) / REBORN_S;
+  if (k >= 1) { b.reborn = null; return 0; }
+  return REBORN * (1 - easeOut(k));
+}
+// foil scraps, a ring of ink strokes and a small "pop!"
+function burst(cx, cy) {
+  const sr = stage.getBoundingClientRect();
+  const x = cx - sr.left, y = cy - sr.top;
+  const el = document.createElementNS(NS, 'svg');
+  el.setAttribute('class', 'ih-pop');
+  el.setAttribute('width', '1'); el.setAttribute('height', '1');
+  el.style.left = `${x}px`; el.style.top = `${y}px`;
+  let g = '';
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * TAU + 0.2 * S(k * 7.3), r0 = 16 + 6 * S(k * 3.1), r1 = r0 + 14 + 8 * S(k * 5.7);
+    g += `<line class="ih-pop-ray" x1="${f1(Math.cos(a) * r0)}" y1="${f1(Math.sin(a) * r0)}" x2="${f1(Math.cos(a) * r1)}" y2="${f1(Math.sin(a) * r1)}"/>`;
+  }
+  const scraps = [];
+  for (let k = 0; k < 10; k++) {
+    const s = 4 + (k % 3) * 2;
+    g += `<path class="ih-pop-scrap" data-k="${k}" d="M${-s} ${-s * 0.6}L${s} ${-s * 0.9}L${s * 0.8} ${s * 0.7}L${-s * 0.9} ${s * 0.5}Z"/>`;
+    scraps.push(k);
+  }
+  g += `<text class="ih-pop-word" x="0" y="-34" text-anchor="middle">pop!</text>`;
+  el.innerHTML = g;
+  stage.appendChild(el);
+  el.querySelectorAll('.ih-pop-ray').forEach((r) => r.animate([{ opacity: 1, transform: 'scale(.6)' }, { opacity: 0, transform: 'scale(1.35)' }], { duration: 420, easing: 'ease-out', fill: 'forwards' }));
+  el.querySelectorAll('.ih-pop-scrap').forEach((p, k) => {
+    const a = (k / 10) * TAU + 0.5 * S(k * 2.7), d = 50 + 30 * ((k * 37) % 10) / 10, rot = (k % 2 ? 1 : -1) * (160 + 40 * k);
+    const dx = Math.cos(a) * d, dy = Math.sin(a) * d;
+    p.animate([
+      { transform: 'translate(0px, 0px) rotate(0deg)', opacity: 1 },
+      { transform: `translate(${f1(dx * 0.7)}px, ${f1(dy * 0.7 - 12)}px) rotate(${rot / 2}deg)`, opacity: 1, offset: 0.35 },
+      { transform: `translate(${f1(dx)}px, ${f1(dy + 90)}px) rotate(${rot}deg)`, opacity: 0 },
+    ], { duration: 1100, easing: 'cubic-bezier(.2, .6, .4, 1)', fill: 'forwards' });
+  });
+  el.querySelector('.ih-pop-word').animate([{ opacity: 0, transform: 'translateY(6px) scale(.7)' }, { opacity: 1, transform: 'translateY(0) scale(1)', offset: 0.25 }, { opacity: 0, transform: 'translateY(-14px) scale(1)' }], { duration: 900, easing: 'ease-out', fill: 'forwards' });
+  setTimeout(() => el.remove(), 1200);
+}
+
 // ---------- loop ----------
 export function initHeroInk() {
   stage = document.getElementById('ih-stage');
@@ -404,6 +530,7 @@ export function initHeroInk() {
   strings = document.getElementById('ih-strings');
   layout();
   wirePointer();
+  wirePop();
   const ro = new ResizeObserver(() => layout());
   ro.observe(stage); ro.observe(bar);
   phoneMQ.addEventListener('change', layout);
