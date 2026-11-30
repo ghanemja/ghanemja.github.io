@@ -679,58 +679,274 @@ function stepTex([n, title, sub]) {
   })
 }
 
-/* the two kinds of node, drawn: an investment firm and a start-up */
-const outlineMat = new THREE.LineBasicMaterial({ color: '#1e1b2e', transparent: true, opacity: 0.55, depthWrite: false })
-outlineMat.userData.noInk = true
-function inked(m) {
-  m.userData.noEdges = true
-  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 25), outlineMat))
-  return m
+/* the two kinds of node, as pop-up cut-outs: pen and wash on card, die-cut
+ * with a white border, standing on a folded tab. A venture firm is a bank
+ * front with its name on the frieze; a start-up is a little shopfront with
+ * its number over the door. Each comes in three washes: as drawn, as a peer
+ * (gold), and as the predicted pair (coral). */
+const INKH = '#1e1b2e'
+function inkPath(x, draw, w = 3) {
+  x.strokeStyle = INKH
+  x.lineJoin = 'round'
+  x.lineCap = 'round'
+  x.lineWidth = w
+  x.beginPath()
+  draw()
+  x.stroke()
+  // a second, slightly offset pass: the wobble of a pen
+  x.globalAlpha = 0.35
+  x.lineWidth = w * 0.7
+  x.save()
+  x.translate(0.8, 0.6)
+  x.beginPath()
+  draw()
+  x.stroke()
+  x.restore()
+  x.globalAlpha = 1
 }
-function signTex(text, bg, fg) {
-  return canvasTex(160, 48, (x, w, h) => {
-    x.fillStyle = bg
-    x.fillRect(0, 0, w, h)
-    x.fillStyle = fg
-    x.font = '700 30px "DM Mono", monospace'
+function wash(x, colour, draw) {
+  x.fillStyle = colour
+  x.beginPath()
+  draw()
+  x.fill()
+  x.save()
+  x.clip()
+  // pigment pooling: soft darker blots inside the shape
+  for (let i = 0; i < 6; i++) {
+    const gx = x.createRadialGradient(40 + ((i * 97) % 240), 60 + ((i * 61) % 260), 2, 40 + ((i * 97) % 240), 60 + ((i * 61) % 260), 70)
+    gx.addColorStop(0, 'rgba(60,40,20,0.07)')
+    gx.addColorStop(1, 'rgba(60,40,20,0)')
+    x.fillStyle = gx
+    x.fillRect(0, 0, 400, 400)
+  }
+  x.restore()
+}
+function dieCut(x, outline) {
+  x.save()
+  x.fillStyle = '#fffdf7'
+  x.strokeStyle = '#fffdf7'
+  x.lineWidth = 22
+  x.lineJoin = 'round'
+  x.beginPath()
+  outline()
+  x.fill()
+  x.stroke()
+  x.strokeStyle = 'rgba(30,27,46,0.18)'
+  x.lineWidth = 24
+  x.globalCompositeOperation = 'destination-over'
+  x.stroke()
+  x.restore()
+}
+function cutTex(w, h, draw) {
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  draw(c.getContext('2d'), w, h)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 8
+  return t
+}
+
+const VARIANT = { base: null, peer: GOLD, pred: CORAL }
+
+function bankArt(id, tone) {
+  return cutTex(320, 360, (x) => {
+    const roof = tone || '#4d4860'
+    const outline = () => {
+      x.moveTo(20, 340)
+      x.lineTo(300, 340)
+      x.lineTo(300, 310)
+      x.lineTo(282, 310)
+      x.lineTo(282, 150)
+      x.lineTo(296, 150)
+      x.lineTo(296, 122)
+      x.lineTo(160, 46)
+      x.lineTo(24, 122)
+      x.lineTo(24, 150)
+      x.lineTo(38, 150)
+      x.lineTo(38, 310)
+      x.lineTo(20, 310)
+      x.closePath()
+    }
+    dieCut(x, outline)
+    // steps
+    wash(x, '#e6dcc6', () => x.rect(20, 310, 280, 30))
+    inkPath(x, () => {
+      x.rect(20, 310, 280, 30)
+      x.moveTo(30, 320)
+      x.lineTo(290, 320)
+      x.moveTo(40, 330)
+      x.lineTo(280, 330)
+    })
+    // the hall behind the columns, in shadow
+    wash(x, '#cbbd9f', () => x.rect(46, 160, 228, 150))
+    wash(x, '#8f8370', () => x.rect(138, 220, 44, 90))
+    inkPath(x, () => x.rect(138, 220, 44, 90), 2.5)
+    // columns, with flutes and a lit edge
+    for (let i = 0; i < 4; i++) {
+      const cx = 66 + i * 62
+      wash(x, '#f3ecdc', () => x.rect(cx - 13, 160, 26, 150))
+      x.fillStyle = 'rgba(120,100,70,0.22)'
+      x.fillRect(cx + 4, 160, 9, 150)
+      inkPath(x, () => {
+        x.rect(cx - 13, 160, 26, 150)
+        x.moveTo(cx - 4, 166)
+        x.lineTo(cx - 4, 304)
+        x.moveTo(cx + 4, 166)
+        x.lineTo(cx + 4, 304)
+        x.rect(cx - 17, 150, 34, 10)
+      }, 2.2)
+    }
+    // entablature with the firm's name
+    wash(x, '#efe6d2', () => x.rect(24, 122, 272, 28))
+    inkPath(x, () => x.rect(24, 122, 272, 28))
+    x.fillStyle = INKH
+    x.font = '800 22px "Bricolage Grotesque", sans-serif'
     x.textAlign = 'center'
     x.textBaseline = 'middle'
-    x.fillText(text, w / 2, h / 2 + 2)
+    x.fillText(`VC ${id}`, 160, 137)
+    // pediment
+    wash(x, roof, () => {
+      x.moveTo(24, 122)
+      x.lineTo(160, 46)
+      x.lineTo(296, 122)
+      x.closePath()
+    })
+    inkPath(x, () => {
+      x.moveTo(24, 122)
+      x.lineTo(160, 46)
+      x.lineTo(296, 122)
+      x.closePath()
+      x.moveTo(56, 114)
+      x.lineTo(160, 58)
+      x.lineTo(264, 114)
+    })
+    // a gold coin medallion in the pediment: this is money
+    x.fillStyle = '#e4b84f'
+    x.beginPath()
+    x.arc(160, 94, 15, 0, Math.PI * 2)
+    x.fill()
+    inkPath(x, () => x.arc(160, 94, 15, 0, Math.PI * 2), 2.2)
+    x.fillStyle = INKH
+    x.font = '800 18px "Bricolage Grotesque", sans-serif'
+    x.fillText('$', 160, 95)
   })
 }
-/** a venture firm: a columned bank front under a pediment, its name on the frieze */
-function firm(s, id, mats) {
-  const b = new THREE.Group()
-  inked(add(b, BOX(0.078 * s, 0.008 * s, 0.062 * s), mats.stone, [0, 0.004 * s, 0]))
-  inked(add(b, BOX(0.074 * s, 0.006 * s, 0.058 * s), mats.stone, [0, 0.011 * s, 0]))
-  inked(add(b, BOX(0.062 * s, 0.044 * s, 0.04 * s), mats.wall, [0, 0.036 * s, -0.006 * s]))
-  for (let i = 0; i < 4; i++) inked(add(b, CYL(0.0042 * s, 0.0048 * s, 0.044 * s, 12), mats.stone, [(-0.0255 + i * 0.017) * s, 0.036 * s, 0.021 * s]))
-  inked(add(b, BOX(0.074 * s, 0.01 * s, 0.056 * s), mats.stone, [0, 0.063 * s, 0]))
-  const tri = new THREE.Shape()
-  tri.moveTo(-0.039 * s, 0)
-  tri.lineTo(0.039 * s, 0)
-  tri.lineTo(0, 0.022 * s)
-  tri.lineTo(-0.039 * s, 0)
-  const ped = new THREE.ExtrudeGeometry(tri, { depth: 0.058 * s, bevelEnabled: false })
-  ped.translate(0, 0.068 * s, -0.029 * s)
-  const roof = inked(add(b, ped, mats.roof))
-  const sign = add(b, BOX(0.05 * s, 0.0085 * s, 0.002 * s), [mats.stone, mats.stone, mats.stone, mats.stone, std('#ffffff', 0.5, 0, { map: signTex(`VC ${id}`, '#1e1b2e', '#e4b84f') }), mats.stone], [0, 0.063 * s, 0.0285 * s])
-  sign.userData.noEdges = true
-  return { group: b, accent: roof, top: 0.092 * s, mid: 0.045 * s }
+
+function shopArt(id, tone, seed) {
+  const walls = ['#f2d9c4', '#d9e6dc', '#e3dcef', '#f4e7c1', '#d7e3ef']
+  const wall = walls[seed % walls.length]
+  const awn = tone || ['#3d6fb6', '#2f8a5f', '#7d5bb5', '#c8492a', '#d99a1e'][(seed + 2) % 5]
+  return cutTex(256, 256, (x) => {
+    const outline = () => {
+      x.moveTo(30, 236)
+      x.lineTo(226, 236)
+      x.lineTo(226, 70)
+      x.lineTo(216, 70)
+      x.lineTo(216, 46)
+      x.lineTo(40, 46)
+      x.lineTo(40, 70)
+      x.lineTo(30, 70)
+      x.closePath()
+    }
+    dieCut(x, outline)
+    wash(x, wall, () => x.rect(38, 70, 180, 166))
+    inkPath(x, () => x.rect(38, 70, 180, 166))
+    // cornice and sign board with the number
+    wash(x, '#3a3644', () => x.rect(30, 62, 196, 12))
+    wash(x, '#fbf6ea', () => x.rect(64, 46, 128, 22))
+    inkPath(x, () => {
+      x.rect(30, 62, 196, 12)
+      x.rect(64, 46, 128, 22)
+    }, 2.5)
+    x.fillStyle = INKH
+    x.font = '500 18px "DM Mono", monospace'
+    x.textAlign = 'center'
+    x.textBaseline = 'middle'
+    x.fillText(String(id), 128, 58)
+    // window with warm light, and the door
+    const glow = x.createLinearGradient(0, 128, 0, 214)
+    glow.addColorStop(0, '#ffe8b0')
+    glow.addColorStop(1, '#f2b45e')
+    x.fillStyle = glow
+    x.fillRect(56, 128, 92, 82)
+    inkPath(x, () => {
+      x.rect(56, 128, 92, 82)
+      x.moveTo(102, 128)
+      x.lineTo(102, 210)
+      x.moveTo(56, 168)
+      x.lineTo(148, 168)
+    }, 2.5)
+    wash(x, '#59566a', () => x.rect(164, 132, 38, 104))
+    inkPath(x, () => x.rect(164, 132, 38, 104), 2.5)
+    x.fillStyle = '#e4b84f'
+    x.beginPath()
+    x.arc(194, 186, 3.5, 0, Math.PI * 2)
+    x.fill()
+    // striped, scalloped awning
+    for (let i = 0; i < 8; i++) {
+      x.fillStyle = i % 2 ? '#fbf6ea' : awn
+      x.beginPath()
+      x.moveTo(48 + i * 20, 92)
+      x.lineTo(68 + i * 20, 92)
+      x.lineTo(68 + i * 20, 112)
+      x.arc(58 + i * 20, 112, 10, 0, Math.PI)
+      x.closePath()
+      x.fill()
+    }
+    inkPath(x, () => {
+      x.moveTo(48, 92)
+      x.lineTo(208, 92)
+      for (let i = 0; i < 8; i++) {
+        x.moveTo(68 + i * 20, 112)
+        x.arc(58 + i * 20, 112, 10, 0, Math.PI)
+      }
+      x.moveTo(48, 92)
+      x.lineTo(48, 112)
+      x.moveTo(208, 92)
+      x.lineTo(208, 112)
+    }, 2.2)
+    // a plant by the door
+    x.fillStyle = '#2f8a5f'
+    for (const [dx, dy] of [[-6, -10], [4, -14], [10, -6], [-2, -4]]) {
+      x.beginPath()
+      x.ellipse(214 + dx, 214 + dy, 6, 10, dx * 0.08, 0, Math.PI * 2)
+      x.fill()
+    }
+    wash(x, '#c8492a', () => x.rect(204, 216, 20, 18))
+    inkPath(x, () => x.rect(204, 216, 20, 18), 2)
+  })
 }
-/** a start-up: a little shopfront with an awning, its number on the roof */
-function shop(s, id, mats) {
+
+function standee(w, h, mats, foot) {
   const b = new THREE.Group()
-  inked(add(b, BOX(0.048 * s, 0.034 * s, 0.04 * s), mats.brick, [0, 0.017 * s, 0]))
-  inked(add(b, BOX(0.05 * s, 0.004 * s, 0.042 * s), mats.dark, [0, 0.036 * s, 0]))
-  inked(add(b, BOX(0.026 * s, 0.015 * s, 0.002 * s), mats.glass, [-0.007 * s, 0.015 * s, 0.0205 * s]))
-  inked(add(b, BOX(0.009 * s, 0.022 * s, 0.002 * s), mats.door, [0.015 * s, 0.011 * s, 0.0205 * s]))
-  const awning = inked(add(b, BOX(0.046 * s, 0.003 * s, 0.013 * s), mats.awning, [0, 0.027 * s, 0.025 * s], [0.45, 0, 0]))
-  const post = add(b, BOX(0.002 * s, 0.01 * s, 0.002 * s), mats.dark, [0, 0.043 * s, 0.006 * s])
-  post.userData.noEdges = true
-  const sign = add(b, BOX(0.03 * s, 0.009 * s, 0.002 * s), [mats.dark, mats.dark, mats.dark, mats.dark, std('#ffffff', 0.5, 0, { map: signTex(String(id), '#fbf9f4', '#1e1b2e') }), mats.dark], [0, 0.051 * s, 0.006 * s])
-  sign.userData.noEdges = true
-  return { group: b, accent: awning, top: 0.058 * s, mid: 0.02 * s }
+  const plane = new THREE.PlaneGeometry(w, h)
+  plane.translate(0, h / 2, 0)
+  const m = add(b, plane, mats.base)
+  m.userData.noEdges = true
+  m.userData.shadow = 'none'
+  // the folded tab it stands on
+  const tab = add(b, BOX(w * 0.62, foot * 0.12, foot), std('#fffdf7', 0.8), [0, foot * 0.06, -foot * 0.45])
+  tab.userData.noEdges = true
+  return { group: b, card: m }
+}
+
+function cutout(s, id, kind, seed) {
+  const mk = (tex) => {
+    const m = std('#ffffff', 0.85, 0, { map: tex, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide })
+    inkify(m)
+    return m
+  }
+  const mats = {}
+  for (const [k, tone] of Object.entries(VARIANT)) {
+    if (kind && k === 'peer') continue
+    mats[k] = mk(kind ? bankArt(id, tone) : shopArt(id, tone, seed))
+  }
+  const w = kind ? 0.1 * s : 0.068 * s
+  const h = kind ? 0.1125 * s : 0.068 * s
+  const st = standee(w, h, mats, 0.03 * s)
+  return { group: st.group, card: st.card, mats, top: h, mid: h * 0.45 }
 }
 
 function graph({ fw, fh }) {
@@ -771,44 +987,30 @@ function graph({ fw, fh }) {
   const H = (h) => (h - 0.15) * 0.9 * s // embedding heights, kept low enough to stay in frame
   const E = (id) => new THREE.Vector3(X(emb[id][0]), H(emb[id][2]), Z(emb[id][1]))
 
-  const mats = {
-    stone: std('#e9e3d6', 0.65, 0.02),
-    wall: std('#cfc7b6', 0.7, 0.02),
-    roof: std('#59566a', 0.5, 0.2),
-    brick: std('#f1ebe0', 0.7, 0.02),
-    dark: std('#3a3644', 0.5, 0.2),
-    glass: std('#8fb4c9', 0.15, 0.3, { emissive: new THREE.Color('#ffe2a8'), emissiveIntensity: 0 }),
-    door: std('#59566a', 0.5, 0.2),
-    awning: std('#3d6fb6', 0.5, 0.05),
-  }
   const peerMat = std(GOLD, 0.4, 0.1, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0 })
   const predMat = std(CORAL, 0.35, 0.1, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0 })
   inkify(peerMat)
   const nodes = {}
+  let seed = 0
   for (const [id, [u, v, kind]] of Object.entries(NODES)) {
     const isPeer = !kind && peers.includes(id)
-    const b = kind ? firm(s, id, mats) : shop(s, id, mats)
+    const b = cutout(s, id, kind, seed++)
     g.add(b.group)
-    const lab = labelSprite(kind ? `VC ${id}` : id, kind ? { bg: '#59566a', fg: '#fbf9f4', w: 168 } : {})
-    const ls = kind ? 0.03 * s : 0.024 * s
-    lab.scale.set(ls * lab.userData.aspect, ls, 1)
-    lab.position.y = b.top + 0.016 * s
-    b.group.add(lab)
-    nodes[id] = { m: b.group, accent: b.accent, base: b.accent.material, mid: b.mid, c: new THREE.Vector3(), page: new THREE.Vector3(X(u), 0.002 * s, Z(v)), emb: E(id), isPeer, kind }
+    nodes[id] = { m: b.group, card: b.card, mats: b.mats, mid: b.mid, c: new THREE.Vector3(), page: new THREE.Vector3(X(u), 0.002 * s, Z(v)), emb: E(id), isPeer, kind }
     b.group.position.copy(nodes[id].page)
     // the circle it was drawn in stays on the page, a ring to come back to
-    decor(add(g, new THREE.TorusGeometry(0.03 * s, 0.0018 * s, 6, 32), std('#59566a', 0.6), [X(u), 0.002 * s, Z(v)], [Math.PI / 2, 0, 0]))
+    decor(add(g, new THREE.TorusGeometry(0.03 * s, 0.0014 * s, 6, 32), std('#59566a', 0.6), [X(u), 0.002 * s, Z(v)], [Math.PI / 2, 0, 0]))
   }
 
   // edges follow their nodes: unit cylinders re-aimed every frame
   const unit = CYL(1, 1, 1, 8)
-  const edgeMat = std(INKC, 0.5, 0.2)
+  const edgeMat = std('#4a4659', 0.6, 0.1)
   const up = new THREE.Vector3(0, 1, 0)
-  const rods = EDGES.map(([a, b]) => ({ a, b, m: decor(add(g, unit, edgeMat)), r: 0.0032 * s }))
-  const predRod = { a: PRED[0], b: PRED[1], m: decor(add(g, unit, predMat)), r: 0.0055 * s }
+  const rods = EDGES.map(([a, b]) => ({ a, b, m: decor(add(g, unit, edgeMat)), r: 0.0016 * s }))
+  const predRod = { a: PRED[0], b: PRED[1], m: decor(add(g, unit, predMat)), r: 0.0032 * s }
   const coinMat = std(GOLD, 0.3, 0.6, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0 })
   const coins = [...EDGES, PRED].map((_, i) => {
-    const m = decor(add(g, CYL(0.011 * s, 0.011 * s, 0.003 * s, 20), coinMat))
+    const m = decor(add(g, CYL(0.008 * s, 0.008 * s, 0.0025 * s, 20), coinMat))
     m.userData.phase = rand(i + 3)
     return m
   })
@@ -835,7 +1037,7 @@ function graph({ fw, fh }) {
 
   // the peer group's neighbourhood
   const hullC = E(peers[0]).clone().set(X(peerC[0]), H(peerC[2]), Z(peerC[1]))
-  const hull = decor(add(g, SPH(0.15 * s, 40), std(GOLD, 0.6, 0, { transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }), hullC.toArray(), [0, 0, 0], [1.15, 0.7, 1.15]))
+  const hull = decor(add(g, new THREE.TorusGeometry(0.17 * s, 0.0022 * s, 8, 96), std(GOLD, 0.4, 0.3, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0.4, transparent: true, opacity: 0 }), [hullC.x, hullC.y - 0.01 * s, hullC.z], [Math.PI / 2, 0, 0], [1, 0.75, 1]))
   const hullTag = labelSprite('Peer Group 160', { w: 330, h: 70, bg: GOLD, font: '800 34px "Bricolage Grotesque", sans-serif' })
   hullTag.scale.set(0.04 * s * hullTag.userData.aspect, 0.04 * s, 1)
   hullTag.position.copy(hullC).add(new THREE.Vector3(0.12 * s, 0.12 * s, 0))
@@ -875,9 +1077,9 @@ function graph({ fw, fh }) {
         P.y += Math.sin(Math.PI * lift) * 0.04 * s
         n.m.position.copy(P)
         n.c.copy(P).y += n.mid
-        let want = n.isPeer && peerOn > 0.5 ? peerMat : n.base
-        if ((+id === PRED[0] || +id === PRED[1]) && measure > 0.3) want = predMat
-        if (n.accent.material !== want) n.accent.material = want
+        let want = n.isPeer && peerOn > 0.5 ? n.mats.peer : n.mats.base
+        if ((+id === PRED[0] || +id === PRED[1]) && measure > 0.3) want = n.mats.pred
+        if (n.card.material !== want) n.card.material = want
       }
       for (const r of rods) aim(r, nodes[r.a].c, nodes[r.b].c)
       predRod.m.visible = grow > 0.01
@@ -892,19 +1094,18 @@ function graph({ fw, fh }) {
         m.visible = k > 0.25 && f > 0.08 && f < 0.92 && (i < EDGES.length || grow > 0.98)
       })
       coinMat.emissiveIntensity = 0.45 * k
-      mats.glass.emissiveIntensity = 0.5 * k
       predMat.emissiveIntensity = (0.4 + 0.3 * Math.sin(t * 4)) * k
       peerMat.emissiveIntensity = 0.35 * k
       box.material.opacity = 0.5 * lift * k
       boxTag.visible = lift > 0.6
-      hull.material.opacity = 0.18 * peerOn
+      hull.material.opacity = peerOn
       hull.visible = hullTag.visible = peerOn > 0.05
       dist.m.visible = distTag.visible = measure > 0.05
       if (dist.m.visible) {
         A.copy(nodes[PRED[0]].m.position)
         Bv.copy(nodes[PRED[1]].m.position)
-        A.y += 0.1 * s
-        Bv.y += 0.075 * s
+        A.y += 0.125 * s
+        Bv.y += 0.085 * s
         aim(dist, A, Bv)
         distMat.emissiveIntensity = measure * k
         distTag.position.copy(A).add(Bv).multiplyScalar(0.5)
