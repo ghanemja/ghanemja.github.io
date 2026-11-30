@@ -4,6 +4,7 @@ import { D, proj, clusterOf, cluster, featureOf, feature, spriteOf } from './dat
 import { icon } from './icons.js';
 import { esc, md, thumb, mediaStill, TILE_COLORS } from './util.js';
 import { wirePageBalloons } from './pop.js';
+import { liveUrl, openLive } from './live.js';
 
 const newTab = '<span class="sr-only"> (opens in a new tab)</span>';
 
@@ -55,7 +56,10 @@ export function renderProject(root, id) {
   if (p.status) facts.push(['Status', p.status]);
   const factsHTML = facts.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
   const links = p.links || [];
-  const btns = links.map((l, i) => `<a class="btn ${i === 0 ? 'light' : 'clear'}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} <span aria-hidden="true">↗</span>${newTab}</a>`).join('');
+  // a live site opens in a window inside the portfolio (js/live.js); its links stay as they were
+  const live = liveUrl(p);
+  const tryBtn = live ? `<button type="button" class="btn dark" data-live><span class="try-dot" aria-hidden="true"></span> Try it here</button>` : '';
+  const btns = tryBtn + links.map((l, i) => `<a class="btn ${i === 0 && !live ? 'light' : 'clear'}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} <span aria-hidden="true">↗</span>${newTab}</a>`).join('');
 
   const m = p.media || {};
   const frame = m.type === 'tile' ? tileHTML(p) : mediaHTML({ ...m, src: m.src }, 'pp-media-main');
@@ -101,7 +105,7 @@ export function renderProject(root, id) {
         <figure class="pp-figure${m.type === 'tile' ? ' is-tile' : ''}">
           <span class="balloon b1" aria-hidden="true"><img src="media/sky/balloon-round.webp" alt="" width="526" height="1426"></span>
           <span class="balloon b2" aria-hidden="true"><img src="media/sky/balloon-round.webp" alt="" width="526" height="1426"></span>
-          <div class="pp-frame">${frame}</div>
+          <div class="pp-frame">${frame}${live ? `<button type="button" class="pp-try" data-live><span class="try-dot" aria-hidden="true"></span> Try it here</button>` : ''}</div>
           ${caption}
         </figure>
       </section>
@@ -129,5 +133,6 @@ export function renderProject(root, id) {
     </div>
   </article>`;
   wirePageBalloons(root.querySelector('.pp-figure'));   // easter egg: the two balloons pop (js/pop.js)
+  root.querySelectorAll('[data-live]').forEach((b) => b.addEventListener('click', () => openLive(p, live, b)));
   return parts;
 }
