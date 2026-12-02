@@ -2,7 +2,7 @@
   "site": {
     "intro": [
       "I build machine learning that understands physics and engineering design, and I teach how it works.",
-      "At MIT Lincoln Laboratory I am on the Technical Staff and the lab's lead subject-matter expert on AI for CAD. As PI, I grew our machine learning for engineering design work from concept into a funded government program of record, now in operational use. On my own I built **CADME**, which turns engineering drawings into parametric CAD.",
+      "At MIT Lincoln Laboratory I am on the Technical Staff and a leader in AI for CAD. As PI, I grew our machine learning for engineering design work from concept into a funded government program of record, now in operational use. On my own I built **CADME**, which turns engineering drawings into parametric CAD.",
       "I also co-teach in MIT NEET."
     ],
     "hint": "drag the desk, toss a card, click one to open it",
@@ -1165,7 +1165,7 @@
   "timeline": [
     { "when": "2017 to 2021", "title": "Miami University", "text": "B.S. in computer science, minor in mechanical engineering, on the Division I tennis team. One of two undergraduates picked for DARPA's PEACH program. Our senior design PLC to FPGA converter became a 2022 journal paper and the origin of my granted PLC/HDL patent.", "color": "yolk" },
     { "when": "2021 to 2023", "title": "JPMorgan Chase", "text": "Software engineer. The first builder on the Data Marketplace team (featured in Forbes) and the first software and AI engineer on the HPE NonStop team. DevUp 2022 speaker and Global Hackathon winner, AI/ML track.", "color": "blush" },
-    { "when": "2023 to now", "title": "MIT Lincoln Laboratory", "text": "I joined as the first AI hire in my group, then led its machine learning for engineering design program as PI, from concept to a funded government program of record, now in operational use. In 2026 I became Technical Staff and the lab's lead subject-matter expert on AI for CAD.", "color": "coral" },
+    { "when": "2023 to now", "title": "MIT Lincoln Laboratory", "text": "I joined as the first AI hire in my group, then led its machine learning for engineering design program as PI, from concept to a funded government program of record, now in operational use. In 2026 I became Technical Staff and a leader in AI for CAD at the lab.", "color": "coral" },
     { "when": "2025 to now", "title": "MIT NEET", "text": "Co-instructor for Control, Dynamics, and Automation, and Autonomous Machines, teaching reinforcement learning, ROS 2, agentic AI and real-time software. I also mentor students through AI and robotics projects.", "color": "mint" },
     { "when": "now", "title": "Research in progress", "text": "A paper on adapter portability for ICLR 2027, an experiment comparing steering with SEAL self-edits on BenchCAD, and LineSim and mylab, letting agents run high-fidelity design simulations.", "color": "blush" }
   ],
