@@ -88,7 +88,7 @@ export function socialHTML({ eyebrow, sketch, cloud }) {
   const more = n > O.showPhone ? `<button type="button" class="os-more${n > O.show ? '' : ' os-more-phone'}" aria-expanded="false" aria-controls="os-list" data-os-more><span class="os-m-open">${esc(O.code.all.replace('{n}', n))}</span><span class="os-m-close">${esc(O.code.less)}</span></button>` : '';
   return `
   <section id="open" class="sec sky-1" data-key="open" data-build="open" aria-labelledby="open-title">
-    ${cloud('ink-puff-blue.webp', 'right:-2%;top:96px;width:clamp(110px,13vw,190px);opacity:.85')}
+    ${cloud('ink-puff-blue.webp', 'right:-2%;top:96px;width:clamp(110px,13vw,190px);opacity:.85', 'cloud-side')}
     <div class="wrap">
       <header class="sec-head">
         ${eyebrow('open', O.eyebrow)}
@@ -163,6 +163,9 @@ function initBox() {
 
   let y = 0, v = 0, squash = 0, last = scrollY, raf = 0, t0 = 0;
   let shown = false, footer = false, gone = false, lift = 300;
+  // On phones the round button sits over the ends of text lines, so it tucks away while the reader
+  // scrolls down and comes back when they scroll up (24px or more); the falling is for wider screens.
+  let tucked = false, upBy = 0, dirY = scrollY;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const phoneMQ = window.matchMedia('(max-width: 999px)');
   const still = () => calm.matches;
@@ -212,13 +215,21 @@ function initBox() {
     if (w === shown) return;
     shown = w;
     box.classList.toggle('on', w);
-    if (w && !still()) { y = -Math.min(lift, innerHeight * 0.16); v = 0; squash = 0; last = scrollY; paint(); kick(); }   // it drops in
+    if (w && !still() && !phoneMQ.matches) { y = -Math.min(lift, innerHeight * 0.16); v = 0; squash = 0; last = scrollY; paint(); kick(); }   // it drops in
     if (!w && raf) { cancelAnimationFrame(raf); raf = 0; t0 = 0; }
   };
 
   measure();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-  window.addEventListener('scroll', () => { sync(); if (shown && !still()) kick(); else last = scrollY; }, { passive: true, signal: off.signal });
+  const tuck = () => {
+    const d = scrollY - dirY;
+    dirY = scrollY;
+    let t = tucked;
+    if (!phoneMQ.matches) t = false;
+    else if (d > 2) { t = true; upBy = 0; } else if (d < 0) { upBy -= d; if (upBy >= 24) t = false; }
+    if (t !== tucked) { tucked = t; box.classList.toggle('li-tuck', t); }
+  };
+  window.addEventListener('scroll', () => { sync(); tuck(); if (shown && !still() && !phoneMQ.matches) kick(); else last = scrollY; }, { passive: true, signal: off.signal });
   let rt = 0;
   window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { measure(); sync(); }, 120); }, { signal: off.signal });
   const foot = document.querySelector('#notes .foot-links');

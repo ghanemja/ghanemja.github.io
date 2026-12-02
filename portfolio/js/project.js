@@ -2,7 +2,7 @@
 // Its own sub-features (Overview, What I built, Media, Links and related) build in the tree as you read.
 import { D, proj, clusterOf, cluster, featureOf, feature, spriteOf } from './data.js';
 import { icon } from './icons.js';
-import { esc, md, thumb, mediaStill, TILE_COLORS } from './util.js';
+import { esc, md, thumb, mediaStill, TILE_COLORS, reducedMotion } from './util.js';
 import { wirePageBalloons } from './pop.js';
 import { liveUrl, openLive } from './live.js';
 import { screenHTML, wireScreens } from './screens.js';
@@ -25,19 +25,19 @@ function tileHTML(p, big = true) {
     </div>`;
 }
 
-// A "More in" card for a project with no picture: its own ink tile (the words its shelf card shows), not a crane.
-function relTile(p) {
-  const m = p.media || {};
-  const [bg, fg] = TILE_COLORS[m.color] || TILE_COLORS.frame;
-  const paper = m.lined ? 'repeating-linear-gradient(180deg, transparent 0 19px, rgba(30, 32, 51, .08) 19px 20px)' : 'none';
-  return `<span class="rel-crane itile" style="--tb:${bg};--tf:${fg};background:${bg};background-image:${paper};gap:4px;padding:10px 14px"><span class="it-text long">${esc(m.text || p.title)}</span>${m.sub ? `<span class="it-sub">${esc(m.sub)}</span>` : ''}</span>`;
-}
+const PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z"/></svg>';
+const PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 3h2.6v10H4.2zM9.2 3h2.6v10H9.2z"/></svg>';
 
+// A project's videos are short silent demos: they play like the mini screens (js/screens.js), muted, looping,
+// no browser controls, the poster until they play, and a small play / pause button at the bottom left.
 function mediaHTML(m, cls = '') {
   const fit = m.fit === 'contain' ? 'contain' : 'cover';
   const ratio = m.w && m.h ? `aspect-ratio:${m.w}/${m.h};` : '';
   if (m.type === 'video') {
-    return `<video class="${cls}" controls preload="metadata" playsinline poster="${esc(m.poster)}" ${m.w ? `width="${m.w}" height="${m.h}"` : ''} style="${ratio}object-fit:${fit}" aria-label="${esc(m.alt || 'Video')}"><source src="${esc(m.src)}" type="video/mp4"></video>`;
+    return `<div class="pclip${cls ? ` ${cls}-clip` : ''}" data-clip>
+      <video class="${cls}" muted loop playsinline disablepictureinpicture preload="none" poster="${esc(m.poster)}" ${m.w ? `width="${m.w}" height="${m.h}"` : ''} style="${ratio}object-fit:${fit}" aria-label="${esc(m.alt || 'Video')}"><source src="${esc(m.src)}" type="video/mp4"></video>
+      <button type="button" class="scr-play" aria-label="Pause the clip">${PAUSE}</button>
+    </div>`;
   }
   return `<img class="${cls}" src="${esc(m.src)}" alt="${esc(m.alt || '')}" ${m.w ? `width="${m.w}" height="${m.h}"` : ''} style="${ratio}object-fit:${fit};object-position:${esc(m.pos || '50% 50%')}" loading="lazy" decoding="async">`;
 }
@@ -48,6 +48,57 @@ function galleryOf(p) {
   const m = p.media || {};
   const lead = p.screen && (m.type === 'image' || m.type === 'video') && (m.type === 'video' ? m.poster : m.src) !== p.screen.poster ? [m] : [];
   return [...lead, ...(p.gallery || [])];
+}
+
+// The small cards under "More in ...": a picture only when it reads at that size (a very wide strip,
+// like plc-fpga's ladder rung, cropped to the card is a white box with one line); otherwise the
+// project's own word tile, as on the shelves.
+function relStill(r) {
+  const still = mediaStill(r);
+  if (!still || (r.media || {}).type !== 'tile') return still;
+  const g = (r.gallery || []).find((x) => (x.type === 'image' ? x.src : x.poster) === still.src);
+  return g && g.w && g.h && g.w / g.h > 3 ? null : still;
+}
+function relTile(r) {
+  const m = r.media || {};
+  const [bg, fg] = TILE_COLORS[m.color] || TILE_COLORS.frame;
+  return `<span class="rel-tile${m.lined ? ' lined' : ''}" style="--tbg:${bg};--tfg:${fg}" aria-hidden="true"><span>${esc(m.text || r.title)}</span></span>`;
+}
+
+// Wires the page's clips: each plays only while it is on screen (and the tab is visible), under
+// reduced motion it rests on its poster until Play, and the button (or a click on the clip) toggles it.
+let clipIO = null;
+function syncClip(el) {
+  const v = el.querySelector('video');
+  if (!v) return;
+  const run = el._want && el._seen && !document.hidden && !document.documentElement.classList.contains('lw-open');
+  if (run && v.paused) {
+    const go = v.play();
+    if (go && go.catch) go.catch(() => { el._want = false; labelClip(el); });
+  } else if (!run && !v.paused) v.pause();
+}
+function labelClip(el) {
+  const b = el.querySelector('.scr-play');
+  b.innerHTML = el._want ? PAUSE : PLAY;
+  b.setAttribute('aria-label', el._want ? 'Pause the clip' : 'Play the clip');
+  el.classList.toggle('is-paused', !el._want);
+}
+function wireClips(root) {
+  const clips = [...root.querySelectorAll('[data-clip]')];
+  if (!clips.length) return;
+  if (!clipIO) {
+    clipIO = new IntersectionObserver((es) => es.forEach((e) => { e.target._seen = e.isIntersecting; syncClip(e.target); }), { threshold: 0.2 });
+    document.addEventListener('visibilitychange', () => document.querySelectorAll('[data-clip]').forEach(syncClip));
+  }
+  clips.forEach((el) => {
+    el._want = !reducedMotion();
+    el._seen = false;
+    labelClip(el);
+    const toggle = (e) => { e.preventDefault(); el._want = !el._want; labelClip(el); syncClip(el); };
+    el.querySelector('.scr-play').addEventListener('click', toggle);
+    el.querySelector('video').addEventListener('click', toggle);
+    clipIO.observe(el);
+  });
 }
 
 export function partsFor(p) {
@@ -95,10 +146,11 @@ export function renderProject(root, id) {
     ? `<ul class="pp-linklist">${links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${icon('mate')} <span>${esc(l.label)}</span> <span class="ll-url">${esc(l.url.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</span> <span aria-hidden="true">↗</span>${newTab}</a></li>`).join('')}</ul>`
     : '<p class="pp-muted">No public links for this one.</p>';
   const related = D.members[k].filter((x) => x.id !== id).map((r) => {
-    const still = mediaStill(r);
+    const still = relStill(r);
+    const rm = r.media || {};
     const pic = still
       ? `<img src="${esc(thumb(still.src))}" alt="" loading="lazy" decoding="async">`
-      : r.media && r.media.type === 'tile' ? relTile(r)
+      : rm.type === 'tile' ? relTile(r)
       : `<span class="rel-crane"><img src="${spriteOf(r)}" alt="" loading="lazy"></span>`;
     return `<li><a class="rel" href="#/p/${esc(r.id)}">${pic}<span class="rel-t">${esc(r.title)}</span><span class="rel-m">${esc(r.meta)}</span></a></li>`;
   }).join('');
@@ -118,6 +170,8 @@ export function renderProject(root, id) {
           <p class="pp-eyebrow">${icon(f.icon)} <span>${esc(pathLabel)}</span> <span class="op-tag">${esc(f.op)}</span></p>
           <h1 id="pp-title" class="pp-title ${titleClass(p.title)}" tabindex="-1">${esc(p.title)}</h1>
           <p class="pp-summary">${md(p.summary)}</p>
+        </div>
+        <div class="pp-more">
           <dl class="pp-facts">${factsHTML}</dl>
           ${btns ? `<div class="pp-btns">${btns}</div>` : ''}
         </div>
@@ -154,5 +208,6 @@ export function renderProject(root, id) {
   wirePageBalloons(root.querySelector('.pp-figure'));   // easter egg: the two balloons pop (js/pop.js)
   root.querySelectorAll('[data-live]').forEach((b) => b.addEventListener('click', () => openLive(p, live, b)));
   wireScreens(root);   // plays while in view; a click opens the live window
+  wireClips(root);     // the project's own clips play the same way
   return parts;
 }
