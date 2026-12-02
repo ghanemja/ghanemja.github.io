@@ -293,22 +293,25 @@ function keepActiveVisible() {
   }
 }
 
-// The model preview: N of 7 letters inflated.
+// The model preview: the seven letters of Janelle inflate as the sections build.
 let lastStep = 0;
 export function updateStep() {
   const key = S.view === 'project' && S.project ? featureOf(S.project) : S.active;
-  // The steps follow the current configuration's order: one more letter per section, whatever the order.
+  // The steps follow the current configuration's order, whatever the order. With seven sections each
+  // one inflates one more letter; with more, the letters spread over them and the last one completes the name.
+  const total = currentOrder().length;
   const n = Math.max(1, currentOrder().indexOf(key) + 1);
   if (n === lastStep) return;
   lastStep = n;
-  const src = `media/build/build-${n}.webp`;
+  const letters = Math.min(7, Math.max(1, Math.round((n * 7) / total)));
+  const src = `media/build/build-${letters}.webp`;
   const img = $('#build-img');
   img.src = src;
-  img.alt = `Preview: ${n} of 7 letters of Janelle built`;
-  $('#build-text').textContent = `Section ${n} of 7`;
-  $('#build-fill').style.width = `${Math.round((n / 7) * 100)}%`;
+  img.alt = `Preview: ${letters} of 7 letters of Janelle built`;
+  $('#build-text').textContent = `Section ${n} of ${total}`;
+  $('#build-fill').style.width = `${Math.round((n / total) * 100)}%`;
   $('#pb-build').src = src;
-  $('#pb-count').textContent = `${n} of 7`;
+  $('#pb-count').textContent = `${n} of ${total}`;
   document.body.dataset.step = String(n);
 }
 

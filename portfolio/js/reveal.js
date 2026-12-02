@@ -5,6 +5,8 @@
 //   every head  a hand-drawn ink line draws under the section heading
 //   Planes      the ink reference planes draw, middle first, then the cards rise onto them
 //   Extrude1    cards extrude from a dashed footprint, CADME first
+//   Shell1      each card starts as a solid block, its middle hollows out to a thin wall, then its items
+//               appear inside (open source and writing, js/social.js and css/social.css)
 //   Sweep1      the contrail draws with scroll and the plane rides it (js/home.js setFlight)
 //   Pattern1    the Start here cards unfold from a centre crease, one after another; each theme
 //               shelf slides its cards in from the right as it arrives (the crane ripple now
@@ -19,7 +21,7 @@ import { setFlight, onFlightDone, flightReady, revealStopsInView, layoutPlanes, 
 import { initClouds } from './clouds.js';
 
 // How long each build runs before it is marked done (ms).
-const DUR = { hero: 1900, pillars: 1350, research: 1600, recog: 2000, clock: 1750, notes: 1900 };
+const DUR = { hero: 1900, open: 1500, pillars: 1350, research: 1600, recog: 2000, clock: 1750, notes: 1900 };
 
 export function motionOn() { return document.documentElement.classList.contains('motion'); }
 

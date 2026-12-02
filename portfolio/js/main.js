@@ -11,6 +11,7 @@ import { initTour, startTour, endTour, tourActive } from './tour.js';
 import { $, $$, esc, scrollToEl, reducedMotion } from './util.js';
 import { initReveal } from './reveal.js';
 import { icon } from './icons.js';
+import { initSocial } from './social.js';
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
@@ -282,6 +283,7 @@ async function boot() {
   renderHome($('#home'));
   reorderHome(currentOrder());   // the default order is the one in site.json, not the render order
   wireHero();
+  initSocial();
   renderPlot();
   initTree(nav);
   initPersona({ configure, reset: resetConfig, closeDrawer });
