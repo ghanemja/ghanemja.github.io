@@ -392,7 +392,7 @@ a.node:hover .lb { text-decoration: underline; text-decoration-color: rgba(30, 3
 .on-dark .eyebrow { color: #4A2E4F; }
 .sky-6 .h2 { color: #22183A; }
 .sky-6 .lead { color: #3B2C48; }
-.tiles { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr 1fr; gap: 18px; margin-top: 44px; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 44px; }
 .tile { display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: rgba(255, 255, 255, .9); box-shadow: 0 30px 50px -30px rgba(60, 20, 80, .55); color: var(--ink); transition: transform .2s ease; }
 .tile:hover { transform: translateY(-3px); }
 .tile { position: relative; }
@@ -406,6 +406,17 @@ a.node:hover .lb { text-decoration: underline; text-decoration-color: rgba(30, 3
 .sky-6 .mq-label { color: #fff; text-shadow: 0 1px 2px rgba(40, 20, 60, .35); }
 .chip { display: inline-flex; align-items: center; border-radius: 999px; padding: 9px 14px; font: 500 13px/1 var(--sans); background: rgba(255, 255, 255, .86); color: var(--ink); border: 1px solid rgba(255, 255, 255, .95); }
 .chip:hover { background: #fff; }
+/* "Contact me": a small speech bubble after the side quests (site.json clock.ask). Fill, halo and hairline
+   like every card; its tail is two round lobes, like the clouds', trailing down toward the footer. */
+.ask { position: relative; display: flex; align-items: center; gap: 16px 28px; width: fit-content; max-width: 720px; margin: 46px 0 40px; padding: 18px 20px 18px 26px; border-radius: 26px; background: var(--tb-paper-solid, #F7F1EC); border: 1px solid var(--tb-edge, rgba(30, 32, 51, .22)); box-shadow: var(--tb-halo-ring); color: var(--ink); transform-origin: 40px 100%; }
+.ask::before, .ask::after { content: ''; position: absolute; border-radius: 50%; background: inherit; border: inherit; box-shadow: var(--tb-halo-ring-sm); }
+.ask::before { left: 34px; top: calc(100% + 11px); width: 17px; height: 17px; }
+.ask::after { left: 20px; top: calc(100% + 35px); width: 9px; height: 9px; }
+.ask-words { min-width: 0; }
+.ask-kicker { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 12.5px/1.2 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: #7A3A4A; }
+.ask-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.ask-text { margin: 7px 0 0; font: 400 22px/1.28 var(--serif); font-optical-sizing: auto; color: var(--ink); text-wrap: pretty; }
+.ask-btn { flex: none; }
 
 /* footer at night */
 .night { position: relative; color: #fff; padding: 230px var(--gutter) 64px calc(var(--side) + var(--gutter)); background: linear-gradient(180deg, var(--dusk-2) 0%, #3E3772 32%, var(--night) 78%); }
@@ -658,6 +669,11 @@ html.motion [data-build]:not(.built) .tile-color { clip-path: inset(0 100% 0 0);
 #clock.built:not(.done) .tile::before { animation: rv-wireframe 1300ms ease-out calc(var(--i, 0) * 70ms) both; }
 #clock.built:not(.done) .tile-color { animation: rv-wash 750ms var(--ease) calc(420ms + var(--i, 0) * 90ms) both; }
 #clock.built:not(.done) .more-quests .chip { animation: rv-pop 420ms var(--ease) calc(1050ms + var(--i, 0) * 55ms) both; }
+html.motion [data-build]:not(.built) .ask { opacity: 0; }
+#clock.built:not(.done) .ask { animation: rv-ask 520ms var(--tb-ease, var(--ease)) 1150ms both; }
+#clock.built:not(.done) .ask::before { animation: rv-pop 300ms var(--ease) 1370ms both; }
+#clock.built:not(.done) .ask::after { animation: rv-pop 300ms var(--ease) 1440ms both; }
+@keyframes rv-ask { from { opacity: 0; scale: .86; translate: 0 10px; } }
 @keyframes rv-wireframe { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes rv-wash { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
@@ -682,8 +698,6 @@ html.motion [data-build]:not(.built) .stars span { opacity: 0 !important; }
   :root { --gutter: 32px; }
   .h2 { font-size: 46px; }
   .stops { gap: 18px; }
-  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .tile.wide { grid-column: span 2; }
 }
 @media (max-width: 1180px) {
   .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -792,11 +806,14 @@ html.motion [data-build]:not(.built) .stars span { opacity: 0 !important; }
   .clip-date { margin-top: 0; }
 
   .tiles { grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 30px; }
-  .tile.wide { grid-column: 1 / -1; }
   .tile-pic { height: 130px; }
-  .tile.wide .tile-pic { height: 190px; }
   .tile-title { font-size: 19px; padding: 12px 12px 0; }
   .tile-text { padding: 5px 12px 14px; font-size: 13px; }
+  .ask { flex-direction: column; align-items: flex-start; gap: 14px; width: auto; margin: 40px 0 40px; padding: 16px 18px 18px 20px; border-radius: 22px; box-shadow: var(--tb-halo-ring-sm); }
+  .ask::before { left: 28px; }
+  .ask::after { left: 16px; }
+  .ask-text { font-size: 19.5px; }
+  .ask-btn { min-height: 44px; }
 
   .foot { grid-template-columns: 1fr; gap: 28px; }
   .foot-links, .foot-row { justify-items: start; justify-content: flex-start; }
