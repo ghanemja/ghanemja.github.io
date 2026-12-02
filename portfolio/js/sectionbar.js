@@ -5,12 +5,12 @@
 // the section and moves the focus there. It lives inside the phone bar, so the tree drawer makes it
 // inert along with the bar, and it hides on project pages (they have "← Back to the portfolio").
 // Styles: css/sectionbar.css.
-import { feature } from './data.js';
+import { D, feature } from './data.js';
 import { currentOrder } from './config.js';
 import { esc, scrollToEl, reducedMotion } from './util.js';
 
 const MQ = matchMedia('(max-width: 999px)');
-const CONTACT = { key: 'notes', label: 'CV and contact' };
+const CONTACT = { key: 'notes', get label() { return D.site.cv && D.site.cv.url ? 'CV and contact' : 'Contact'; } };
 let nav = null, list = null, active = 'hero', shownOrder = '';
 
 const items = () => [...currentOrder().filter((k) => feature(k) && document.getElementById(k)).map((k) => ({ key: k, label: feature(k).label })), CONTACT];
