@@ -1,10 +1,10 @@
 /* Sections and clouds: the ink restyle of everything below the hero, the ink ribbon that flows
    down through the sections, the project pages and the carrier-pigeon letter.
    Owned by the Sections session. Loaded after site.css; uses the ink tokens from site.css :root
-   (with fallbacks, so it also works before they land). Scoped to #home sections, .project, .peek (the All work quick look),
+   (with fallbacks, so it also works before they land). Scoped to #home sections, .project,
    .letter-dialog and .live-window (a project's live site) so it never touches the hero, tree, tabs, palette or tour. */
 
-#home, .project, .letter-dialog, .peek, .live-window {
+#home, .project, .letter-dialog, .live-window {
   --i-ink: var(--ink, #1E2033);
   --i-soft: var(--ink-soft, #4A4560);
   --i-accent: var(--accent, #C2463A);
@@ -148,31 +148,47 @@
 .sh-file { display: inline-block; padding: 3px 7px; border: 1px solid rgba(30, 32, 51, .35); border-radius: 6px; background: rgba(252, 247, 244, .85); font: 500 11.5px/1 var(--mono, monospace); color: var(--i-ink); }
 .start-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 
-/* a card: picture, short title, one line; it is a button that opens the quick look */
+/* a card: picture, short title, one line, and its buttons at the foot (the links, then "Open the page").
+   The Open link's ::after covers the whole card, so a click anywhere else on it opens the page; the link
+   pills sit above that. isolation keeps those layers inside the card. */
 .wc-li { display: flex; min-width: 0; }
 .wcard {
   position: relative; flex: 1; display: flex; flex-direction: column; width: 100%; min-width: 0; padding: 0; margin: 0;
   text-align: left; font: inherit; color: var(--i-ink); background: var(--i-paper); border: var(--i-line); border-radius: 14px;
-  box-shadow: var(--i-shadow-sm); overflow: hidden; cursor: pointer; transition: transform var(--tb-quick, 240ms) var(--i-ease), box-shadow var(--tb-quick, 240ms) var(--i-ease), opacity .2s ease;
+  box-shadow: var(--i-shadow-sm); overflow: hidden; isolation: isolate; cursor: pointer; transition: transform var(--tb-quick, 240ms) var(--i-ease), box-shadow var(--tb-quick, 240ms) var(--i-ease), opacity .2s ease;
 }
-.wcard:hover, .wcard[aria-expanded="true"] { box-shadow: var(--tb-halo-ring-up, 0 0 0 6px #D3D5E0, 0 0 0 7px rgba(11, 13, 15, .62)); }
-.wcard:focus-visible { outline: 2.5px solid var(--i-accent); outline-offset: 3px; }
+.wcard:hover, .wcard:has(:focus-visible) { box-shadow: var(--tb-halo-ring-up, 0 0 0 6px #D3D5E0, 0 0 0 7px rgba(11, 13, 15, .62)); }
 .wc-pic { position: relative; display: block; flex: none; aspect-ratio: 16 / 10; overflow: hidden; background: #EFE6EE; border-bottom: var(--i-line); }
 .wc-pic img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .wc-pic.loose { background: #F6EEEA; }
 .wc-badge { position: absolute; z-index: 2; left: 9px; top: 9px; padding: 4px 8px; border-radius: 999px; background: #FCF7F4; border: 1px solid var(--i-ink); font: 600 10.5px/1 var(--sans); color: #9A3328; box-shadow: 2px 2px 0 rgba(30, 32, 51, .12); }
-.wc-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 10px 12px 12px; }
-.wc-t { font: 600 14.5px/1.25 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wc-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 10px 12px 10px; }
+.wc-t { margin: 0; font: 600 14.5px/1.25 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wc-m { font: 400 12.5px/1.35 var(--sans); color: var(--i-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wcard.big { border-radius: 18px; box-shadow: var(--i-shadow); }
 .wcard.big .wc-pic { aspect-ratio: 16 / 9; }
-.wcard.big .wc-body { gap: 5px; padding: 13px 18px 18px; }
+.wcard.big .wc-body { gap: 5px; padding: 13px 18px 14px; }
 .wc-kicker { display: flex; align-items: center; gap: 7px; font: 600 10.5px/1.2 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--i-label); }
 .wcard.big .wc-t { font: 400 26px/1.08 var(--serif); font-optical-sizing: auto; letter-spacing: -.01em; white-space: normal; }
 .wc-hook { font: 400 14px/1.45 var(--sans); color: var(--i-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .wcard.match { box-shadow: 0 0 0 3px var(--tb-halo, #D3D5E0), 0 0 0 4.5px var(--i-accent); }
 .wcard.quiet { opacity: .55; }
-.wcard.quiet:hover, .wcard.quiet:focus-visible, .wcard.quiet[aria-expanded="true"] { opacity: 1; }
+.wcard.quiet:hover, .wcard.quiet:has(:focus-visible) { opacity: 1; }
+
+/* the buttons: link pills (ink outline, a new tab), then the dark "Open the page", kept at the foot so
+   the cards in a row line up; Open sits at the right and wraps under the pills when they need the room */
+.wc-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: auto; padding: 0 12px 12px; }
+.wc-link, .wc-open { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; padding: 6px 9px; border-radius: 999px; font: 600 11.5px/1 var(--sans); white-space: nowrap; text-decoration: none; }
+.wc-link { position: relative; z-index: 5; border: 1px solid rgba(30, 32, 51, .45); background: #fff; color: var(--i-ink); }
+.wc-link:hover { border-color: var(--i-ink); }
+.wc-ll { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.wc-open { gap: 5px; margin-left: auto; border: 1px solid var(--i-ink); background: var(--i-ink); color: #FCF7F4; transition: background-color .15s ease; }
+.wc-open::after { content: ''; position: absolute; inset: 0; z-index: 4; }
+.wc-open:hover { background: #34365A; }
+.wc-acts a:focus-visible { outline: 2.5px solid var(--i-accent); outline-offset: 2px; }
+.wcard.big .wc-acts { gap: 8px; padding: 0 18px 18px; }
+.wcard.big .wc-link { padding: 7px 10px; font-size: 12px; }
+.wcard.big .wc-open { padding: 10px 15px; font-size: 13px; }
 
 /* an ink tile stands in for a picture: the project's own media words on tinted paper, corner folded */
 .itile { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 7px; padding: 14px 18px; background-color: var(--tb); color: var(--tf); }
@@ -214,29 +230,6 @@
 .shelf-row::-webkit-scrollbar { display: none; }
 .shelf-row > .wc-li { scroll-snap-align: start; }
 .shelf.open .shelf-row { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 18px 16px; overflow: visible; }
-
-/* the quick look: beside the card on desktop, a sheet from the bottom on phone */
-.peek { position: absolute; z-index: 28; left: 0; top: 0; width: 356px; max-width: calc(100vw - 24px); color: var(--i-ink); background: #FCF7F4; border: var(--i-line); border-radius: 16px; box-shadow: var(--i-shadow); overflow: hidden; }
-.peek[hidden], .peek-scrim[hidden] { display: none; }
-.peek .wc-pic { aspect-ratio: 2 / 1; }
-.peek-body { padding: 14px 18px 18px; }
-.peek-kicker { display: flex; align-items: center; gap: 7px; margin: 0; font: 600 10.5px/1.2 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--i-label); }
-.peek-title { margin: 6px 0 0; font: 400 26px/1.08 var(--serif); font-optical-sizing: auto; letter-spacing: -.01em; color: var(--i-ink); outline: none; }
-.peek-sum { margin: 8px 0 0; font: 400 14px/1.5 var(--sans); color: #3A3550; }
-.peek-facts { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 5px 12px; margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed rgba(30, 32, 51, .3); font: 400 12.5px/1.4 var(--sans); }
-.peek-facts dt { color: var(--i-soft); }
-.peek-facts dd { margin: 0; color: var(--i-ink); }
-.peek-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
-.peek-links a { display: inline-flex; align-items: center; gap: 4px; padding: 7px 10px; border-radius: 999px; border: 1px solid rgba(30, 32, 51, .45); background: #fff; font: 600 12px/1 var(--sans); color: var(--i-ink); }
-.peek-links a:hover { border-color: var(--i-ink); }
-.peek .btn.dark { margin-top: 14px; padding: 11px 16px; font-size: 13.5px; background: var(--i-ink); color: #FCF7F4; }
-.peek a:focus-visible, .peek button:focus-visible { outline: 2.5px solid var(--i-accent); outline-offset: 2px; }
-.peek-x { position: absolute; right: 10px; top: 10px; width: 34px; height: 34px; display: grid; place-items: center; padding: 0 0 2px; border-radius: 50%; border: 1px solid var(--i-ink); background: #FCF7F4; color: var(--i-ink); font: 500 20px/1 var(--sans); cursor: pointer; box-shadow: 2px 2px 0 rgba(30, 32, 51, .14); }
-.peek:not(.pinned) .peek-x { display: none; }
-.peek.sheet { position: fixed; z-index: 66; left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; max-width: none; max-height: 86vh; max-height: 86dvh; overflow-y: auto; overscroll-behavior: contain; border-bottom: 0; border-radius: 20px 20px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
-.peek.sheet .wc-pic { aspect-ratio: 16 / 9; }
-.peek.sheet::before { content: ''; position: absolute; z-index: 3; left: 50%; top: 8px; width: 40px; height: 4px; border-radius: 2px; background: rgba(252, 247, 244, .92); box-shadow: 0 0 0 1px rgba(30, 32, 51, .25); translate: -50% 0; }
-.peek-scrim { position: fixed; inset: 0; z-index: 65; background: rgba(30, 32, 51, .32); }
 
 /* the map: the paper cranes, smaller and calmer (no bobbing, titles on hover) */
 .map { margin-top: 24px; }
@@ -486,7 +479,10 @@ html.lw-open { overflow: hidden; }
   .start-grid { gap: 12px; }
   .wcard.big { border-radius: 14px; box-shadow: var(--i-shadow-sm); }
   .wcard.big .wc-pic { aspect-ratio: 4 / 3; }
-  .wcard.big .wc-body { gap: 3px; padding: 9px 10px 11px; }
+  .wcard.big .wc-body { gap: 3px; padding: 9px 10px 9px; }
+  .wcard.big .wc-acts, .wc-acts { gap: 5px; padding: 0 10px 10px; }
+  .wcard.big .wc-link, .wc-link { padding: 6px 8px; font-size: 11.5px; }
+  .wcard.big .wc-open, .wc-open { flex: 1 1 auto; justify-content: center; padding: 7px 10px; font-size: 12px; }
   .wc-kicker { display: none; }
   .wcard.big .wc-t { font-size: 19px; }
   .wc-hook { font-size: 12.5px; line-height: 1.4; -webkit-line-clamp: 3; }
@@ -503,11 +499,10 @@ html.lw-open { overflow: hidden; }
   .shelf-row { grid-auto-columns: min(42vw, 180px); gap: 12px; margin: 0 -16px; padding: 4px 16px 14px; scroll-padding-inline: 16px; }
   .shelf.open .shelf-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
   .snav { display: none; }
-  .wc-body { padding: 8px 10px 10px; }
+  .wc-body { padding: 8px 10px 8px; }
   .wc-t { font-size: 13.5px; }
   .wc-m { font-size: 12px; }
   .wc-badge { left: 7px; top: 7px; font-size: 10px; padding: 3px 7px; }
-  .peek-title { font-size: 24px; }
   .map-scroll { overflow-x: auto; margin: 12px -16px 0; padding: 0 16px 8px; overscroll-behavior-x: contain; }
   #home .map .plot { width: 760px; max-width: none; }
 

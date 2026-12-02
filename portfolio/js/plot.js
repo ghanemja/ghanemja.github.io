@@ -3,13 +3,13 @@
 //               (data/shelves.json: one set per configuration, janelle.asm uses "default")
 //   Shelves     one row per theme, each a sideways strip of picture cards with "See all n"
 //               to open it into a grid in place; on phone the rows swipe with scroll-snap
-//   Quick look  hovering a card (desktop) or tapping it (phone) shows the summary, the key facts,
-//               the links and "Open the page", without leaving the page; Esc closes it
+//   Cards       each card carries its buttons: up to two of the project's links (new tab) and
+//               "Open the page"; a click anywhere else on the card opens the page too
 //   Map         the paper-crane plot, now a calmer secondary view; a crane still unfolds its letter
 // Projects without a picture get an ink tile drawn from their media text. The filter chips, the
 // tree's cluster rows and the palette all go through setFilters().
 import { D, proj, clusterOf, cluster, spriteOf, stageOf, stageLabel, featureOf, feature } from './data.js';
-import { $, $$, esc, md, plain, hashRand, thumb, mediaStill, reducedMotion, isPhone, TILE_COLORS } from './util.js';
+import { $, $$, esc, md, plain, hashRand, thumb, mediaStill, reducedMotion, TILE_COLORS } from './util.js';
 import { S, render as renderTree } from './tree.js';
 import { C, isEmphasized, currentFile } from './config.js';
 
@@ -33,7 +33,6 @@ const copy = () => D.shelves.copy;
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const newTab = '<span class="sr-only"> (opens in a new tab)</span>';
-const sheetMQ = () => window.matchMedia('(max-width: 699px)').matches;
 
 function possessive(t) { return /s$/i.test(t) ? `${t}’` : `${t}’s`; }
 
@@ -61,7 +60,7 @@ function inkTile(p, cls = '') {
 }
 
 // A card's picture: the project's image or video poster (640px copy), a gallery still, or an ink tile.
-// Card pictures are decorative (the title sits right under them); the quick look carries the alt text.
+// Card pictures are decorative (the title sits right under them); the project page carries the alt text.
 function picHTML(p, { alt = false } = {}) {
   const m = p.media || {};
   const still = mediaStill(p);
@@ -94,16 +93,24 @@ function hookOf(p) {
   return first.replace(/[.]$/, '');
 }
 
+// The buttons on a card, at its foot: up to two of the project's links as pills (a new tab), then
+// "Open the page". That link's ::after covers the whole card, so a click anywhere else opens the page;
+// the pills sit above it.
+function actsHTML(p) {
+  const links = (p.links || []).slice(0, 2).map((l) => `<a class="wc-link" href="${esc(l.url)}" target="_blank" rel="noopener"><span class="wc-ll">${esc(l.label)}</span> <span aria-hidden="true">↗</span>${newTab}</a>`).join('');
+  return `<div class="wc-acts">${links}<a class="wc-open" href="#/p/${esc(p.id)}">${esc(copy().openPage)}<span class="sr-only">: ${esc(p.title)}</span> <span aria-hidden="true">→</span></a></div>`;
+}
+
 function startCard(p, i) {
   const k = clusterOf(p.id);
   const c = cluster(k);
-  return `<li class="wc-li" style="--i:${i}"><button type="button" class="wcard big" data-id="${esc(p.id)}" aria-haspopup="dialog" aria-expanded="false" style="--c:${c.color}">
+  return `<li class="wc-li" style="--i:${i}"><article class="wcard big" data-id="${esc(p.id)}" style="--c:${c.color}">
       ${picHTML(p)}
-      <span class="wc-body">
+      <div class="wc-body">
         <span class="wc-kicker"><span class="fdot"></span>${esc(c.label)}</span>
-        <span class="wc-t">${esc(p.title)}</span>
+        <h4 class="wc-t">${esc(p.title)}</h4>
         <span class="wc-hook">${esc(hookOf(p))}</span>
-      </span></button></li>`;
+      </div>${actsHTML(p)}</article></li>`;
 }
 
 function startHTML() {
@@ -120,9 +127,9 @@ function startHTML() {
 // ---------- shelves ----------
 
 function shelfCard(p, i) {
-  return `<li class="wc-li" style="--i:${Math.min(i, 7)}"><button type="button" class="wcard" data-id="${esc(p.id)}" aria-haspopup="dialog" aria-expanded="false">
+  return `<li class="wc-li" style="--i:${Math.min(i, 7)}"><article class="wcard" data-id="${esc(p.id)}">
       ${picHTML(p)}
-      <span class="wc-body"><span class="wc-t">${esc(p.title)}</span><span class="wc-m">${esc(p.meta || '')}</span></span></button></li>`;
+      <div class="wc-body"><h4 class="wc-t">${esc(p.title)}</h4><span class="wc-m">${esc(p.meta || '')}</span></div>${actsHTML(p)}</article></li>`;
 }
 
 function shelfHTML(k) {
@@ -260,7 +267,6 @@ function emphOrder() {
 export function applyEmphasis() {
   const start = $('#start-here');
   if (!start) return;
-  hidePeek();
   start.innerHTML = startHTML();
 
   // Shelves: emphasized themes (or the themes holding the most matches) first; inside a shelf,
@@ -360,7 +366,7 @@ export function renderPlot() {
     let t = 0;
     row.addEventListener('scroll', () => {
       if (t) return;
-      t = requestAnimationFrame(() => { t = 0; syncNav(row.closest('.shelf')); onRowScroll(row); });
+      t = requestAnimationFrame(() => { t = 0; syncNav(row.closest('.shelf')); });
     }, { passive: true });
   });
   window.addEventListener('resize', () => $$('#shelves .shelf').forEach(syncNav));
@@ -371,14 +377,12 @@ export function renderPlot() {
   setView('shelves');
   applyEmphasis();
   applyFilters();
-  initPeek(root);
   initLetter();
   requestAnimationFrame(() => $$('#shelves .shelf').forEach(syncNav));
 }
 
 export function setView(v) {
   view = v === 'map' ? 'map' : 'shelves';
-  hidePeek();
   $('#start-here').hidden = view !== 'shelves' || filters.size > 0;
   $('#shelves').hidden = view !== 'shelves';
   $('#map-view').hidden = view !== 'map';
@@ -398,7 +402,6 @@ export function setFilters(keys) {
 // steps aside, and a single chosen theme opens into a grid.
 function applyFilters() {
   const on = (k) => !filters.size || filters.has(k);
-  hidePeek();
   $$('#filters .fchip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === 'all' ? !filters.size : filters.has(b.dataset.k))));
   $$('#plot [data-k]').forEach((el) => el.classList.toggle('dim', !on(el.dataset.k)));
   $('#start-here').hidden = view !== 'shelves' || filters.size > 0;
@@ -437,203 +440,6 @@ function runCraneBuild() {
     setTimeout(() => { img.src = steps[0]; btn.classList.remove('unborn'); }, at);
     steps.slice(1).forEach((src, j) => setTimeout(() => { img.src = src; }, at + 120 * (j + 1)));
   });
-}
-
-// ---------- the quick look ----------
-
-let peek = null, scrim = null;
-let peekFor = null, pinned = false;
-let tOpen = 0, tClose = 0;
-
-function peekHTML(p) {
-  const k = clusterOf(p.id);
-  const c = cluster(k);
-  const still = mediaStill(p);
-  const m = p.media || {};
-  let pic;
-  if (still && still.src) {
-    const loose = m.type !== 'image' && m.type !== 'video';
-    pic = `<span class="wc-pic${loose ? ' loose' : ''}"><img src="${esc(thumb(still.src))}" alt="${esc(still.alt || '')}"${still.pos ? ` style="object-position:${esc(still.pos)}"` : ''}></span>`;
-  } else {
-    pic = inkTile(p).replace('<span class="wc-pic', `<span role="img" aria-label="${esc([m.text, m.sub].filter(Boolean).join('. ') || p.title)}" class="wc-pic`);
-  }
-  const rows = [];
-  if (p.meta && p.meta !== p.status) rows.push(['Details', p.meta]);
-  const st = stageOf(p);
-  if (p.status) rows.push(['Status', cap(p.status)]);
-  else if (st !== 'folded') rows.push(['Status', stageLabel(st)]);
-  const also = p.pillars.slice(1).map((pl) => D.pillarToCluster[pl]).filter(Boolean).map((kk) => cluster(kk).label);
-  if (also.length) rows.push(['Also in', also.join(', ')]);
-  const dl = rows.slice(0, 3).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
-  const links = (p.links || []).slice(0, 3).map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} <span aria-hidden="true">↗</span>${newTab}</a></li>`).join('');
-  return `
-    <div class="peek-pic">${pic}</div>
-    <div class="peek-body" style="--c:${c.color}">
-      <p class="peek-kicker"><span class="fdot"></span>${esc(c.label)}</p>
-      <h3 id="peek-title" class="peek-title" tabindex="-1">${esc(p.title)}</h3>
-      <p class="peek-sum">${md(p.summary)}</p>
-      ${dl ? `<dl class="peek-facts">${dl}</dl>` : ''}
-      ${links ? `<ul class="peek-links" aria-label="Links">${links}</ul>` : ''}
-      <a class="btn dark peek-open" href="#/p/${esc(p.id)}">${esc(copy().openPage)} <span aria-hidden="true">→</span></a>
-    </div>
-    <button type="button" class="peek-x" data-peek-close aria-label="${esc(copy().close)}">×</button>`;
-}
-
-function initPeek(root) {
-  if (peek) return;
-  peek = document.createElement('div');
-  peek.id = 'peek';
-  peek.className = 'peek';
-  peek.setAttribute('role', 'dialog');
-  peek.setAttribute('aria-labelledby', 'peek-title');
-  peek.hidden = true;
-  scrim = document.createElement('div');
-  scrim.className = 'peek-scrim';
-  scrim.hidden = true;
-  document.body.append(scrim, peek);
-
-  const fine = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-  // Desktop: hovering a card for a moment shows its quick look; moving onto the quick look keeps it.
-  root.addEventListener('pointerover', (e) => {
-    if (e.pointerType !== 'mouse' || !fine()) return;
-    const card = e.target.closest('.wcard');
-    if (!card) return;
-    clearTimeout(tClose);
-    if (pinned || peekFor === card) return;
-    clearTimeout(tOpen);
-    tOpen = setTimeout(() => showPeek(card, false), peekFor ? 140 : 320);
-  });
-  root.addEventListener('pointerout', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    const card = e.target.closest('.wcard');
-    if (!card || card.contains(e.relatedTarget)) return;
-    clearTimeout(tOpen);
-    if (!pinned) tClose = setTimeout(() => hidePeek(), 240);
-  });
-  peek.addEventListener('pointerenter', () => clearTimeout(tClose));
-  peek.addEventListener('pointerleave', (e) => {
-    if (pinned || e.pointerType !== 'mouse') return;
-    if (peekFor && peekFor.contains(e.relatedTarget)) return;
-    tClose = setTimeout(() => hidePeek(), 240);
-  });
-
-  // A click or tap (or Enter) pins the quick look and moves focus into it; a second one closes it.
-  root.addEventListener('click', (e) => {
-    const card = e.target.closest('.wcard');
-    if (!card) return;
-    clearTimeout(tOpen);
-    if (peekFor === card && pinned) { hidePeek(true); return; }
-    showPeek(card, true);
-  });
-
-  peek.addEventListener('click', (e) => {
-    if (e.target.closest('[data-peek-close]')) { hidePeek(true); return; }
-    if (e.target.closest('.peek-open')) hidePeek();
-  });
-  scrim.addEventListener('click', () => hidePeek(true));
-
-  // Keyboard: Esc closes and returns focus to the card. Tab past the end carries on from the card;
-  // Shift+Tab before the start goes back to the card.
-  document.addEventListener('keydown', (e) => {
-    if (!peekFor) return;
-    if (e.key === 'Escape') {
-      if (document.querySelector('dialog[open]')) return;
-      e.preventDefault();
-      hidePeek(peek.contains(document.activeElement) || document.activeElement === peekFor);
-      return;
-    }
-    if (e.key !== 'Tab' || !peek.contains(document.activeElement)) return;
-    const f = $$('a[href], button:not([disabled])', peek);
-    const card = peekFor;
-    if (!e.shiftKey && document.activeElement === f[f.length - 1]) { hidePeek(); card.focus({ preventScroll: true }); }
-    else if (e.shiftKey && (document.activeElement === f[0] || document.activeElement.id === 'peek-title')) { e.preventDefault(); hidePeek(); card.focus(); }
-  });
-  document.addEventListener('pointerdown', (e) => {
-    if (!peekFor || peek.contains(e.target) || peekFor.contains(e.target) || e.target === scrim) return;
-    hidePeek();
-  });
-  document.addEventListener('focusin', (e) => {
-    if (!peekFor || !pinned || peek.contains(e.target) || e.target === peekFor) return;
-    hidePeek();
-  });
-  window.addEventListener('hashchange', () => hidePeek());
-  window.addEventListener('resize', () => { if (peekFor && !pinned) hidePeek(); else if (peekFor) place(); });
-  window.addEventListener('scroll', () => { if (peekFor && !pinned && !peek.matches(':hover')) hidePeek(); }, { passive: true });
-}
-
-function onRowScroll(row) {
-  if (!peekFor || !row.contains(peekFor)) return;
-  if (pinned) place(); else hidePeek();
-}
-
-function showPeek(card, pin) {
-  const p = proj(card.dataset.id);
-  if (!p) return;
-  if (peekFor !== card) {
-    if (peekFor) peekFor.setAttribute('aria-expanded', 'false');
-    peek.innerHTML = peekHTML(p);
-    peekFor = card;
-    pinned = false;
-  }
-  card.setAttribute('aria-expanded', 'true');
-  const sheet = sheetMQ();
-  const fresh = peek.hidden;
-  peek.classList.toggle('sheet', sheet);
-  peek.hidden = false;
-  scrim.hidden = !(sheet && pin);
-  peek.setAttribute('aria-modal', String(sheet && pin));
-  if (!sheet) place();
-  if (pin) {
-    pinned = true;
-    peek.classList.add('pinned');
-    if (featureOf(p.id) === 'work') { S.sub = cluster(clusterOf(p.id)).label; renderTree(); }
-    peek.querySelector('.peek-title').focus({ preventScroll: true });
-  }
-  if (fresh && !reducedMotion()) {
-    peek.animate(sheet
-      ? [{ transform: 'translateY(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }]
-      : [{ transform: 'translateY(6px) scale(.98)', opacity: 0 }, { transform: 'none', opacity: 1 }],
-    { duration: sheet ? 240 : 160, easing: 'cubic-bezier(.2,.8,.2,1)' });
-  }
-}
-
-export function hidePeek(restore = false) {
-  clearTimeout(tOpen);
-  clearTimeout(tClose);
-  if (!peekFor) return;
-  const card = peekFor;
-  const wasPinned = pinned;
-  card.setAttribute('aria-expanded', 'false');
-  peek.hidden = true;
-  scrim.hidden = true;
-  peek.classList.remove('pinned', 'sheet');
-  peekFor = null;
-  pinned = false;
-  if (wasPinned && S.sub) { S.sub = null; renderTree(); }
-  if (restore && card.isConnected) card.focus({ preventScroll: true });
-}
-
-// Beside the card when there is room (right, else left), otherwise below it; kept inside the window.
-function place() {
-  if (!peekFor || peek.classList.contains('sheet')) return;
-  const r = peekFor.getBoundingClientRect();
-  const W = peek.offsetWidth, H = peek.offsetHeight;
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
-  const gap = 12, edge = 12, top0 = 64;
-  let left = r.right + gap;
-  let top = r.top;
-  if (left + W > vw - edge) left = r.left - gap - W;
-  if (left < (isPhone() ? edge : 300)) {
-    left = Math.min(Math.max(r.left + r.width / 2 - W / 2, edge), vw - W - edge);
-    top = r.bottom + gap;
-    if (top + H > vh - edge && r.top - gap - H > top0) top = r.top - gap - H;
-  }
-  top = Math.max(top0, Math.min(top, vh - H - edge));
-  // The quick look is placed absolutely in the page (so it scrolls with it): its origin is the document's.
-  const host = (getComputedStyle(document.body).position === 'static' ? document.documentElement : document.body).getBoundingClientRect();
-  peek.style.left = `${Math.round(left - host.left)}px`;
-  peek.style.top = `${Math.round(top - host.top)}px`;
 }
 
 // ---------- the letter (a crane on the map unfolds into it) ----------
@@ -710,7 +516,6 @@ function initLetter() {
 export function openLetter(id, btn) {
   const p = proj(id);
   if (!p) return;
-  hidePeek();
   const dlg = $('#letter');
   dlg.innerHTML = letterHTML(p);
   lastCrane = btn || null;

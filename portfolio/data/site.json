@@ -523,7 +523,7 @@
   "work": {
     "eyebrow": "All {n} projects",
     "title": "Every project, by theme.",
-    "lead": "A handful to start with, then a shelf for each theme. Hover or tap any picture for a quick look, and open it for the whole story.",
+    "lead": "A handful to start with, then a shelf for each theme. Open any card for the whole story.",
     "legendTitle": "The fold is the stage",
     "legend": [
       [
@@ -714,7 +714,7 @@
     },
     {
       "key": "work",
-      "text": "A handful of projects to start with, then a shelf for each theme. Hover or tap a card for a quick look, or switch to Map to see every project as a paper crane."
+      "text": "A handful of projects to start with, then a shelf for each theme. Open a card for its page, or switch to Map to see every project as a paper crane."
     },
     {
       "key": "recog",
