@@ -1,6 +1,6 @@
 // Ambient cloud drift inside sections, and the ink ribbon that flows down the page.
 //
-// The ink ribbon (js/ribbon.js) is one pastel cloud ribbon outlined in ink, from under the hero to
+// The ink ribbon (js/ribbon.js) is one dry-brush stroke of indigo paint, from under the hero to
 // the footer: it sweeps across each seam between sections, throws off cloud curls, drips ink, and
 // runs down the margin through each one, following the scroll. It replaced the earlier transitions
 // (an image cloud bank, a WebGL liquid-ink layer, then a thin pen line). Under prefers-reduced-motion

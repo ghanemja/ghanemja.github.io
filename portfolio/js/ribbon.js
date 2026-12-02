@@ -1,42 +1,56 @@
-// The ink ribbon: one cloud ribbon that flows down the page as you scroll, drawn to the tastebook
-// (TASTEBOOK.md, extracted from Janelle's inspo reel; colours and tempo come from css/tastebook.css):
-//  - the main ribbon is the reel's grey cloud ribbon: a flat cloud-grey body inside an ink hairline,
-//    with contour lines that follow the flow, hug one edge and break off (one of them vermilion),
-//    and a fine pale speckle like mineral pigment;
+// The ink ribbon: one brush stroke of indigo paint that flows down the page as you scroll, in the
+// site's ink-and-paint look (colours from css/tastebook.css and css/site.css):
+//  - it is painted, not outlined: a dry brush of many hairs laid side by side along the stroke. A few
+//    broad soft hairs lay a thin marbled-blue wash; thin indigo hairs streak over it, some darker ones
+//    pool along the edges, and one vermilion hair shows here and there. Each hair breaks off and starts
+//    again, more often at the edges (so they are ragged) and where the brush runs dry; the paint loads
+//    and thins along the length, so the value varies, and toward the end it thins and leaves gaps;
+//  - the stroke's width breathes along its length; it starts and ends in a tapered flick, the hairs
+//    lifting off one after another, and the head narrows to the brush's tip while it is laid down;
 //  - it pours out from under the hero and unrolls steadily as you scroll; at each seam between sections
-//    it sweeps across the open sky in a wave and throws off curls (blush or marbled blue, each inside a
-//    pale halo and a hairline) that unroll as it passes, then runs down the margin, alternating sides;
+//    it sweeps across the open sky in a wave and flicks off curls of lighter paint (marbled blue, or a
+//    warm rose) that unroll as it passes, then runs down the margin, alternating sides;
 //  - where it turns out of a margin a drop of ink gathers, pours on a thread and pools into a blot,
 //    on the reel's timing;
-//  - the ribbon and its curls sway all the time, slowly, a wave travelling along their length;
-//  - it ends in one large curl over the night footer.
+//  - it ends in one large curl over the night footer, where the paint lightens so it shows on the dark.
+// Paint stays where it is put, so nothing sways; the hairs are laid out once per layout (seeded from
+// their place along the stroke, so they look the same every frame) and the canvas is only repainted
+// when the page scrolls or the ink moves.
 // One fixed, screen-sized canvas above the section skies and under their content (.wrap is z 2),
 // so cards hide it and it shows in the open sky. Under prefers-reduced-motion it is drawn whole and
 // still, with the blots already pooled.
 import { reducedMotion, isPhone } from './util.js';
 import { setFlight, flightByInk, flightGlide } from './home.js';
 
-// the tastebook's palette; read from css/tastebook.css when the ribbon is built (these are the fallbacks)
-const C = { ink: '#0B0D0F', paper: '#F7F1EC', cloud: '#AAB0BE', mist: '#D0D4E5', blush: '#F3D3D1', marble: '#7481AD', vermilion: '#A9483B' };
+// the palette, read from the CSS tokens when the ribbon is built (these are the fallbacks)
+const C = { ink: '#0B0D0F', paper: '#F7F1EC', mist: '#D0D4E5', blush: '#F3D3D1', marble: '#7481AD', vermilion: '#A9483B',
+  deep: '#1E2033', indigo: '#2B3558', blue: '#3A4FA0' };
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`; };
+// a colour part of the way to another, as #rrggbb
+const mix = (h1, h2, k) => {
+  const a = parseInt(h1.slice(1), 16), b = parseInt(h2.slice(1), 16);
+  const ch = (sh) => Math.round(((a >> sh) & 255) * (1 - k) + ((b >> sh) & 255) * k);
+  return '#' + ((1 << 24) + (ch(16) << 16) + (ch(8) << 8) + ch(0)).toString(16).slice(1);
+};
 function readPalette() {
   const cs = getComputedStyle(document.documentElement);
-  for (const [k, v] of Object.entries({ ink: '--tb-ink', paper: '--tb-paper-solid', cloud: '--tb-cloud', mist: '--tb-mist', blush: '--tb-blush', marble: '--tb-marble', vermilion: '--tb-vermilion' })) {
+  for (const [k, v] of Object.entries({ ink: '--tb-ink', paper: '--tb-paper-solid', mist: '--tb-mist', blush: '--tb-blush', marble: '--tb-marble', vermilion: '--tb-vermilion',
+    deep: '--ink', indigo: '--ink-2', blue: '--blue' })) {
     const val = cs.getPropertyValue(v).trim();
     if (/^#[0-9a-f]{6}$/i.test(val)) C[k] = val;
   }
 }
 const TIP = 0.62;          // the ribbon's head follows this point of the screen
 const TAU = Math.PI * 2;
+const HEAD = 90;           // while the stroke is being laid down, its last 90px narrow to the brush's tip
 
 let canvas, ctx, home, dpr = 1, raf = 0, still = false;
-let M = null;              // the main ribbon: x, y, s, key, h, a, nx, ny, my (running max y), sy (suffix min y)
+let M = null;              // the main ribbon: x, y, s, key, h, nx, ny, P (its paint)
 let spirals = [], drips = [];
 let flightRange = null, flightSent = 0;   // the stretch of ink that runs along the Timeline's contrail
-let total = 0, drawn = 0, target = 0, maxTip = 0, lastT = 0, lastPaint = 0, lastScroll = -1;
-// scratch buffers for the band being drawn
-let ox = new Float32Array(4096), oy = new Float32Array(4096), oh = new Float32Array(4096);
-let onx = new Float32Array(4096), ony = new Float32Array(4096), os = new Float32Array(4096);
+let total = 0, drawn = 0, target = 0, maxTip = 0, lastT = 0, lastScroll = -1, lastDrawn = -1, dirty = true;
+// scratch buffers for the right-hand edge of the hair being drawn
+let rx = new Float32Array(2048), ry = new Float32Array(2048);
 
 export function initInkRibbon() {
   home = document.getElementById('home');
@@ -138,10 +152,10 @@ function build(first) {
     return { T, B, c0, c1, night: sec.classList.contains('night') };
   });
 
-  const X = [], Y = [], Q = [], HM = [], AM = [], TP = [];
+  const X = [], Y = [], Q = [], HM = [], TP = [];
   const ramps = [];                                // [i0, i1, key0, key1]: stretches whose scroll key runs evenly along them
   let px = 0, py = 0, side = sides[0];
-  const push = (x, y, q, tp = 1) => { X.push(x); Y.push(y); Q.push(q); HM.push(side.hm); AM.push(side.wob * 0.5); TP.push(tp); };
+  const push = (x, y, q, tp = 1) => { X.push(x); Y.push(y); Q.push(q); HM.push(side.hm); TP.push(tp); };
   const cubic = (c1x, c1y, c2x, c2y, x, y, q0, q1) => {
     const len = Math.hypot(c1x - px, c1y - py) + Math.hypot(c2x - c1x, c2y - c1y) + Math.hypot(x - c2x, y - c2y);
     const n = Math.max(2, Math.ceil(len / 3));
@@ -191,7 +205,7 @@ function build(first) {
       lh[j] = h0 + (h1 - h0) * Math.pow(j / (n - 1), 0.8);
       if (j) ls[j] = ls[j - 1] + Math.hypot(lx[j] - lx[j - 1], ly[j] - ly[j - 1]);
     }
-    spirals.push({ i: at.i, x: X[at.i], y: Y[at.i], lx, ly, lh, ls, len: ls[n - 1], up, look: k % 3 === 2 ? 'marble' : 'blush', seed: r() * 10,
+    spirals.push({ i: at.i, x: X[at.i], y: Y[at.i], lx, ly, lh, ls, len: ls[n - 1], up, look: k % 3 === 2 ? 'rose' : 'blue', seed: r() * 10,
       y0: Y[at.i] + (up ? -budgetH - h0 : -h0), y1: Y[at.i] + (up ? h0 : budgetH + h0) });
   };
 
@@ -283,14 +297,16 @@ function build(first) {
   // flatten into typed arrays
   const n = X.length;
   const x = Float32Array.from(X), y = Float32Array.from(Y), s = new Float32Array(n), key = new Float32Array(n);
-  const h = new Float32Array(n), a = new Float32Array(n), nx = new Float32Array(n), ny = new Float32Array(n);
-  const my = new Float32Array(n), sy = new Float32Array(n);
+  const h = new Float32Array(n), nx = new Float32Array(n), ny = new Float32Array(n);
   for (let i = 1; i < n; i++) s[i] = s[i - 1] + Math.hypot(x[i] - x[i - 1], y[i] - y[i - 1]);
+  const L = s[n - 1];
   for (let i = 0; i < n; i++) {
     key[i] = y[i];
-    const q = smooth(Q[i]);
-    h[i] = (HM[i] + (hs - HM[i]) * q) * (0.8 + 0.14 * Math.sin(s[i] / 170) + 0.07 * Math.sin(s[i] / 53 + 1)) * TP[i];   // swells and narrows, like smoke
-    a[i] = (AM[i] + ((phone ? 4 : 7) - AM[i]) * q) * TP[i];
+    const q = smooth(Q[i]), sv = s[i];
+    // the brush's width breathes along the stroke, with a little unevenness of the hand
+    h[i] = (HM[i] + (hs - HM[i]) * q) * (0.8 + 0.14 * Math.sin(sv / 170) + 0.07 * Math.sin(sv / 53 + 1)) * (0.94 + 0.12 * vnoise(sv / 38, 7)) * TP[i]
+      * (0.3 + 0.7 * smooth(Math.min(1, sv / 60)))               // it starts from the brush's tip
+      * (0.05 + 0.95 * smooth(Math.min(1, (L - sv) / 170)));     // and ends in a flick
     const i0 = Math.max(0, i - 2), i1 = Math.min(n - 1, i + 2);
     const tx = x[i1] - x[i0], ty = y[i1] - y[i0], tl = Math.hypot(tx, ty) || 1;
     nx[i] = -ty / tl; ny[i] = tx / tl;
@@ -299,11 +315,26 @@ function build(first) {
     const L = s[i1] - s[i0] || 1;
     for (let i = i0; i <= i1; i++) key[i] = k0 + ((k1 - k0) * (s[i] - s[i0])) / L;
   }
-  for (let i = 0; i < n; i++) { key[i] = Math.min(maxKey, i ? Math.max(key[i], key[i - 1]) : key[i]); my[i] = i ? Math.max(my[i - 1], y[i]) : y[i]; }
-  for (let i = n - 1; i >= 0; i--) sy[i] = i < n - 1 ? Math.min(sy[i + 1], y[i]) : y[i];
-  M = { x, y, s, key, h, a, nx, ny, my, sy, n, nightTop };
-  if (n > ox.length) { const m = n + 512; ox = new Float32Array(m); oy = new Float32Array(m); oh = new Float32Array(m); onx = new Float32Array(m); ony = new Float32Array(m); os = new Float32Array(m); }
-  spirals.forEach((sp) => { sp.s0 = s[sp.i]; });
+  for (let i = 0; i < n; i++) key[i] = Math.min(maxKey, i ? Math.max(key[i], key[i - 1]) : key[i]);
+  M = { x, y, s, key, h, nx, ny, n, nightTop };
+  // the paint: the brush's hairs laid along the stroke, once per layout. The paint loads and thins
+  // along the stroke, and runs out toward its end.
+  const tone = { wash: mix(C.marble, C.blue, 0.3), body: C.blue, body2: C.indigo, deep: C.deep, warm: C.vermilion };
+  const load = (sv) => clamp01(0.6 + 0.2 * Math.sin(sv / 610 + 0.7) + 0.45 * (vnoise(sv / 240, 3) - 0.5)) * (0.3 + 0.7 * smooth(Math.min(1, (L - sv) / 1100)));
+  M.P = paintStroke({ x, y, s, w: h, nx, ny, n, step: 3 }, brush(phone ? 13 : 24, tone, 1), load, nightTop, 0, HEAD);
+  spirals.forEach((sp) => {
+    sp.s0 = s[sp.i];
+    // a curl is a flick of lighter paint off the stroke: loaded at its root, thinning toward its tip
+    const m = sp.lx.length, cx = new Float32Array(m), cy = new Float32Array(m), cw = new Float32Array(m);
+    for (let j = 0; j < m; j++) {
+      cx[j] = sp.x + sp.lx[j]; cy[j] = sp.y + sp.ly[j];
+      cw[j] = sp.lh[j] * (0.45 + 0.55 * smooth(Math.min(1, sp.ls[j] / 14))) * (0.06 + 0.94 * smooth(Math.min(1, (sp.len - sp.ls[j]) / (sp.len * 0.32))));
+    }
+    const ct = sp.look === 'rose'
+      ? { wash: mix(C.blush, C.vermilion, 0.3), body: mix(C.vermilion, C.marble, 0.35), body2: C.marble, deep: mix(C.vermilion, C.deep, 0.45), warm: C.vermilion }
+      : { wash: mix(C.marble, C.paper, 0.2), body: C.marble, body2: mix(C.marble, C.blue, 0.5), deep: C.indigo, warm: C.vermilion };
+    sp.P = paintStroke(strokeOf(cx, cy, cw, 1), brush(phone ? 7 : 10, ct, 3 + sp.seed, 1.7), (sv) => 0.95 - 0.55 * (sv / sp.len), Infinity, 1 + sp.seed, 36);
+  });
   if (flightRange) { flightRange.s0 = s[flightRange.i0]; flightRange.s1 = s[flightRange.i1]; }
   flightByInk(!!flightRange);
   drips.forEach((d) => { d.s = s[d.i] + 40; });
@@ -311,6 +342,8 @@ function build(first) {
   maxTip = Math.max(maxTip, scrollY + innerHeight * TIP);
   target = still ? total : targetFor(maxTip);
   if (still || first || drawn > total) drawn = still ? total : target;
+  dirty = true;
+  prebuild();
 }
 
 // how much ribbon is out when the head follows the screen point tipY
@@ -364,161 +397,175 @@ function frame(now) {
       if (d.t0 && now - d.t0 < 4200) busy = true;
     }
   }
-  // the ribbon sways all the time, so keep painting; at a calmer rate when nothing else moves
-  if (scrolled || busy || still || now - lastPaint > 33) { paint(now); lastPaint = now; lastScroll = scrollY; }
-  if (!still) wake(); else lastT = 0;
+  // Paint stays put, so the canvas is only repainted when the page scrolls, the ink moves or a drop falls;
+  // when nothing moves the loop rests until the next scroll, resize or relayout wakes it.
+  if (scrolled || busy || dirty || drawn !== lastDrawn) { paint(now); lastScroll = scrollY; lastDrawn = drawn; dirty = false; }
+  if (!still && busy) wake(); else lastT = 0;
 }
 
 function paint(now) {
-  const c = ctx, top = scrollY, bottom = scrollY + innerHeight, t = still ? 0 : now / 1000;
+  const c = ctx, top = scrollY, bottom = scrollY + innerHeight;
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.clearRect(0, 0, innerWidth, innerHeight);
   c.translate(0, -top);
-  // curls first, so the main ribbon covers their roots
+  // curls first, so the main stroke is painted over their roots
   for (const sp of spirals) {
     if (sp.y1 < top - 20 || sp.y0 > bottom + 20) continue;
     const g = still ? 1 : clamp01((drawn - sp.s0) / (sp.len * 0.95));
-    if (g > 0.02) drawSpiral(c, sp, g, t);
+    if (g > 0.02) drawStroke(c, sp.P, sp.len * g, top, bottom, g < 1);
   }
-  drawMain(c, t, top - 120, bottom + 120);
+  drawStroke(c, M.P, drawn, top, bottom, !still && drawn < total - 1);
   for (const d of drips) if (d.y0 < bottom + 20 && d.y1 > top - 30) drawDrip(c, d, now);
 }
 
-function drawMain(c, t, top, bottom) {
-  const { x, y, s: S, h, a, nx, ny, my, sy, n } = M;
-  // the window of samples that can be on screen
-  let lo = 0, hi = n - 1;
-  while (lo < hi) { const m = (lo + hi) >> 1; if (my[m] < top) lo = m + 1; else hi = m; }
-  const i0 = lo;
-  lo = i0; hi = n - 1;
-  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (sy[m] <= bottom) lo = m; else hi = m - 1; }
-  let i1 = lo;
-  // clip to the ink that is out
-  lo = i0; hi = i1;
-  if (S[i0] > drawn) return;
-  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (S[m] <= drawn) lo = m; else hi = m - 1; }
-  i1 = lo;
-  if (i1 - i0 < 1) return;
-  const growing = !still && drawn < total - 1;
-  const m = i1 - i0 + 1;
-  for (let i = i0, j = 0; i <= i1; i++, j++) {
-    // a slow wave travels along the ribbon
-    let u = a[i] * (0.65 * Math.sin(S[i] / 88 - t * 1.0) + 0.35 * Math.sin(S[i] / 31 + t * 0.6));
-    let hh = h[i];
-    if (growing) {
-      const dd = drawn - S[i];
-      if (dd < 70) u += (1 - dd / 70) * h[i] * 0.25 * Math.sin(t * 3);
-      if (dd < 46) hh *= 0.62 + 0.38 * (dd / 46);
-    }
-    if (S[i] < 30) hh *= 0.5 + 0.5 * (S[i] / 30);
-    ox[j] = x[i] + nx[i] * u; oy[j] = y[i] + ny[i] * u; oh[j] = hh; os[j] = S[i];
-  }
-  normals(m);
-  // the reel's grey cloud ribbon: ink hairline, flat cloud body
-  band(c, m, (q) => q + 1.1, rgba(C.ink, 0.72), true, i0 === 0);
-  band(c, m, (q) => q, C.cloud, true, i0 === 0);
-  speckle(c, m, 0.72);
-  // contour lines that follow the flow, hug one edge and break off; one of them vermilion
-  contour(c, m, 0.42, rgba(C.ink, 0.5), 1.1, 1, 7);
-  contour(c, m, -0.34, rgba(C.vermilion, 0.9), 1.05, 2, 0);
-  contour(c, m, -0.74, rgba(C.paper, 0.5), 0.9, 3, 7);
-}
-
-function drawSpiral(c, sp, g, t) {
-  const n = sp.lx.length, end = sp.len * g;
-  const phi = still ? 0 : 0.1 * Math.sin(t * 0.7 + sp.seed) + 0.03 * Math.sin(t * 1.6 + sp.seed * 2);
-  let m = 0;
-  for (let j = 0; j < n && sp.ls[j] <= end; j++, m++) {
-    const f = Math.pow(j / (n - 1), 1.3), ang = phi * f * (sp.up ? 1 : -1), ca = Math.cos(ang), sa = Math.sin(ang);
-    ox[m] = sp.x + sp.lx[j] * ca - sp.ly[j] * sa; oy[m] = sp.y + sp.lx[j] * sa + sp.ly[j] * ca;
-    oh[m] = sp.lh[j] * (g < 1 ? Math.min(1, 0.6 + 0.4 * ((end - sp.ls[j]) / 30)) : 1); os[m] = sp.ls[j] + sp.seed * 97;
-  }
-  if (m < 2) return;
-  normals(m);
-  // a curl: flat fill inside a pale halo inside a hairline (the reel's cloud scarf and tendrils)
-  const halo = (q) => Math.max(1.4, Math.min(3.6, q * 0.34));
-  band(c, m, (q) => q + halo(q) + 1, rgba(C.ink, 0.66), true, false);
-  band(c, m, (q) => q + halo(q), sp.look === 'blush' ? C.mist : C.paper, true, false);
-  band(c, m, (q) => q, sp.look === 'blush' ? C.blush : C.marble, true, false);
-  if (sp.look === 'marble') inkMarks(c, m); else contour(c, m, 0.3, rgba(C.vermilion, 0.75), 0.9, 5, 6);
-}
-
-function normals(m) {
-  for (let j = 0; j < m; j++) {
-    const a = Math.max(0, j - 2), b = Math.min(m - 1, j + 2);
-    const tx = ox[b] - ox[a], ty = oy[b] - oy[a], tl = Math.hypot(tx, ty) || 1;
-    onx[j] = -ty / tl; ony[j] = tx / tl;
-  }
-}
-
-// one filled band along the scratch path; f gives its half-width from the ribbon's
-function band(c, m, f, fill, head, tail) {
-  c.fillStyle = fill;
-  c.beginPath();
-  let hw = f(oh[0]);
-  c.moveTo(ox[0] + onx[0] * hw, oy[0] + ony[0] * hw);
-  for (let j = 1; j < m; j++) { hw = f(oh[j]); c.lineTo(ox[j] + onx[j] * hw, oy[j] + ony[j] * hw); }
-  const e = m - 1;
-  hw = f(oh[e]);
-  if (head && hw > 0.15) { const an = Math.atan2(ony[e], onx[e]); c.arc(ox[e], oy[e], hw, an, an - Math.PI, true); }
-  for (let j = e; j >= 0; j--) { hw = f(oh[j]); c.lineTo(ox[j] - onx[j] * hw, oy[j] - ony[j] * hw); }
-  hw = f(oh[0]);
-  if (tail && hw > 0.15) { const an = Math.atan2(ony[0], onx[0]); c.arc(ox[0], oy[0], hw, an + Math.PI, an, true); }
-  c.closePath();
-  c.fill();
-}
-
+// ---------- paint ----------
 const hash = (v) => { const x = Math.sin(v * 12.9898) * 43758.5453; return x - Math.floor(x); };
-
-// A drawn line inside the band at offset k (a fraction of the half-width): it runs in strokes of
-// 140 to 440px with gaps between, and each stroke tapers in and out. Skipped where the band is
-// narrower than minH (on a phone's margin only the vermilion one shows).
-function contour(c, m, k, col, w, seed, minH) {
-  c.fillStyle = col;
-  const strokeAt = (sv) => {            // where in its stroke this point is: [0..1] or -1 in a gap
-    const cyc = 260 + 180 * hash(seed);
-    const ph = (sv + seed * 131) % (cyc * 2);
-    const n = Math.floor(ph / cyc), local = ph - n * cyc;
-    const on = cyc * (0.55 + 0.4 * hash(n * 7.1 + seed));
-    return local < on ? local / on : -1;
-  };
-  let open = false, L = [], R = [];
-  const flush = () => {
-    if (L.length > 2) { c.beginPath(); c.moveTo(L[0][0], L[0][1]); for (const p of L) c.lineTo(p[0], p[1]); for (let q = R.length - 1; q >= 0; q--) c.lineTo(R[q][0], R[q][1]); c.closePath(); c.fill(); }
-    L = []; R = []; open = false;
-  };
-  for (let j = 0; j < m; j++) {
-    if (oh[j] < minH) { if (open) flush(); continue; }
-    const p = strokeAt(os[j]);
-    if (p < 0) { if (open) flush(); continue; }
-    const taper = Math.min(1, p / 0.12, (1 - p) / 0.2);
-    const hw = (w * Math.max(0.15, taper)) / 2;
-    const cx = ox[j] + onx[j] * oh[j] * k, cy = oy[j] + ony[j] * oh[j] * k;
-    L.push([cx + onx[j] * hw, cy + ony[j] * hw]); R.push([cx - onx[j] * hw, cy - ony[j] * hw]); open = true;
-  }
-  flush();
+// smooth 1D value noise in [0, 1]
+function vnoise(v, seed) {
+  const i = Math.floor(v), f = v - i, k = seed * 17.17;
+  const a = hash(i * 1.37 + k), b = hash((i + 1) * 1.37 + k);
+  return a + (b - a) * f * f * (3 - 2 * f);
 }
 
-// fine pale specks in the fill, like the mineral pigment in the reel's clouds
-function speckle(c, m, spread) {
-  c.fillStyle = rgba(C.paper, 0.42);
-  for (let j = 0; j < m; j += 2) {
-    const v = Math.floor(os[j] / 6);
-    if (os[j] % 6 > 3 || oh[j] < 6) continue;
-    const off = (hash(v) * 2 - 1) * spread * oh[j], r = 0.5 + hash(v + 0.5) * 0.7;
-    c.fillRect(ox[j] + onx[j] * off - r / 2, oy[j] + ony[j] * off - r / 2, r, r);
+// a path to paint along: points, their arc length and normals, and the stroke's half-width at each
+function strokeOf(x, y, w, step) {
+  const n = x.length, s = new Float32Array(n), nx = new Float32Array(n), ny = new Float32Array(n);
+  for (let i = 1; i < n; i++) s[i] = s[i - 1] + Math.hypot(x[i] - x[i - 1], y[i] - y[i - 1]);
+  for (let i = 0; i < n; i++) {
+    const i0 = Math.max(0, i - 2), i1 = Math.min(n - 1, i + 2);
+    const tx = x[i1] - x[i0], ty = y[i1] - y[i0], tl = Math.hypot(tx, ty) || 1;
+    nx[i] = -ty / tl; ny[i] = tx / tl;
   }
+  return { x, y, s, w, nx, ny, n, step };
 }
 
-// small dark marks along a marbled-blue curl, like the brushed characters on the reel's tendrils
-function inkMarks(c, m) {
-  c.strokeStyle = rgba(C.ink, 0.5); c.lineCap = 'round'; c.lineWidth = 1.1;
-  for (let j = 6; j < m - 6; j += 9) {
-    if (oh[j] < 4) break;
-    const v = os[j] + j, off = (hash(v) - 0.5) * oh[j] * 0.9, len = 2 + hash(v + 1) * 3.5;
-    const px = ox[j] + onx[j] * off, py = oy[j] + ony[j] * off, a = hash(v + 2) * Math.PI;
-    c.beginPath(); c.moveTo(px - Math.cos(a) * len / 2, py - Math.sin(a) * len / 2); c.lineTo(px + Math.cos(a) * len / 2, py + Math.sin(a) * len / 2); c.stroke();
+// The brush: broad soft hairs that lay a thin wash, thin hairs that leave the dry-brush streaks (some
+// darker, pooling along the edges) and one warm vermilion hair. o: where across the stroke (-1 to 1),
+// f: half-width as a share of the stroke's, a: opacity, wa, wp, ph: how the hair wanders across the stroke.
+function brush(count, tone, seed, fat = 1) {
+  const h = (k) => hash(seed * 31.7 + k * 1.618);
+  const out = [];
+  const add = (o, f, col, a, kind) => out.push({ o, f, col, a, kind, tone, edge: Math.min(1, Math.abs(o)),
+    wa: 0.03 + 0.06 * h(out.length + 700), wp: 60 + 150 * h(out.length + 800), ph: 10 * h(out.length + 900) });
+  const nWash = Math.max(3, Math.round(count * 0.28));
+  // the wash stays inside the stroke, so its edges are left to the thin hairs, which break up there
+  for (let b = 0; b < nWash; b++) add(-0.56 + (1.12 * (b + 0.5)) / nWash + (h(b) - 0.5) * 0.18, 0.24 + 0.1 * h(b + 50), tone.wash, 0.36 + 0.18 * h(b + 90), 'wash');
+  const nThin = count - nWash - 1;
+  for (let b = 0; b < nThin; b++) {
+    const o = -1 + (2 * (b + 0.5)) / nThin + (h(b + 200) - 0.5) * (1.5 / nThin);
+    const dark = h(b + 300) < 0.16 && Math.abs(o) < 0.8;
+    add(o, (0.05 + 0.09 * h(b + 400) ** 2) * fat, dark ? tone.deep : h(b + 500) < 0.5 ? tone.body : tone.body2, dark ? 0.45 + 0.25 * h(b + 600) : 0.38 + 0.36 * h(b + 600), dark ? 'deep' : 'thin');
   }
+  add(0.22 + 0.3 * h(990), 0.045, tone.warm, 0.5, 'warm');
+  return out;
+}
+
+// Lays each hair along the stroke as runs of paint with gaps between: longer runs where the brush is
+// loaded (load(s) near 1), more and longer gaps where it runs dry and at the stroke's edges. The hairs
+// set down and lift off a little apart, the outer ones first, so the ends are ragged. All of it comes
+// from the hair's number and its place along the stroke, so it is the same every time it is drawn.
+// Below nightY the paint is lightened, so it shows on the night's dark.
+function paintStroke(P, hairs, load, nightY, seed0, head) {
+  const { s, n, y, w } = P, L = s[n - 1];
+  const idx = (sv) => { let lo = 0, hi = n - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (s[m] < sv) lo = m + 1; else hi = m; } return lo; };
+  const runs = [];
+  hairs.forEach((br, b) => {
+    const seed = b * 131.1 + seed0 * 57.3;
+    const h = (k) => hash(seed + k * 0.917);
+    let k = 1;
+    let a = h(k++) * Math.min(26, L * 0.04) * br.edge;
+    const end = L - h(k++) * Math.min(20 + 120 * br.edge, L * 0.12) * (br.kind === 'wash' ? 1.3 : 1);
+    while (a < end && k < 6000) {
+      const ld = load(a);
+      const on = br.kind === 'warm' ? 30 + 110 * h(k++) : (br.kind === 'wash' ? 180 + 420 * h(k++) : 60 + 360 * h(k++)) * (0.4 + ld) * (1 - 0.45 * br.edge);
+      const b1 = Math.min(end, a + Math.max(12, on));
+      const i0 = idx(a), i1 = Math.min(n - 1, idx(b1));
+      if (i1 - i0 >= 2) {
+        let y0 = Infinity, y1 = -Infinity, wm = 0;
+        for (let i = i0; i <= i1; i++) { if (y[i] < y0) y0 = y[i]; if (y[i] > y1) y1 = y[i]; if (w[i] > wm) wm = w[i]; }
+        const ldm = load((a + b1) / 2), len = b1 - a;
+        let col = br.col, alpha = Math.min(0.95, br.a * (0.6 + 0.4 * ldm) * (0.8 + 0.4 * h(k++)));
+        // a thin hair's value changes from run to run: darker where the paint pools, lighter where it thins
+        if (br.kind === 'thin') col = h(k++) < 0.2 + 0.6 * ldm ? (h(k++) < 0.45 ? br.tone.body2 : br.tone.body) : br.tone.wash;
+        const night = clamp01(((y0 + y1) / 2 - nightY - 140) / 90);
+        if (night > 0) { col = mix(col, C.mist, 0.8 * night); alpha = Math.min(0.9, alpha * (1 + 0.6 * night)); }
+        runs.push({ br, i0, i1, s0: a, s1: b1, y0: y0 - 1.3 * wm - 2, y1: y1 + 1.3 * wm + 2, col, alpha,
+          tin: Math.min(len * 0.35, 5 + 18 * h(k++)), tout: Math.min(len * 0.45, 10 + 45 * h(k++)), path: null });
+      }
+      // a gap: short and frequent at the edges, longer where the brush runs dry
+      let gap = (2 + 24 * h(k++)) * (1.5 - ld) * (1 + 2.4 * br.edge);
+      if (br.kind === 'warm') gap += 80 + 320 * h(k++);
+      else if (h(k++) > 0.5 + 0.5 * ld) gap += 25 + 100 * h(k++);
+      if (br.kind === 'wash') gap *= 0.35;
+      a = b1 + gap;
+    }
+  });
+  return { ...P, runs, L, head, load };
+}
+
+// One run of one hair as a filled shape: its centre wanders a little across the stroke, and it tapers
+// to a point at both ends. Past `reveal` nothing is drawn, and within `head` px of it the stroke narrows
+// to the brush's tip.
+function runPath(P, r, reveal, head) {
+  const { x, y, s, w, nx, ny, step, load } = P, br = r.br;
+  const lim = Math.min(r.s1, reveal);
+  let e = r.i1;
+  while (e > r.i0 && s[e] > lim) e--;
+  if (e - r.i0 < 1) return null;
+  const path = new Path2D();
+  let m = 0;
+  for (let i = r.i0; ; i = Math.min(e, i + step)) {
+    const sv = s[i];
+    let t = Math.min((sv - r.s0) / r.tin, (r.s1 - sv) / r.tout, 1);
+    t = t <= 0 ? 0 : Math.sqrt(t * (2 - t));
+    let ww = w[i];
+    if (head) { const dd = reveal - sv; if (dd < head) ww *= 0.12 + 0.88 * smooth(clamp01(dd / head)); }
+    const o = br.o + br.wa * Math.sin(sv / br.wp + br.ph);
+    // a loaded brush spreads its hairs into one body of paint; a dry one leaves them apart, as streaks
+    const cx = x[i] + nx[i] * o * ww, cy = y[i] + ny[i] * o * ww, hw = Math.max(0.3, ww * br.f * (0.4 + 0.8 * load(sv))) * t;
+    if (m) path.lineTo(cx + nx[i] * hw, cy + ny[i] * hw); else path.moveTo(cx + nx[i] * hw, cy + ny[i] * hw);
+    if (m < rx.length) { rx[m] = cx - nx[i] * hw; ry[m] = cy - ny[i] * hw; m++; }
+    if (i >= e) break;
+  }
+  for (let j = m - 1; j >= 0; j--) path.lineTo(rx[j], ry[j]);
+  path.closePath();
+  return path;
+}
+
+// In idle time after a layout, build the shapes of every run ahead of need, so a jump down the page
+// (the tree, the End key) finds them ready.
+const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 400 }) : (f) => setTimeout(f, 60);
+function prebuild() {
+  const gen = M, strokes = [M.P, ...spirals.map((sp) => sp.P)];
+  let si = 0, ri = 0;
+  const step = () => {
+    const end = performance.now() + 5;
+    while (si < strokes.length && M === gen) {
+      const P = strokes[si];
+      if (ri >= P.runs.length) { si++; ri = 0; continue; }
+      const r = P.runs[ri++];
+      if (!r.path) r.path = runPath(P, r, Infinity, 0);
+      if (performance.now() > end) break;
+    }
+    if (si < strokes.length && M === gen) idle(step);
+  };
+  idle(step);
+}
+
+// Paints a stroke up to `reveal` px along it, only the runs on screen. A run that is wholly laid down
+// keeps its shape, so it is built once and reused; the ones at the brush's head are built each frame.
+function drawStroke(c, P, reveal, top, bottom, growing) {
+  const settled = growing ? reveal - P.head : reveal;
+  for (const r of P.runs) {
+    if (r.s0 >= reveal || r.y1 < top || r.y0 > bottom) continue;
+    let path;
+    if (r.s1 <= settled) path = r.path || (r.path = runPath(P, r, Infinity, 0));
+    else path = runPath(P, r, reveal, growing ? P.head : 0);
+    if (!path) continue;
+    c.globalAlpha = r.alpha; c.fillStyle = r.col;
+    c.fill(path);
+  }
+  c.globalAlpha = 1;
 }
 
 // ---------- ink drops ----------
@@ -529,7 +576,7 @@ const TG = 700, TF = 420, TP = 1600, TR = 900;
 function drawDrip(c, d, now) {
   const T = still ? 1e9 : d.t0 ? now - d.t0 : -1;
   if (T < 0) return;
-  const ink = rgba(C.ink, 0.92);
+  const ink = rgba(C.deep, 0.92);
   c.fillStyle = ink;
   const tl = TG + TF, tb = tl + TP;          // landed, thread breaks
   const grow = clamp01(T / TG), back = clamp01((T - tb) / TR);
@@ -554,7 +601,7 @@ function drawDrip(c, d, now) {
   if (T >= tl) {
     const k = clamp01((T - tl) / TP), e = 1 - Math.pow(1 - k, 2.2);
     const R = d.R * (0.25 + 0.75 * e);
-    blob(c, d.x, d.y1, R * 1.7, d.seed + 2, rgba(C.ink, (0.1 * e).toFixed(3)));
+    blob(c, d.x, d.y1, R * 1.7, d.seed + 2, rgba(C.deep, (0.1 * e).toFixed(3)));
     blob(c, d.x, d.y1, R, d.seed, ink);
     c.fillStyle = ink;
     const a0 = d.seed * 2.3;
