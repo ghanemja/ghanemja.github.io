@@ -264,6 +264,28 @@
       "links": []
     },
     {
+      "id": "sim-agents",
+      "title": "LineSim and mylab",
+      "meta": "agents · design simulation",
+      "status": "in progress",
+      "pillars": ["physics", "access"],
+      "summary": "Letting agents run high-fidelity design simulations: production lines in LineSim, MATLAB-language code and block diagrams in mylab.",
+      "body": [
+        "I am working on letting agents run high-fidelity design simulations, with two tools I built: LineSim for production lines, and mylab for MATLAB-language code and block diagrams. It is in progress.",
+        "LineSim is open virtual commissioning: you model a whole line and test the real PLC program against it before anything is built. It talks to the PLC over Modbus TCP, OPC UA, MQTT or EtherNet/IP, and the line model is plain JSON. Scenarios run headless from the command line against the built-in soft PLC and exit with code 1 on a failure. CI runs the acceptance scenarios of all 21 example lines.",
+        "mylab runs MATLAB-language code in the browser or on your computer, and AI agents can run code in it through MCP. It simulates block diagrams with state charts and physical networks, including imported Simulink .slx and .mdl models, and models can be built, run and linearized from code. mylab is not affiliated with or endorsed by MathWorks."
+      ],
+      "media": { "type": "image", "src": "media/linesim-ui.jpg", "w": 1400, "h": 875, "alt": "LineSim running the PL-100 packaging line" },
+      "gallery": [
+        { "type": "image", "src": "media/mylab-blocks.jpg", "w": 1600, "h": 1000, "alt": "mylab running the van der Pol example in its block diagram editor, with the scope and the XY graph of the result" },
+        { "type": "image", "src": "media/linesim-tests.jpg", "w": 1600, "h": 1000, "alt": "The test report from the packaging line's integrator package: each acceptance scenario and its checks" }
+      ],
+      "links": [
+        { "label": "try mylab", "url": "https://ghanemja.github.io/mylab/" },
+        { "label": "mylab code", "url": "https://github.com/ghanemja/mylab" }
+      ]
+    },
+    {
       "id": "drone-sim-bench",
       "title": "Drone Sim Bench",
       "meta": "synthetic training imagery",
@@ -1138,8 +1160,7 @@
     { "when": "JPMorgan Chase", "title": "Software engineer", "text": "I led the Data Marketplace, which was featured in Forbes.", "color": "blush" },
     { "when": "MIT Lincoln Laboratory", "title": "Technical Staff and PI", "text": "I joined as the first AI hire in my group and now lead and contribute to its AI research as a PI. That work is becoming a government program of record (in progress).", "color": "coral" },
     { "when": "MIT NEET", "title": "Co-instructor", "text": "Control, Dynamics, and Automation, and Autonomous Machines. I also mentor Air Force fellows.", "color": "mint" },
-    { "when": "now", "title": "Research in progress", "text": "A paper on adapter portability for ICLR 2027, and an experiment comparing steering with SEAL self-edits on BenchCAD.", "color": "blush" },
-    { "when": "next", "title": "A thesis-based SM", "text": "Graduate research in Mechanical Engineering on AI for CAD.", "color": "frame" }
+    { "when": "now", "title": "Research in progress", "text": "A paper on adapter portability for ICLR 2027, an experiment comparing steering with SEAL self-edits on BenchCAD, and LineSim and mylab, letting agents run high-fidelity design simulations.", "color": "blush" }
   ],
   "recognition": [
     "My Lincoln Lab AI work is becoming a government program of record",

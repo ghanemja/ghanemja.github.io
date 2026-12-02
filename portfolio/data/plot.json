@@ -308,6 +308,10 @@
   "fixtureless-factory": {
    "novelty": 4.6,
    "creativity": 6.6
+  },
+  "sim-agents": {
+   "novelty": 4.3,
+   "creativity": 3.3
   }
  }
 }

@@ -14,7 +14,7 @@
 // so cards hide it and it shows in the open sky. Under prefers-reduced-motion it is drawn whole and
 // still, with the blots already pooled.
 import { reducedMotion, isPhone } from './util.js';
-import { setFlight, flightByInk } from './home.js';
+import { setFlight, flightByInk, flightGlide } from './home.js';
 
 // the tastebook's palette; read from css/tastebook.css when the ribbon is built (these are the fallbacks)
 const C = { ink: '#0B0D0F', paper: '#F7F1EC', cloud: '#AAB0BE', mist: '#D0D4E5', blush: '#F3D3D1', marble: '#7481AD', vermilion: '#A9483B' };
@@ -246,7 +246,8 @@ function build(first) {
       const K0 = Math.max(fl.top - vh * 0.2, prevKey + 30), K1 = Math.max(fl.top + vh * 0.3, K0 + vh * 0.3);
       if (iC - 1 > iA) ramps.push([iA, iC - 1, prevKey, K0]);
       ramps.push([iC, iE, K0, K1]);
-      flightRange = { i0: iC, i1: iE };
+      const ys = P0.map((q) => q[1]);
+      flightRange = { i0: iC, i1: iE, y0: Math.min(...ys) - 70, y1: Math.max(...ys) + 20 };   // y: the contrail and the plane above it
       const [bx, by] = P0[Math.max(0, P0.length - 6)];
       const tx = px - bx, ty = py - by, tl = Math.hypot(tx, ty) || 1;
       cubic(px + (tx / tl) * 90, py + (ty / tl) * 90, Rm.x, py - 10, Rm.x, py + 80, 0.55, 0);
@@ -339,9 +340,20 @@ function frame(now) {
     // unroll steadily, about a third of the screen's width a second (the reel's ribbons grow at ~22% a second);
     // after a jump (the tree, the End key) skip ahead, so only the last stretch flows in
     const pace = Math.max(260, innerWidth * 0.36);
-    if (target - drawn > pace * 1.6) drawn = target - pace * 1.6;
+    // Along the Timeline's contrail the ink slows to the plane's calm glide (js/home.js flightGlide). While the
+    // contrail is on screen it never skips over the part the plane has not flown yet, so the flight is seen
+    // from where it is; off screen it skips ahead as anywhere else.
+    const onFlight = !!flightRange && drawn >= flightRange.s0 - 0.5 && drawn < flightRange.s1;
+    const flightSeen = !!flightRange && drawn < flightRange.s1 && flightRange.y1 > scrollY + 30 && flightRange.y0 < scrollY + innerHeight - 30;
+    let skipTo = target - pace * 1.6;
+    if (flightSeen) skipTo = Math.min(skipTo, Math.max(drawn, flightRange.s0));
+    if (skipTo > drawn) drawn = skipTo;
     const gap = target - drawn;
-    if (gap > 0.5) { drawn += Math.min(gap, pace * Math.min(1, 0.25 + gap / 400) * dt); busy = true; }
+    if (gap > 0.5) {
+      let step = Math.min(gap, pace * Math.min(1, 0.25 + gap / 400) * dt);
+      if (onFlight) step = Math.min(step, flightGlide() * Math.min(1, 0.35 + gap / 300) * dt);
+      drawn += step; busy = true;
+    }
     // the plane rides the ink's head along the Timeline, and takes off when the ink reaches the end
     if (flightRange) {
       const p = clamp01((drawn - flightRange.s0) / (flightRange.s1 - flightRange.s0));

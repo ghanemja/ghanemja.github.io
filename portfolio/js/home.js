@@ -252,8 +252,6 @@ function path() {
         <h3 class="stop-title">${esc(s.title)}</h3>
         <p class="stop-text">${esc(s.text)}</p>
       </li>`).join('');
-  const now = T.find((s) => s.when === 'now');
-  const next = T.find((s) => s.when === 'next');
   const nowCards = P.nowProjects.map((id) => {
     const p = proj(id);
     return `<li><a class="now-card" href="#/p/${p.id}"><span class="nc-top"><span class="nc-title">${esc(p.title)}</span><span class="nc-dot" aria-hidden="true"></span></span><span class="nc-text">${esc(p.summary)}</span><span class="nc-meta">${esc(p.meta)} · in progress</span></a></li>`;
@@ -262,18 +260,11 @@ function path() {
   <section id="path" class="sec sky-3" data-key="path" data-build="path" aria-labelledby="path-title">
     ${cloud('real-cloud-day-b.webp', 'right:-10%;top:-90px;width:min(62%,900px);opacity:.85')}
     <div class="wrap">
-      <div class="path-head">
-        <header class="sec-head">
-          ${eyebrow('path', P.eyebrow)}
-          <h2 id="path-title" class="h2">${esc(P.title)}</h2>
-          ${sketch()}
-        </header>
-        <div class="next-card" id="stop-next">
-          <p class="when"><span class="nc-dot" aria-hidden="true"></span> Next</p>
-          <p class="next-title">${esc(next.title)}</p>
-          <p class="stop-text">${esc(next.text)}</p>
-        </div>
-      </div>
+      <header class="sec-head">
+        ${eyebrow('path', P.eyebrow)}
+        <h2 id="path-title" class="h2">${esc(P.title)}</h2>
+        ${sketch()}
+      </header>
       <div class="flight" id="flight">
         <div class="flight-sky" aria-hidden="true">
           <svg class="contrail" id="contrail"></svg>
@@ -297,30 +288,68 @@ function path() {
 // Geometry of the current contrail, kept so scroll progress can redraw it cheaply.
 let FL = null;
 let flightP = 0;          // furthest progress reached (0 to 1); the contrail never un-draws
-let flightDone = null;    // called once when the plane reaches "Next"
+let flightDone = null;    // called once when the plane reaches the end of the contrail
 
 export function onFlightDone(fn) { flightDone = fn; }
 
+// The paper plane (media/sky/plane.webp, 483 x 202) points right: its nose is the sharp corner at the
+// bottom right, its keel runs back from there about 10 degrees below level, and the thin tip on the left
+// is its tail. So it is drawn as it is, never mirrored, turned so the keel lies along its direction of
+// travel, and the contrail leaves from the tail.
+const NOSE = 10;                        // the keel's angle in the image, degrees clockwise from level
+const TAIL = [26 / 483, 126 / 202];     // where the contrail meets the plane, as a fraction of the image
+// The calm glide, in px a second. Along the contrail the ink slows to it (js/ribbon.js), so the plane
+// riding its head does too, and the plane takes off at the same speed.
+export const flightGlide = () => Math.max(150, Math.min(240, innerWidth * 0.14));
+
+// The plane's transform with its tail at (x, y) and its nose heading `head` degrees (0 is to the right,
+// negative climbs), at scale sc. The image turns about its centre.
+function planeAt(x, y, head, sc = 1) {
+  const w = FL.pw, h = FL.ph, r = head - NOSE, a = (r * Math.PI) / 180;
+  const ux = (TAIL[0] - 0.5) * w * sc, uy = (TAIL[1] - 0.5) * h * sc;
+  const cx = x - (ux * Math.cos(a) - uy * Math.sin(a)), cy = y - (ux * Math.sin(a) + uy * Math.cos(a));
+  return `translate(${(cx - w / 2).toFixed(1)}px, ${(cy - h / 2).toFixed(1)}px) rotate(${r.toFixed(1)}deg)${sc === 1 ? '' : ` scale(${sc.toFixed(3)})`}`;
+}
+
 // On wider screens the ink ribbon (js/ribbon.js) draws the flight path: it comes down the left margin,
-// runs along the contrail, and the plane rides its head. When the ink reaches the end, the plane
-// takes off to the right and leaves the page. While the ink drives, scroll does not (js/reveal.js).
+// runs along the contrail, and the plane rides its head. When the ink reaches the end, the plane flies on
+// and climbs away into the sky, but only once it is on screen: until then it waits at the end of the
+// contrail. While the ink drives, scroll does not (js/reveal.js).
 let inkDrives = false, launched = false, planeBusy = false;
 export function flightByInk(on) { inkDrives = !!on; const f = document.getElementById('flight'); if (f) f.classList.toggle('inked', inkDrives); }
 export const inkDrivesFlight = () => inkDrives;
 
-function launchPlane(rot, cx, cy) {
+// Whether the plane is well inside the screen, with room above it for the climb, so its take-off is seen.
+function planeInView() {
+  const r = FL.plane.getBoundingClientRect();
+  return r.width > 0 && r.top > Math.max(120, innerHeight * 0.2) && r.bottom < innerHeight * 0.94 && r.left < innerWidth - 40 && r.right > 40;
+}
+
+// The take-off: from the end of the contrail the plane flies on at its glide speed and climbs away into
+// the open sky beside the heading. It turns up early, then holds a steep climb; as it goes into the
+// distance it shrinks, slows on screen and fades, so it never crosses the screen's right edge. Every
+// keyframe is turned to the path's direction there, so the nose leads all the way.
+function launchPlane(x, y, head) {
   launched = true;
-  const p = FL.plane, w = FL.pw, h = FL.ph;
-  const at = (x, y, r, sc) => `translate(${(x - w / 2).toFixed(1)}px, ${(y - h / 2).toFixed(1)}px) rotate(${r.toFixed(1)}deg) scaleX(-1) scale(${sc})`;
-  const a = p.animate([
-    { transform: at(cx, cy, rot, 1), opacity: 1 },
-    { transform: at(cx + 170, cy - 60, rot - 10, 0.94), opacity: 1, offset: 0.45 },
-    { transform: at(cx + 620, cy - 240, rot - 24, 0.78), opacity: 0 },
-  ], { duration: 1500, easing: 'cubic-bezier(.45, 0, .8, .3)', fill: 'forwards' });
+  const p = FL.plane, T = 3000, n = 40, turn = -60;
+  const L = (flightGlide() * T) / 2000;             // the path's length, so it leaves at the glide speed
+  // the path, walked in small steps
+  const m = 240, px = [x], py = [y], ph = [head];
+  for (let i = 1; i <= m; i++) {
+    const hd = head + turn * (1 - Math.pow(1 - (i - 0.5) / m, 3)), a = (hd * Math.PI) / 180;
+    px.push(px[i - 1] + (Math.cos(a) * L) / m); py.push(py[i - 1] + (Math.sin(a) * L) / m); ph.push(hd);
+  }
+  const frames = [];
+  for (let k = 0; k <= n; k++) {
+    const u = k / n, j = Math.round((1 - (1 - u) * (1 - u)) * m);
+    const f = u < 0.4 ? 1 : 1 - (u - 0.4) / 0.6;
+    frames.push({ transform: planeAt(px[j], py[j], ph[j], 1 - 0.55 * u), opacity: +(f * f * (3 - 2 * f)).toFixed(3) });
+  }
+  const a = p.animate(frames, { duration: T, easing: 'linear', fill: 'forwards' });
   a.onfinish = () => { p.style.visibility = 'hidden'; };
 }
 
-// Easter egg: click the paper plane and it pops into paper scraps; a new one swoops in and carries on.
+// Easter egg: click the paper plane and it pops into paper scraps; a new one glides in and carries on.
 // Popped as it takes off, it is simply gone. Only the plane's real shape counts (its image's alpha).
 function onPlane(cx, cy) {
   if (!FL || planeBusy) return false;
@@ -342,9 +371,10 @@ function popPlane(cx, cy) {
   setTimeout(() => {
     if (flyingOff) { p.style.visibility = 'hidden'; planeBusy = false; return; }   // it was leaving anyway
     p.getAnimations().forEach((a) => a.cancel());
-    // the new plane swoops in from behind, low and to the left, and takes up the flight where it is
-    const a = p.animate(calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ translate: '-170px 70px', opacity: 0 }, { translate: '-60px 18px', opacity: 1, offset: 0.4 }, { translate: '0px 0px', opacity: 1 }],
-      { duration: calm ? 300 : 1100, easing: 'cubic-bezier(.2, .7, .3, 1)' });
+    // the new plane glides in nose first from behind, a little low, and takes up the flight where it is
+    const a0 = ((FL.head - 12) * Math.PI) / 180, back = (k) => `${(-Math.cos(a0) * k).toFixed(1)}px ${(-Math.sin(a0) * k).toFixed(1)}px`;
+    const a = p.animate(calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ translate: back(200), opacity: 0 }, { translate: back(70), opacity: 1, offset: 0.45 }, { translate: '0px 0px', opacity: 1 }],
+      { duration: calm ? 300 : 1800, easing: 'cubic-bezier(.25, .6, .35, 1)' });
     a.onfinish = () => {
       planeBusy = false;
       if (flightP >= 0.999 && inkDrives) setFlight(flightP);   // if the ink reached the end meanwhile, take off now
@@ -365,18 +395,20 @@ function wirePlanePop(plane) {
     if (on !== (plane.style.cursor === 'pointer')) plane.style.cursor = on ? 'pointer' : '';
   }, { passive: true });
   plane.addEventListener('pointerleave', () => { plane.style.cursor = ''; });
+  // a plane waiting at the end of the contrail takes off once it scrolls into view
+  if (!parkWatch) {
+    parkWatch = true;
+    addEventListener('scroll', () => { if (FL && inkDrives && !launched && !planeBusy && flightP >= 0.999) setFlight(flightP); }, { passive: true });
+  }
 }
+let parkWatch = false;
 
-// Phone: no contrail, so each stop pops in as it scrolls into view, and "Next" comes last.
+// Phone: no contrail, so each stop pops in as it scrolls into view; the build is done when all have.
 export function revealStopsInView() {
   const vh = window.innerHeight;
   const stops = [...document.querySelectorAll('#path .stops > .stop')];
   stops.forEach((el) => { if (el.getBoundingClientRect().top < vh * 0.88) el.classList.add('passed'); });
-  const next = document.getElementById('stop-next');
-  if (next && stops.every((el) => el.classList.contains('passed')) && next.getBoundingClientRect().top < vh * 0.9) {
-    next.classList.add('arrived');
-    setFlight(1);
-  }
+  if (stops.length && stops.every((el) => el.classList.contains('passed'))) setFlight(1);
 }
 export function flightReady() { return !!FL; }
 
@@ -386,14 +418,17 @@ export function layoutFlight() {
   const svg = document.getElementById('contrail');
   const plane = document.getElementById('plane');
   const sky = flight.querySelector('.flight-sky');
-  if (isPhone() || flight.clientWidth < 700) { svg.innerHTML = ''; plane.removeAttribute('style'); FL = null; setFlight(flightP); return; }
+  if (isPhone() || flight.clientWidth < 560) { svg.innerHTML = ''; plane.removeAttribute('style'); FL = null; setFlight(flightP); return; }
   const W = flight.clientWidth;
   const H = sky.offsetHeight;
   const stops = [...flight.querySelectorAll('.stops > .stop')];
   const lineBottom = H + 10;
   const xs = stops.map((s) => s.offsetLeft + 7);
+  // A smaller plane on the narrow desktops beside the tree. The contrail ends past the last stop, with
+  // room after it for the plane.
+  const pw = W < 820 ? 120 : 150;
   const x0 = -30, y0 = H - 28;
-  const tail = { x: W - 205, y: 92 };
+  const tail = { x: Math.max(W - 205, Math.min(xs[xs.length - 1] + 40, W - pw)), y: 92 };
   const k = 1.65;
   const y = (x) => y0 - (y0 - tail.y) * Math.pow(Math.max(0, (x - x0) / (tail.x - x0)), k);
   let d = '';
@@ -422,45 +457,44 @@ export function layoutFlight() {
     </g>
     ${leaders}`;
   const path = svg.querySelector('#trail-reveal');
-  FL = { svg, plane, path, len: path.getTotalLength(), xs, stops, pw: 150, ph: 150 * 202 / 483, sent: !!FL && FL.sent };
+  FL = { svg, plane, path, len: path.getTotalLength(), xs, stops, pw, ph: pw * 202 / 483, head: 0, sent: !!FL && FL.sent };
   wirePlanePop(plane);
   setFlight(flightP);
   flight.classList.toggle('inked', inkDrives);
   window.dispatchEvent(new Event('flightlayout'));   // the ink ribbon re-routes along the new contrail
 }
 
-// The contrail draws with stroke-dashoffset as you scroll; the plane rides the path
-// (getPointAtLength), and each stop pops in as the plane passes it. "Next" comes last.
+// The contrail draws with stroke-dashoffset as the ink comes; the plane rides the path
+// (getPointAtLength) nose first, and each stop pops in as the plane passes it.
 export function setFlight(p) {
   flightP = Math.max(flightP, Math.min(1, Math.max(0, p)));
   const stopsEls = [...document.querySelectorAll('#path .stops > .stop')];
-  const next = document.getElementById('stop-next');
   if (!FL) {
     // No contrail (phone): revealStopsInView does the work; a full build shows everything.
-    if (flightP >= 0.999) { stopsEls.forEach((el) => el.classList.add('passed')); if (next) next.classList.add('arrived'); }
+    if (flightP >= 0.999) stopsEls.forEach((el) => el.classList.add('passed'));
   } else {
     const L = FL.len, at = L * flightP;
     FL.path.style.strokeDasharray = `${L.toFixed(1)} ${(L + 40).toFixed(1)}`;
     FL.path.style.strokeDashoffset = (L - at).toFixed(1);
-    const a = Math.max(0, Math.min(L - 2, at - 1));
-    const p1 = FL.path.getPointAtLength(a), p2 = FL.path.getPointAtLength(a + 2);
+    // the heading is the contrail's direction where the plane is; its tail sits just ahead of the trail
     const tailPt = FL.path.getPointAtLength(at);
-    const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
-    const rot = ang - 14 * flightP;
-    const cx = tailPt.x + Math.cos(rot * Math.PI / 180) * FL.pw * 0.46;
-    const cy = tailPt.y + Math.sin(rot * Math.PI / 180) * FL.pw * 0.46;
-    // Moved with a transform only, so riding the path never shifts layout.
-    FL.plane.style.cssText = `width:${FL.pw}px;left:0;top:0;transform:translate(${(cx - FL.pw / 2).toFixed(1)}px, ${(cy - FL.ph / 2).toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scaleX(-1)`;
+    const h0 = FL.path.getPointAtLength(Math.max(0, Math.min(L - 12, at - 8))), h1 = FL.path.getPointAtLength(Math.max(12, Math.min(L, at + 4)));
+    const head = Math.atan2(h1.y - h0.y, h1.x - h0.x) * 180 / Math.PI, hr = head * Math.PI / 180;
+    const x = tailPt.x + Math.cos(hr) * 8, y = tailPt.y + Math.sin(hr) * 8;
+    FL.head = head;
+    // Moved with a transform only, so riding the path never shifts layout. (Set one by one, so a hover's
+    // pointer cursor survives the plane moving under it.)
+    const ps = FL.plane.style;
+    ps.width = `${FL.pw}px`; ps.left = '0'; ps.top = '0'; ps.transform = planeAt(x, y, head);
     FL.plane.classList.toggle('flying', flightP > 0.002);
     if (launched) FL.plane.style.visibility = 'hidden';
-    else if (flightP >= 0.999 && inkDrives && !reducedMotion() && !planeBusy) launchPlane(rot, cx, cy);
-    FL.xs.forEach((x, i) => {
-      const passed = tailPt.x >= x - 2 || flightP >= 0.999;
+    else if (flightP >= 0.999 && inkDrives && !reducedMotion() && !planeBusy && planeInView()) launchPlane(x, y, head);
+    FL.xs.forEach((sx, i) => {
+      const passed = tailPt.x >= sx - 2 || flightP >= 0.999;
       if (FL.stops[i]) FL.stops[i].classList.toggle('passed', passed);
       const g = FL.svg.querySelector(`.st[data-i="${i}"]`);
       if (g) g.classList.toggle('passed', passed);
     });
-    if (next) next.classList.toggle('arrived', flightP >= 0.999);
   }
   if (flightP >= 0.999 && flightDone) { const fn = flightDone; flightDone = null; fn(); }
 }
