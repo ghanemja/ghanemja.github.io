@@ -108,7 +108,8 @@ export function noteReading(draw = true) {
   if (draw) renderConfigRow();
 }
 
-const readingLabel = () => (S.active === 'notes' ? 'CV and contact' : (feature(S.active) || {}).label || '');
+const notesLabel = () => (D.site.cv.url ? 'CV and contact' : 'Contact');
+const readingLabel = () => (S.active === 'notes' ? notesLabel() : (feature(S.active) || {}).label || '');
 
 // A configuration change or a project page speaks for itself: drop any "now reading" note and check.
 export function clearBuildStatus() {
@@ -178,10 +179,9 @@ function buildRows() {
 
   const notesOpen = filtering || S.expanded.has('notes');
   const atNotes = S.view === 'home' && S.active === 'notes';   // the footer is in view
-  rows.push({ depth: 1, icon: 'annot', label: 'CV and contact', caret: notesOpen ? 'open' : 'closed', key: 'notes', act: 'target', arg: 'notes', rid: 'notes', state: atNotes ? 'active' : 'built' });
+  rows.push({ depth: 1, icon: 'annot', label: notesLabel(), caret: notesOpen ? 'open' : 'closed', key: 'notes', act: 'target', arg: 'notes', rid: 'notes', state: atNotes ? 'active' : 'built' });
   if (notesOpen) {
-    rows.push(cv.url ? { depth: 2, icon: 'doc', label: 'CV (PDF)', act: 'link', href: cv.url, parent: 'Notes', rid: 'n:cv' }
-                     : { depth: 2, icon: 'doc', label: cv.placeholder, state: 'note', parent: 'Notes', rid: 'n:cv' });
+    if (cv.url) rows.push({ depth: 2, icon: 'doc', label: 'CV (PDF)', act: 'link', href: cv.url, parent: 'Notes', rid: 'n:cv' });
     const mail = D.site.email.address;
     rows.push(mail ? { depth: 2, icon: 'annot', label: mail, act: 'link', href: `mailto:${mail}`, parent: 'Notes', rid: 'n:email' }
                    : { depth: 2, icon: 'annot', label: D.site.email.label, state: 'note', parent: 'Notes', rid: 'n:email' });

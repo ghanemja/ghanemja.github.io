@@ -206,8 +206,7 @@ function results(q) {
   const cv = D.site.cv;
   const contact = D.src.contact || [];
   const acts = [
-    cv.url ? { label: 'Download the CV (PDF)', meta: 'file', url: cv.url, ic: 'doc', same: true, words: ACTION_WORDS.cv }
-           : { label: cv.placeholder, meta: 'to confirm', ic: 'doc', disabled: true, words: ACTION_WORDS.cv },
+    ...(cv.url ? [{ label: 'Download the CV (PDF)', meta: 'file', url: cv.url, ic: 'doc', same: true, words: ACTION_WORDS.cv }] : []),
     D.site.email.address ? { label: `Email ${D.site.email.address}`, meta: 'email', url: `mailto:${D.site.email.address}`, ic: 'annot', same: true, words: ACTION_WORDS.email }
                          : { label: D.site.email.label, meta: 'to confirm', ic: 'annot', disabled: true, words: ACTION_WORDS.email },
     ...contact.map((c) => ({ label: `Open ${c.label}`, meta: 'link', url: c.url, ic: 'mate', words: ACTION_WORDS[contactKind(c.url)] || CONTACT })),

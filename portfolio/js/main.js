@@ -307,8 +307,8 @@ function mailButton() {
 function cvLink() {
   const a = $('#tree-cv');
   const cv = D.site.cv;
-  if (cv.url) { a.href = cv.url; a.textContent = 'CV ↓'; }
-  else { a.href = '#notes'; a.textContent = cv.placeholder; a.classList.add('pending'); }
+  if (!cv.url) { a.hidden = true; return; }   // no CV yet: no link (data/site.json → cv.url turns it on)
+  a.href = cv.url; a.textContent = 'CV ↓';
   a.addEventListener('click', (e) => {
     if (cv.url) return;
     e.preventDefault();

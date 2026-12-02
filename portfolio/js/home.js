@@ -692,11 +692,10 @@ function footer() {
   let seed = 99;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const stars = Array.from({ length: 70 }, () => `<span style="left:${(rnd() * 100).toFixed(2)}%;top:${(rnd() * 62).toFixed(2)}%;--s:${rnd() < 0.15 ? 3 : rnd() < 0.5 ? 2 : 1.4}px;opacity:${(0.35 + rnd() * 0.6).toFixed(2)};--tw:${Math.round(rnd() * 1400)}ms"></span>`).join('');
-  const cvBtn = cv.url
-    ? `<a class="btn light" href="${esc(cv.url)}">CV (PDF) <span aria-hidden="true">↓</span></a>`
-    : `<span class="btn glass ghosted" aria-disabled="true">${esc(cv.placeholder)}</span>`;
+  // no CV yet: no button at all (data/site.json → cv.url turns it on)
+  const cvBtn = cv.url ? `<a class="btn light" href="${esc(cv.url)}">CV (PDF) <span aria-hidden="true">↓</span></a>` : '';
   return `
-  <footer id="notes" class="night" data-key="clock" data-build="notes" aria-label="CV and contact">
+  <footer id="notes" class="night" data-key="clock" data-build="notes" aria-label="${cv.url ? 'CV and contact' : 'Contact'}">
     <div class="stars" aria-hidden="true">${stars}</div>
     <img class="night-cloud" src="media/ink/clouds/ink-bank-dusk.webp" alt="" loading="lazy" decoding="async">
     <div class="wrap foot">

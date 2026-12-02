@@ -27,14 +27,14 @@
       "cadme",
       "caddy",
       "behaviors",
-      "adapter-portability",
+      "sim-agents",
       "smlibquery",
       "neet"
     ],
     "researcher": [
       "cadme",
       "behaviors",
-      "adapter-portability",
+      "cad-optimizer",
       "armwm",
       "caddy",
       "sonar"

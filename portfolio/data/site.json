@@ -335,7 +335,7 @@
       "all": "See all {n}",
       "less": "Show fewer"
     },
-    "first": ["caddy", "smlibquery", "behaviors", "sim-agents", "mylab", "localdesign", "adapter-portability", "coco", "agent-whiteboard"],
+    "first": ["caddy", "smlibquery", "behaviors", "sim-agents", "mylab", "localdesign", "coco", "agent-whiteboard"],
     "show": 8,
     "showPhone": 6
   },
@@ -520,10 +520,6 @@
           "caddy and smlibquery: Claude designs the part, NVIDIA’s SMLib kernel checks it.",
           "Behavior Search: 2,167 SimReady objects, searched by how they move.",
           {
-            "text": "In progress: adapter portability, a paper aiming for ICLR 2027.",
-            "dot": "#FF7A45"
-          },
-          {
             "text": "In progress: LineSim and mylab, letting agents run high-fidelity design simulations.",
             "dot": "#FF7A45"
           }
@@ -614,8 +610,6 @@
     "eyebrow": "Timeline · then and now",
     "title": "From Division I tennis to AI for CAD.",
     "nowProjects": [
-      "adapter-portability",
-      "steering-seal",
       "sim-agents"
     ],
     "planeAlt": "A paper plane glides along the flight path, then flies off into the sky"
