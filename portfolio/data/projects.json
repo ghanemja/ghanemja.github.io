@@ -136,15 +136,24 @@
     {
       "id": "cad-optimizer",
       "title": "CAD Optimizer",
-      "meta": "vision language model + CadQuery",
+      "meta": "Advances in Computer Vision final project · VLM + CadQuery",
       "pillars": ["physics"],
-      "summary": "A web CAD viewer and editor where a vision language model writes and changes the CadQuery code.",
+      "summary": "Give it a reference image, the current CAD model and a request, and a fine-tuned vision language model edits only the CadQuery parameters that need to change.",
       "body": [
-        "A web-based CAD viewer and editor that uses vision language models to generate and optimize CAD code, built with CadQuery, cqparts, Flask and PyTorch. It builds 3D models from cqparts assemblies, runs a fine-tuned VLM or a model through Ollama, and segments meshes with PointNet++ to pull out semantic parameters.",
-        "The demo is a Mars rover assembly, where a reference image guides the code that adds its wheels."
+        "My final project for the class Advances in Computer Vision, written up as \"From Pixels to Parameters: Vision-Language Models for Automated CAD Design and Optimization\". It asks whether a multimodal model, given a reference image, a render of the current CAD model and a text request, can write executable CadQuery edits that keep the model's constraints. Rather than regenerating the code, it adjusts only the parameters that need to change, and the interface shows the proposed code changes as a diff to preview or apply.",
+        "Counts and arithmetic such as \"diameter 15mm smaller\" go to fixed rules. Structural changes go to the vision language model, and a normalization layer restores imports, fixes syntax and checks simple constraints such as wheel overlap. Pretrained models from the Ollama registry wrote CadQuery with syntax errors and could not join wheels to the rover base. I built a dataset of about 150 samples from cqparts_bucket assemblies, each with before and after renders at 640×480, an instruction and both versions of the code, and fine-tuned LLaVA-OneVision (Qwen2-7B) on it with LoRA, keeping the vision tower frozen. The rebuilt CAD model is exported as GLB and shown in a Three.js viewer.",
+        "The evaluation is qualitative, on a rover base model. Asked to \"add 3 wheels on each side like in the reference image\", it set wheels_per_side to 3, but did not handle the spacing and size the prompt left out. A request to increase the wheel diameter and adjust the spacing changed both, taking the diameter from 55.0 to 70.0. A 15mm diameter reduction was right in the code (55.0 to 40.0), but a syntax error stopped the CAD model from rebuilding, and hallucinated classes and arithmetic slips still get past the normalization layer."
       ],
-      "media": { "type": "image", "src": "media/caddy2.jpg", "w": 920, "h": 700, "alt": "The Mars rover reference image the demo works from", "fit": "contain" },
-      "links": []
+      "media": { "type": "image", "src": "media/cad-optimizer-wheels.jpg", "w": 1600, "h": 766, "alt": "The rover after \"add 3 wheels on each side like in the reference image\": three wheels a side, with wheels_per_side = PositiveFloat(3) highlighted in the generated code" },
+      "gallery": [
+        { "type": "image", "src": "media/cad-optimizer-before.jpg", "w": 1600, "h": 770, "alt": "Before: the rover base with no wheels, and the request \"add 3 wheels on each side like in the reference image\"" },
+        { "type": "image", "src": "media/cad-optimizer-workflow.jpg", "w": 1600, "h": 1362, "alt": "The traditional CAD optimization workflow beside the proposed one, where a vision language model turns an image, a prompt and the current CAD model into parameter changes", "fit": "contain" },
+        { "type": "image", "src": "media/cad-optimizer-recommendation.jpg", "w": 1600, "h": 765, "alt": "After fine-tuning, the model compares the reference image with the current rover and recommends adding wheels, with wheels_per_side set to 3" }
+      ],
+      "links": [
+        { "label": "write-up", "url": "https://ghanemja.github.io/vlm_optimizer/" },
+        { "label": "code", "url": "https://github.com/ghanemja/vlm_optimizer" }
+      ]
     },
     {
       "id": "scan2cad",
