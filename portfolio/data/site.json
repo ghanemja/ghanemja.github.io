@@ -95,7 +95,7 @@
         },
         {
           "icon": "plane",
-          "label": "Innovation and research",
+          "label": "Research and building",
           "target": "plane-research"
         },
         {
@@ -508,7 +508,7 @@
       {
         "key": "research",
         "n": 2,
-        "title": "Innovation and research",
+        "title": "Research and building",
         "color": "#2F55C9",
         "image": {
           "src": "media/thumbs/caddy.jpg",
@@ -516,7 +516,7 @@
           "pos": "50% 50%"
         },
         "bullets": [
-          "At MIT Lincoln Laboratory, my machine learning for engineering design work grew from concept into a funded government program of record, now in operational use.",
+          "At MIT Lincoln Laboratory, my machine learning for engineering design work grew from concept into a funded government program of record, now in use.",
           "caddy and smlibquery: Claude designs the part, NVIDIA’s SMLib kernel checks it.",
           "Behavior Search: 2,167 SimReady objects, searched by how they move.",
           {
@@ -541,7 +541,7 @@
         "bullets": [
           "I mentor Air Force fellows at the DAF-MIT AI Accelerator, on problems from nuclear surveillance to fracture mechanics and CAD understanding.",
           "With them I co-authored technical papers, including CADME-1k; one won the cohort’s Director’s Impact Award.",
-          "SOCOM Ignite mentor, in a yearly innovation pipeline with Special Operations Forces operators, students and researchers."
+          "SOCOM Ignite mentor, in a yearly program with Special Operations Forces operators, students and researchers."
         ],
         "link": {
           "label": "Read the AI Accelerator article ↗",
@@ -553,17 +553,17 @@
   "researchSection": {
     "eyebrow": "Featured research",
     "title": "At Lincoln Lab, and on my own.",
-    "lead": "Physics-based machine learning for design: drawings and sketches become CAD written as code, every part is checked, and the engineer sees each decision.",
+    "lead": "I build physics-based machine learning for design. Drawings and sketches become CAD written as code, every part is checked, and the engineer sees each decision.",
     "lab": {
       "_about": "A text-led card above the research projects: Janelle's work at MIT Lincoln Laboratory, in her CV's words. It has no page or picture; the tree's \"At Lincoln Lab\" row jumps to it (id).",
       "id": "research-lab",
       "tag": "At MIT Lincoln Laboratory",
       "title": "Machine learning for engineering design",
-      "summary": "I joined as the first AI hire in my group. As PI, I grew its machine learning for engineering design program from concept into a funded government program of record, now in operational use, building the first prototype and leading a research team.",
+      "summary": "I joined as the first AI hire in my group. As PI, I grew its machine learning for engineering design program from concept into a funded government program of record, now in use. Along the way I built the first prototype and led a research team.",
       "bullets": [
-        "A sketch-to-CAD pipeline that cut modeling time and keeps large objects dimensionally accurate, validated independently by the sponsor.",
+        "A sketch-to-CAD pipeline that cut modeling time and keeps large objects dimensionally accurate. The sponsor validated it independently.",
         "Bring Your Own Simulation: a reusable loop that runs generated models through aerothermal and fluids simulations and feeds the results back to optimize them within their constraints.",
-        "First-of-their-kind, high-fidelity multimodal CAD datasets, built from parameterizable CAD shapes and physics-grounded data generated in Unreal Engine and Blender.",
+        "Detailed multimodal CAD datasets no one had made before, built from parameterizable CAD shapes and physics-grounded data generated in Unreal Engine and Blender.",
         "Fine-tuned vision-language models that predict design constraints from engineering drawings, so parametric models can be edited in prose within their constraints."
       ],
       "facts": [
@@ -649,7 +649,7 @@
             "kind": "Lincoln Lab program of record",
             "icon": "flag",
             "when": "2026",
-            "line": "From concept to a funded government program, now in operational use"
+            "line": "From concept to a funded government program, now in use"
           },
           {
             "rec": 8,
@@ -969,7 +969,7 @@
     },
     {
       "key": "path",
-      "text": "From Division I tennis and computer science at Miami, to the first AI hire in my group at Lincoln Lab, whose work is now a program of record in operational use."
+      "text": "From Division I tennis and computer science at Miami, to the first AI hire in my group at Lincoln Lab. My work there is now a program of record, in use."
     },
     {
       "key": "work",
