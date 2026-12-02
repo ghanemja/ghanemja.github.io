@@ -233,89 +233,42 @@
   "hero": {
     "eyebrow": "Janelle Ghanem · AI for CAD",
     "alt": "The name Janelle as seven foil letter balloons and seven foil shape balloons (a tennis racket and ball, piano keys, my horse painting, yarn with a crochet hook, a small robot, a paper crane), all tied to one knot weighted by a machined hex part.",
-    "bom": {
-      "title": "Bill of materials",
-      "op": "Janelle · Assem1 · 7 parts",
+    "_tools": "The hero panel, What I build, and why: each tool's name (its project page is #/p/<id>), a few words on what it is, and why it was made, taken from the tool's own README or its project text.",
+    "tools": {
+      "title": "What I build, and why",
+      "tag": "Assem1",
       "rows": [
         {
-          "part": "Hex part",
-          "text": "AI for CAD: CADME, caddy",
-          "href": "#/p/cadme"
+          "id": "linesim",
+          "name": "LineSim",
+          "what": "factory line sim",
+          "why": "To test a line's real PLC program before anything is built."
         },
         {
-          "part": "Racket and ball",
-          "text": "Miami tennis team",
-          "href": "#stop-0"
+          "id": "mylab",
+          "name": "mylab",
+          "what": "runs MATLAB code",
+          "why": "For students, researchers and engineers who can't afford a MATLAB license."
         },
         {
-          "part": "Piano keys",
-          "text": "Piano, a hobby",
-          "href": "#clock"
+          "id": "caddy",
+          "name": "caddy",
+          "what": "AI CAD tool",
+          "why": "Renders show how a part looks, not whether it works, so I made the CAD kernel the judge."
         },
         {
-          "part": "Canvas",
-          "text": "My horse painting",
-          "href": "#/p/museum"
+          "id": "smlibquery",
+          "name": "smlibquery",
+          "what": "Python CAD API",
+          "why": "Models already write CadQuery, but their scripts often fail, so it checks each one first."
         },
         {
-          "part": "Yarn and hook",
-          "text": "Crochet, YarnFlow, Hookpath",
-          "href": "#/p/yarnflow"
-        },
-        {
-          "part": "Robot",
-          "text": "Teaching in MIT NEET",
-          "href": "#/p/neet"
-        },
-        {
-          "part": "Paper crane",
-          "text": "64 projects, plotted below",
-          "href": "#work"
+          "id": "localdesign",
+          "name": "localdesign",
+          "what": "local AI design",
+          "why": "For teams whose work can't leave the building."
         }
       ]
-    },
-    "_float": "Which bill of materials row each layer belongs to (its numbered tag and its link), and where its tag sits as [left %, top %] of the layer box. Layers without a row (the letters) only float.",
-    "float": {
-      "rows": {
-        "part": 1,
-        "obj-racket": 2,
-        "obj-ball": 2,
-        "obj-piano": 3,
-        "obj-canvas": 4,
-        "obj-yarn": 5,
-        "obj-robot": 6,
-        "obj-crane": 7
-      },
-      "tags": {
-        "part": [
-          100,
-          50
-        ],
-        "obj-racket": [
-          94,
-          6
-        ],
-        "obj-piano": [
-          97,
-          8
-        ],
-        "obj-canvas": [
-          95,
-          6
-        ],
-        "obj-yarn": [
-          92,
-          10
-        ],
-        "obj-robot": [
-          94,
-          8
-        ],
-        "obj-crane": [
-          86,
-          12
-        ]
-      }
     },
     "roles": "Technical Staff at MIT Lincoln Laboratory, leader in AI for CAD · Co-instructor in MIT NEET"
   },

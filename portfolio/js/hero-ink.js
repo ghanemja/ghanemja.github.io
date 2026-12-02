@@ -55,21 +55,12 @@ function cloudImg([file, x, y, w, op, amp, per], j, mode, depth) {
     `style="--x:${x};--y:${top};--w:${w};opacity:${op};--amp:${amp};--per:${per / 2}s;--del:${(-j * 1.7).toFixed(1)}s">`;
 }
 
-// Strings, letters and hobby balloons. Each balloon with a bill of materials row is a link to it
-// and carries its numbered tag; the rows are the accessible links, so these stay out of tab order.
+// Strings, letters and hobby balloons. The scene is one labelled image, so the balloons stay out of
+// the tab order and the accessibility tree; they float and pop, and link nowhere.
 export function heroSceneHTML() {
   const man = H();
-  const cfg = D.site.hero.float;
-  const rows = D.site.hero.bom.rows;
   const letters = man.desk.letters.map((L, i) => `<div class="ih-body ih-letter" data-i="${i}"><img src="${esc(L.src)}" alt="" draggable="false" decoding="async"></div>`).join('');
-  const objs = man.desk.objects.map((O) => {
-    const n = cfg.rows[O.id] || 0;
-    const tag = cfg.tags[O.id] ? `<span class="ih-tag" data-n="${n}" style="left:${cfg.tags[O.id][0]}%;top:${cfg.tags[O.id][1]}%">${n}</span>` : '';
-    const img = `<img src="${esc(O.src)}" alt="" draggable="false" decoding="async">`;
-    return n
-      ? `<a class="ih-body ih-obj" data-id="${esc(O.id)}" data-n="${n}" href="${esc(rows[n - 1].href)}" tabindex="-1" aria-hidden="true">${img}${tag}</a>`
-      : `<div class="ih-body ih-obj" data-id="${esc(O.id)}">${img}</div>`;
-  }).join('');
+  const objs = man.desk.objects.map((O) => `<div class="ih-body ih-obj" data-id="${esc(O.id)}" aria-hidden="true"><img src="${esc(O.src)}" alt="" draggable="false" decoding="async"></div>`).join('');
   return `<div class="ih-scene" id="ih-scene" role="img" aria-label="${esc(man.alt)}">
       <svg class="ih-strings" id="ih-strings" focusable="false" aria-hidden="true"></svg>
       ${letters}${objs}
@@ -400,10 +391,9 @@ function wirePointer() {
 
 // ---------- easter egg: click a balloon and it pops; a new one floats up into its place ----------
 // Every balloon pops: the letters and the hobby balloons (the machined hex part is the weight, not a
-// balloon, so it stays a link). A click on the hero is hit-tested against each balloon's real shape
-// (its image's alpha), so transparent corners never catch it, and nothing pops through the search box,
-// the chips or the picker. The hobby balloons used to open their projects; their bill of materials
-// rows are the links now (they always were the accessible ones).
+// balloon, so it doesn't). A click on the hero is hit-tested against each balloon's real shape (its
+// image's alpha), so transparent corners never catch it, and nothing pops through the search box, the
+// chips, the picker or the "What I build, and why" panel and its links.
 const REBORN = 260, REBORN_S = 1.7, POP_GAP = 420;
 function balloonAt(cx, cy) {
   if (!stage || !lay.ready) return null;
@@ -425,22 +415,21 @@ function balloonAt(cx, cy) {
   }
   return best;
 }
-const NOT_HERE = 'input, button, a, label, select, textarea, .vchip, .ps-trigger, .ih-bom, .ih-search';
+const NOT_HERE = 'input, button, a, label, select, textarea, .vchip, .ps-trigger, .ih-tools, .ih-search';
 function wirePop() {
   sec.addEventListener('click', (e) => {
     const obj = e.target.closest('.ih-obj');
-    if (obj && obj.dataset.id === 'part') return;           // the weight: still a link to its row
+    if (obj && obj.dataset.id === 'part') return;           // the weight, not a balloon
     if (!obj && e.target.closest(NOT_HERE)) return;
-    if (obj) e.preventDefault();                            // a hobby balloon pops instead of opening its project
     const b = balloonAt(e.clientX, e.clientY);
     if (!b) return;
     if (b.layer === 'back' && e.target.closest('#into-form')) return;   // behind the glass: the glass is in the way
     popBalloon(b, e.clientX, e.clientY);
   });
-  // a pointer over a letter's shape (not over the search) calms it and brings it forward, so it holds
-  // still to be pressed (the hobby balloons do this already through their rows), and shows a pointer
+  // a pointer over a balloon's shape (not over the search) calms it and brings it forward, so it holds
+  // still to be pressed, and shows a pointer
   const hover = (hb) => {
-    for (const l of letters) l.el.classList.toggle('hot', l === hb);
+    for (const b of bodies) b.el.classList.toggle('hot', b === hb);
     const on = !!hb;
     if (on !== (sec.style.cursor === 'pointer')) sec.style.cursor = on ? 'pointer' : '';
   };
@@ -510,9 +499,6 @@ export function initHeroInk() {
 
 // Depth at rest (t = 0), for the still frame and before the loop starts.
 function restZ() { for (const b of bodies) b.z = cl(S(b.ph) + b.bias, -1, 1); }
-
-// The bill of materials row and tag light each other up and lift the object (hot class from wireHero).
-export function pokeHero() { if (!running && stage) paint(0, true); }
 
 function sync() {
   const should = visible && !document.hidden && !reducedMotion();

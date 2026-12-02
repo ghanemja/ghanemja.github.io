@@ -1,13 +1,13 @@
 /* The ink hero (js/hero-ink.js): a pastel paper sky with soft and ink-outlined clouds, the name as
    foil letter balloons wrapped around a glass planter search bar, the hobby balloons hanging under it
-   on strings tied to the letters, the intro and the bill of materials.
+   on strings tied to the letters, the intro and "What I build, and why" (the tools panel).
    Owned by the Hero session. Loaded after site.css; uses its ink tokens (with fallbacks).
 
    --u is one unit of the approved prototype (one px of its 1440 x 900 page), so the scene keeps the
    approved proportions at any width. The bar is laid out here; js measures it and hangs everything
    else from it. Stacking, all inside #hero: sky and far clouds 0, strings 1, balloons behind the
    glass 90 to 99, the glass bar 100, balloons in front 101 to 110, near clouds 200, text 210.
-   Layouts: from 1280px the intro and the bill of materials sit on the scene; 1000 to 1279 they stack
+   Layouts: from 1280px the intro and the tools panel sit on the scene; 1000 to 1279 they stack
    under it (beside the tree); 700 to 999 the scene is cropped to x 400 to 1440; under 700 the phone
    layout puts the name on top, the bar full width under it and the balloons below. */
 
@@ -62,23 +62,15 @@
 .ih-strings { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; fill: none; stroke: var(--h-ink); stroke-opacity: .6; stroke-width: 1.1; }
 .ih-body { position: absolute; left: 0; top: 0; width: 0; z-index: 99; display: block; will-change: transform; }
 .ih-body img { display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
-.ih-obj { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-/* the easter egg: a popped balloon (js/hero-ink.js popBalloon, js/pop.js); its number tag goes with it */
-.ih-body.popped .ih-tag { opacity: 0; transition: opacity .12s ease-out; }
+/* the hobby balloons catch the pointer for the pop easter egg; js shows a pointer over their real shape */
+.ih-obj { pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+/* the easter egg: a popped balloon (js/hero-ink.js popBalloon, js/pop.js) */
 .ih-pop { position: absolute; z-index: 150; overflow: visible; pointer-events: none; }
 .ih-pop-ray { stroke: var(--h-ink, #1E2033); stroke-width: 1.6; stroke-linecap: round; }
 .ih-pop-scrap { fill: #DAD8EC; stroke: var(--h-ink, #1E2033); stroke-width: .9; stroke-linejoin: round; }
 .ih-pop-word { font: italic 600 20px/1 var(--serif, 'Fraunces', Georgia, serif); fill: var(--tb-vermilion, #A9483B); }
 .ih-pop.glass .ih-pop-scrap { fill: #D3E1F5; }   /* a project page's glass balloon */
 .ih-pop.paper .ih-pop-scrap { fill: #FFFDF9; }    /* the Timeline's paper plane */
-.ih-obj:focus-visible { outline: none; }
-/* numbered tags float with their balloons */
-.ih-tag {
-  position: absolute; display: grid; place-items: center; width: 18px; height: 18px; transform: translate(-50%, -50%);
-  border-radius: 50%; border: 1.1px solid var(--h-ink); background: var(--h-paper); font: 600 10.5px/1 var(--sans); color: var(--h-ink);
-  pointer-events: none; transition: transform .15s ease, background-color .15s ease, color .15s ease, box-shadow .15s ease;
-}
-.ih-tag.hot { background: var(--h-accent); border-color: var(--h-accent); color: #fff; transform: translate(-50%, -50%) scale(1.25); box-shadow: 0 0 0 4px rgba(194, 70, 58, .2); }
 
 /* ---------- the glass planter: the search bar ---------- */
 .ih-bar {
@@ -122,7 +114,7 @@
 .ih-persona .vchip:hover { background: #FFFCF9; }
 .ih-persona .vchip[aria-pressed="true"] { background: var(--h-ink); border-color: var(--h-ink); color: #FCF7F4; }
 
-/* ---------- intro and bill of materials: on the scene from 1280px ---------- */
+/* ---------- intro and the tools panel: on the scene from 1280px ---------- */
 .ih-text { position: absolute; z-index: 210; left: 0; right: 0; bottom: 0; height: 0; margin-inline: auto; width: calc(var(--fw) * var(--u)); }
 .ih-intro { position: absolute; left: calc((340 - var(--x0)) * var(--u)); bottom: calc(50 * var(--u)); width: calc(470 * var(--u)); min-width: 380px; }
 .ih-eyebrow { margin: 0; font: 600 clamp(12px, calc(13 * var(--u)), 15px)/1.3 var(--sans); color: #7A3A4A; }
@@ -130,32 +122,35 @@
 .ih-title strong { font-weight: 500; }
 .ih-t { display: block; }
 .ih-hint { margin: 10px 0 0; font: 400 clamp(12.5px, calc(13 * var(--u)), 15px)/1.4 var(--sans); color: var(--h-soft); }
-.ih-bom {
-  position: absolute; right: calc((1440 - 1428) * var(--u)); bottom: calc(24 * var(--u)); width: calc(336 * var(--u)); min-width: 300px;
-  padding: calc(9 * var(--u)) calc(13 * var(--u)) calc(4 * var(--u)); border-radius: 14px;
+/* "What I build, and why": each tool's name (its project page), a few words on what it is, and why I
+   made it. On the scene it sits at the bottom right, under the hobby balloons and right of the hex part. */
+.ih-tools {
+  position: absolute; right: calc((1440 - 1428) * var(--u)); bottom: calc(8 * var(--u)); width: calc(436 * var(--u)); min-width: 360px;
+  box-sizing: border-box; padding: calc(8 * var(--u)) calc(14 * var(--u)) calc(2 * var(--u)); border-radius: 14px;
   background: var(--h-paper); border: 1px solid rgba(30, 32, 51, .1);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   box-shadow: 0 12px 26px -18px rgba(90, 60, 110, .45);   /* short enough to end inside the hero */
   font: 400 max(11px, calc(12 * var(--u)))/1.3 var(--sans); color: #3A3550;
 }
-.ih-bom-title { display: flex; align-items: center; gap: 7px; margin: 0 0 3px; font: 600 max(11.5px, calc(12.5 * var(--u)))/1 var(--sans); color: var(--h-ink); white-space: nowrap; }
-.ih-bom-title svg { flex: none; }
-.ih-op { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 500 max(9.5px, calc(10.5 * var(--u)))/1 var(--mono); color: #8E88A2; }
-.ih-rows { list-style: none; margin: 0; padding: 0; }
-.ih-row {
-  display: grid; grid-template-columns: max(16px, calc(18 * var(--u))) max(88px, calc(98 * var(--u))) minmax(0, 1fr); gap: 8px; align-items: center;
-  padding: max(3px, calc(4 * var(--u))) 4px; margin: 0 -4px; border-top: 1px solid rgba(30, 32, 51, .1); border-radius: 6px; color: inherit;
-  transition: background-color .15s ease;
+.ih-tools-title {
+  display: flex; align-items: baseline; gap: 10px; margin: 0 0 calc(3 * var(--u));
+  font: 500 max(14px, calc(15.5 * var(--u)))/1.15 var(--serif); font-optical-sizing: auto; letter-spacing: -.01em; color: var(--h-ink);
 }
-.ih-n {
-  display: grid; place-items: center; width: max(16px, calc(18 * var(--u))); height: max(16px, calc(18 * var(--u))); border-radius: 50%;
-  border: 1.1px solid var(--h-ink); background: rgba(252, 247, 244, .8); font: 600 max(9.5px, calc(10.5 * var(--u)))/1 var(--sans); color: var(--h-ink);
-  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+.ih-tools-tag { margin-left: auto; font: 500 max(9.5px, calc(10.5 * var(--u)))/1 var(--mono); letter-spacing: .02em; color: #8E88A2; }
+.ih-tool-list { list-style: none; margin: 0; padding: 0; }
+.ih-tool {
+  display: grid; grid-template-columns: max(98px, calc(106 * var(--u))) minmax(0, 1fr); gap: 0 calc(10 * var(--u));
+  padding: max(3px, calc(3.5 * var(--u))) 0; border-top: 1px solid rgba(30, 32, 51, .1);
 }
-.ih-part { font-weight: 600; color: var(--h-ink); }
-.ih-row:hover, .ih-row.hot { background: rgba(194, 70, 58, .08); }
-.ih-row.hot .ih-n { background: var(--h-accent); border-color: var(--h-accent); color: #fff; }
-.ih-row:focus-visible { outline-offset: 0; }
+.ih-tool p { margin: 0; }
+.ih-tool-id { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+.ih-tool-name {
+  font-weight: 600; color: var(--h-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;
+  text-decoration-color: rgba(30, 32, 51, .3); transition: color .15s ease, text-decoration-color .15s ease;
+}
+a.ih-tool-name:hover { color: var(--h-accent); text-decoration-color: currentColor; }
+.ih-tool-what { font-size: max(10.5px, calc(11 * var(--u))); color: #6E6884; }
+.ih-tool-why { text-wrap: balance; }
 
 /* ---------- Sketch1: the bar and the words fade up, an ink line sketches under the h1 ---------- */
 @keyframes ih-up { from { opacity: 0; translate: 0 14px; } }
@@ -175,16 +170,16 @@ html.motion .ih-title::after { content: ''; position: absolute; left: 0; bottom:
     position: relative; height: auto; width: auto; margin: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 22px 40px;
     padding: 4px var(--gutter) 40px calc(var(--side) + var(--gutter));
   }
-  .ih-intro, .ih-bom { position: relative; left: auto; right: auto; bottom: auto; min-width: 0; }
+  .ih-intro, .ih-tools { position: relative; left: auto; right: auto; bottom: auto; min-width: 0; }
   .ih-intro { flex: 1 1 420px; max-width: 600px; }
-  .ih-bom { flex: 0 1 380px; width: auto; padding: 10px 14px 5px; font-size: 12.5px; }
+  .ih-tools { flex: 0 1 460px; width: auto; padding: 11px 15px 5px; font-size: 12.5px; }
   .ih-title { font-size: 28px; }
   .ih-eyebrow { font-size: 13px; }
   .ih-hint { font-size: 13.5px; }
-  .ih-bom-title { font-size: 13px; }
-  .ih-op { font-size: 10.5px; }
-  .ih-row { grid-template-columns: 20px 104px minmax(0, 1fr); padding: 5px 6px; margin: 0 -6px; }
-  .ih-n { width: 20px; height: 20px; font-size: 11px; }
+  .ih-tools-title { margin-bottom: 6px; font-size: 16.5px; }
+  .ih-tools-tag { font-size: 10.5px; }
+  .ih-tool { grid-template-columns: 116px minmax(0, 1fr); gap: 0 12px; padding: 6px 0; }
+  .ih-tool-what { font-size: 11.5px; }
 }
 
 /* ---------- 700 to 999: no tree; the scene is cropped to x 400 to 1440 ---------- */
@@ -215,9 +210,14 @@ html.motion .ih-title::after { content: ''; position: absolute; left: 0; bottom:
   .ih-or { font-size: 13px; }
   .ih-persona .vchip { min-height: 40px; padding: 0 14px; font-size: 13.5px; }
   .ih-text { padding: 2px var(--gutter) 34px; gap: 22px; }
-  .ih-intro, .ih-bom { flex: 1 1 100%; max-width: none; }
+  .ih-intro, .ih-tools { flex: 1 1 100%; max-width: none; }
   .ih-title { font-size: 26px; }
-  .ih-bom { padding: 10px 12px 4px; font-size: 13px; }
-  .ih-row { grid-template-columns: 22px 108px minmax(0, 1fr); min-height: 40px; padding: 6px; }
-  .ih-n { width: 22px; height: 22px; font-size: 11.5px; }
+  /* compact rows: the name and what it is on one line, why under it */
+  .ih-tools { padding: 13px 15px 5px; font-size: 14px; line-height: 1.4; }
+  .ih-tools-title { margin-bottom: 4px; font-size: 19px; }
+  .ih-tools-tag { font-size: 11px; }
+  .ih-tool { display: block; padding: 7px 0 9px; }
+  .ih-tool-id { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  .ih-tool-name { display: inline-block; padding: 3px 0; font-size: 15px; }
+  .ih-tool-what { font-size: 13px; }
 }
