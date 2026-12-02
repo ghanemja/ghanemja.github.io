@@ -110,6 +110,11 @@
       "kids": [
         {
           "icon": "body",
+          "label": "At Lincoln Lab",
+          "target": "research-lab"
+        },
+        {
+          "icon": "body",
           "label": "CADME",
           "meta": "personal",
           "project": "cadme"
@@ -140,22 +145,22 @@
       "kids": [
         {
           "icon": "dot:#2F6BFF",
-          "label": "Miami, 2021",
+          "label": "Miami, 2017 to 2021",
           "target": "stop-0"
         },
         {
           "icon": "dot:#2F6BFF",
-          "label": "JPMorgan Chase",
+          "label": "JPMorgan, 2021 to 2023",
           "target": "stop-1"
         },
         {
           "icon": "dot:#2F6BFF",
-          "label": "MIT Lincoln Laboratory",
+          "label": "Lincoln Lab, 2023 to now",
           "target": "stop-2"
         },
         {
           "icon": "dot:#2F6BFF",
-          "label": "MIT NEET",
+          "label": "MIT NEET, 2025 to now",
           "target": "stop-3"
         },
         {
@@ -308,7 +313,7 @@
         ]
       }
     },
-    "roles": "Technical Staff and PI at MIT Lincoln Laboratory, leading AI research · Co-instructor in MIT NEET"
+    "roles": "Technical Staff at MIT Lincoln Laboratory, its lead subject-matter expert on AI for CAD · Co-instructor in MIT NEET"
   },
   "chooser": {
     "label": "Who's visiting? Janelle rebuilds for you.",
@@ -353,8 +358,8 @@
   "_configs": "Configurations only reorder and emphasize what is already on the page. order: section keys top to bottom. up: features that get a green arrow in the tree. emphasis: clusters whose cranes stay full strength. pillarFirst: the pillar card shown first and raised. clusterConfig: which configuration a free-text search borrows its order from when most matches fall in one cluster.",
   "configs": [
     {
-      "id": "admissions",
-      "name": "Admissions",
+      "id": "faculty",
+      "name": "Faculty",
       "default": true,
       "order": [
         "hero",
@@ -368,7 +373,7 @@
       ],
       "up": [],
       "emphasis": [],
-      "toast": "Rebuilt for admissions: the default order, from the three pillars down"
+      "toast": "Rebuilt for faculty: the default order, from the three pillars down"
     },
     {
       "id": "researcher",
@@ -507,9 +512,9 @@
           "pos": "50% 50%"
         },
         "bullets": [
-          "At MIT Lincoln Laboratory: Technical Staff and a PI, leading AI research that is becoming a government program of record.",
+          "At MIT Lincoln Laboratory, my machine learning for engineering design work grew from concept into a funded government program of record, now in operational use.",
           "caddy and smlibquery: Claude designs the part, NVIDIA’s SMLib kernel checks it.",
-          "Behavior Search: 2,166 SimReady objects, searched by how they move.",
+          "Behavior Search: 2,167 SimReady objects, searched by how they move.",
           {
             "text": "In progress: adapter portability, a paper aiming for ICLR 2027.",
             "dot": "#FF7A45"
@@ -534,9 +539,9 @@
         "color": "#1F8A7A",
         "press": 0,
         "bullets": [
-          "I mentor Air Force fellows at MIT Lincoln Laboratory.",
-          "A Phantom Fellow I mentored built a deep learning solution for a data analysis process in the Air Force’s nuclear surveillance work.",
-          "With the fellows, I co-authored the CADME-1k dataset."
+          "I mentor Air Force fellows at the DAF-MIT AI Accelerator, on problems from nuclear surveillance to fracture mechanics and CAD understanding.",
+          "With them I co-authored technical papers, including CADME-1k; one won the cohort’s Director’s Impact Award.",
+          "SOCOM Ignite mentor, in a yearly innovation pipeline with Special Operations Forces operators, students and researchers."
         ],
         "link": {
           "label": "Read the AI Accelerator article ↗",
@@ -547,8 +552,27 @@
   },
   "researchSection": {
     "eyebrow": "Featured research",
-    "title": "Four research projects.",
+    "title": "At Lincoln Lab, and on my own.",
     "lead": "Physics-based machine learning for design: drawings and sketches become CAD written as code, every part is checked, and the engineer sees each decision.",
+    "lab": {
+      "_about": "A text-led card above the research projects: Janelle's work at MIT Lincoln Laboratory, in her CV's words. It has no page or picture; the tree's \"At Lincoln Lab\" row jumps to it (id).",
+      "id": "research-lab",
+      "tag": "At MIT Lincoln Laboratory",
+      "title": "Machine learning for engineering design",
+      "summary": "I joined as the first AI hire in my group. As PI, I grew its machine learning for engineering design program from concept into a funded government program of record, now in operational use, building the first prototype and leading a research team.",
+      "bullets": [
+        "A sketch-to-CAD pipeline that cut modeling time and keeps large objects dimensionally accurate, validated independently by the sponsor.",
+        "Bring Your Own Simulation: a reusable loop that runs generated models through aerothermal and fluids simulations and feeds the results back to optimize them within their constraints.",
+        "First-of-their-kind, high-fidelity multimodal CAD datasets, built from parameterizable CAD shapes and physics-grounded data generated in Unreal Engine and Blender.",
+        "Fine-tuned vision-language models that predict design constraints from engineering drawings, so parametric models can be edited in prose within their constraints."
+      ],
+      "facts": [
+        [
+          "Talk",
+          "AI for Generative Engineering: Bring Your Own Simulation, APETS 2026"
+        ]
+      ]
+    },
     "lead_card": {
       "project": "cadme",
       "tag": "Personal project",
@@ -619,59 +643,143 @@
       {
         "key": "awards",
         "icon": "star",
-        "label": "Awards and talks",
+        "label": "Highlights and awards",
+        "show": 7,
         "items": [
           {
             "rec": 0,
-            "kind": "Program of record, in progress",
-            "icon": "flag"
+            "kind": "Lincoln Lab program of record",
+            "icon": "flag",
+            "when": "2026",
+            "line": "From concept to a funded government program, now in operational use"
+          },
+          {
+            "rec": 8,
+            "kind": "Award nominee",
+            "icon": "star",
+            "when": "2026, 2027",
+            "line": "R&D 100 Award"
+          },
+          {
+            "rec": 9,
+            "kind": "Lincoln Lab award",
+            "icon": "star",
+            "when": "2025, 2026",
+            "line": "Best Invention: finalist in 2025, nominee in 2026"
+          },
+          {
+            "rec": 2,
+            "kind": "Award",
+            "icon": "star",
+            "when": "2026"
           },
           {
             "rec": 1,
             "press": 1,
             "kind": "Award",
             "icon": "star",
-            "when": "2025"
+            "when": "2025",
+            "line": "18 of the Last 9, Miami University Alumni Association"
           },
           {
-            "rec": 2,
+            "rec": 10,
+            "kind": "Lincoln Lab award",
+            "icon": "star",
+            "when": "2024",
+            "line": "Rookie of the Year"
+          },
+          {
+            "rec": 11,
+            "project": "hackathon2022",
             "kind": "Award",
-            "icon": "star"
+            "icon": "star",
+            "when": "2022"
           },
           {
-            "rec": 3,
-            "kind": "Talks",
-            "icon": "mic",
-            "when": "2025, 2026"
+            "rec": 12,
+            "kind": "Scholar-athlete",
+            "icon": "star",
+            "when": "2018, 2019, 2020"
+          },
+          {
+            "rec": 13,
+            "kind": "Scholar-athlete",
+            "icon": "star",
+            "when": "2020"
           }
         ]
       },
       {
         "key": "pubs",
         "icon": "doc",
-        "label": "Publications",
+        "label": "Papers and reports",
+        "show": 3,
         "items": [
           {
             "rec": 5,
-            "press": 4,
-            "kind": "Journal paper",
+            "url": "https://doi.org/10.1155/2022/8827417",
+            "kind": "Peer-reviewed journal paper",
             "icon": "paper",
             "when": "2022",
-            "line": "International Journal of Reconfigurable Computing"
+            "line": "A Methodology for an FPGA Implementation of a Programmable Logic Controller to Control an Atomic Layer Deposition System"
           },
           {
             "rec": 7,
-            "kind": "Dataset",
+            "project": "cadme",
+            "kind": "Technical report · dataset",
             "icon": "data",
-            "project": "cadme"
+            "when": "2026",
+            "line": "CADME-1k: A MultiModal Dataset for CAD Understanding"
           },
           {
-            "text": "Adapter portability, a paper aiming for ICLR 2027",
-            "status": "in progress",
-            "project": "adapter-portability",
-            "kind": "Paper",
+            "rec": 19,
+            "kind": "Technical report · Director's Impact Award",
             "icon": "paper",
-            "line": "Adapter portability, aiming for ICLR 2027"
+            "when": "2023",
+            "line": "NLP Applications in DAF Evaluations and Decorations"
+          },
+          {
+            "rec": 20,
+            "press": 0,
+            "kind": "Technical report",
+            "icon": "paper",
+            "when": "2025",
+            "line": "Resilient Deep Learning Neural Networks for Detection of Radioxenon in Beta-Gamma Coincidence Spectra"
+          },
+          {
+            "rec": 21,
+            "kind": "Technical report",
+            "icon": "paper",
+            "when": "2026",
+            "line": "Traceability Review and Acquisition Compliance Engine"
+          },
+          {
+            "rec": 22,
+            "kind": "Technical report",
+            "icon": "paper",
+            "when": "2026",
+            "line": "Neural Networks for Stress Intensity Factor Vertex Prediction"
+          },
+          {
+            "rec": 23,
+            "kind": "Technical report",
+            "icon": "paper",
+            "when": "2025",
+            "line": "Artificial Intelligence for Organizational Decision-Making: Applications to Joint Lessons Learned"
+          },
+          {
+            "rec": 24,
+            "kind": "Technical report",
+            "icon": "paper",
+            "when": "2024",
+            "line": "Data Readiness for Digital Transformation"
+          },
+          {
+            "rec": 25,
+            "kind": "Technical report",
+            "icon": "paper",
+            "when": "2023",
+            "line": "Utilizing AI for Open-Source Intelligence"
           }
         ]
       },
@@ -683,22 +791,94 @@
           {
             "rec": 4,
             "project": "plc-fpga",
-            "kind": "Patent",
-            "icon": "seal"
+            "kind": "U.S. Patent 12,743,068 · sole inventor",
+            "icon": "seal",
+            "when": "granted Sep 2026",
+            "line": "AI-Powered, Semantic-Preserving Conversion System for Hardware Dedicated Languages and Programmable Hardware"
           },
           {
-            "text": "Systems and Methods for Leveraging a Knowledge Graph, a U.S. patent application published Jun 2024",
-            "press": 2,
-            "kind": "U.S. patent application",
+            "rec": 18,
+            "url": "https://patents.justia.com/inventor/janelle-ghanem",
+            "kind": "U.S. Patent 12,646,010 · JPMorgan Chase",
             "icon": "seal",
-            "when": "2024",
+            "when": "granted Jun 2026",
             "line": "Systems and Methods for Leveraging a Knowledge Graph"
+          }
+        ]
+      },
+      {
+        "key": "talks",
+        "icon": "quote",
+        "label": "Talks",
+        "items": [
+          {
+            "rec": 3,
+            "kind": "APETS, MIT Lincoln Laboratory",
+            "icon": "mic",
+            "when": "2026",
+            "line": "AI for Generative Engineering: Bring Your Own Simulation"
+          },
+          {
+            "rec": 16,
+            "kind": "Briefing for the Navy CIO Chief of Staff",
+            "icon": "mic",
+            "when": "2026",
+            "line": "Agentic orchestration for generative CAD and design workflows"
+          },
+          {
+            "rec": 14,
+            "kind": "AMMDT, MIT Lincoln Laboratory",
+            "icon": "mic",
+            "when": "2025, 2026",
+            "line": "Novel Computer Vision Algorithms for Rapid CAD Modeling"
+          },
+          {
+            "rec": 15,
+            "kind": "HTSC",
+            "icon": "mic",
+            "when": "2024, 2025, 2026",
+            "line": "AI for Physics Based Modeling and Simulation"
+          },
+          {
+            "rec": 17,
+            "kind": "JPMorgan DevUp, AI/ML track",
+            "icon": "mic",
+            "when": "2022",
+            "line": "Batch and Real-time Analysis of News and Company Data for Investment Decision Making"
+          }
+        ]
+      },
+      {
+        "key": "service",
+        "icon": "mate",
+        "label": "Service",
+        "items": [
+          {
+            "rec": 26,
+            "kind": "Steering committee",
+            "icon": "person",
+            "when": "2026 to now",
+            "line": "IEEE International Conference on AI and Data Analytics (ICAD)"
+          },
+          {
+            "rec": 27,
+            "kind": "Session chair",
+            "icon": "person",
+            "when": "2025, 2026",
+            "line": "IEEE Boston HPEC"
+          },
+          {
+            "rec": 28,
+            "kind": "Reviewer",
+            "icon": "person",
+            "when": "2026",
+            "line": "SAFE: Synthetic & Adversarial ForEnsics Workshop at CVPR"
           }
         ]
       }
     ],
     "pressLabel": "In the news",
-    "_about": "Groups run most notable first. Each item: rec (projects.json recognition index) or text; optional press (projects.json press index) or project link; kind and icon (its type); when (a year, only where the data gives one); line (a shorter display line, made of the same words; the full text stays the accessible name). The press order is in shelves.json."
+    "_about": "Groups run most notable first, and so do the items in each group. A group with show lists that many items and folds the rest under a \"Show n more\" button. Each item: rec (projects.json recognition index) or text; optional press (projects.json press index), url (a source link) or project link; kind and icon (its type); when (a year, only where the data gives one); line (a shorter display line, made of the same words; the full text stays the accessible name). Press (In the news) holds real coverage only: the paper and the patents link from their rows here. The press order is in shelves.json."
   },
   "clock": {
     "eyebrow": "Off the clock",
@@ -775,35 +955,35 @@
   "tour": [
     {
       "key": "hero",
-      "text": "The tree on the left is this site's navigation. Scroll, and it builds the name Janelle a letter at a time."
+      "text": "I'm Janelle Ghanem: Technical Staff at MIT Lincoln Laboratory, its lead subject-matter expert on AI for CAD, and a co-instructor in MIT NEET. The tree is the site's map; use it to jump to any section."
     },
     {
       "key": "open",
-      "text": "Every project whose code is public on GitHub, each with a link to its code, and my posts on LinkedIn."
+      "text": "I share my code: caddy, smlibquery, Behavior Search and more are public on GitHub, and I write on LinkedIn."
     },
     {
       "key": "pillars",
-      "text": "Three reference planes: teaching, innovation and research, and mentoring."
+      "text": "I co-teach two classes in MIT NEET, I research AI for CAD, and I mentor Air Force fellows at the DAF-MIT AI Accelerator."
     },
     {
       "key": "research",
-      "text": "Four research projects: CADME, caddy, smlibquery and Behavior Search. Each one opens as its own part."
+      "text": "At Lincoln Lab I led machine learning for engineering design as PI, from a sketch-to-CAD pipeline the sponsor validated to Bring Your Own Simulation. On my own I built CADME, caddy, smlibquery and Behavior Search."
     },
     {
       "key": "path",
-      "text": "The path so far, from Miami University to MIT Lincoln Laboratory and MIT NEET, then what is in progress now."
+      "text": "From Division I tennis and computer science at Miami, to the first AI hire in my group at Lincoln Lab, whose work is now a program of record in operational use."
     },
     {
       "key": "work",
-      "text": "A handful of projects to start with, then a shelf for each theme. Open a card for its page, or switch to Map to see every project as a paper crane."
+      "text": "I build all the time: every project I have made, by theme, from AI for CAD to crochet tools."
     },
     {
       "key": "recog",
-      "text": "Publications, patents, awards, talks and press."
+      "text": "Two granted U.S. patents, an R&D 100 Award nomination, Lincoln Lab's Rookie of the Year, a peer-reviewed paper, and technical reports with the fellows I mentor."
     },
     {
       "key": "clock",
-      "text": "Hobbies I built with AI: the floating museum, The Vanishing Gallery, QR Compass, crochet tools and beats made from math, then the contact links."
+      "text": "Off the clock I paint, play piano and crochet, and I build for all three with AI: a floating museum for my paintings, crochet tools and beats made from math."
     }
   ]
 }

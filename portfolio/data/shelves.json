@@ -23,7 +23,7 @@
       "mylab",
       "museum"
     ],
-    "admissions": [
+    "faculty": [
       "cadme",
       "caddy",
       "behaviors",
@@ -67,7 +67,7 @@
   "hooks": {
     "cadme": "Engineering drawings in, parametric CAD out",
     "caddy": "Claude designs the part, NVIDIA's SMLib kernel proves it",
-    "behaviors": "Search 2,166 NVIDIA SimReady objects by how they move",
+    "behaviors": "Search 2,167 NVIDIA SimReady objects by how they move",
     "neet": "Co-instructor for Control, Dynamics, and Automation",
     "mylab": "Run MATLAB-language code in the browser, for free",
     "museum": "My paintings hang in a museum on a floating island",
@@ -92,12 +92,10 @@
   "recognition": {
     "_about": "Press order for Recognition, most notable first: indexes into projects.json press. (The group order lives in site.json recognition.groups.)",
     "press": [
-      3,
+      2,
       0,
       1,
-      4,
-      2,
-      5
+      3
     ]
   }
 }

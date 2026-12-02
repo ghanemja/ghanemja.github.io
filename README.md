@@ -13,7 +13,7 @@ flat ground. three.js via importmap, no build step.
 - `js/apps.js` — one entry per shop: title, blurbs, URL, screenshot. Add an app here,
   give it a storefront in `js/town.js` (`FRONTS`) and a room in `js/interiors.js` (`SETS`).
 - `screenshots/` — the framed shots hung inside each room.
-- `portfolio/` — the CAD-workspace portfolio for the MIT SM application, in progress
+- `portfolio/` — the CAD-workspace portfolio
   (its own `portfolio/README.md`). `portfolio/lab/` is the design prototype for its ink hero
   and cloud transitions. Self-contained: nothing in the town links to it yet.
 

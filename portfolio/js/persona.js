@@ -1,4 +1,4 @@
-// "Visiting as": who the page is arranged for. Each persona has a plain name (Admissions, Researchers, ...)
+// "Visiting as": who the page is arranged for. Each persona has a plain name (Faculty, Researchers, ...)
 // and, as flavour, a file type of Janelle (janelle.edu, janelle.bib, ...), mapped to a configuration in
 // js/config.js. In the hero's search bar (#persona-mount) they are plain chips anyone can read at a
 // glance; in the tree's Configuration row (#persona-tree) the same choice is a compact picker whose popup

@@ -197,6 +197,25 @@ function blueprint(p) {
     </div>`;
 }
 
+// Her MIT Lincoln Laboratory work: a text-led card (no page, no picture) above the four projects.
+function labCard() {
+  const L = D.site.researchSection.lab;
+  if (!L) return '';
+  const bullets = L.bullets.map((b) => `<li><span class="dot" style="background:var(--i-accent, #A9483B)" aria-hidden="true"></span><span>${esc(b)}</span></li>`).join('');
+  const facts = (L.facts || []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  return `
+      <div class="xcell xcell-lead" style="--o:0"><span class="xarrow" aria-hidden="true">↑</span>
+      <article class="card lead-card lab-card" id="${esc(L.id)}" aria-labelledby="${esc(L.id)}-title">
+        <div class="lc-body">
+          <span class="tag">${esc(L.tag)}</span>
+          <h3 class="h3 big" id="${esc(L.id)}-title">${esc(L.title)}</h3>
+          <p class="lc-sum">${esc(L.summary)}</p>
+          ${facts ? `<dl class="facts">${facts}</dl>` : ''}
+        </div>
+        <div class="lc-body"><ul class="bullets">${bullets}</ul></div>
+      </article></div>`;
+}
+
 function research() {
   const R = D.site.researchSection;
   const lc = R.lead_card;
@@ -227,6 +246,7 @@ function research() {
         ${sketch()}
         <p class="lead">${esc(R.lead)}</p>
       </header>
+      ${labCard()}
       <div class="xcell xcell-lead" style="--o:0"><span class="xarrow" aria-hidden="true">↑</span>
       <article class="card lead-card">
         ${blueprint(cadme)}
@@ -543,7 +563,7 @@ const RICON = {
   article: '<path d="M2.8 4.5h11v11.4a1.6 1.6 0 0 1-1.6 1.6H4.4a1.6 1.6 0 0 1-1.6-1.6z"/><path d="M13.8 7.5h3.4v8.4a1.7 1.7 0 0 1-3.4 0M5.4 7.6h5.8M5.4 10.2h5.8M5.4 12.8h3.8"/>',
   podcast: '<path d="M3.6 13v-2.4a6.4 6.4 0 0 1 12.8 0V13"/><rect x="2.4" y="11.8" width="3.6" height="5.4" rx="1.3"/><rect x="14" y="11.8" width="3.6" height="5.4" rx="1.3"/>'
 };
-const GROUP_ICON = { star: 'star', doc: 'paper', seal: 'seal' };
+const GROUP_ICON = { star: 'star', doc: 'paper', seal: 'seal', quote: 'mic', mate: 'person' };
 const PRESS_ICON = { article: 'article', award: 'star', patent: 'seal', paper: 'paper', podcast: 'podcast' };
 const ric = (k) => `<svg class="ric" viewBox="0 0 20 20" aria-hidden="true" focusable="false">${RICON[k] || RICON.star}</svg>`;
 const FILLET = '<svg class="fillet" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path pathLength="100" d="M2 27 V17 A15 15 0 0 1 17 2 H27"/></svg>';
@@ -552,18 +572,22 @@ function recognition() {
   const R = D.site.recognition;
   const V = D.shelves.copy;
   const groups = R.groups.map((g, gi) => {
-    const items = g.items.map((it) => {
+    const rows = g.items.map((it) => {
       const text = recItemText(it);
       const line = it.line || text;
       const meta = [it.kind, it.when].filter(Boolean).map(esc).join(' · ');
       const badge = it.status ? `<span class="badge">${esc(it.status)}</span>` : '';
       let href = '', go = '', ext = false;
       if (typeof it.press === 'number') { href = D.src.press[it.press].url; go = '↗'; ext = true; }
+      else if (it.url) { href = it.url; go = '↗'; ext = true; }
       else if (it.project) { href = `#/p/${it.project}`; go = '→'; }
       const inner = `<span class="rc-ic">${ric(it.icon)}</span><span class="rc-main"><span class="rc-meta">${meta}${badge}</span><span class="rc-line">${esc(line)}</span></span>${go ? `<span class="rc-go" aria-hidden="true">${go}</span>` : ''}`;
       return `<li class="r-item">${href ? `<a class="rc" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${inner}${ext ? newTab : ''}</a>` : `<div class="rc">${inner}</div>`}</li>`;
-    }).join('');
-    return `<div class="rgroup" id="rec-${g.key}" style="--o:${gi}">${FILLET}<h3 class="rg-title"><span class="rg-ic">${ric(GROUP_ICON[g.icon] || g.icon)}</span>${esc(g.label)} <span class="rg-n">${g.items.length}</span></h3><ul class="rc-list">${items}</ul></div>`;
+    });
+    const n = g.show && rows.length > g.show + 1 ? g.show : rows.length;
+    const rest = rows.length - n;
+    const more = rest ? `<details class="rc-more"><summary><span class="rc-m-open">Show ${rest} more</span><span class="rc-m-close">Show fewer</span><span class="sr-only"> in ${esc(g.label)}</span></summary><ul class="rc-list">${rows.slice(n).join('')}</ul></details>` : '';
+    return `<div class="rgroup" id="rec-${g.key}" style="--o:${gi}">${FILLET}<h3 class="rg-title"><span class="rg-ic">${ric(GROUP_ICON[g.icon] || g.icon)}</span>${esc(g.label)} <span class="rg-n">${g.items.length}</span></h3><ul class="rc-list">${rows.slice(0, n).join('')}</ul>${more}</div>`;
   }).join('');
   // Press, most notable first (shelves.json recognition.press); anything not listed there follows, so nothing drops.
   const listed = (D.shelves.recognition?.press || []).filter((i) => D.src.press[i]);

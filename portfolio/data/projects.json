@@ -2,7 +2,7 @@
   "site": {
     "intro": [
       "I build machine learning that understands physics and engineering design, and I teach how it works.",
-      "At MIT Lincoln Laboratory I am on the Technical Staff and a PI, leading and contributing AI research; that work is becoming a government program of record. On my own I built **CADME**, which turns engineering drawings into parametric CAD.",
+      "At MIT Lincoln Laboratory I am on the Technical Staff and the lab's lead subject-matter expert on AI for CAD. As PI, I grew our machine learning for engineering design work from concept into a funded government program of record, now in operational use. On my own I built **CADME**, which turns engineering drawings into parametric CAD.",
       "I also co-teach in MIT NEET."
     ],
     "hint": "drag the desk, toss a card, click one to open it",
@@ -103,10 +103,10 @@
       "title": "Behavior Search",
       "meta": "JEPA · MuJoCo and PhysX · runs on a CPU",
       "pillars": ["physics", "foundations"],
-      "summary": "Search 2,166 NVIDIA SimReady objects by how they move, not how they look.",
+      "summary": "Search 2,167 NVIDIA SimReady objects by how they move, not how they look: 90% of an object's behavioral neighbors are missed by appearance-based search.",
       "body": [
-        "Every rigid asset in NVIDIA's SimReady library, 2,166 objects, gets the same simulated pokes: pushes, a tilting ramp and drops. Search returns the objects that reacted most alike, using either statistics of the rollouts or a self-supervised JEPA embedding of them.",
-        "The evaluation was fixed before I looked at test results, and it runs on 1,890 objects never used during development, in MuJoCo and in NVIDIA's PhysX. Behavior beats appearance search in every engine setting. The JEPA beats appearance search too, though it trails the hand-built statistics. Everything runs on a CPU."
+        "Every rigid asset in NVIDIA's SimReady library, 2,167 objects, gets the same simulated pokes: pushes, a tilting ramp and drops. Search returns the objects that reacted most alike, using either statistics of the rollouts or a self-supervised JEPA embedding of them.",
+        "The evaluation was fixed before I looked at test results, and it runs on 1,890 objects never used during development, in MuJoCo and in NVIDIA's PhysX. Behavior beats appearance search in every engine setting: 90% of an object's behavioral neighbors are missed by appearance-based search. The JEPA beats appearance search too, though it trails the hand-built statistics. Everything runs on a CPU."
       ],
       "media": { "type": "video", "src": "media/behaviors.mp4", "poster": "media/behaviors.jpg", "w": 720, "h": 900, "alt": "Behavior Search: a canned food query finds objects that stay up when pushed, while appearance search finds cans that topple" },
       "screen": { "src": "media/screens/behaviors.mp4", "poster": "media/screens/behaviors.jpg", "w": 1024, "h": 640, "alt": "Behavior Search: a search for canned peaches, the can pushed by a bar, then the objects that move like it and the ones that only look like it" },
@@ -317,11 +317,11 @@
       "title": "PLC to FPGA converter",
       "meta": "senior design, 2020 · with Don Blank and Tyler McGrew",
       "pillars": ["physics"],
-      "summary": "Converts Allen Bradley ladder logic into Verilog for an FPGA. Where my PLC/HDL patent started.",
+      "summary": "Converts Allen Bradley ladder logic into Verilog for an FPGA. Where my granted PLC/HDL patent started.",
       "body": [
         "Our 2020 senior design project converts Allen Bradley ladder logic into Verilog HDL. It handles boolean logic, timers, counters, one-shots, comparisons and integer moves, and maps inputs to switches and outputs to LEDs on a DE2-115 board.",
         "We published the method in the International Journal of Reconfigurable Computing in 2022, with Peter Jamieson and Giancarlo Corti: an industrial atomic layer deposition system run either by a conventional PLC or by an FPGA board programmed from its ladder logic.",
-        "This project is the origin of my PLC/HDL patent."
+        "This project is the origin of my PLC/HDL patent: U.S. Patent 12,743,068, AI-Powered, Semantic-Preserving Conversion System for Hardware Dedicated Languages and Programmable Hardware. I am its sole inventor, and it was granted in September 2026."
       ],
       "media": { "type": "tile", "text": "ladder logic → Verilog", "sub": "senior design, 2020", "color": "coral", "lined": true},
       "gallery": [
@@ -688,8 +688,8 @@
       "title": "Mentoring Air Force fellows",
       "meta": "research mentor",
       "pillars": ["communication"],
-      "summary": "I mentor Air Force fellows. We co-authored the CADME-1k dataset.",
-      "body": ["I mentor Air Force fellows. Together we co-authored the CADME-1k dataset."],
+      "summary": "I mentor Air Force fellows at the DAF-MIT AI Accelerator. We co-authored technical papers, including the CADME-1k dataset.",
+      "body": ["I am a technical mentor at the DAF-MIT AI Accelerator. I mentor Air Force fellows on problems from nuclear surveillance (radioxenon detection) to fracture mechanics and CAD understanding.", "Together we co-authored technical papers, including the CADME-1k dataset, and one mentee's paper won the cohort's Director's Impact Award. I am also a SOCOM Ignite mentor."],
       "media": { "type": "tile", "text": "CADME-1k", "sub": "co-authored with the fellows I mentor", "color": "yolk" },
       "links": []
     },
@@ -698,11 +698,11 @@
       "title": "Talks and posters",
       "meta": "talks",
       "pillars": ["communication"],
-      "summary": "A best poster award at a defense conference, and division-wide talks at Lincoln Lab in 2025 and 2026.",
+      "summary": "The NFCS Conference Best Poster Award in 2026, and talks at MIT Lincoln Laboratory's APETS and AMMDT, at HTSC and at JPMorgan DevUp.",
       "body": [
-        "I won a best poster award at a defense conference, and gave division-wide talks at MIT Lincoln Laboratory in 2025 and 2026."
+        "I won the NFCS Conference Best Poster Award in 2026. At MIT Lincoln Laboratory I spoke at APETS on AI for Generative Engineering: Bring Your Own Simulation (2026), and at AMMDT on Novel Computer Vision Algorithms for Rapid CAD Modeling (2025, 2026). I also spoke at HTSC on AI for Physics Based Modeling and Simulation (2024, 2025, 2026), presented agentic orchestration for generative CAD and design workflows to government VIPs including the Navy CIO Chief of Staff (2026), and gave a selected talk in the AI/ML track at JPMorgan DevUp (2022)."
       ],
-      "media": { "type": "tile", "text": "best poster", "sub": "at a defense conference", "color": "yolk", "lined": true},
+      "media": { "type": "tile", "text": "best poster", "sub": "NFCS Conference, 2026", "color": "yolk", "lined": true},
       "links": []
     },
     {
@@ -1166,21 +1166,42 @@
     }
   ],
   "timeline": [
-    { "when": "2021", "title": "Miami University", "text": "Computer science and mechanical engineering, on the tennis team. Our senior design PLC to FPGA converter became a 2022 journal paper and the origin of my PLC/HDL patent.", "color": "yolk" },
-    { "when": "JPMorgan Chase", "title": "Software engineer", "text": "I led the Data Marketplace, which was featured in Forbes.", "color": "blush" },
-    { "when": "MIT Lincoln Laboratory", "title": "Technical Staff and PI", "text": "I joined as the first AI hire in my group and now lead and contribute to its AI research as a PI. That work is becoming a government program of record (in progress).", "color": "coral" },
-    { "when": "MIT NEET", "title": "Co-instructor", "text": "Control, Dynamics, and Automation, and Autonomous Machines. I also mentor Air Force fellows.", "color": "mint" },
+    { "when": "2017 to 2021", "title": "Miami University", "text": "B.S. in computer science, minor in mechanical engineering, on the Division I tennis team. One of two undergraduates picked for DARPA's PEACH program. Our senior design PLC to FPGA converter became a 2022 journal paper and the origin of my granted PLC/HDL patent.", "color": "yolk" },
+    { "when": "2021 to 2023", "title": "JPMorgan Chase", "text": "Software engineer. The first builder on the Data Marketplace team (featured in Forbes) and the first software and AI engineer on the HPE NonStop team. DevUp 2022 speaker and Global Hackathon winner, AI/ML track.", "color": "blush" },
+    { "when": "2023 to now", "title": "MIT Lincoln Laboratory", "text": "I joined as the first AI hire in my group, then led its machine learning for engineering design program as PI, from concept to a funded government program of record, now in operational use. In 2026 I became Technical Staff and the lab's lead subject-matter expert on AI for CAD.", "color": "coral" },
+    { "when": "2025 to now", "title": "MIT NEET", "text": "Co-instructor for Control, Dynamics, and Automation, and Autonomous Machines, teaching reinforcement learning, ROS 2, agentic AI and real-time software. I also mentor students through AI and robotics projects.", "color": "mint" },
     { "when": "now", "title": "Research in progress", "text": "A paper on adapter portability for ICLR 2027, an experiment comparing steering with SEAL self-edits on BenchCAD, and LineSim and mylab, letting agents run high-fidelity design simulations.", "color": "blush" }
   ],
   "recognition": [
-    "My Lincoln Lab AI work is becoming a government program of record",
-    "18 of the Last 9, Miami University Alumni Association",
-    "Best poster award at a defense conference",
-    "Division-wide talks at Lincoln Lab in 2025 and 2026",
-    "PLC/HDL patent, born in my senior design project",
-    "Journal paper, International Journal of Reconfigurable Computing, 2022",
+    "My machine learning for engineering design work at Lincoln Lab grew from concept into a funded government program of record, now in operational use",
+    "18 of the Last 9, Miami University Alumni Association, an honor for 18 alumni from the last nine years",
+    "NFCS Conference Best Poster Award",
+    "AI for Generative Engineering: Bring Your Own Simulation, a talk at MIT Lincoln Laboratory APETS",
+    "U.S. Patent 12,743,068: AI-Powered, Semantic-Preserving Conversion System for Hardware Dedicated Languages and Programmable Hardware. Sole inventor, granted September 2026. It started with my senior design PLC to FPGA converter",
+    "Peer-reviewed journal paper: A Methodology for an FPGA Implementation of a Programmable Logic Controller to Control an Atomic Layer Deposition System, International Journal of Reconfigurable Computing, 2022",
     "First AI hire in my group at Lincoln Lab",
-    "Co-author of the CADME-1k dataset"
+    "CADME-1k: A MultiModal Dataset for CAD Understanding, a DAF-MIT AI Accelerator technical report with S. Goldstein, DSpace@MIT, 2026",
+    "R&D 100 Award nominee, 2026 and 2027",
+    "MIT Lincoln Laboratory Best Invention: finalist in 2025, nominee in 2026",
+    "MIT Lincoln Laboratory Rookie of the Year",
+    "JPMorgan Global Hackathon winner, AI/ML track",
+    "Academic All-MAC (Mid-American Conference), three-time honoree",
+    "ITA (Intercollegiate Tennis Association) All-Academic Scholar-Athlete",
+    "Novel Computer Vision Algorithms for Rapid CAD Modeling, a talk at MIT Lincoln Laboratory AMMDT in 2025 and 2026",
+    "AI for Physics Based Modeling and Simulation, a talk at HTSC in 2024, 2025 and 2026",
+    "Agentic orchestration for generative CAD and design workflows, presented to government VIPs including the Navy CIO Chief of Staff",
+    "Batch and Real-time Analysis of News and Company Data for Investment Decision Making, a selected talk in the AI/ML track at JPMorgan DevUp, with G. Gundlapalli and S. Amiri-Moghadam",
+    "U.S. Patent 12,646,010: Systems and Methods for Leveraging a Knowledge Graph (JPMorgan Chase, with co-inventors), granted June 2026",
+    "NLP Applications in DAF Evaluations and Decorations, a DAF-MIT AI Accelerator technical report with K. Albright, 2023. Director's Impact Award recipient",
+    "Resilient Deep Learning Neural Networks for Detection of Radioxenon in Beta-Gamma Coincidence Spectra, a DAF-MIT AI Accelerator technical report with B. Wright, 2025",
+    "Traceability Review and Acquisition Compliance Engine, a DAF-MIT AI Accelerator technical report with A. Gurule and B. McCloskey, DSpace@MIT, 2026",
+    "Neural Networks for Stress Intensity Factor Vertex Prediction, a DAF-MIT AI Accelerator technical report with I. Hokaj, DSpace@MIT, 2026",
+    "Artificial Intelligence for Organizational Decision-Making: Applications to Joint Lessons Learned, a DAF-MIT AI Accelerator technical report with T. Pujats and A. Mogan, 2025",
+    "Data Readiness for Digital Transformation, a DAF-MIT AI Accelerator technical report with G. Drumm, 2024",
+    "Utilizing AI for Open-Source Intelligence, a DAF-MIT AI Accelerator technical report with J. Chen, 2023",
+    "IEEE International Conference on AI and Data Analytics (ICAD), Steering Committee, 2026 to now",
+    "IEEE Boston HPEC, Session Chair, 2025 and 2026",
+    "Reviewer, SAFE: Synthetic & Adversarial ForEnsics Workshop at CVPR, 2026"
   ],
   "offTheClock": {
     "kicker": "off the clock",
@@ -1209,16 +1230,7 @@
       "url": "https://www.aiaccelerator.af.mil/News/News-Article-View/Article/4345578/deep-learning-breakthrough-at-daf-mit-ai-accelerator-modernizes-us-nuclear-surv/"
     },
     { "kind": "award", "outlet": "Miami University Alumni Association", "date": "Jan 2025", "headline": "18 of the Last 9", "text": "Named one of Miami's 18 of the Last 9, the alumni association's award for outstanding recent graduates.", "url": "https://miamiredhawks.com/news/2025/1/2/general-miami-alumni-ghanem-herald-honored-by-muaa" },
-    { "kind": "patent", "outlet": "U.S. patent application", "date": "published Jun 2024", "headline": "Systems and Methods for Leveraging a Knowledge Graph", "text": "A patent application I'm a named inventor on, filed in December 2022.", "url": "https://patents.justia.com/inventor/janelle-ghanem" },
-    { "kind": "article", "outlet": "Forbes", "date": "Aug 2022", "headline": "Executive Leadership Drives JPMorgan Chase's Delivery Of Customer And Business Value From Data Investments", "text": "JPMorgan Chase CIO Gill Haus talks about the Data Marketplace, which I led.", "url": "https://www.forbes.com/sites/randybean/2022/08/17/executive-leadership-drives-jpmorgan-chases-delivery-of-customer-and-business-value-from-data-investments/" },
-    {
-      "kind": "paper",
-      "outlet": "International Journal of Reconfigurable Computing",
-      "date": "2022",
-      "headline": "A Methodology for an FPGA Implementation of a Programmable Logic Controller to Control an Atomic Layer Deposition System",
-      "text": "With Peter Jamieson, Donald Blank, Tyler McGrew and Giancarlo Corti. Ladder logic for a PLC, converted to Verilog, runs a real industrial deposition system from an FPGA board.",
-      "url": "https://doi.org/10.1155/2022/8827417"
-    },
+    { "kind": "article", "outlet": "Forbes", "date": "Aug 2022", "headline": "Executive Leadership Drives JPMorgan Chase's Delivery Of Customer And Business Value From Data Investments", "text": "JPMorgan Chase CIO Gill Haus talks about the Data Marketplace, where I was the first builder on the team.", "url": "https://www.forbes.com/sites/randybean/2022/08/17/executive-leadership-drives-jpmorgan-chases-delivery-of-customer-and-business-value-from-data-investments/" },
     {
       "kind": "podcast",
       "outlet": "Major Insight, Miami University",

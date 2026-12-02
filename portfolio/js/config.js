@@ -14,12 +14,15 @@ export const C = { active: null }; // { id, name, order, up, emphasis:Set<cluste
 // janelle.asm is the default order (no configuration); the others map to the presets in site.json.
 export const PERSONAS = [
   { name: 'Everything', file: 'janelle.asm', config: null, desc: 'Everything, in the default order.' },
-  { name: 'Admissions', file: 'janelle.edu', config: 'admissions', desc: 'For admissions and faculty: research fit, thesis direction, teaching.' },
+  { name: 'Faculty', file: 'janelle.edu', config: 'faculty', desc: 'For faculty: research, teaching and mentoring.' },
   { name: 'Researchers', file: 'janelle.bib', config: 'researcher', desc: 'For researchers: papers, datasets, patents, and what\u2019s in progress.' },
   { name: 'Engineers', file: 'janelle.step', config: 'engineer', desc: 'For engineers: the tools and systems, and how they\u2019re built.' },
   { name: 'Educators', file: 'janelle.ipynb', config: 'educator', desc: 'For educators and students: tutorials, course materials, mentoring.' },
   { name: 'Just curious', file: 'janelle.obj', config: 'curious', desc: 'For the curious: the art, the hobbies, the playful builds.' }
 ];
+
+// Earlier configuration ids that still open their persona, so old ?for= links keep working.
+const ALIAS = { admissions: 'faculty' };
 
 // Index of the persona that is open now: 0 (janelle.asm) by default, -1 while a free-text search is active.
 export function personaIndex() {
@@ -82,7 +85,7 @@ export function resolve(value) {
   // A file name from the "Open as" picker or a link (?for=janelle.step): janelle.asm means the default order.
   const file = personaFor(v);
   if (file && !file.config) return { reset: true };
-  const key = file ? file.config : v.toLowerCase();
+  const key = file ? file.config : ALIAS[v.toLowerCase()] || v.toLowerCase();
   const preset = D.site.configs.find((c) => c.id === key || c.name.toLowerCase() === key);
   if (preset) return { config: fromPreset(preset) };
   // a misspelled word is read as the nearest word in the site ("robtics" as "robotics")
