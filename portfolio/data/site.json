@@ -144,11 +144,6 @@
           "icon": "dot:#FF7A45",
           "label": "Now: in progress",
           "target": "stop-now"
-        },
-        {
-          "icon": "dot:#FF7A45",
-          "label": "Next: a thesis SM",
-          "target": "stop-next"
         }
       ]
     },
@@ -232,7 +227,7 @@
         },
         {
           "part": "Paper crane",
-          "text": "68 projects, plotted below",
+          "text": "69 projects, plotted below",
           "href": "#work"
         }
       ]
@@ -446,6 +441,10 @@
           {
             "text": "In progress: adapter portability, a paper aiming for ICLR 2027.",
             "dot": "#FF7A45"
+          },
+          {
+            "text": "In progress: LineSim and mylab, letting agents run high-fidelity design simulations.",
+            "dot": "#FF7A45"
           }
         ],
         "link": {
@@ -512,13 +511,14 @@
     ]
   },
   "path": {
-    "eyebrow": "Timeline · now and next",
-    "title": "From a tennis court to AI for CAD.",
+    "eyebrow": "Timeline · then and now",
+    "title": "From Division I tennis to AI for CAD.",
     "nowProjects": [
       "adapter-portability",
-      "steering-seal"
+      "steering-seal",
+      "sim-agents"
     ],
-    "planeAlt": "A paper plane at the end of the flight path, pointing at what comes next"
+    "planeAlt": "A paper plane glides along the flight path, then flies off into the sky"
   },
   "work": {
     "eyebrow": "All {n} projects",
@@ -710,7 +710,7 @@
     },
     {
       "key": "path",
-      "text": "The path so far, from Miami University to MIT Lincoln Laboratory and MIT NEET, then what is in progress now and what comes next."
+      "text": "The path so far, from Miami University to MIT Lincoln Laboratory and MIT NEET, then what is in progress now."
     },
     {
       "key": "work",

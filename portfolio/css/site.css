@@ -280,10 +280,7 @@ a.node:hover .lb { text-decoration: underline; text-decoration-color: rgba(30, 3
 .rcard-body .more { margin-top: auto; padding-top: 12px; }
 
 /* 4. flight path (Sweep1): labels sit in a row under the contrail, joined by leader lines */
-.path-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); gap: 32px; align-items: end; }
 .when { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 12px/1.2 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: #1D3F96; }
-.next-card { padding: 18px 20px 20px; border-radius: 18px; background: rgba(255, 255, 255, .7); border: 1px solid var(--frost-bd); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 20px 40px -26px rgba(30, 60, 120, .5); }
-.next-title { margin: 8px 0 0; font: 400 30px/1.05 var(--serif); font-optical-sizing: auto; letter-spacing: -.01em; }
 .flight { position: relative; margin-top: 6px; }
 .flight-sky { position: relative; height: 250px; }
 .contrail { position: absolute; left: 0; top: 0; overflow: visible; }
@@ -621,8 +618,8 @@ html.motion [data-build]:not(.built) .xcell::after { opacity: 0; }
 @keyframes rv-shadow { 0%, 72% { opacity: 0; } 100% { opacity: 1; } }
 
 /* 4. Sweep1: the contrail draws with scroll and the plane rides it (setFlight in js/home.js) */
-html.motion .stop, html.motion .next-card { transition: opacity .45s var(--ease), translate .45s var(--ease); }
-html.motion .stop:not(.passed), html.motion .next-card:not(.arrived) { opacity: 0; translate: 0 12px; }
+html.motion .stop { transition: opacity .45s var(--ease), translate .45s var(--ease); }
+html.motion .stop:not(.passed) { opacity: 0; translate: 0 12px; }
 html.motion .contrail .st { transition: opacity .35s var(--ease); }
 html.motion .contrail .st:not(.passed) { opacity: 0; }
 .plane { transition: opacity .3s ease; }
@@ -683,6 +680,10 @@ html.motion [data-build]:not(.built) .stars span { opacity: 0 !important; }
   .stops { gap: 18px; }
   .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tile.wide { grid-column: span 2; }
+}
+/* the five Timeline stops share one row beside the tree, so long words like "University" need a smaller title */
+@media (min-width: 1000px) and (max-width: 1180px) {
+  .stop-title { font-size: 19px; }
 }
 @media (max-width: 1180px) {
   .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -745,7 +746,6 @@ html.motion [data-build]:not(.built) .stars span { opacity: 0 !important; }
 
   .vchip { min-height: 44px; padding: 0 16px; font-size: 14px; }
 
-  .path-head { grid-template-columns: 1fr; }
   .flight-sky { display: none; }
   .stops { grid-template-columns: 1fr 1fr; gap: 26px 22px; margin-top: 30px; }
   .stop.now { grid-column: 1 / -1; }
@@ -771,11 +771,6 @@ html.motion [data-build]:not(.built) .stars span { opacity: 0 !important; }
   .stop::before { content: ''; position: absolute; left: -29px; top: 1px; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .35), 0 3px 6px rgba(30, 60, 120, .3); }
   .stop.now::before { background: var(--orange); }
   .path .wrap, #path > .wrap { display: flex; flex-direction: column; }
-  #path .path-head { display: contents; }
-  #path .sec-head { order: 1; }
-  #path .flight { order: 2; }
-  #path .next-card { order: 3; margin-top: 26px; margin-left: 30px; position: relative; }
-  #path .next-card::before { content: ''; position: absolute; left: -32px; top: -30px; width: 46px; height: 20px; background: url(../media/sky/plane.webp) center / contain no-repeat; transform: rotate(-60deg) scaleX(-1); }
 
   .work-tools { gap: 10px; }
   .legend { gap: 10px; padding: 8px 12px; font-size: 12px; }
