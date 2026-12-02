@@ -6,8 +6,8 @@
     "placeholder": "CV · to confirm"
   },
   "live": {
-    "_about": "Projects whose live site opens in a window inside the portfolio (js/live.js). The address is the project's first link that is not on GitHub. Listed only if the site loads and allows being shown in a frame (checked Nov 2026; mylab, inbox-zero-board, color-name, tiny-confetti and crochet returned 404).",
-    "ids": ["behaviors", "napkin", "citizen-maker", "splatform", "vanishing-gallery", "main-street", "qr-compass", "equalizer", "hookpath"]
+    "_about": "Projects whose live site opens in a window inside the portfolio (js/live.js). The address is the project's first link that is not on GitHub. Listed only if the site loads and allows being shown in a frame (checked Nov 2026; mylab, inbox-zero-board, color-name and tiny-confetti returned 404). YarnFlow moved to yarnflow.netlify.app (checked Dec 2026; the old ghanemja.github.io/crochet/ returns 404).",
+    "ids": ["behaviors", "napkin", "citizen-maker", "splatform", "vanishing-gallery", "main-street", "qr-compass", "equalizer", "hookpath", "yarnflow"]
   },
   "email": {
     "label": "Email · to confirm",

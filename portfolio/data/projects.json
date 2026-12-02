@@ -109,6 +109,7 @@
         "The evaluation was fixed before I looked at test results, and it runs on 1,890 objects never used during development, in MuJoCo and in NVIDIA's PhysX. Behavior beats appearance search in every engine setting. The JEPA beats appearance search too, though it trails the hand-built statistics. Everything runs on a CPU."
       ],
       "media": { "type": "video", "src": "media/behaviors.mp4", "poster": "media/behaviors.jpg", "w": 720, "h": 900, "alt": "Behavior Search: a canned food query finds objects that stay up when pushed, while appearance search finds cans that topple" },
+      "screen": { "src": "media/screens/behaviors.mp4", "poster": "media/screens/behaviors.jpg", "w": 1024, "h": 640, "alt": "Behavior Search: a search for canned peaches, the can pushed by a bar, then the objects that move like it and the ones that only look like it" },
       "gallery": [
         { "type": "image", "src": "media/behaviors-map.jpg", "w": 1005, "h": 850, "alt": "Every object placed on a map by how it moves" }
       ],
@@ -225,6 +226,7 @@
         "For real engineering drawings, a second pipeline in that project segments the page, reads the handwritten dimensions, and writes ISO-compliant DXF files in which every dimension is a named parameter."
       ],
       "media": { "type": "image", "src": "media/napkin-cadme.jpg", "w": 1778, "h": 680, "alt": "Built with CADME: a working engineer's notebook sketch of a 10-tooth gear, the parametric involute gear CADME built from it, and its CNC-ready drawing", "fit": "contain" },
+      "screen": { "src": "media/screens/napkin.mp4", "poster": "media/screens/napkin.jpg", "w": 1024, "h": 640, "alt": "Yeganeh Formula Studio: the wingspan constant dragged to reshape a bird drawn from one formula, then stained glass coloring each term, and one term switched off and on" },
       "gallery": [
         { "type": "image", "src": "media/napkin.jpg", "w": 952, "h": 404, "alt": "Yeganeh Formula Studio: a wobbly napkin gear, the extracted formula, and the clean CAD-style blueprint in 927 bytes of Python", "fit": "contain" }
       ],
@@ -817,6 +819,7 @@
         "It has ten drawing styles, a 76-bone skeleton with clips for idle, walk, run, sit and bike, and a handoff note for Unity, Unreal, Godot, Blender or three.js."
       ],
       "media": { "type": "image", "src": "media/citizen-maker.jpg", "w": 1400, "h": 875, "alt": "Citizen Maker with one citizen on the turntable and a roster of 30 below" },
+      "screen": { "src": "media/screens/citizen-maker.mp4", "poster": "media/screens/citizen-maker.jpg", "w": 1024, "h": 640, "alt": "Citizen Maker: Rosa walks on the turntable and is turned round, a batch of 12 citizens is generated, and they stroll, sit and cycle round the plaza" },
       "links": [
         { "label": "try it", "url": "https://ghanemja.github.io/citizen-maker/" },
         { "label": "code", "url": "https://github.com/ghanemja/citizen-maker" }
@@ -905,6 +908,7 @@
         "Each component draws its paint on a layer behind its content, and that layer goes through an SVG filter, so the paint distorts but the text stays sharp. It is plain HTML, with no framework or build step."
       ],
       "media": { "type": "image", "src": "media/splatform.jpg", "w": 1200, "h": 630, "alt": "Splatform's hero: components drawn in marker" },
+      "screen": { "src": "media/screens/splatform.mp4", "poster": "media/screens/splatform.jpg", "w": 1024, "h": 640, "alt": "Splatform's page repainted in acrylic, charcoal, paper, marker and back to watercolor" },
       "gallery": [
         { "type": "image", "src": "media/splatform-full.jpg", "w": 1280, "h": 1420, "alt": "The Splatform demo page with painted components", "fit": "contain" }
       ],
@@ -943,6 +947,7 @@
         "A separate test harness boots it in headless Chromium and plays it like a person to catch broken story steps and controls."
       ],
       "media": { "type": "image", "src": "media/vanishing-gallery.jpg", "w": 1400, "h": 698, "alt": "The Vanishing Gallery: a detective on a hand-drawn street" },
+      "screen": { "src": "media/screens/vanishing-gallery.mp4", "poster": "media/screens/vanishing-gallery.jpg", "w": 1024, "h": 640, "alt": "The Vanishing Gallery: from the museum steps the camera swings round and she runs down Main Street to Pia the courier, talks to her, and runs on past the bookshop to the bakery and the café" },
       "gallery": [
         { "type": "image", "src": "media/vanishing-planet.jpg", "w": 1400, "h": 788, "alt": "The tiny planet seen from above" },
         { "type": "video", "src": "media/vanishing-clip.mp4", "poster": "media/vanishing-clip.jpg", "w": 640, "h": 400, "alt": "The opening of the game" }
@@ -963,6 +968,7 @@
         "It is built on The Vanishing Gallery's gouache-and-ink engine, with cel-banded toon fills, paper grain and boiling grease-pencil outlines."
       ],
       "media": { "type": "image", "src": "media/main-street.jpg", "w": 1280, "h": 800, "alt": "Janelle's Main Street: the title screen on a hand-drawn street" },
+      "screen": { "src": "media/screens/main-street.mp4", "poster": "media/screens/main-street.jpg", "w": 1024, "h": 640, "alt": "Main Street: one click on The Vanishing Gallery's shop and she walks down the street past the other shops, then goes in to its room of paintings and a screen showing the game" },
       "links": [
         { "label": "walk around", "url": "https://ghanemja.github.io" },
         { "label": "code", "url": "https://github.com/ghanemja/ghanemja.github.io" }
@@ -1017,6 +1023,7 @@
         "Click a region and it breaks off the map as a moving world with every company on its own lot. Tap a model and it is sampled into one pixel per dark square of its QR code, and each pixel flies to its square."
       ],
       "media": { "type": "image", "src": "media/qr-compass.jpg", "w": 900, "h": 505, "alt": "QR Compass: a 3D map of the US covered in small company models" },
+      "screen": { "src": "media/screens/qr-compass.mp4", "poster": "media/screens/qr-compass.jpg", "w": 1024, "h": 640, "alt": "QR Compass: hovering wakes the regions, the Northwest breaks off the map as its own world, and Amazon's model turns into its QR code" },
       "links": [
         { "label": "open the map", "url": "https://ghanemja.github.io/qr/" },
         { "label": "code", "url": "https://github.com/ghanemja/qr" }
@@ -1063,6 +1070,7 @@
         "Post a beat and it shows up in a live feed where anyone can play, like and remix it. Songs travel as links, so equations are never run as JavaScript."
       ],
       "media": { "type": "image", "src": "media/equalizer.jpg", "w": 1400, "h": 875, "alt": "The equalizer studio: equations, a sound panel and a step sequencer" },
+      "screen": { "src": "media/screens/equalizer.mp4", "poster": "media/screens/equalizer.jpg", "w": 1024, "h": 640, "alt": "equalizer playing a beat: the playhead sweeps the step grid while a knob in the kick's equation is turned" },
       "links": [
         { "label": "open the studio", "url": "https://ghanemja.github.io/equalizer/" },
         { "label": "code", "url": "https://github.com/ghanemja/equalizer" }
@@ -1078,12 +1086,13 @@
         "Give it a crochet pattern as text, a link or an image, and it builds the piece in 3D stitch by stitch and puts together a video tutorial for that pattern. Special techniques get an animated explainer the first time a row asks for them.",
         "Bracketed stitch counts are checked row against row, and a picture that isn't a written pattern is turned into a colorwork chart."
       ],
-      "media": { "type": "image", "src": "media/yarnflow.jpg", "w": 884, "h": 510, "alt": "Hands working pink yarn with a crochet hook" },
+      "media": { "type": "image", "src": "media/screens/yarnflow.jpg", "w": 1152, "h": 720, "alt": "YarnFlow's studio: the pattern, the finished five-row swatch in 3D and its last stitch, a double crochet" },
+      "screen": { "src": "media/screens/yarnflow.mp4", "poster": "media/screens/yarnflow.jpg", "w": 1152, "h": 720, "alt": "YarnFlow: the finished five-row swatch turned in 3D, then Watch the tutorial, with hands making the first chain" },
       "gallery": [
-        { "type": "image", "src": "media/yarnflow-app.jpg", "w": 1280, "h": 800, "alt": "The YarnFlow studio with a 3D swatch and its stitch list" }
+        { "type": "image", "src": "media/yarnflow-tutorial.jpg", "w": 1600, "h": 1000, "alt": "Watch the tutorial: hands make the first chain of the pattern, with its steps beside them" }
       ],
       "links": [
-        { "label": "open the app", "url": "https://ghanemja.github.io/crochet/" }
+        { "label": "open the app", "url": "https://yarnflow.netlify.app" }
       ]
     },
     {
@@ -1097,6 +1106,7 @@
         "Between keys, the tip follows a Catmull-Rom curve through the keyed tips, and the rotation is an eased slerp."
       ],
       "media": { "type": "image", "src": "media/hookpath.jpg", "w": 1280, "h": 800, "alt": "Hookpath: a hook keyframed over a swatch with a timeline below" },
+      "screen": { "src": "media/screens/hookpath.mp4", "poster": "media/screens/hookpath.jpg", "w": 1024, "h": 640, "alt": "Hookpath playing its sample plan in the planned camera shots: the hook goes into the stitch, yarns over and pulls up a loop" },
       "links": [
         { "label": "open it", "url": "https://ghanemja.github.io/hookpath/" }
       ]

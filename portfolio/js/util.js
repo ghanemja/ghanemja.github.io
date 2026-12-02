@@ -14,8 +14,8 @@ export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 export const isPhone = () => window.matchMedia('(max-width: 999px)').matches;
 export const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
-// The 640px copy of a project image, for stamps and small cards.
-export const thumb = (src) => (src && /^media\/[^/]+\.jpg$/.test(src) ? src.replace('media/', 'media/thumbs/') : src);
+// The 640px copy of a project image, for stamps and small cards (a screen's poster has its own in media/screens/thumbs).
+export const thumb = (src) => (src && /^media\/(screens\/)?[^/]+\.jpg$/.test(src) ? src.replace(/^media\/(screens\/)?/, 'media/$1thumbs/') : src);
 
 // A stable pseudo-random number in [0, 1) from a string, so jitter stays put between visits.
 export function hashRand(str, salt = 0) {
@@ -37,6 +37,7 @@ export function mediaStill(p) {
   if (m.type === 'video') return { src: m.poster, alt: m.alt, pos: m.pos };
   const g = (p.gallery || []).find((x) => x.type === 'image' || x.poster);
   if (g) return { src: g.type === 'image' ? g.src : g.poster, alt: g.alt };
+  if (p.screen) return { src: p.screen.poster, alt: p.screen.alt };
   return null;
 }
 
