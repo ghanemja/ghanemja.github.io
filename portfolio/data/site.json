@@ -619,7 +619,7 @@
   "work": {
     "eyebrow": "All {n} projects",
     "title": "Every project, by theme.",
-    "lead": "A handful to start with, then a shelf for each theme. Open any card for the whole story.",
+    "lead": "A few to start with, then every project by theme. Narrow it down with the filters, or switch to a list. Open any card for the whole story.",
     "legendTitle": "The fold is the stage",
     "legend": [
       [
@@ -634,7 +634,25 @@
         "a",
         "Built"
       ]
-    ]
+    ],
+    "groups": {
+      "_about": "Curated groups in All work (js/data.js, js/plot.js). A project listed here shows in its group instead of under its theme, and its theme's counts leave it out; its theme still colours its crane on the map, drives persona emphasis and names its page's theme. productivity is placed right after the theme named in after (so it moves with that theme when a persona puts it first). also comes last, as compact rows under its own heading, and its projects stay out of Start here. Each group has a filter chip and a row in the tree under All projects.",
+      "productivity": {
+        "label": "Productivity tools",
+        "color": "#B07A12",
+        "rgb": "176,122,18",
+        "after": "tool",
+        "ids": ["deckengine", "modelviz", "humanplease", "agent-whiteboard", "ide", "coco"]
+      },
+      "also": {
+        "label": "Also built",
+        "lead": "Smaller things I made along the way. Each one still has its page.",
+        "color": "#77728A",
+        "rgb": "119,114,138",
+        "end": true,
+        "ids": ["borrowed-eyes", "zen-garden", "charterscope", "inbox-zero", "doodle-libs", "test-harness", "space-station", "doodles", "mini-avatars", "os-toolbox"]
+      }
+    }
   },
   "recognition": {
     "eyebrow": "Publications, patents, awards and press",

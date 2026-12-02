@@ -1,5 +1,5 @@
 // ⌘K / Ctrl+K: search projects, sections and press, plus a few actions.
-import { D, proj, cluster, clusterOf, recogCounts, recItemText } from './data.js';
+import { D, proj, cluster, clusterOf, shelf, recogCounts, recItemText } from './data.js';
 import { icon } from './icons.js';
 import { $, esc, isMac } from './util.js';
 import { currentOrder } from './config.js';
@@ -117,8 +117,8 @@ function results(q) {
     if (!q || hay.includes(q)) out.push({ group: 'Go to', ic: f.icon, label: f.label, meta: f.op, run: () => nav.section(f.key) });
   });
   if (q) {
-    D.clusterKeys.forEach((k) => {
-      const c = cluster(k);
+    D.shelfKeys.forEach((k) => {
+      const c = shelf(k);
       if (c.label.toLowerCase().includes(q)) out.push({ group: 'Go to', ic: 'dot:' + c.color, label: `All projects: ${c.label}`, meta: `${D.members[k].length} projects`, run: () => nav.cluster(k) });
     });
     // Open source and writing: its two parts by name, and each LinkedIn post by its words (js/social.js).

@@ -1,6 +1,6 @@
 // The feature tree: the site's navigation, drawn like a CAD history tree.
 // It re-renders (cheaply) whenever the section in view, the open project or the filter changes.
-import { D, feature, cluster, proj, featureOf, clusterOf, recogCounts } from './data.js';
+import { D, feature, proj, featureOf, shelf, shelfOf, recogCounts } from './data.js';
 import { icon } from './icons.js';
 import { $, esc, isPhone } from './util.js';
 import { C, currentOrder, currentUp, currentName } from './config.js';
@@ -133,7 +133,8 @@ export function closeDrawer(returnFocus) {
 
 function featureKids(f) {
   if (f.clusters) {
-    return D.clusterKeys.map((k) => ({ icon: 'dot:' + cluster(k).color, label: cluster(k).label, meta: String(D.members[k].length), act: 'cluster', arg: k, ckey: k }));
+    // the themes, then All work's curated groups (Productivity tools, Also built)
+    return D.shelfKeys.map((k) => ({ icon: 'dot:' + shelf(k).color, label: shelf(k).label, meta: String(D.members[k].length), act: 'cluster', arg: k, ckey: k }));
   }
   if (f.groups) {
     const n = recogCounts();
@@ -195,7 +196,7 @@ function buildRows() {
     if (open) {
       for (const k of kids) {
         const kstate = (S.sub && S.sub === k.label && !inProject) ? 'active' : 'built';
-        const hostsProject = inProject && ((k.pid && k.pid === S.project) || (k.ckey && f.key === 'work' && k.ckey === clusterOf(S.project) && pfKey === 'work'));
+        const hostsProject = inProject && ((k.pid && k.pid === S.project) || (k.ckey && f.key === 'work' && k.ckey === shelfOf(S.project) && pfKey === 'work'));
         if (hostsProject && k.pid) {
           rows.push({ depth: 2, icon: k.icon, label: k.label, meta: k.meta, caret: 'fixed', act: 'project', arg: k.pid, state: 'built', parent: f.label, rid: 'k:' + k.label });
           rows.push(...partRows(3, 'built'));

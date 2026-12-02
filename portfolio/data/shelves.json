@@ -1,13 +1,28 @@
 {
-  "_about": "All work as shelves. startHere: about six standout projects per persona (default is janelle.asm; the others are the configuration ids behind janelle.edu, .bib, .step, .ipynb, .obj). hooks: a one-line hook per project, always an exact fragment of its summary in projects.json (projects without a hook show their summary, clamped). recognition: the order things appear in, most notable first. Copy here is interface text only.",
+  "_about": "All work. startHere: about six standout projects per persona (default is janelle.asm; the others are the configuration ids behind janelle.edu, .bib, .step, .ipynb, .obj). hooks: a one-line hook per project, always an exact fragment of its summary in projects.json (projects without a hook show their summary, clamped). recognition: the order things appear in, most notable first. Copy here is interface text only.",
   "copy": {
     "startHere": "Start here",
     "pickedFor": "picked for {file}",
     "matchesFor": "best matches for {query}",
-    "seeAll": "See all {n}",
-    "seeLess": "Show fewer",
-    "shelves": "Shelves",
+    "grid": "Grid",
+    "list": "List",
     "map": "Map",
+    "themes": "Themes",
+    "only": "Only",
+    "quick": {
+      "live": "Try it here",
+      "wip": "In progress",
+      "code": "Has code",
+      "video": "Has video"
+    },
+    "count": "{n} projects",
+    "countOne": "1 project",
+    "of": "{n} of",
+    "empty": "No projects match all of these filters.",
+    "clear": "Clear filters",
+    "tryHere": "Try it here",
+    "tryLabel": "Try {title} here, in a window",
+    "listCols": ["Project", "Theme", "Status", "Links"],
     "mapNote": "The same projects as paper cranes. Across: how new the method is. Up: how creative the result is. The more folded the paper, the further along it is. Click a crane to unfold its letter.",
     "openPage": "Open the page",
     "more": "More",
@@ -60,7 +75,7 @@
       "vanishing-gallery",
       "yarnflow",
       "equalizer",
-      "borrowed-eyes",
+      "hookpath",
       "main-street"
     ]
   },
@@ -87,7 +102,8 @@
     "yarnflow": "See a crochet pattern built in 3D",
     "equalizer": "A beat-making studio where every drum, bass line and melody is an equation",
     "borrowed-eyes": "Find and photograph 14 hidden animals",
-    "main-street": "A tiny hand-drawn town you can walk around"
+    "main-street": "A tiny hand-drawn town you can walk around",
+    "hookpath": "Plan a crochet hook's motion in 3D, shot by shot, without opening Blender"
   },
   "recognition": {
     "_about": "Press order for Recognition, most notable first: indexes into projects.json press. (The group order lives in site.json recognition.groups.)",

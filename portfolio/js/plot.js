@@ -1,17 +1,26 @@
-// All work (Pattern1), built to be scanned in a few seconds:
+// All work (Pattern1), built so nothing hides behind a sideways scroll:
+//   Filter bar  the theme chips (themes OR themes) and quick filters (Try it here, In progress, Has
+//               code, Has video; these AND together), the visible count and "Clear filters"; on
+//               desktop it stays at the top of the screen while you are inside All work
 //   Start here  about six standout projects as large picture cards, picked for whoever is visiting
 //               (data/shelves.json: one set per configuration, janelle.asm uses "default")
-//   Shelves     one row per theme, each a sideways strip of picture cards with "See all n"
-//               to open it into a grid in place; on phone the rows swipe with scroll-snap
+//   Grid        every theme as a heading with its count and all its cards in a wrapping grid; the
+//               curated groups (data/site.json → work.groups) sit with them: Productivity tools after
+//               the theme it names, Also built last, as compact rows under its own heading
+//   List        every project as one compact row: thumb, title, one line, theme, status, links
+//   Map         the paper-crane plot, a calmer secondary view; a crane still unfolds its letter
 //   Cards       each card carries its buttons: up to two of the project's links (new tab) and
-//               "Open the page"; a click anywhere else on the card opens the page too
-//   Map         the paper-crane plot, now a calmer secondary view; a crane still unfolds its letter
-// Projects without a picture get an ink tile drawn from their media text. The filter chips, the
-// tree's cluster rows and the palette all go through setFilters().
-import { D, proj, clusterOf, cluster, spriteOf, stageOf, stageLabel, featureOf, feature } from './data.js';
+//               "Open the page"; a click anywhere else on the card opens the page too. A card whose
+//               project has a clip plays it in its picture on hover or focus (on phones, while the
+//               card is mostly on screen, two at a time); a live project's card has a "Try it here"
+//               badge that opens its site in the live window (js/live.js)
+// Projects without a picture get an ink tile drawn from their media text. The chips, the tree's
+// All projects rows and the search all go through setFilters().
+import { D, proj, clusterOf, cluster, shelf, shelfOf, spriteOf, stageOf, stageLabel, featureOf, feature } from './data.js';
 import { $, $$, esc, md, plain, hashRand, thumb, mediaStill, reducedMotion, TILE_COLORS } from './util.js';
 import { S, render as renderTree } from './tree.js';
 import { C, isEmphasized, currentFile } from './config.js';
+import { openLive, liveUrl } from './live.js';
 
 // The approved frame drew the plot on a 1440 x 900 stage; positions are kept as percentages of that box.
 const BOX = { x0: 350, x1: 1410, y0: 240, y1: 850 };
@@ -21,11 +30,14 @@ const Y = (c) => 792 - c * 50;
 const pctX = (x) => (((x - BOX.x0) / BW) * 100).toFixed(3) + '%';
 const pctY = (y) => (((y - BOX.y0) / BH) * 100).toFixed(3) + '%';
 
+const VIEWS = ['grid', 'list', 'map'];
+const VIEW_KEY = 'janelle.work.view';
 let pts = [];
-let view = 'shelves';
+let view = 'grid';
 let mapBuilt = false;
-const filters = new Set();
-const openedByFilter = new Set();
+let listShown = false;
+const filters = new Set();   // shelf keys (themes and groups): a project shows if it is in any of them
+const quick = new Set();     // quick filters: a project shows only if it passes all of them
 let lastCrane = null;
 let leaving = false;
 
@@ -33,8 +45,42 @@ const copy = () => D.shelves.copy;
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const newTab = '<span class="sr-only"> (opens in a new tab)</span>';
+const isGitHub = (u) => { try { return /(^|\.)github\.com$/.test(new URL(u).hostname); } catch { return false; } };
+const groupDef = (k) => (D.site.work.groups || {})[k];
+const isEnd = (k) => !!(groupDef(k) && groupDef(k).end);   // Also built: last, compact rows, not in Start here
+const countText = (n) => (n === 1 ? copy().countOne : fill(copy().count, { n }));
 
 function possessive(t) { return /s$/i.test(t) ? `${t}’` : `${t}’s`; }
+
+// A project's clip for its card: its own video, or the clip of its live site.
+function clipOf(p) {
+  const m = p.media || {};
+  if (m.type === 'video' && m.src) return m.src;
+  if (p.screen && p.screen.src) return p.screen.src;
+  return null;
+}
+
+// The quick filters. Each is a plain test on the project's data.
+const QUICK = {
+  live: (p) => !!liveUrl(p),
+  wip: (p) => (p.status || '').toLowerCase() === 'in progress',
+  code: (p) => (p.links || []).some((l) => isGitHub(l.url)),
+  video: (p) => !!clipOf(p) || (p.gallery || []).some((g) => g.type === 'video')
+};
+const QICON = {
+  live: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M1.5 5.5h13"/><path d="M6.6 7.6v4l3.4-2z" class="fill"/></svg>',
+  wip: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.8"/><path d="M8 2.2a5.8 5.8 0 0 1 0 11.6z" class="fill"/></svg>',
+  code: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/></svg>',
+  video: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="1.5" y="3" width="13" height="10" rx="2"/><path d="M6.5 5.8v4.4L10.3 8z" class="fill"/></svg>'
+};
+const PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3.2v9.6L12.6 8z"/></svg>';
+
+function shown(p) {
+  if (filters.size && !filters.has(shelfOf(p.id))) return false;
+  for (const q of quick) if (!QUICK[q](p)) return false;
+  return true;
+}
+const filtering = () => filters.size > 0 || quick.size > 0;
 
 // ---------- pictures ----------
 
@@ -59,29 +105,45 @@ function inkTile(p, cls = '') {
       ${main}${m.sub ? `<span class="it-sub">${esc(m.sub)}</span>` : ''}<span class="it-fold"></span></span>`;
 }
 
+// "Try it here": a live project's badge, above the card's own link; it opens the live window.
+function tryHTML(p, cls = 'wc-try') {
+  if (!liveUrl(p)) return '';
+  return `<button type="button" class="${cls}" data-try="${esc(p.id)}" aria-label="${esc(fill(copy().tryLabel, { title: p.title }))}">${QICON.live}<span>${esc(copy().tryHere)}</span></button>`;
+}
+
 // A card's picture: the project's image or video poster (640px copy), a gallery still, or an ink tile.
 // Card pictures are decorative (the title sits right under them); the project page carries the alt text.
-function picHTML(p, { alt = false } = {}) {
+// A project with a clip gets a small play mark; the clip itself is only added when it first plays.
+function picHTML(p) {
   const m = p.media || {};
   const still = mediaStill(p);
   const badge = badgeText(p);
   const b = badge ? `<span class="wc-badge">${esc(badge)}</span>` : '';
+  const extra = b + tryHTML(p) + (clipOf(p) ? `<span class="wc-play" aria-hidden="true">${PLAY}</span>` : '');
   if (still && still.src) {
     const loose = m.type !== 'image' && m.type !== 'video';
     const pos = still.pos ? ` style="object-position:${esc(still.pos)}"` : '';
-    const a = alt ? esc(still.alt || '') : '';
-    return `<span class="wc-pic${loose ? ' loose' : ''}"><img src="${esc(thumb(still.src))}" alt="${a}"${pos} loading="lazy" decoding="async">${b}</span>`;
+    return `<span class="wc-pic${loose ? ' loose' : ''}"><img src="${esc(thumb(still.src))}" alt=""${pos} loading="lazy" decoding="async">${extra}</span>`;
   }
-  return inkTile(p).replace(/<\/span>$/, `${b}</span>`);
+  return inkTile(p).replace(/<\/span>$/, `${extra}</span>`);
+}
+
+// The card's own attributes for its clip (src, and the still's framing so the clip lines up).
+function clipAttrs(p) {
+  const src = clipOf(p);
+  if (!src) return '';
+  const pos = (mediaStill(p) || {}).pos;
+  return ` data-clip="${esc(src)}"${pos ? ` data-pos="${esc(pos)}"` : ''}`;
 }
 
 // ---------- start here ----------
 
 function startIds() {
   const a = C.active;
-  if (a && a.matches) return [...a.matches].slice(0, 6);
+  const ok = (id) => D.byId.has(id) && !isEnd(shelfOf(id));
+  if (a && a.matches) return [...a.matches].filter(ok).slice(0, 6);
   const sets = D.shelves.startHere;
-  return (a && sets[a.id]) || sets.default;
+  return ((a && sets[a.id]) || sets.default).filter(ok);
 }
 
 // A one-line hook from the project's own summary: the curated fragment, or its first sentence.
@@ -96,15 +158,16 @@ function hookOf(p) {
 // The buttons on a card, at its foot: up to two of the project's links as pills (a new tab), then
 // "Open the page". That link's ::after covers the whole card, so a click anywhere else opens the page;
 // the pills sit above it.
+function pillsHTML(p) {
+  return (p.links || []).slice(0, 2).map((l) => `<a class="wc-link" href="${esc(l.url)}" target="_blank" rel="noopener"><span class="wc-ll">${esc(l.label)}</span> <span aria-hidden="true">↗</span>${newTab}</a>`).join('');
+}
 function actsHTML(p) {
-  const links = (p.links || []).slice(0, 2).map((l) => `<a class="wc-link" href="${esc(l.url)}" target="_blank" rel="noopener"><span class="wc-ll">${esc(l.label)}</span> <span aria-hidden="true">↗</span>${newTab}</a>`).join('');
-  return `<div class="wc-acts">${links}<a class="wc-open" href="#/p/${esc(p.id)}">${esc(copy().openPage)}<span class="sr-only">: ${esc(p.title)}</span> <span aria-hidden="true">→</span></a></div>`;
+  return `<div class="wc-acts">${pillsHTML(p)}<a class="wc-open" href="#/p/${esc(p.id)}">${esc(copy().openPage)}<span class="sr-only">: ${esc(p.title)}</span> <span aria-hidden="true">→</span></a></div>`;
 }
 
 function startCard(p, i) {
-  const k = clusterOf(p.id);
-  const c = cluster(k);
-  return `<li class="wc-li" style="--i:${i}"><article class="wcard big" data-id="${esc(p.id)}" style="--c:${c.color}">
+  const c = shelf(shelfOf(p.id));
+  return `<li class="wc-li" style="--i:${i}"><article class="wcard big" data-id="${esc(p.id)}"${clipAttrs(p)} style="--c:${c.color}">
       ${picHTML(p)}
       <div class="wc-body">
         <span class="wc-kicker"><span class="fdot"></span>${esc(c.label)}</span>
@@ -115,7 +178,7 @@ function startCard(p, i) {
 
 function startHTML() {
   const a = C.active;
-  const ids = startIds().filter((id) => D.byId.has(id));
+  const ids = startIds();
   let note = '';
   if (a && a.matches) note = fill(copy().matchesFor, { query: esc(a.name) });
   else if (a && a.preset) note = fill(copy().pickedFor, { file: `<span class="sh-file">${esc(currentFile())}</span>` });
@@ -124,50 +187,102 @@ function startHTML() {
     <ul class="start-grid" role="list">${ids.map((id, i) => startCard(proj(id), i)).join('')}</ul>`;
 }
 
-// ---------- shelves ----------
+// ---------- the grid: every theme with all its cards, then Also built as compact rows ----------
 
-function shelfCard(p, i) {
-  return `<li class="wc-li" style="--i:${Math.min(i, 7)}"><article class="wcard" data-id="${esc(p.id)}">
+function gridCard(p, i) {
+  return `<li class="wc-li" data-id="${esc(p.id)}" style="--i:${Math.min(i, 11)}"><article class="wcard" data-id="${esc(p.id)}"${clipAttrs(p)}>
       ${picHTML(p)}
       <div class="wc-body"><h4 class="wc-t">${esc(p.title)}</h4><span class="wc-m">${esc(p.meta || '')}</span></div>${actsHTML(p)}</article></li>`;
 }
 
-function shelfHTML(k) {
-  const c = cluster(k);
+// A small picture for a row: the 640px still, or a mini ink tile in the project's tint.
+function rowThumb(p) {
+  const still = mediaStill(p);
+  if (still && still.src) {
+    const pos = still.pos ? ` style="object-position:${esc(still.pos)}"` : '';
+    return `<span class="wr-pic"><img src="${esc(thumb(still.src))}" alt=""${pos} loading="lazy" decoding="async"></span>`;
+  }
+  const m = p.media || {};
+  const [bg, fg] = TILE_COLORS[m.color] || TILE_COLORS.frame;
+  return `<span class="wr-pic wr-tile" style="--tb:${bg};--tf:${fg}"><span>${esc(m.text || p.title)}</span></span>`;
+}
+
+function statusHTML(p) {
+  const st = stageOf(p);
+  return st === 'folded' ? `<span class="wr-built">${esc(stageLabel(st))}</span>` : `<span class="wr-tag">${esc(stageLabel(st))}</span>`;
+}
+
+// One row: thumb, title (the row's link to the page, stretched over the row), one line, theme, status,
+// then "Try it here" and the link pills above the stretched link.
+function rowHTML(p, i) {
+  const k = shelfOf(p.id);
+  const c = shelf(k);
+  return `<li class="wrow" data-id="${esc(p.id)}" style="--c:${c.color};--i:${Math.min(i, 13)}">
+      ${rowThumb(p)}
+      <span class="wr-main"><a class="wr-t" href="#/p/${esc(p.id)}">${esc(p.title)}</a><span class="wr-hook">${esc(hookOf(p))}</span></span>
+      <span class="wr-theme"><span class="fdot"></span><span class="wr-tl">${esc(c.label)}</span></span>
+      <span class="wr-st">${statusHTML(p)}</span>
+      <span class="wr-acts">${tryHTML(p, 'wc-try in-row')}${pillsHTML(p)}</span>
+    </li>`;
+}
+
+function shelfHead(k) {
+  const c = shelf(k);
   const n = D.members[k].length;
+  return `<div class="shelf-head">
+      <h3 class="shelf-t" id="shelf-${k}-t"><span class="fdot"></span>${esc(c.label)} <span class="n"><span class="n-of" hidden></span><span class="count" data-to="${n}">${n}</span></span></h3>
+    </div>`;
+}
+
+function shelfHTML(k) {
+  const c = shelf(k);
+  if (isEnd(k)) {
+    const g = groupDef(k);
+    return `
+  <section class="shelf shelf-end" id="shelf-${k}" data-k="${k}" style="--c:${c.color}" aria-labelledby="shelf-${k}-t">
+    ${shelfHead(k)}
+    ${g.lead ? `<p class="shelf-lead">${esc(g.lead)}</p>` : ''}
+    <ul class="wlist compact" role="list">${D.members[k].map((p, i) => rowHTML(p, i)).join('')}</ul>
+  </section>`;
+  }
   return `
   <section class="shelf" id="shelf-${k}" data-k="${k}" style="--c:${c.color}" aria-labelledby="shelf-${k}-t">
-    <div class="shelf-head">
-      <h3 class="shelf-t" id="shelf-${k}-t"><span class="fdot"></span>${esc(c.label)} <span class="n count" data-to="${n}">${n}</span></h3>
-      <span class="shelf-tools">
-        <button type="button" class="snav" data-dir="-1" tabindex="-1" aria-hidden="true" disabled>‹</button>
-        <button type="button" class="snav" data-dir="1" tabindex="-1" aria-hidden="true">›</button>
-        <button type="button" class="see-all" aria-expanded="false" aria-controls="shelf-${k}-row">${esc(fill(copy().seeAll, { n }))}</button>
-      </span>
-    </div>
-    <ul class="shelf-row" id="shelf-${k}-row" role="list">${D.members[k].map((p, i) => shelfCard(p, i)).join('')}</ul>
+    ${shelfHead(k)}
+    <ul class="wgrid" role="list">${D.members[k].map((p, i) => gridCard(p, i)).join('')}</ul>
   </section>`;
 }
 
-function setShelfOpen(shelf, open) {
-  const btn = shelf.querySelector('.see-all');
-  const row = shelf.querySelector('.shelf-row');
-  const n = D.members[shelf.dataset.k].length;
-  shelf.classList.toggle('open', open);
-  btn.setAttribute('aria-expanded', String(open));
-  btn.textContent = open ? copy().seeLess : fill(copy().seeAll, { n });
-  row.scrollLeft = 0;
-  syncNav(shelf);
+// ---------- the list: every project as one row ----------
+
+function listHTML() {
+  const L = copy().listCols;
+  return `
+    <div class="wl-head" aria-hidden="true"><span></span><span>${esc(L[0])}</span><span>${esc(L[1])}</span><span>${esc(L[2])}</span><span>${esc(L[3])}</span></div>
+    <ul class="wlist" id="wlist" role="list">${emphOrder().flatMap((k) => D.members[k]).map((p, i) => rowHTML(p, i)).join('')}</ul>`;
 }
 
-function syncNav(shelf) {
-  const row = shelf.querySelector('.shelf-row');
-  const [prev, next] = shelf.querySelectorAll('.snav');
-  if (!prev) return;
-  const max = row.scrollWidth - row.clientWidth;
-  prev.disabled = row.scrollLeft <= 2;
-  next.disabled = row.scrollLeft >= max - 2;
-  shelf.classList.toggle('scrolls', max > 2);
+// ---------- the filter bar ----------
+
+function chip(k) {
+  const c = shelf(k);
+  const n = D.members[k].length;
+  return `<button type="button" class="fchip${groupDef(k) ? ' gchip' : ''}" data-k="${k}" aria-pressed="false" style="--c:${c.color}"><span class="fdot"></span>${esc(c.label)} <span class="n count" data-to="${n}">${n}</span></button>`;
+}
+
+function barHTML() {
+  const V = copy();
+  const all = `<button type="button" class="fchip" data-k="all" aria-pressed="true">All <span class="n count" data-to="${D.projects.length}">${D.projects.length}</span></button>`;
+  const qs = Object.keys(QUICK).map((q) => {
+    const n = D.projects.filter(QUICK[q]).length;
+    return `<button type="button" class="fchip qchip" data-q="${q}" aria-pressed="false">${QICON[q]}${esc(V.quick[q])} <span class="n">${n}</span></button>`;
+  }).join('');
+  return `
+    <div class="wbar-row"><span class="wbar-lab" aria-hidden="true">${esc(V.themes)}</span>
+      <div class="wchips" id="filters" role="group" aria-label="Show a theme">${all}${D.clusterKeys.map(chip).join('')}<span class="wsep" aria-hidden="true"></span>${D.groupKeys.map(chip).join('')}</div></div>
+    <div class="wbar-row"><span class="wbar-lab" aria-hidden="true">${esc(V.only)}</span>
+      <div class="wchips" id="quick" role="group" aria-label="Show only">${qs}</div>
+      <span class="wbar-end"><span class="wcount" id="work-count" aria-live="polite">${esc(countText(D.projects.length))}</span>
+      <button type="button" class="wclear" data-clear hidden>${esc(V.clear)} <span aria-hidden="true">×</span></button></span></div>`;
 }
 
 // ---------- the map (the crane plot, secondary and calmer) ----------
@@ -213,7 +328,7 @@ function chips() {
   return D.clusterKeys.filter((k) => Array.isArray(ch[k])).map((k) => {
     const c = cluster(k);
     const [n, cr] = ch[k];
-    return `<span class="pchip" data-k="${k}" aria-hidden="true" style="left:${pctX(X(n))};top:${pctY(Y(cr))};--c:${c.color}"><span class="fdot"></span>${esc(c.label)}<span class="n">${D.members[k].length}</span></span>`;
+    return `<span class="pchip" data-k="${k}" aria-hidden="true" style="left:${pctX(X(n))};top:${pctY(Y(cr))};--c:${c.color}"><span class="fdot"></span>${esc(c.label)}<span class="n">${pts.filter((pt) => pt.k === k).length}</span></span>`;
   }).join('');
 }
 
@@ -250,42 +365,61 @@ function mapHTML() {
 
 // ---------- emphasis: the active configuration reorders and highlights, it never adds ----------
 
+// The shelf order: the themes (emphasized ones, or the ones holding the most matches, first), each
+// curated group right after the theme it names, and the end groups (Also built) last.
 function emphOrder() {
   const a = C.active;
-  const keys = D.clusterKeys.slice();
+  const ends = D.groupKeys.filter(isEnd);
+  const mids = D.groupKeys.filter((k) => !isEnd(k));
+  let keys = D.clusterKeys.slice();
   if (a && a.matches) {
     const n = (k) => D.members[k].filter((p) => a.matches.has(p.id)).length;
-    return keys.sort((x, y) => n(y) - n(x));
+    return [...keys, ...mids].sort((x, y) => n(y) - n(x)).concat(ends);
   }
   if (a && a.emphasis) {
     const at = (k) => { const i = [...a.emphasis].indexOf(k); return i < 0 ? 99 : i; };
-    return keys.sort((x, y) => at(x) - at(y));
+    keys = keys.sort((x, y) => at(x) - at(y));
   }
-  return keys;
+  for (const g of mids) {
+    const i = keys.indexOf(groupDef(g).after);
+    keys.splice(i < 0 ? keys.length : i + 1, 0, g);
+  }
+  return keys.concat(ends);
 }
+
+const itemsOf = (host) => [...host.querySelectorAll(':scope > li[data-id]')];
+const emOf = (li) => isEmphasized(proj(li.dataset.id));
 
 export function applyEmphasis() {
   const start = $('#start-here');
   if (!start) return;
   start.innerHTML = startHTML();
 
-  // Shelves: emphasized themes (or the themes holding the most matches) first; inside a shelf,
-  // the matching projects first, the rest a little quieter.
+  // Grid: emphasized themes (or the themes holding the most matches) first; inside a theme, the
+  // matching projects first, the rest a little quieter. The list follows the same order.
   const host = $('#shelves');
-  emphOrder().forEach((k) => host.appendChild($(`#shelf-${k}`)));
-  $$('#shelves .shelf').forEach((shelf) => {
-    const k = shelf.dataset.k;
-    const row = shelf.querySelector('.shelf-row');
-    const lis = D.members[k].map((p) => row.querySelector(`.wcard[data-id="${CSS.escape(p.id)}"]`).parentElement);
-    const em = (li) => isEmphasized(proj(li.firstElementChild.dataset.id));
-    lis.sort((x, y) => (em(y) === true) - (em(x) === true)).forEach((li, i) => { li.style.setProperty('--i', String(Math.min(i, 7))); row.appendChild(li); });
-    lis.forEach((li) => {
-      const e = em(li);
-      li.firstElementChild.classList.toggle('match', e === true && !!(C.active && C.active.matches));
-      li.firstElementChild.classList.toggle('quiet', e === false && !!(C.active && C.active.matches));
-    });
-    row.scrollLeft = 0;
-    shelf.classList.toggle('emph', !!(C.active && C.active.emphasis && C.active.emphasis.has(k)));
+  const order = emphOrder();
+  const a = C.active;
+  order.forEach((k) => host.appendChild($(`#shelf-${k}`)));
+  $$('#shelves .shelf').forEach((sh) => {
+    const k = sh.dataset.k;
+    const ul = sh.querySelector('.wgrid, .wlist');
+    const lis = itemsOf(ul);
+    lis.sort((x, y) => (emOf(y) === true) - (emOf(x) === true)).forEach((li, i) => { li.style.setProperty('--i', String(Math.min(i, 11))); ul.appendChild(li); });
+    const g = groupDef(k);
+    sh.classList.toggle('emph', !!(a && a.emphasis && a.emphasis.has(g ? g.after : k)));
+  });
+  const list = $('#wlist');
+  const rank = new Map(order.map((k, i) => [k, i]));
+  itemsOf(list).map((li, i) => [li, i]).sort(([x, i], [y, j]) => {
+    const r = rank.get(shelfOf(x.dataset.id)) - rank.get(shelfOf(y.dataset.id));
+    return r || ((emOf(y) === true) - (emOf(x) === true)) || i - j;
+  }).forEach(([li], i) => { li.style.setProperty('--i', String(Math.min(i, 13))); list.appendChild(li); });
+  $$('#plot-root li[data-id]').forEach((li) => {
+    const e = emOf(li);
+    const el = li.firstElementChild.classList.contains('wcard') ? li.firstElementChild : li;
+    el.classList.toggle('match', e === true && !!(a && a.matches));
+    el.classList.toggle('quiet', e === false && !!(a && a.matches));
   });
 
   // Map: matching cranes stay full strength and a little larger, the rest dim.
@@ -298,124 +432,223 @@ export function applyEmphasis() {
     b.classList.toggle('muted', em === false);
   });
   plot.classList.toggle('emphasizing', any);
-  const a = C.active;
   $$('#plot .pchip, #plot .glow').forEach((el) => {
     const k = el.dataset.k;
-    let quiet = false;
-    if (a && a.matches) quiet = !D.members[k].some((p) => a.matches.has(p.id));
-    else if (a && a.emphasis) quiet = !a.emphasis.has(k);
-    el.classList.toggle('muted', quiet);
+    let q = false;
+    if (a && a.matches) q = !D.projects.some((p) => clusterOf(p.id) === k && a.matches.has(p.id));
+    else if (a && a.emphasis) q = !a.emphasis.has(k);
+    el.classList.toggle('muted', q);
   });
-  requestAnimationFrame(() => $$('#shelves .shelf').forEach(syncNav));
+  applyFilters();
+  watchClips();
 }
 
 // ---------- filters and views ----------
 
-function filtersHTML() {
-  const all = `<button type="button" class="fchip" data-k="all" aria-pressed="true">All <span class="n count" data-to="${D.projects.length}">${D.projects.length}</span></button>`;
-  return all + D.clusterKeys.map((k) => {
-    const c = cluster(k);
-    return `<button type="button" class="fchip" data-k="${k}" aria-pressed="false" style="--c:${c.color}"><span class="fdot"></span>${esc(c.label)} <span class="n count" data-to="${D.members[k].length}">${D.members[k].length}</span></button>`;
-  }).join('');
-}
-
 export function renderPlot() {
   pts = points();
+  $('#work-bar').innerHTML = barHTML();
   const root = $('#plot-root');
   root.innerHTML = `
+    <div class="wempty" id="work-empty" role="status" hidden><p>${esc(copy().empty)}</p><button type="button" class="wclear" data-clear>${esc(copy().clear)} <span aria-hidden="true">×</span></button></div>
     <div class="start" id="start-here" role="region" aria-labelledby="start-title"></div>
-    <div class="shelves" id="shelves">${D.clusterKeys.map(shelfHTML).join('')}</div>
+    <div class="shelves" id="shelves">${D.shelfKeys.map(shelfHTML).join('')}</div>
+    <div class="wlist-view" id="list-view" hidden>${listHTML()}</div>
     <div class="map" id="map-view" hidden>${mapHTML()}</div>`;
-  $('#filters').innerHTML = filtersHTML();
 
-  $('#filters').addEventListener('click', (e) => {
+  const bar = $('#work-bar');
+  bar.addEventListener('click', (e) => {
     const b = e.target.closest('.fchip');
     if (!b) return;
-    const k = b.dataset.k;
-    if (k === 'all') filters.clear();
-    else if (filters.has(k)) filters.delete(k);
-    else filters.add(k);
+    if (b.dataset.q) { const q = b.dataset.q; if (quick.has(q)) quick.delete(q); else quick.add(q); }
+    else if (b.dataset.k === 'all') filters.clear();
+    else if (filters.has(b.dataset.k)) filters.delete(b.dataset.k);
+    else filters.add(b.dataset.k);
     applyFilters();
   });
+  $('#work').addEventListener('click', (e) => {
+    const clr = e.target.closest('[data-clear]');
+    if (clr) {
+      filters.clear(); quick.clear(); applyFilters();
+      $('#filters .fchip[data-k="all"]').focus({ preventScroll: true });
+      return;
+    }
+    const t = e.target.closest('[data-try]');
+    if (t) { const p = proj(t.dataset.try); stopClips(); openLive(p, liveUrl(p), t); }
+  });
+  // the bar's height, so a theme heading scrolled to lands just under it (css/work.css)
+  if ('ResizeObserver' in window) new ResizeObserver(() => $('#work').style.setProperty('--wbar-h', `${Math.round(bar.offsetHeight)}px`)).observe(bar);
 
-  $$('#work .seg-btn').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+  $$('#work .seg-btn').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view, true)));
 
   $('#plot').addEventListener('click', (e) => {
     const b = e.target.closest('.crane');
     if (b) openLetter(b.dataset.id, b);
   });
 
-  // Shelves: "See all" opens a row into a grid in place; the arrows page a row sideways.
-  $('#shelves').addEventListener('click', (e) => {
-    const all = e.target.closest('.see-all');
-    if (all) {
-      const shelf = all.closest('.shelf');
-      const open = !shelf.classList.contains('open');
-      openedByFilter.delete(shelf.dataset.k);
-      setShelfOpen(shelf, open);
-      if (!open && shelf.getBoundingClientRect().top < 0) shelf.scrollIntoView({ block: 'start' });
-      return;
-    }
-    const nav = e.target.closest('.snav');
-    if (nav) {
-      const row = nav.closest('.shelf').querySelector('.shelf-row');
-      row.scrollBy({ left: Number(nav.dataset.dir) * row.clientWidth * 0.85, behavior: reducedMotion() ? 'auto' : 'smooth' });
-    }
-  });
-  $$('#shelves .shelf-row').forEach((row) => {
-    let t = 0;
-    row.addEventListener('scroll', () => {
-      if (t) return;
-      t = requestAnimationFrame(() => { t = 0; syncNav(row.closest('.shelf')); });
-    }, { passive: true });
-  });
-  window.addEventListener('resize', () => $$('#shelves .shelf').forEach(syncNav));
-
   if (reducedMotion() || !document.documentElement.classList.contains('motion')) mapBuilt = true;
   else $$('#plot .crane').forEach((b) => b.classList.add('unborn'));
 
-  setView('shelves');
+  initClips(root);
+  let saved = null;
+  try { saved = sessionStorage.getItem(VIEW_KEY); } catch { /* storage blocked */ }
+  setView(VIEWS.includes(saved) ? saved : 'grid');
   applyEmphasis();
-  applyFilters();
   initLetter();
-  requestAnimationFrame(() => $$('#shelves .shelf').forEach(syncNav));
 }
 
-export function setView(v) {
-  view = v === 'map' ? 'map' : 'shelves';
-  $('#start-here').hidden = view !== 'shelves' || filters.size > 0;
-  $('#shelves').hidden = view !== 'shelves';
+export function setView(v, remember = false) {
+  view = VIEWS.includes(v) ? v : 'grid';
+  if (remember) { try { sessionStorage.setItem(VIEW_KEY, view); } catch { /* storage blocked */ } }
+  $('#shelves').hidden = view !== 'grid';
+  $('#list-view').hidden = view !== 'list';
   $('#map-view').hidden = view !== 'map';
   $$('#work .seg-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
   document.getElementById('work')?.setAttribute('data-view', view);
   if (view === 'map' && !mapBuilt) { mapBuilt = true; runCraneBuild(); }
-  if (view === 'shelves') requestAnimationFrame(() => $$('#shelves .shelf').forEach(syncNav));
-}
-
-export function setFilters(keys) {
-  filters.clear();
-  for (const k of keys) filters.add(k);
+  if (view === 'list' && !listShown) {
+    listShown = true;
+    // the rows rise in, once, the first time the list opens
+    const lv = $('#list-view');
+    if (document.documentElement.classList.contains('motion') && !reducedMotion()) { lv.classList.add('fresh'); setTimeout(() => lv.classList.remove('fresh'), 1300); }
+  }
   applyFilters();
 }
 
-// The chips filter the shelves (and dim cranes on the map). While a filter is on, Start here
-// steps aside, and a single chosen theme opens into a grid.
-function applyFilters() {
-  const on = (k) => !filters.size || filters.has(k);
-  $$('#filters .fchip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === 'all' ? !filters.size : filters.has(b.dataset.k))));
-  $$('#plot [data-k]').forEach((el) => el.classList.toggle('dim', !on(el.dataset.k)));
-  $('#start-here').hidden = view !== 'shelves' || filters.size > 0;
-  const single = filters.size === 1 ? [...filters][0] : null;
-  $$('#shelves .shelf').forEach((shelf) => {
-    const k = shelf.dataset.k;
-    shelf.hidden = !on(k);
-    if (k === single && !shelf.classList.contains('open')) { openedByFilter.add(k); setShelfOpen(shelf, true); }
-    else if (k !== single && openedByFilter.has(k)) { openedByFilter.delete(k); setShelfOpen(shelf, false); }
-  });
-  document.getElementById('work')?.classList.toggle('filtered', filters.size > 0);
+// From outside (the tree's All projects rows, the search, the pillar links): show just these themes
+// or groups, with the quick filters off. { theme: true } (one theme from the tree or the search) also
+// brings the grid back and marks the theme's heading as it scrolls into place.
+export function setFilters(keys, opts = {}) {
+  filters.clear();
+  quick.clear();
+  for (const k of keys) if (D.members[k]) filters.add(k);
+  if (opts.theme && view !== 'grid') setView('grid', true);
+  applyFilters();
+  if (opts.theme && keys.length === 1) {
+    const sh = document.getElementById(`shelf-${keys[0]}`);
+    if (sh) { sh.classList.remove('flash'); void sh.offsetWidth; sh.classList.add('flash'); setTimeout(() => sh.classList.remove('flash'), 2400); }
+  }
 }
 
-// ---------- the build: the start cards unfold from a crease, the shelves slide in as they arrive ----------
+// Themes OR themes, AND the quick filters. Start here steps aside while a filter is on (and outside
+// the grid); a theme with nothing left hides; its count reads "3 of 12"; the map dims the rest.
+function applyFilters() {
+  const V = copy();
+  $$('#filters .fchip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === 'all' ? !filters.size : filters.has(b.dataset.k))));
+  $$('#quick .fchip').forEach((b) => b.setAttribute('aria-pressed', String(quick.has(b.dataset.q))));
+  let total = 0;
+  $$('#shelves .shelf').forEach((sh) => {
+    let n = 0;
+    itemsOf(sh.querySelector('.wgrid, .wlist')).forEach((li) => { const on = shown(proj(li.dataset.id)); li.hidden = !on; if (on) n++; });
+    total += n;
+    sh.hidden = n === 0;
+    const all = D.members[sh.dataset.k].length;
+    const of = sh.querySelector('.n-of');
+    of.hidden = n === all;
+    of.textContent = n === all ? '' : `${fill(V.of, { n })} `;
+  });
+  itemsOf($('#wlist')).forEach((li) => { li.hidden = !shown(proj(li.dataset.id)); });
+  $$('#plot .crane').forEach((b) => b.classList.toggle('dim', !shown(proj(b.dataset.id))));
+  $$('#plot .glow, #plot .pchip').forEach((el) => el.classList.toggle('dim', !pts.some((pt) => pt.k === el.dataset.k && shown(pt.p))));
+  $('#start-here').hidden = view !== 'grid' || filtering();
+  $('#work-count').textContent = countText(total);
+  $$('#work [data-clear]').forEach((b) => { if (b.closest('#work-bar')) b.hidden = !filtering(); });
+  $('#work-empty').hidden = total > 0;
+  const w = document.getElementById('work');
+  w?.classList.toggle('filtered', filtering());
+}
+
+// ---------- clips on the cards ----------
+// Desktop: a card's clip plays in its picture while the pointer is over the card or a link in it has
+// the keyboard focus. Phones (no hover, or under 700px): it plays while the card is mostly on screen,
+// two at a time at most. The <video> is only made, and its file only loaded, the first time it plays;
+// until it is playing the still stays. Under reduced motion nothing plays.
+
+const playing = new Set();
+let clipIO = null;
+const seen = new WeakSet();
+const ratios = new Map();
+const inViewMode = () => matchMedia('(hover: none), (max-width: 699px)').matches;
+
+function startClip(card) {
+  if (!card.dataset.clip || reducedMotion()) return;
+  let v = card.querySelector('video.wc-clip');
+  if (!v) {
+    const pic = card.querySelector('.wc-pic');
+    v = document.createElement('video');
+    v.className = 'wc-clip';
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+    v.disablePictureInPicture = true;
+    if (card.dataset.pos) v.style.objectPosition = card.dataset.pos;
+    v.addEventListener('playing', () => { if (playing.has(card)) v.classList.add('on'); });
+    v.addEventListener('error', () => { stopClip(card); v.remove(); card.removeAttribute('data-clip'); });
+    v.src = card.dataset.clip;
+    (pic.querySelector('img, .it-text, .it-term') || pic.firstChild).after(v);
+  }
+  playing.add(card);
+  card.classList.add('clip-on');
+  const go = v.play();
+  if (go && go.catch) go.catch(() => stopClip(card));
+}
+
+function stopClip(card) {
+  playing.delete(card);
+  card.classList.remove('clip-on');
+  const v = card.querySelector('video.wc-clip');
+  if (v) { v.classList.remove('on'); v.pause(); }
+}
+
+function stopClips() { [...playing].forEach(stopClip); }
+
+// phones: the two cards most in view (at least 65% on screen), the more centred first. The choice
+// waits until the page has rested for a moment, so a quick scroll past loads nothing.
+let pickT = 0;
+function pickSoon() { clearTimeout(pickT); pickT = setTimeout(pickInView, 320); }
+function pickInView() {
+  if (!inViewMode() || reducedMotion()) { stopClips(); return; }
+  const mid = innerHeight / 2;
+  const want = [...ratios].filter(([c, r]) => r >= 0.65 && c.isConnected).map(([c, r]) => {
+    const b = c.getBoundingClientRect();
+    return [c, r, Math.abs(b.top + b.height / 2 - mid)];
+  }).sort((a, b) => (b[1] - a[1]) || (a[2] - b[2])).slice(0, 2).map(([c]) => c);
+  [...playing].forEach((c) => { if (!want.includes(c)) stopClip(c); });
+  want.forEach((c) => { if (!playing.has(c)) startClip(c); });
+}
+
+function watchClips() {
+  if (!clipIO) return;
+  $$('#plot-root .wcard[data-clip]').forEach((c) => { if (!seen.has(c)) { seen.add(c); clipIO.observe(c); } });
+  for (const c of [...ratios.keys()]) if (!c.isConnected) { ratios.delete(c); playing.delete(c); }
+}
+
+function initClips(root) {
+  const over = (e) => {
+    if (e.pointerType === 'touch' || inViewMode()) return;
+    const c = e.target.closest('.wcard[data-clip]');
+    if (c && !c.contains(e.relatedTarget)) { stopClips(); startClip(c); }
+  };
+  const out = (e) => {
+    const c = e.target.closest('.wcard[data-clip]');
+    if (c && !c.contains(e.relatedTarget) && !inViewMode()) stopClip(c);
+  };
+  root.addEventListener('pointerover', over);
+  root.addEventListener('pointerout', out);
+  root.addEventListener('focusin', (e) => { if (!inViewMode() && e.target.matches(':focus-visible')) { const c = e.target.closest('.wcard[data-clip]'); if (c && !playing.has(c)) { stopClips(); startClip(c); } } });
+  root.addEventListener('focusout', (e) => { const c = e.target.closest('.wcard[data-clip]'); if (c && !c.contains(e.relatedTarget) && !inViewMode()) stopClip(c); });
+  if ('IntersectionObserver' in window) {
+    clipIO = new IntersectionObserver((entries) => {
+      for (const e of entries) ratios.set(e.target, e.isIntersecting ? e.intersectionRatio : 0);
+      // a card leaving the screen stops at once; new ones start once the scroll rests
+      for (const c of [...playing]) if ((ratios.get(c) || 0) < 0.35 && inViewMode()) stopClip(c);
+      pickSoon();
+    }, { threshold: [0, 0.35, 0.65, 0.8, 1] });
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopClips(); else pickInView(); });
+  window.addEventListener('hashchange', stopClips);   // a project page opened over the grid
+}
+
+// ---------- the build: the start cards unfold from a crease, each theme's cards rise as it arrives ----------
 // (js/reveal.js calls these; the crane ripple now plays the first time the map opens)
 
 // Returns how long (ms) the start cards take to unfold.
@@ -520,7 +753,7 @@ export function openLetter(id, btn) {
   dlg.innerHTML = letterHTML(p);
   lastCrane = btn || null;
   if (btn) btn.classList.add('perch');
-  if (featureOf(id) === 'work') { S.sub = cluster(clusterOf(id)).label; renderTree(); }
+  if (featureOf(id) === 'work') { S.sub = shelf(shelfOf(id)).label; renderTree(); }
   document.body.classList.add('letter-open');
   dlg.showModal();
   dlg.scrollTop = 0;
