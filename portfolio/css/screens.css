@@ -1,0 +1,70 @@
+/* Mini computer screens (js/screens.js): a small browser window, in the live window's ink look
+   (.live-window in sections-ink.css), holding a short looping clip of a project's live site.
+   Loaded after sections-ink.css; uses its ink tokens where they exist, with fallbacks. */
+
+.scr {
+  --scr-ink: var(--i-ink, #1E2033);
+  --scr-soft: var(--i-soft, #4A4560);
+  position: relative; overflow: hidden; border-radius: 11px;
+  border: 1px solid rgba(30, 32, 51, .28); background: #FCF7F4; color: var(--scr-ink);
+}
+.scr-open {
+  display: block; width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none;
+  color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+div.scr-open { cursor: default; }
+.scr-open:focus { outline: none; }
+.scr-open:focus-visible .scr-view::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--i-accent, #C2463A); }
+
+/* the bar: three dots and the address, like the live window's */
+.scr-bar { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 12px; background: #F2EBE8; border-bottom: 1px solid rgba(30, 32, 51, .14); }
+.scr-dots { flex: none; display: flex; gap: 5px; }
+.scr-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(30, 32, 51, .4); background: #FCF7F4; }
+.scr-dots i:first-child { background: var(--tb-vermilion, #A9483B); border-color: transparent; }
+.scr-url {
+  min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 4px 11px; border-radius: 999px; background: #FCF7F4; border: 1px solid rgba(30, 32, 51, .14);
+  font: 400 11.5px/1.2 var(--code); color: var(--scr-soft);
+}
+
+/* the clip */
+.scr-view { position: relative; display: block; aspect-ratio: var(--scr-ar, 16/10); background: #EDE5E1; overflow: hidden; }
+.scr-view video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; background: transparent; }
+.scr-hint {
+  position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 999px; background: rgba(30, 32, 51, .86); color: #FCF7F4;
+  font: 600 12.5px/1 var(--sans); opacity: 0; translate: 0 4px; transition: opacity .18s ease, translate .18s ease; pointer-events: none;
+}
+.scr-open:hover .scr-hint, .scr-open:focus-visible .scr-hint { opacity: 1; translate: 0 0; }
+@media (hover: none) { .scr-hint { opacity: .92; translate: 0 0; padding: 6px 10px; font-size: 12px; } }
+
+/* play / pause, bottom left over the clip */
+.scr-play {
+  position: absolute; left: 10px; bottom: 10px; z-index: 1; display: grid; place-items: center;
+  width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid rgba(30, 32, 51, .3);
+  background: rgba(252, 247, 244, .92); color: var(--scr-ink); cursor: pointer;
+  box-shadow: 0 6px 16px -10px rgba(30, 32, 51, .6); transition: background-color .15s ease, transform .15s ease;
+}
+.scr-play:hover { background: #fff; transform: scale(1.06); }
+.scr-play:focus-visible { outline: 3px solid var(--i-accent, #C2463A); outline-offset: 2px; }
+.scr-play svg { width: 14px; height: 14px; fill: currentColor; }
+.scr.is-paused .scr-play { width: 40px; height: 40px; }
+.scr.is-paused .scr-play svg { width: 17px; height: 17px; margin-left: 2px; }
+
+/* ---------- on a project page: the main picture inside the existing frame ---------- */
+.pp-frame.has-screen .scr { border-radius: 9px; }
+/* "Try it here" sits in the screen's bar, at its right end */
+.pp-frame.has-screen .scr-bar { padding-right: 128px; }
+.pp-frame.has-screen .pp-try { top: 14px; right: 15px; padding: 6px 11px; gap: 7px; font-size: 12.5px; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: #FCF7F4; }
+.pp-frame.has-screen .pp-try:hover { background: #fff; }
+
+@media (max-width: 699px) {
+  .scr-bar { height: 30px; gap: 8px; padding: 0 10px; }
+  .scr-dots i { width: 8px; height: 8px; }
+  .scr-url { font-size: 10.5px; padding: 3px 9px; }
+  .pp-frame.has-screen .scr-bar { padding-right: 112px; }
+  .pp-frame.has-screen .pp-try { top: 13px; right: 13px; padding: 5px 9px; font-size: 12px; }
+  .scr-hint { right: 8px; bottom: 8px; }
+  .scr-play { left: 8px; bottom: 8px; }
+}

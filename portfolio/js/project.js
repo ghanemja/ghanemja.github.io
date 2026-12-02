@@ -5,6 +5,7 @@ import { icon } from './icons.js';
 import { esc, md, thumb, mediaStill, TILE_COLORS } from './util.js';
 import { wirePageBalloons } from './pop.js';
 import { liveUrl, openLive } from './live.js';
+import { screenHTML, wireScreens } from './screens.js';
 
 const newTab = '<span class="sr-only"> (opens in a new tab)</span>';
 
@@ -33,9 +34,17 @@ function mediaHTML(m, cls = '') {
   return `<img class="${cls}" src="${esc(m.src)}" alt="${esc(m.alt || '')}" ${m.w ? `width="${m.w}" height="${m.h}"` : ''} style="${ratio}object-fit:${fit};object-position:${esc(m.pos || '50% 50%')}" loading="lazy" decoding="async">`;
 }
 
+// With a screen (js/screens.js) as the main picture, the project's own picture opens the Media section,
+// unless it is the screen's poster.
+function galleryOf(p) {
+  const m = p.media || {};
+  const lead = p.screen && (m.type === 'image' || m.type === 'video') && (m.type === 'video' ? m.poster : m.src) !== p.screen.poster ? [m] : [];
+  return [...lead, ...(p.gallery || [])];
+}
+
 export function partsFor(p) {
   const all = D.site.projectParts;
-  const hasMedia = (p.gallery || []).length > 0;
+  const hasMedia = galleryOf(p).length > 0;
   return all.filter((pt) => pt.key !== 'media' || hasMedia);
 }
 
@@ -62,15 +71,16 @@ export function renderProject(root, id) {
   const btns = tryBtn + links.map((l, i) => `<a class="btn ${i === 0 && !live ? 'light' : 'clear'}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} <span aria-hidden="true">↗</span>${newTab}</a>`).join('');
 
   const m = p.media || {};
-  const frame = m.type === 'tile' ? tileHTML(p) : mediaHTML({ ...m, src: m.src }, 'pp-media-main');
-  const caption = m.type === 'tile' ? '' : `<figcaption>${esc(m.alt || '')}</figcaption>`;
+  const scr = p.screen;   // a looping clip of the live site in a small browser window, in place of the picture
+  const frame = scr ? screenHTML(p) : m.type === 'tile' ? tileHTML(p) : mediaHTML({ ...m, src: m.src }, 'pp-media-main');
+  const caption = scr ? `<figcaption>${esc(scr.alt || '')}</figcaption>` : m.type === 'tile' ? '' : `<figcaption>${esc(m.alt || '')}</figcaption>`;
 
   // What I built
   const body = (p.body || []).map((t) => `<p>${md(t)}</p>`).join('');
   const statusNote = p.status ? `<p class="pp-status"><span class="nc-dot" aria-hidden="true"></span> ${esc(p.status[0].toUpperCase() + p.status.slice(1))}</p>` : '';
 
   // Media
-  const gallery = (p.gallery || []).map((g) => `<figure class="gal-item${g.fit === 'contain' ? ' contain' : ''}">${mediaHTML(g, 'gal-media')}<figcaption>${esc(g.alt || '')}</figcaption></figure>`).join('');
+  const gallery = galleryOf(p).map((g) => `<figure class="gal-item${g.fit === 'contain' ? ' contain' : ''}">${mediaHTML(g, 'gal-media')}<figcaption>${esc(g.alt || '')}</figcaption></figure>`).join('');
 
   // Links and related
   const linkList = links.length
@@ -102,10 +112,10 @@ export function renderProject(root, id) {
           <dl class="pp-facts">${factsHTML}</dl>
           ${btns ? `<div class="pp-btns">${btns}</div>` : ''}
         </div>
-        <figure class="pp-figure${m.type === 'tile' ? ' is-tile' : ''}">
+        <figure class="pp-figure${!scr && m.type === 'tile' ? ' is-tile' : ''}">
           <span class="balloon b1" aria-hidden="true"><img src="media/sky/balloon-round.webp" alt="" width="526" height="1426"></span>
           <span class="balloon b2" aria-hidden="true"><img src="media/sky/balloon-round.webp" alt="" width="526" height="1426"></span>
-          <div class="pp-frame">${frame}${live ? `<button type="button" class="pp-try" data-live><span class="try-dot" aria-hidden="true"></span> Try it here</button>` : ''}</div>
+          <div class="pp-frame${scr ? ' has-screen' : ''}">${frame}${live ? `<button type="button" class="pp-try" data-live><span class="try-dot" aria-hidden="true"></span> Try it here</button>` : ''}</div>
           ${caption}
         </figure>
       </section>
@@ -134,5 +144,6 @@ export function renderProject(root, id) {
   </article>`;
   wirePageBalloons(root.querySelector('.pp-figure'));   // easter egg: the two balloons pop (js/pop.js)
   root.querySelectorAll('[data-live]').forEach((b) => b.addEventListener('click', () => openLive(p, live, b)));
+  wireScreens(root);   // plays while in view; a click opens the live window
   return parts;
 }
