@@ -326,7 +326,7 @@
       "all": "See all {n}",
       "less": "Show fewer"
     },
-    "first": ["caddy", "smlibquery", "behaviors", "mylab", "localdesign", "adapter-portability", "coco", "agent-whiteboard"],
+    "first": ["caddy", "smlibquery", "behaviors", "sim-agents", "mylab", "localdesign", "adapter-portability", "coco", "agent-whiteboard"],
     "show": 8,
     "showPhone": 6
   },

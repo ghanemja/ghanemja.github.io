@@ -618,7 +618,7 @@ function clock() {
     const text = t.text || p.summary;
     return `
       <a class="tile" id="${esc(t.id)}" href="#/p/${p.id}" style="--i:${i}">
-        <span class="tile-pic"><img class="tile-gray" src="${esc(thumb(img.src))}" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="tile-color" src="${esc(thumb(img.src))}" alt="${esc(img.alt)}" loading="lazy" decoding="async"></span>
+        <span class="tile-pic"><img class="tile-gray" src="${esc(thumb(img.src))}" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="tile-color" src="${esc(thumb(img.src))}" alt="${esc(img.alt)}" loading="lazy" decoding="async">${p.screen ? `<video class="tile-clip" muted loop playsinline preload="none" poster="${esc(p.screen.poster)}" data-src="${esc(p.screen.src)}" aria-hidden="true"></video>` : ''}</span>
         <span class="tile-title">${esc(title)}</span>
         <span class="tile-text">${esc(text)}</span>
       </a>`;
@@ -747,6 +747,25 @@ export function layoutPlanes() {
 
 export function renderHome(root) {
   root.innerHTML = hero() + socialHTML({ eyebrow, sketch, cloud }) + pillars() + research() + path() + work() + recognition() + clock() + footer();
+  wireTileClips(root);
+}
+
+// Off the clock: a tile whose project has a clip of its live site (p.screen) plays it like a GIF,
+// silent and looping, only while the tile is on screen. It loads when first seen; under reduced
+// motion the still picture stays.
+function wireTileClips(root) {
+  const clips = [...root.querySelectorAll('.tile-clip')];
+  if (!clips.length || reducedMotion() || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const v = e.target;
+      if (e.isIntersecting) {
+        if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', () => v.classList.add('on'), { once: true }); }
+        v.play().catch(() => {});
+      } else if (!v.paused) v.pause();
+    }
+  }, { threshold: 0.35 });
+  clips.forEach((v) => io.observe(v));
 }
 
 export const SECTION_KEYS = ['hero', 'open', 'pillars', 'research', 'path', 'work', 'recog', 'clock'];

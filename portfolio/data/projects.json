@@ -957,7 +957,7 @@
       "title": "The Vanishing Gallery",
       "meta": "browser game · three.js",
       "pillars": ["side"],
-      "summary": "An art heist on a tiny hand-drawn planet.",
+      "summary": "A video game: an art heist on a tiny hand-drawn planet.",
       "body": [
         "An art heist on a tiny hand-drawn planet: a 3D browser game in three.js. Its gouache-and-ink engine later became my portfolio town, Main Street.",
         "A separate test harness boots it in headless Chromium and plays it like a person to catch broken story steps and controls."
