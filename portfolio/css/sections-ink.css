@@ -450,6 +450,22 @@ html.lw-open { overflow: hidden; }
 .lw-body iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .25s ease; }
 .live-window.loaded .lw-body iframe { opacity: 1; }
 .lw-wait { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font: 500 14px/1.4 var(--sans); color: var(--i-soft); }
+.lw-wait[hidden], .lw-body iframe:not([src]) { display: none; }
+/* the bar's notes: a heavy site's size, "has sound", and how to close */
+.lw-notes { flex: none; display: flex; gap: 6px; }
+.lw-note { padding: 4px 9px; border-radius: 999px; background: rgba(30, 32, 51, .07); font: 500 12px/1 var(--sans); color: var(--i-soft); white-space: nowrap; }
+.lw-hint { flex: none; margin: 0 4px; font: 500 12px/1 var(--sans); color: var(--i-soft); white-space: nowrap; }
+.lw-hint kbd { padding: 2px 5px; border: 1px solid rgba(30, 32, 51, .22); border-radius: 5px; background: #FCF7F4; font: 600 11px/1 var(--mono, ui-monospace, monospace); color: var(--i-ink); }
+@media (max-width: 1099px) { .lw-hint { display: none; } }
+@media (hover: none) { .lw-hint { display: none; } }
+/* a heavy site on a phone or with Save-Data on: ask before loading it */
+.lw-ask { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; max-width: 420px; margin: 0 auto; padding: 24px; font: 400 15px/1.45 var(--sans); color: var(--i-ink); }
+.lw-ask p { margin: 0; }
+.lw-ask-t { font: 600 18px/1.3 var(--sans); }
+.lw-ask-s { color: var(--i-soft); }
+.lw-ask-b { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px !important; }
+.lw-ask .lw-btn { height: 44px; padding: 0 18px; font-size: 14.5px; }
+.lw-ask .lw-go { background: var(--i-ink, #1E2033); border-color: transparent; color: #FCF7F4; }
 @media (prefers-reduced-motion: reduce) { .live-window[open] { animation: none; } }
 
 /* ---------- narrower screens ---------- */
@@ -470,6 +486,8 @@ html.lw-open { overflow: hidden; }
   .lw-dots, .lw-long { display: none; }
   .lw-short { display: inline; }
   .lw-bar { padding: 8px 8px 8px 14px; }
+  .lw-bar:has(.lw-notes) .lw-url { display: none; }   /* room for "has sound" */
+  .lw-note { padding: 4px 7px; font-size: 11.5px; }
   .pp-try { top: 14px; right: 14px; padding: 8px 12px; }
   #home .sec .h2 { font-size: 34px; }
   #home .pillars { gap: 48px; margin-top: 52px; }
@@ -535,7 +553,7 @@ html.lw-open { overflow: hidden; }
 
 /* ---------- plain first, CAD as flavour ----------
    Section eyebrows and project eyebrows lead with a plain name; the CAD feature name follows as a small grey tag. */
-.op-tag { font: 500 10.5px/1 var(--mono, 'JetBrains Mono', ui-monospace, monospace); color: var(--ink-faint, #8E88A2); letter-spacing: .02em; text-transform: none; }
+.op-tag { font: 500 11px/1 var(--mono, 'JetBrains Mono', ui-monospace, monospace); color: var(--ink-faint, #8E88A2); letter-spacing: .02em; text-transform: none; }
 /* the hero: current roles under the headline */
 .ih-roles { margin: 12px 0 0; font: 600 clamp(13px, calc(13.5 * var(--u, 1px)), 15.5px)/1.4 var(--sans); color: var(--ink, #1E2033); }
 /* project pages: a way back at the top as well as the bottom */

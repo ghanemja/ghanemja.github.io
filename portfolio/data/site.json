@@ -7,7 +7,11 @@
   },
   "live": {
     "_about": "Projects whose live site opens in a window inside the portfolio (js/live.js). The address is the project's first link that is not on GitHub. Listed only if the site loads and allows being shown in a frame. The GitHub Pages sites for mylab, inbox-zero-board, color-name and tiny-confetti return 404 (checked Nov and 2 Dec 2026), so their links were taken out of projects.json (mylab keeps its code link); put them back, and add mylab here, once Pages serves them again. YarnFlow moved to yarnflow.netlify.app (checked Dec 2026; the old ghanemja.github.io/crochet/ returns 404).",
-    "ids": ["behaviors", "napkin", "citizen-maker", "splatform", "vanishing-gallery", "main-street", "qr-compass", "equalizer", "hookpath", "yarnflow"]
+    "ids": ["behaviors", "napkin", "citizen-maker", "splatform", "vanishing-gallery", "main-street", "qr-compass", "equalizer", "hookpath", "yarnflow"],
+    "_heavy": "Sites that download a lot, with their size as the window's bar shows it. On a phone or with Save-Data on, the window asks before loading them. Measured Dec 2026: Behavior Search 11.7 MB (data.json alone is 5 MB).",
+    "heavy": { "behaviors": "about 12 MB" },
+    "_sound": "Sites that play sound by themselves; the window's bar says \"has sound\".",
+    "sound": ["equalizer"]
   },
   "email": {
     "label": "Email · to confirm",
@@ -80,7 +84,7 @@
     {
       "key": "pillars",
       "icon": "plane",
-      "label": "Teaching, research, mentoring",
+      "label": "What I do",
       "op": "Planes",
       "step": 2,
       "kids": [

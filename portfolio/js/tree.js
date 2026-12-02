@@ -85,28 +85,42 @@ export function initTree(callbacks) {
   window.matchMedia('(max-width: 999px)').addEventListener('change', () => closeDrawer());
 }
 
-// When a feature finishes building: a green check and a soft pulse on its row, and the
-// footer names the section now being read for two seconds.
-let flashKey = null, flashTimer = 0, statusText = null, statusTimer = 0;
+// When a feature finishes building: a green check and a soft pulse on its row, and, when it is the
+// section in view, for two seconds the footer names it. The note always names the section in view, so it
+// is never stale after a long jump. Project pages have neither.
+let flashKey = null, flashTimer = 0, statusOn = false, statusTimer = 0;
 export function flashBuilt(key) {
   const f = feature(key);
-  if (!f) return;
+  if (!f || S.view !== 'home') return;
   flashKey = key;
-  statusText = `Now reading: ${f.label}`;
   clearTimeout(flashTimer);
-  clearTimeout(statusTimer);
-  render();
   flashTimer = setTimeout(() => { flashKey = null; render(); }, 1600);
-  statusTimer = setTimeout(() => { statusText = null; renderConfigRow(); }, 2000);
+  if (key === S.active) noteReading(false);   // a section passed on the way somewhere else says nothing
+  render();
 }
 
-// A configuration change speaks for itself: drop any "now reading" note still showing.
-export function clearBuildStatus() { statusText = null; clearTimeout(statusTimer); }
+// "Now reading: ..." for two seconds (also when the footer, CV and contact, comes into view).
+export function noteReading(draw = true) {
+  if (S.view !== 'home') return;
+  statusOn = true;
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => { statusOn = false; renderConfigRow(); }, 2000);
+  if (draw) renderConfigRow();
+}
+
+const readingLabel = () => (S.active === 'notes' ? 'CV and contact' : (feature(S.active) || {}).label || '');
+
+// A configuration change or a project page speaks for itself: drop any "now reading" note and check.
+export function clearBuildStatus() {
+  statusOn = false; clearTimeout(statusTimer);
+  flashKey = null; clearTimeout(flashTimer);
+}
 
 export function renderConfigRow() {
   const a = C.active;
   $('#config').classList.toggle('on', !!a);
-  $('#tree-status').textContent = statusText || (!a ? 'Showing everything' : a.preset ? `Arranged for ${currentName()}` : `Arranged for “${a.query}”`);
+  const reading = statusOn && S.view === 'home' && readingLabel();
+  $('#tree-status').textContent = reading ? `Now reading: ${reading}` : (!a ? 'Showing everything' : a.preset ? `Arranged for ${currentName()}` : `Arranged for “${a.query}”`);
   syncPersona();
 }
 
@@ -117,7 +131,7 @@ export function openDrawer() {
   $('#pb-tree').setAttribute('aria-expanded', 'true');
   for (const id of ['main', 'phonebar']) $('#' + id).inert = true;
   const cur = list().querySelector('[aria-current]') || list().querySelector('a.node');
-  setTimeout(() => (cur || $('#tree-filter')).focus(), 30);
+  setTimeout(() => { fitLabels(); (cur || $('#tree-filter')).focus(); }, 30);
 }
 
 export function closeDrawer(returnFocus) {
@@ -163,7 +177,8 @@ function buildRows() {
   rows.push({ depth: 0, icon: 'part', label: 'Janelle', op: 'Assem1', caret: 'fixed', act: 'top', rid: 'root' });
 
   const notesOpen = filtering || S.expanded.has('notes');
-  rows.push({ depth: 1, icon: 'annot', label: 'CV and contact', caret: notesOpen ? 'open' : 'closed', key: 'notes', act: 'target', arg: 'notes', rid: 'notes' });
+  const atNotes = S.view === 'home' && S.active === 'notes';   // the footer is in view
+  rows.push({ depth: 1, icon: 'annot', label: 'CV and contact', caret: notesOpen ? 'open' : 'closed', key: 'notes', act: 'target', arg: 'notes', rid: 'notes', state: atNotes ? 'active' : 'built' });
   if (notesOpen) {
     rows.push(cv.url ? { depth: 2, icon: 'doc', label: 'CV (PDF)', act: 'link', href: cv.url, parent: 'Notes', rid: 'n:cv' }
                      : { depth: 2, icon: 'doc', label: cv.placeholder, state: 'note', parent: 'Notes', rid: 'n:cv' });
@@ -190,7 +205,7 @@ function buildRows() {
     const fstate = !inProject && i === idx && !S.sub ? 'active' : 'built';
     const autoOpen = inProject ? f.key === pfKey : f.key === S.active;
     const open = kids.length > 0 && (filtering || ((autoOpen && !S.collapsed.has(f.key)) || S.expanded.has(f.key)));
-    rows.push({ depth: 1, icon: f.icon, label: f.label, op: f.op, up: up.has(f.key), flash: f.key === flashKey, meta: f.key === 'work' ? String(D.projects.length) : '', state: fstate, caret: kids.length ? (open ? 'open' : 'closed') : null, key: f.key, act: 'section', arg: f.key, rid: 'f:' + f.key, feature: true });
+    rows.push({ depth: 1, icon: f.icon, label: f.label, op: f.op, up: up.has(f.key), flash: !inProject && f.key === flashKey, meta: f.key === 'work' ? String(D.projects.length) : '', state: fstate, caret: kids.length ? (open ? 'open' : 'closed') : null, key: f.key, act: 'section', arg: f.key, rid: 'f:' + f.key, feature: true });
 
     if (open) {
       for (const k of kids) {
@@ -285,10 +300,25 @@ export function render() {
     const el = ul.querySelector(`[data-rid="${CSS.escape(focusedRid)}"]`);
     if (el) el.focus({ preventScroll: true });
   }
+  fitLabels();
   keepActiveVisible();
   updateStep();
   renderConfigRow();
 }
+
+// A long label keeps its words: when it doesn't fit beside its grey CAD tag, the tag goes, and if it
+// still doesn't fit the full label is in a tooltip.
+function fitLabels() {
+  const ul = list();
+  if (!ul || !ul.offsetWidth) return;
+  const nodes = [...ul.querySelectorAll('.node')];
+  const over = (lb) => lb && lb.scrollWidth > lb.clientWidth + 1;
+  const tagged = nodes.filter((n) => { const op = n.querySelector('.op'); return op && (over(op) || over(n.querySelector('.lb'))); });
+  tagged.forEach((n) => n.classList.add('op-off'));
+  nodes.forEach((n) => { const lb = n.querySelector('.lb'); if (over(lb)) n.title = lb.textContent; });
+}
+let fitT = 0;
+window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitLabels, 150); });
 
 function keepActiveVisible() {
   const box = $('.tree-scroll');
@@ -306,8 +336,9 @@ export function updateStep() {
   const key = S.view === 'project' && S.project ? featureOf(S.project) : S.active;
   // The steps follow the current configuration's order, whatever the order. With seven sections each
   // one inflates one more letter; with more, the letters spread over them and the last one completes the name.
+  // The footer (CV and contact) comes after the last section, so the name is complete there.
   const total = currentOrder().length;
-  const n = Math.max(1, currentOrder().indexOf(key) + 1);
+  const n = key === 'notes' ? total : Math.max(1, currentOrder().indexOf(key) + 1);
   if (n === lastStep) return;
   lastStep = n;
   const letters = Math.min(7, Math.max(1, Math.round((n * 7) / total)));

@@ -1,6 +1,6 @@
 // Boot, routing (#/p/<id>), scroll tracking and the document tabs.
 import { load, D, proj, featureOf } from './data.js';
-import { S, initTree, render as renderTree, preloadBuilds, closeDrawer, clearBuildStatus } from './tree.js';
+import { S, initTree, render as renderTree, preloadBuilds, closeDrawer, clearBuildStatus, noteReading } from './tree.js';
 import { renderHome, layoutFlight, wireHero, reorderHome, orderPillars, SECTION_KEYS } from './home.js';
 import { renderPlot, setFilters, applyEmphasis } from './plot.js';
 import { C, resolve, currentOrder, readSaved, save, clearSaved, currentFile } from './config.js';
@@ -19,14 +19,29 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 let homeScroll = 0;
 let projIO = null;
 
+// Going somewhere on the page moves the keyboard focus there too (the skip link, in-page anchors, the
+// tree, the search), so the next Tab carries on from the place, not from where the jump started.
+// A target that can't take focus gets tabindex="-1" (and no ring: it is a place, not a control).
+function focusAt(el) {
+  if (!el) return;
+  if (!el.matches('a[href], button, input, select, textarea, [tabindex]')) { el.setAttribute('tabindex', '-1'); el.classList.add('jump-to'); }
+  el.focus({ preventScroll: true });
+}
+const centred = (id) => id.startsWith('stop') || id.startsWith('tile');
+function jump(el) {
+  if (!el) return;
+  scrollToEl(el, { block: el.id && centred(el.id) ? 'center' : 'start' });
+  focusAt(el);
+}
+
 const nav = {
   section(key) {
     if (S.view === 'project') { location.hash = '#' + key; return; }
-    scrollToEl(document.getElementById(key));
+    jump(document.getElementById(key));
   },
   target(id) {
     if (S.view === 'project') { location.hash = '#' + id; return; }
-    scrollToEl(document.getElementById(id), { block: id.startsWith('stop') || id.startsWith('tile') ? 'center' : 'start' });
+    jump(document.getElementById(id));
   },
   project(id) { location.hash = '#/p/' + id; },
   cluster(k) {
@@ -35,7 +50,7 @@ const nav = {
   },
   part(i) {
     const el = document.querySelector(`#project [data-part="${i}"]`);
-    if (el) scrollToEl(el);
+    if (el) jump(el);
   },
   configure(value) { configure(value); },
   resetConfig() { resetConfig(); },
@@ -119,25 +134,41 @@ function renderTabs() {
     (id ? `<span class="doc-tab on proj"><a href="#/p/${esc(id)}" aria-current="page">${icon('body')}<span>${esc(id)}.part</span></a><button type="button" class="tab-x" data-close aria-label="Close ${esc(id)}.part">×</button></span>` : '');
   $('#pb-doc').innerHTML = id
     ? `<span class="pb-name">${icon('body')}<span>${esc(id)}.part</span></span><button type="button" class="tab-x" data-close aria-label="Close ${esc(id)}.part">×</button>`
-    : `<span class="pb-name">${docFile()}</span>`;
+    : `<span class="pb-name"><span class="pb-file">${docFile()}</span><span class="pb-who">${esc((D.site.footer && D.site.footer.name) || 'Janelle Ghanem')}</span></span>`;   // a phone shows her name (css)
 }
 
 // ---------- scroll tracking: which feature is being built ----------
 function band() { return { rootMargin: '-38% 0px -61% 0px', threshold: 0 }; }
 
+// The footer is the tree's "CV and contact" row (key 'notes'). It is short, so it rarely reaches the
+// band: it counts as read once most of it is on screen (as after the tree's "CV and contact" jump).
+let bandKey = null, atFoot = false;
+function syncActive() {
+  if (S.view !== 'home') return;
+  const k = atFoot ? 'notes' : bandKey;
+  if (k && k !== S.active) {
+    S.active = k;
+    if (k === 'notes') noteReading();
+    renderTree();
+  }
+}
+
 function observeHome() {
   const io = new IntersectionObserver((entries) => {
-    if (S.view !== 'home') return;
     for (const e of entries) {
-      if (e.isIntersecting && e.target.dataset.key && e.target.dataset.key !== S.active) {
-        S.active = e.target.dataset.key;
-        renderTree();
-      }
+      if (e.isIntersecting) bandKey = e.target.id === 'notes' ? 'notes' : e.target.dataset.key || bandKey;
     }
+    syncActive();
   }, band());
   SECTION_KEYS.forEach((k) => { const el = document.getElementById(k); if (el) io.observe(el); });
   const foot = document.getElementById('notes');
-  if (foot) io.observe(foot);
+  if (foot) {
+    io.observe(foot);
+    new IntersectionObserver(([e]) => {
+      atFoot = e.isIntersecting && (e.intersectionRatio > 0.85 || e.intersectionRect.height > window.innerHeight * 0.6);
+      syncActive();
+    }, { threshold: [0, 0.25, 0.5, 0.75, 0.85, 0.9, 1] }).observe(foot);
+  }
 }
 
 function observeProject() {
@@ -169,7 +200,8 @@ function showHome(hash) {
 
   const target = hash && hash.length > 1 && !hash.startsWith('#/') ? document.getElementById(hash.slice(1)) : null;
   if (target) {
-    requestAnimationFrame(() => target.scrollIntoView({ block: target.id.startsWith('stop') || target.id.startsWith('tile') ? 'center' : 'start' }));
+    requestAnimationFrame(() => target.scrollIntoView({ block: centred(target.id) ? 'center' : 'start' }));
+    if (wasProject) focusAt(target);
   } else if (wasProject) {
     window.scrollTo(0, homeScroll);
     requestAnimationFrame(() => window.scrollTo(0, homeScroll));
@@ -181,6 +213,7 @@ function showHome(hash) {
 function showProject(id) {
   if (S.view === 'home') homeScroll = window.scrollY;
   if (tourActive()) endTour();
+  clearBuildStatus();   // a "now reading" note or a built check from the home page doesn't follow onto a project
   S.view = 'project';
   S.project = id;
   S.part = 0;
@@ -220,13 +253,14 @@ function wire() {
     if (tour) { e.preventDefault(); startTour(); return; }
     const cl = e.target.closest('[data-clusters]');
     if (cl) { e.preventDefault(); setFilters(cl.dataset.clusters.split(',')); nav.section('work'); return; }
-    // In-page section anchors on the home view scroll smoothly instead of jumping.
+    // In-page anchors (the skip link, section links) scroll smoothly and move the focus to the target.
+    // On a project page only anchors into the page itself (the skip link to #main) stay on it.
     const a = e.target.closest('a[href^="#"]');
-    if (a && S.view === 'home' && !a.closest('#tree-list')) {
+    if (a && !a.closest('#tree-list')) {
       const h = a.getAttribute('href');
       if (h.length > 1 && !h.startsWith('#/')) {
         const el = document.getElementById(h.slice(1));
-        if (el) { e.preventDefault(); scrollToEl(el); }
+        if (el && (S.view === 'home' || !$('#home').contains(el))) { e.preventDefault(); jump(el); }
       }
     }
   });
@@ -257,6 +291,17 @@ function wire() {
 function setKbdLabels() {
   const k = kbdLabel();
   $$('.kbd-label').forEach((el) => { el.textContent = k; });
+}
+
+// The phone bar's mail button: her address, one tap from the top of any page.
+function mailButton() {
+  const a = $('#pb-mail');
+  const mail = D.site.email && D.site.email.address;
+  if (!a || !mail) return;
+  a.href = `mailto:${mail}`;
+  a.setAttribute('aria-label', `Email Janelle, ${mail}`);
+  a.title = mail;
+  a.hidden = false;
 }
 
 function cvLink() {
@@ -292,6 +337,7 @@ async function boot() {
   initTour(nav);
   setKbdLabels();
   cvLink();
+  mailButton();
   wire();
   preloadBuilds();
   wireChooser();
