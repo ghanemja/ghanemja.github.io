@@ -5,6 +5,6 @@ export function initFavicon() {
   if (!link) return;
   const whole = link.getAttribute('href');
   document.addEventListener('visibilitychange', () => {
-    link.setAttribute('href', document.hidden ? 'favicon-popped.svg' : whole);
+    link.setAttribute('href', document.hidden ? 'balloon-icon-popped.svg?v=2' : whole);
   });
 }

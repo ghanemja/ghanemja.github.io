@@ -47,7 +47,7 @@ js/live.js          a window into a project's live site, inside the portfolio
 js/screens.js       mini screens: a short looping clip of a live site in a small browser window; a click opens the live window
 js/palette.js       the ⌘K command palette
 js/fuzzy.js         typo-tolerant search: a misspelled word is read as the nearest word in the site
-js/favicon.js       the tab icon (favicon.svg, a glass balloon) pops while the tab is hidden
+js/favicon.js       the tab icon (balloon-icon.svg, a glass balloon; balloon-icon.ico and favicon.ico for older browsers) pops while the tab is hidden
 js/tour.js          the 2-minute tour stepper
 js/config.js        configurations: presets, the PERSONAS file list, free-text matching, emphasis, ?for= and localStorage
 js/persona.js       "Visiting as": plain chips in the hero bar and a compact picker in the tree, kept in sync
