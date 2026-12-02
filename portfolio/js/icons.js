@@ -19,6 +19,7 @@ export const ICON = {
   quote: '<path d="M2.5 3h11v7.5H7.5l-3 3v-3h-2z" fill="#fff" stroke="#6B7390"/>',
   measure: '<path d="M2 12 12 2l2 2L4 14z" fill="#F4C64E" stroke="#8A6A12" stroke-width=".7"/><path d="M5 9l1 1M7 7l1.4 1.4M9 5l1 1" stroke="#8A6A12" stroke-width=".8"/>',
   mate: '<circle cx="6" cy="8" r="3.6" fill="none" stroke="#2F6BFF" stroke-width="1.3"/><circle cx="10" cy="8" r="3.6" fill="none" stroke="#C2463A" stroke-width="1.3"/>',
+  mirror: '<path d="M8 1.2v13.6" stroke="#2F6BFF" stroke-width="1.1" stroke-dasharray="1.6 1.4"/><path d="M6.4 3.2 1.8 5.4v5.2l4.6 2.2z" fill="#F4C64E" stroke="#8A6A12" stroke-width=".8"/><path d="M9.6 3.2l4.6 2.2v5.2l-4.6 2.2z" fill="#FBE3A0" stroke="#8A6A12" stroke-width=".8"/>',
   shell: '<path d="M8 2 13.5 5v6L8 14 2.5 11V5z" fill="#F4C64E" stroke="#8A6A12" stroke-width=".8"/><path d="M2.5 5 8 8l5.5-3M8 8v6" stroke="#8A6A12" stroke-width=".7" fill="none"/><path d="M8 3.1 11.5 5 8 6.9 4.5 5z" fill="#B8862A" stroke="#2F6BFF" stroke-width="1.1"/>'
 };
 

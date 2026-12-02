@@ -49,7 +49,9 @@ function sync(el) {
   const run = el._want && el._seen && !document.hidden && !document.documentElement.classList.contains('lw-open');
   if (run && v.paused) {
     const go = v.play();
-    if (go && go.catch) go.catch(() => { el._want = false; label(el); });   // the browser said no: show the poster and Play
+    // the browser said no: show the poster and Play (a play cut short by a pause, as when a screen
+    // scrolls straight past, is not a no)
+    if (go && go.catch) go.catch((err) => { if (err && err.name === 'AbortError') return; el._want = false; label(el); });
   } else if (!run && !v.paused) v.pause();
 }
 

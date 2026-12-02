@@ -5,6 +5,7 @@ import { esc, md, plain, thumb, mediaStill, isPhone, reducedMotion } from './uti
 import { alphaAt, burst, localPoint } from './pop.js';
 import { heroSkyHTML, heroSceneHTML, heroGardenHTML, heroNearHTML, initHeroInk, pokeHero } from './hero-ink.js';
 import { socialHTML } from './social.js';
+import { showcaseHTML, wireShowcase } from './showcase.js';
 
 
 // A section's eyebrow: its plain name first, the CAD feature name after it as a small grey tag.
@@ -770,8 +771,9 @@ export function layoutPlanes() {
 }
 
 export function renderHome(root) {
-  root.innerHTML = hero() + socialHTML({ eyebrow, sketch, cloud }) + pillars() + research() + path() + work() + recognition() + clock() + footer();
+  root.innerHTML = hero() + showcaseHTML({ eyebrow, sketch, cloud }) + socialHTML({ eyebrow, sketch, cloud }) + pillars() + research() + path() + work() + recognition() + clock() + footer();
   wireTileClips(root);
+  wireShowcase(root);
 }
 
 // Off the clock: a tile whose project has a clip of its live site (p.screen) plays it like a GIF,
@@ -792,4 +794,4 @@ function wireTileClips(root) {
   clips.forEach((v) => io.observe(v));
 }
 
-export const SECTION_KEYS = ['hero', 'open', 'pillars', 'research', 'path', 'work', 'recog', 'clock'];
+export const SECTION_KEYS = ['hero', 'try', 'open', 'pillars', 'research', 'path', 'work', 'recog', 'clock'];
