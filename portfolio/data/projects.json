@@ -1156,14 +1156,9 @@
   ],
   "offTheClock": {
     "kicker": "off the clock",
-    "title": "Paint, yarn and math",
+    "title": "Building with AI for my hobbies",
     "text": [
-      "My paintings hang in a floating museum I built for them. YarnFlow and Hookpath are about crochet, and equalizer makes beats out of equations."
-    ],
-    "paintings": [
-      { "src": "media/painting-horses.jpg", "alt": "Painting: horses at a waterfall", "caption": "" },
-      { "src": "media/painting-harbour.jpg", "alt": "Painting: a harbour", "caption": "" },
-      { "src": "media/painting-castle.jpg", "alt": "Painting: a castle", "caption": "" }
+      "From art, to music, to yarn."
     ],
     "links": [
       { "label": "the floating museum", "open": "museum" },

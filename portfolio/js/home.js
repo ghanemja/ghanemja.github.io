@@ -563,18 +563,18 @@ function recognition() {
 }
 
 // ---------- 7. off the clock (Appearance1) ----------
+// Six project tiles in an even grid (three by two, then two by three), the other side quests as
+// chips, then a small "Contact me" speech bubble that pops in last (site.json clock.ask).
 function clock() {
   const C = D.site.clock;
   const O = D.src.offTheClock;
   const tiles = C.tiles.map((t, i) => {
     const p = proj(t.project);
-    let img;
-    if (typeof t.painting === 'number') img = { src: O.paintings[t.painting].src, alt: O.paintings[t.painting].alt };
-    else img = mediaStill(p);
+    const img = mediaStill(p);
     const title = t.title || p.title;
     const text = t.text || p.summary;
     return `
-      <a class="tile${i === 0 ? ' wide' : ''}" id="${esc(t.id)}" href="#/p/${p.id}" style="--i:${i}">
+      <a class="tile" id="${esc(t.id)}" href="#/p/${p.id}" style="--i:${i}">
         <span class="tile-pic"><img class="tile-gray" src="${esc(thumb(img.src))}" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="tile-color" src="${esc(thumb(img.src))}" alt="${esc(img.alt)}" loading="lazy" decoding="async"></span>
         <span class="tile-title">${esc(title)}</span>
         <span class="tile-text">${esc(text)}</span>
@@ -586,6 +586,16 @@ function clock() {
     const pic = s && s.src ? `<img class="mq-pic" src="${esc(thumb(s.src))}" alt="" width="28" height="28" loading="lazy" decoding="async">` : '';
     return `<a class="chip glass${pic ? ' has-pic' : ''}" href="#/p/${id}" style="--i:${i}">${pic}${esc(proj(id).title)}</a>`;
   }).join('');
+  // "Contact me": a speech bubble whose tail is two round lobes (css/site.css draws them).
+  const A = C.ask;
+  const ask = A ? `
+      <aside class="ask" id="tile-ask" aria-labelledby="ask-kicker">
+        <div class="ask-words">
+          <p class="ask-kicker" id="ask-kicker"><span class="ask-dot" aria-hidden="true"></span>${esc(A.kicker)}</p>
+          <p class="ask-text">${esc(A.text)}</p>
+        </div>
+        <a class="btn dark ask-btn" href="${esc(A.url)}"${ext(A.url)}>${esc(A.button)} <span aria-hidden="true">↗</span>${newTab}</a>
+      </aside>` : '';
   return `
   <section id="clock" class="sec sky-6" data-key="clock" data-build="clock" aria-labelledby="clock-title">
     ${cloud('ink-bank-dusk.webp', 'right:-8%;top:-120px;width:min(70%,980px);opacity:.9')}
@@ -598,7 +608,7 @@ function clock() {
         <p class="lead">${esc(O.text[0])}</p>
       </header>
       <div class="tiles">${tiles}</div>
-      <div class="more-quests"><span class="mq-label">${esc(C.moreLabel)}</span>${more}</div>
+      <div class="more-quests"><span class="mq-label">${esc(C.moreLabel)}</span>${more}</div>${ask}
     </div>
   </section>`;
 }

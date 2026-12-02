@@ -177,8 +177,18 @@
       "kids": [
         {
           "icon": "body",
-          "label": "Paintings and the museum",
+          "label": "The floating museum",
           "target": "tile-museum"
+        },
+        {
+          "icon": "body",
+          "label": "The Vanishing Gallery",
+          "target": "tile-vanishing"
+        },
+        {
+          "icon": "body",
+          "label": "QR Compass",
+          "target": "tile-qr"
         },
         {
           "icon": "body",
@@ -189,6 +199,11 @@
           "icon": "body",
           "label": "equalizer",
           "target": "tile-equalizer"
+        },
+        {
+          "icon": "annot",
+          "label": "Contact me",
+          "target": "tile-ask"
         }
       ]
     }
@@ -636,11 +651,12 @@
         "project": "museum"
       },
       {
-        "id": "tile-painting",
-        "painting": 0,
-        "title": "Paintings",
-        "text": "Horses at a waterfall, a harbour, a castle.",
-        "project": "museum"
+        "id": "tile-vanishing",
+        "project": "vanishing-gallery"
+      },
+      {
+        "id": "tile-qr",
+        "project": "qr-compass"
       },
       {
         "id": "tile-yarnflow",
@@ -655,14 +671,18 @@
         "project": "equalizer"
       }
     ],
+    "ask": {
+      "kicker": "Contact me",
+      "text": "Ask me how I turned my video game into an underwater simulation for Lincoln Lab.",
+      "button": "Ask me on LinkedIn",
+      "url": "https://www.linkedin.com/in/janelle-ghanem/"
+    },
     "moreLabel": "More side quests",
     "more": [
-      "vanishing-gallery",
       "borrowed-eyes",
       "main-street",
       "zen-garden",
       "doodle-libs",
-      "qr-compass",
       "test-harness"
     ]
   },
@@ -722,7 +742,7 @@
     },
     {
       "key": "clock",
-      "text": "Paintings, crochet tools and beats made from math, then the contact links."
+      "text": "Hobbies I built with AI: the floating museum, The Vanishing Gallery, QR Compass, crochet tools and beats made from math, then the contact links."
     }
   ]
 }
