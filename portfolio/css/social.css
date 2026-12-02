@@ -1,0 +1,159 @@
+/* Open source and writing (Shell1) and the LinkedIn box that keeps falling down the page: js/social.js.
+   The section uses the same ink cards as the others (paper, a faint edge, a pale halo, an ink hairline);
+   the --i-* tokens come from css/sections-ink.css, with fallbacks. */
+
+/* ---------- the section ---------- */
+/* With eight sections under the hero, the first one takes a still mist band before the six skies
+   (js/home.js reorderHome); it starts and ends on sky-1's opening colour, so the tints stay seamless. */
+#home .sky-0 { background: linear-gradient(180deg, #E2E1E8 0%, #E6E3EA 50%, #E2E1E8 100%); }
+#home .os-grid { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: 30px; margin-top: 44px; align-items: start; }
+#home .os-card {
+  position: relative; padding: 18px 22px 14px; border-radius: 18px;
+  background: var(--i-paper, rgba(247, 241, 236, .94)); border: var(--i-line, 1px solid rgba(30, 32, 51, .22)); box-shadow: var(--i-shadow, 0 0 0 4px #D3D5E0, 0 0 0 5px rgba(11, 13, 15, .62));
+}
+#open-source, #open-writing { scroll-margin-top: 96px; }
+.os-top { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; margin-bottom: 8px; }
+#home .os-h { display: flex; align-items: center; gap: 9px; margin: 0; font: 400 22px/1.15 var(--serif); font-optical-sizing: auto; letter-spacing: -.005em; color: var(--i-ink, #1E2033); }
+.os-ic { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; border: 1.2px solid var(--i-ink, #1E2033); background: #FCF7F4; color: var(--i-accent, #A9483B); }
+.os-ric { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+#home .os-n { padding: 3px 7px; border: 1px solid rgba(30, 32, 51, .3); border-radius: 999px; font: 500 12.5px/1 var(--sans); color: var(--i-soft, #4A4560); }
+.os-gh { font: 500 12.5px/1.3 var(--mono, ui-monospace, monospace); color: var(--i-accent, #A9483B); text-decoration: none; padding: 4px 0; }
+.os-gh:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* the projects: two columns on wide screens, a dashed rule between rows */
+.os-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 30px; }
+.os-item {
+  display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; grid-template-areas: "dot head links" ". sum sum";
+  column-gap: 10px; row-gap: 3px; align-items: start; align-content: start; padding: 11px 0 12px; border-top: 1px dashed rgba(30, 32, 51, .26);
+}
+.os-list:not(.all) .os-extra { display: none; }
+.os-dot { grid-area: dot; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px #FCF7F4, 0 0 0 2.5px rgba(30, 32, 51, .35); }
+.os-head { grid-area: head; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; min-width: 0; }
+.os-name { font: 600 15px/1.3 var(--sans); color: var(--i-ink, #1E2033); text-decoration: none; overflow-wrap: anywhere; }
+.os-name:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.os-tag { font: 600 10px/1.3 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--i-label, #7A3A4A); }
+.os-sum { grid-area: sum; font: 400 13.5px/1.42 var(--sans); color: var(--i-soft, #4A4560); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.os-links { grid-area: links; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 230px; }
+.os-code { display: inline-flex; align-items: center; gap: 3px; padding: 5px 9px; border: 1px solid rgba(169, 72, 59, .45); border-radius: 999px; background: #FCF7F4; font: 500 11.5px/1 var(--mono, ui-monospace, monospace); color: var(--i-accent, #A9483B); text-decoration: none; white-space: nowrap; }
+.os-code:hover { background: rgba(244, 182, 199, .3); border-color: var(--i-accent, #A9483B); }
+.os-more { display: inline-flex; align-items: center; margin: 10px 0 4px; padding: 9px 14px; border: 1.2px solid var(--i-ink, #1E2033); border-radius: 999px; background: rgba(252, 247, 244, .7); font: 600 13px/1 var(--sans); color: var(--i-ink, #1E2033); cursor: pointer; }
+.os-more:hover { background: #fff; }
+.os-more.os-more-phone { display: none; }
+.os-more[aria-expanded="true"] .os-m-open, .os-more[aria-expanded="false"] .os-m-close { display: none; }
+:is(.os-name, .os-code, .os-gh, .os-more, .wr-post, .wr-all):focus-visible { outline: 2.5px solid var(--i-accent, #A9483B); outline-offset: 2px; border-radius: 6px; }
+.os-more:focus-visible, .os-code:focus-visible { border-radius: 999px; }
+
+/* writing: LinkedIn posts as cards; while there are none, one card that links to all of them */
+.wr-post { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 14px; background: #FCF7F4; border: 1px solid rgba(30, 32, 51, .22); color: var(--i-ink, #1E2033); text-decoration: none; transition: box-shadow .15s ease, background-color .15s ease; }
+.wr-post:hover { background: #fff; box-shadow: 0 0 0 3px var(--tb-halo, #D3D5E0), 0 0 0 4px var(--tb-hairline, rgba(11, 13, 15, .62)); }
+.wr-meta { display: flex; align-items: center; gap: 7px; font: 600 10.5px/1.3 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--i-label, #7A3A4A); }
+.wr-meta .in-logo { flex: none; border-radius: 3px; }
+.wr-title { font: 400 19px/1.22 var(--serif); font-optical-sizing: auto; color: var(--i-ink, #1E2033); }
+.wr-blurb { font: 400 13.5px/1.45 var(--sans); color: var(--i-soft, #4A4560); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.wr-go { align-self: flex-start; font: 600 13px/1 var(--sans); color: var(--i-accent, #A9483B); }
+.wr-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 12px; }
+.wr-all { display: block; width: fit-content; margin: 10px 0 4px; font: 600 13px/1.3 var(--sans); color: var(--i-accent, #A9483B); text-decoration: none; }
+.wr-all:hover { text-decoration: underline; text-underline-offset: 3px; }
+.wr-empty { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; margin: 6px 0 6px; padding: 16px; }
+.wr-empty .in-logo { width: 44px; height: 44px; border-radius: 9px; }
+.wr-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.wr-empty .wr-go { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 6px; padding: 10px 15px; border-radius: 999px; background: var(--i-ink, #1E2033); color: #FCF7F4; }
+
+/* Shell1: each card starts as a solid block, its middle hollows out to a thin wall, the wall fades,
+   and the items appear inside, staggered. Only opacity and clip-path animate. */
+@keyframes os-shell {
+  0% { opacity: 0; clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%); }
+  16% { opacity: 1; clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%); }
+  70%, 80% { opacity: 1; clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 7px 7px, calc(100% - 7px) 7px, calc(100% - 7px) calc(100% - 7px), 7px calc(100% - 7px), 7px 7px); }
+  100% { opacity: 0; clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 7px 7px, calc(100% - 7px) 7px, calc(100% - 7px) calc(100% - 7px), 7px calc(100% - 7px), 7px 7px); }
+}
+@keyframes os-fade { from { opacity: 0; } }
+@keyframes os-up { from { opacity: 0; translate: 0 10px; } }
+html.motion #open:not(.built) .os-card, html.motion #open:not(.built) .os-card > :not(.os-list), html.motion #open:not(.built) .os-item { opacity: 0; }
+#open.built:not(.done) .os-card { animation: os-fade 180ms ease-out calc(120ms + var(--o, 0) * 160ms) both; }
+#open.built:not(.done) .os-card::before {
+  content: ''; position: absolute; inset: -1px; z-index: 3; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(160deg, #CDD0DD, #B3B8C8); box-shadow: inset 0 0 0 1px rgba(30, 32, 51, .35);
+  animation: os-shell 1000ms var(--i-ease, cubic-bezier(.33, 0, .2, 1)) calc(120ms + var(--o, 0) * 160ms) both;
+}
+#open.built:not(.done) .os-card > :not(.os-list) { animation: os-up 460ms var(--i-ease, cubic-bezier(.33, 0, .2, 1)) calc(640ms + var(--o, 0) * 160ms) both; }
+#open.built:not(.done) .os-item { animation: os-up 420ms var(--i-ease, cubic-bezier(.33, 0, .2, 1)) calc(700ms + var(--i, 0) * 40ms) both; }
+/* "See all": the rest arrive in a quick ripple */
+html.motion #open.done .os-list.all .os-extra { animation: os-up 380ms var(--i-ease, cubic-bezier(.33, 0, .2, 1)) calc(var(--k, 0) * 22ms) both; }
+
+/* ---------- the LinkedIn box ----------
+   Fixed on the right, moved only by its transform (js/social.js). Between 1000 and 1799px wide it is a
+   slim tab that fits the margin beside the content (40px, or 32px up to 1280px wide), clear of the cards'
+   halo; from 1800px a small card; under 1000px a round button at the bottom right. */
+.li-box {
+  position: fixed; z-index: 35; right: 2px; bottom: 24px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  transform-origin: 50% 100%; will-change: transform; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s;
+}
+.li-box.on, .li-box:has(:focus-visible) { opacity: 1; visibility: visible; transition: opacity .25s ease; }
+body.touring .li-box, body.drawer-open .li-box, html.lw-open .li-box, body:has(dialog[open]) .li-box, body:has(.ps-scrim:not([hidden])) .li-box { opacity: 0 !important; visibility: hidden !important; }
+.li-link {
+  display: flex; flex-direction: column; align-items: center; gap: 9px; width: 30px; padding: 4px 0 11px; border-radius: 11px;
+  background: rgba(252, 247, 244, .97); border: 1.2px solid var(--ink, #1E2033); color: var(--ink, #1E2033); text-decoration: none;
+  box-shadow: 4px 4px 0 rgba(30, 32, 51, .12), 0 18px 34px -18px rgba(60, 40, 90, .45); transition: background-color .15s ease;
+}
+.li-link:hover { background: #fff; }
+.li-logo { flex: none; width: 22px; height: 22px; border-radius: 5px; }
+.li-text { writing-mode: vertical-rl; font: 600 12px/1 var(--sans); letter-spacing: .01em; white-space: nowrap; }
+.li-sub { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.li-x {
+  position: relative; display: grid; place-items: center; width: 24px; height: 24px; padding: 0 0 1px; border-radius: 50%;
+  border: 1px solid rgba(30, 32, 51, .45); background: rgba(252, 247, 244, .97); color: var(--ink-soft, #4A4560); font: 500 15px/1 var(--sans); cursor: pointer;
+}
+.li-x::after { content: ''; position: absolute; inset: -6px; }
+.li-x:hover { background: #fff; color: var(--ink, #1E2033); }
+.li-link:focus-visible { outline: 2.5px solid var(--accent, #A9483B); outline-offset: 3px; }
+.li-x:focus-visible { outline: 2.5px solid var(--accent, #A9483B); outline-offset: 2px; }
+
+/* from 1000 to 1280px wide the margin is 32px, so the tab slims down to fit beside the cards' halo */
+@media (min-width: 1000px) and (max-width: 1280px) {
+  .li-box { right: 1px; gap: 5px; }
+  .li-link { width: 24px; gap: 7px; padding: 3px 0 9px; border-radius: 9px; }
+  .li-logo { width: 18px; height: 18px; border-radius: 4px; }
+  .li-text { font-size: 11px; }
+  .li-x { width: 22px; height: 22px; font-size: 14px; }
+}
+@media (min-width: 1800px) {
+  .li-box { right: 22px; bottom: 28px; }
+  .li-link { flex-direction: row; gap: 10px; width: auto; padding: 9px 16px 9px 9px; border-radius: 14px; }
+  .li-logo { width: 30px; height: 30px; }
+  .li-text { writing-mode: horizontal-tb; display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; }
+  .li-sub { position: static; width: auto; height: auto; overflow: visible; clip: auto; font: 500 12px/1 var(--sans); color: var(--ink-soft, #4A4560); }
+  .li-x { position: absolute; left: -9px; top: -9px; width: 22px; height: 22px; font-size: 14px; }
+}
+
+/* ---------- narrower screens ---------- */
+@media (max-width: 1279px) {
+  #home .os-grid { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .wr-empty { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .wr-empty .wr-go { grid-column: auto; }
+  .wr-list { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+}
+@media (max-width: 999px) {
+  #open-source, #open-writing { scroll-margin-top: 72px; }
+  .li-box { right: 14px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .li-link { width: 48px; height: 48px; padding: 0; gap: 0; justify-content: center; border-radius: 50%; background: #0A66C2; border: 1.5px solid var(--ink, #1E2033); box-shadow: 0 0 0 3px rgba(252, 247, 244, .95), 3px 4px 0 3px rgba(30, 32, 51, .16); }
+  .li-link:hover { background: #0A66C2; }
+  .li-logo { width: 32px; height: 32px; border-radius: 0; }
+  .li-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; writing-mode: horizontal-tb; }
+  .li-x { position: absolute; right: -7px; top: -9px; width: 22px; height: 22px; font-size: 14px; }
+  .li-x::after { inset: -8px; }
+}
+@media (max-width: 699px) {
+  #home .os-card { padding: 16px 16px 12px; }
+  .os-list { grid-template-columns: minmax(0, 1fr); }
+  .os-list:not(.all) .os-extra-phone { display: none; }
+  .os-more.os-more-phone { display: inline-flex; }
+  .os-links { max-width: 150px; }
+  .wr-empty { grid-template-columns: auto minmax(0, 1fr); }
+  .wr-empty .wr-go { grid-column: 1 / -1; justify-self: start; }
+  /* the quick look in All work is a sheet from the bottom here */
+  body:has(#peek:not([hidden])) .li-box { opacity: 0 !important; visibility: hidden !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .li-box, .li-box.on { transition: none; }
+}

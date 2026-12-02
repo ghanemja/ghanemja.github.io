@@ -60,6 +60,24 @@
       "step": 1
     },
     {
+      "key": "open",
+      "icon": "shell",
+      "label": "Open source and writing",
+      "op": "Shell1",
+      "kids": [
+        {
+          "icon": "body",
+          "label": "Open source",
+          "target": "open-source"
+        },
+        {
+          "icon": "quote",
+          "label": "Writing on LinkedIn",
+          "target": "open-writing"
+        }
+      ]
+    },
+    {
       "key": "pillars",
       "icon": "plane",
       "label": "Teaching, research, mentoring",
@@ -298,6 +316,40 @@
     "inputLabel": "Search projects",
     "button": "Search"
   },
+  "open": {
+    "_about": "Open source and writing (js/social.js, Shell1), right after the hero. Open source lists every project with a link to github.com/ghanemja in projects.json: the ids in first lead, the rest follow in projects.json order. Each shows its hook from shelves.json (or the first sentence of its summary) and its GitHub links. show: how many before \"See all\" (showPhone under 700px wide).",
+    "eyebrow": "Open source and writing",
+    "title": "Code I share, and what I write.",
+    "lead": "Every project whose code is public on GitHub, and my posts and blogs on LinkedIn.",
+    "code": {
+      "title": "Open source",
+      "all": "See all {n}",
+      "less": "Show fewer"
+    },
+    "first": ["caddy", "smlibquery", "behaviors", "mylab", "localdesign", "adapter-portability", "coco", "agent-whiteboard"],
+    "show": 8,
+    "showPhone": 6
+  },
+  "writing": {
+    "_about": "LinkedIn posts, shown as cards that open on LinkedIn in a new tab, in this order. To add one, put { \"title\": ..., \"date\": ..., \"url\": ..., \"blurb\": ... } in posts: title and url (the post's own link) are needed, date (for example \"Nov 2026\") and blurb (one line, in Janelle's words) are optional. While posts is empty, one card (all) links to all of her posts on LinkedIn.",
+    "title": "Writing",
+    "read": "Read on LinkedIn",
+    "posts": [],
+    "all": {
+      "title": "My posts on LinkedIn",
+      "text": "Posts and blogs, on my LinkedIn.",
+      "label": "Read them on LinkedIn",
+      "more": "All my posts on LinkedIn",
+      "url": "https://www.linkedin.com/in/janelle-ghanem/recent-activity/all/"
+    }
+  },
+  "linkedin": {
+    "_about": "The box on the right that keeps falling down the page after the reader (js/social.js); a round button on phones.",
+    "url": "https://www.linkedin.com/in/janelle-ghanem/",
+    "label": "Let's connect",
+    "sub": "on LinkedIn",
+    "hide": "Hide the LinkedIn box"
+  },
   "_configs": "Configurations only reorder and emphasize what is already on the page. order: section keys top to bottom. up: features that get a green arrow in the tree. emphasis: clusters whose cranes stay full strength. pillarFirst: the pillar card shown first and raised. clusterConfig: which configuration a free-text search borrows its order from when most matches fall in one cluster.",
   "configs": [
     {
@@ -306,6 +358,7 @@
       "default": true,
       "order": [
         "hero",
+        "open",
         "pillars",
         "research",
         "path",
@@ -323,6 +376,7 @@
       "order": [
         "hero",
         "research",
+        "open",
         "recog",
         "work",
         "pillars",
@@ -346,6 +400,7 @@
       "order": [
         "hero",
         "pillars",
+        "open",
         "work",
         "research",
         "path",
@@ -368,6 +423,7 @@
       "order": [
         "hero",
         "work",
+        "open",
         "research",
         "pillars",
         "path",
@@ -389,6 +445,7 @@
       "order": [
         "hero",
         "clock",
+        "open",
         "work",
         "pillars",
         "research",
@@ -718,7 +775,11 @@
   "tour": [
     {
       "key": "hero",
-      "text": "The tree on the left is this site's navigation. Scroll, and it builds the name Janelle one letter per section."
+      "text": "The tree on the left is this site's navigation. Scroll, and it builds the name Janelle a letter at a time."
+    },
+    {
+      "key": "open",
+      "text": "Every project whose code is public on GitHub, each with a link to its code, and my posts on LinkedIn."
     },
     {
       "key": "pillars",

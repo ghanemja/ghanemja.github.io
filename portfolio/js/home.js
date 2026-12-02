@@ -4,6 +4,7 @@ import { icon } from './icons.js';
 import { esc, md, plain, thumb, mediaStill, isPhone, reducedMotion } from './util.js';
 import { alphaAt, burst, localPoint } from './pop.js';
 import { heroSkyHTML, heroSceneHTML, heroGardenHTML, heroNearHTML, initHeroInk, pokeHero } from './hero-ink.js';
+import { socialHTML } from './social.js';
 
 
 // A section's eyebrow: its plain name first, the CAD feature name after it as a small grey tag.
@@ -691,10 +692,13 @@ export function reorderHome(order) {
   const foot = document.getElementById('notes');
   if (!home || !foot) return;
   order.forEach((k) => { const el = document.getElementById(k); if (el) home.insertBefore(el, foot); });
-  order.slice(1).forEach((k, i) => {
+  // Six sky bands; any sections beyond six under the hero open with a still mist band (sky-0).
+  const extra = Math.max(0, order.length - 7);
+  order.slice(1).forEach((k, at) => {
     const el = document.getElementById(k);
     if (!el) return;
-    for (let n = 1; n <= 6; n++) el.classList.remove('sky-' + n);
+    const i = Math.max(-1, at - extra);
+    for (let n = 0; n <= 6; n++) el.classList.remove('sky-' + n);
     el.classList.add('sky-' + (i + 1));
     // Clouds follow the sky too: blue, then blush, gold, dusk; real and ink-outlined alternate.
     const tone = i < 2 ? 'blue' : i < 4 ? 'blush' : i === 4 ? 'gold' : 'dusk';
@@ -734,7 +738,7 @@ export function layoutPlanes() {
 }
 
 export function renderHome(root) {
-  root.innerHTML = hero() + pillars() + research() + path() + work() + recognition() + clock() + footer();
+  root.innerHTML = hero() + socialHTML({ eyebrow, sketch, cloud }) + pillars() + research() + path() + work() + recognition() + clock() + footer();
 }
 
-export const SECTION_KEYS = ['hero', 'pillars', 'research', 'path', 'work', 'recog', 'clock'];
+export const SECTION_KEYS = ['hero', 'open', 'pillars', 'research', 'path', 'work', 'recog', 'clock'];
