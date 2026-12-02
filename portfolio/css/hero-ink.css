@@ -23,7 +23,8 @@
   --u: calc(min(100cqw, 1728px) / 1440);
   position: relative; z-index: 2;
   container-type: inline-size;
-  overflow: clip;
+  /* clipped at the sides only: the near clouds dissolve across the bottom edge into the first section (below) */
+  overflow-x: clip; overflow-y: visible;
   padding-top: var(--pt);
   background: #E9DCE6;
 }
@@ -41,8 +42,15 @@
 .ih-c-phone { display: none; }
 /* the bottom edge fades into the first section's paper sky (sections-ink.css .sky-1 starts at #E2E1E8) */
 .ih-back::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(90px, 14%, 170px); background: linear-gradient(180deg, rgba(226, 225, 232, 0), #E2E1E8 96%); }
-/* and the near clouds dissolve into it at the edge instead of being cut (above them, under the words) */
-#hero.ih::after { content: ''; position: absolute; z-index: 205; left: 0; right: 0; bottom: 0; height: 40px; pointer-events: none; background: linear-gradient(180deg, rgba(226, 225, 232, 0), #E2E1E8); }
+/* and the near clouds dissolve across the edge instead of being cut by it: each one fades out, eased, from
+   100px above the hero's bottom edge to 84px below it, over the first section's matching mist, so there is no
+   line where the hero ends, whichever section comes first. --edge is that edge in the cloud's own box
+   (a near cloud's --y is measured from the hero's bottom). */
+.ih-near .ih-cloud {
+  --edge: calc(var(--y) * var(--u) * -1);
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(var(--edge) - 100px), rgba(0, 0, 0, .78) calc(var(--edge) - 48px), rgba(0, 0, 0, .46) var(--edge), rgba(0, 0, 0, .2) calc(var(--edge) + 38px), rgba(0, 0, 0, .06) calc(var(--edge) + 64px), transparent calc(var(--edge) + 84px));
+  mask-image: linear-gradient(180deg, #000 calc(var(--edge) - 100px), rgba(0, 0, 0, .78) calc(var(--edge) - 48px), rgba(0, 0, 0, .46) var(--edge), rgba(0, 0, 0, .2) calc(var(--edge) + 38px), rgba(0, 0, 0, .06) calc(var(--edge) + 64px), transparent calc(var(--edge) + 84px));
+}
 .ih-grain {
   position: absolute; inset: 0; mix-blend-mode: multiply; opacity: .55;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .36  0 0 0 0 .40  0 0 0 .22 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");

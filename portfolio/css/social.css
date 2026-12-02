@@ -135,10 +135,13 @@ body.touring .li-box, body.drawer-open .li-box, html.lw-open .li-box, body:has(d
 }
 @media (max-width: 999px) {
   #open-source, #open-writing { scroll-margin-top: 72px; }
-  .li-box { right: 14px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
-  .li-link { width: 48px; height: 48px; padding: 0; gap: 0; justify-content: center; border-radius: 50%; background: #0A66C2; border: 1.5px solid var(--ink, #1E2033); box-shadow: 0 0 0 3px rgba(252, 247, 244, .95), 3px 4px 0 3px rgba(30, 32, 51, .16); }
+  /* it tucks away to the right while the reader scrolls down, so it never sits over the text being read */
+  .li-box { right: 12px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transition: opacity .25s ease, visibility 0s linear .25s, translate .3s var(--tb-ease, ease); }
+  .li-box.on { transition: opacity .25s ease, translate .3s var(--tb-ease, ease); }
+  .li-box.on.li-tuck:not(:has(:focus-visible)) { opacity: 0; visibility: hidden; translate: 28px 0; transition: opacity .2s ease, visibility 0s linear .2s, translate .25s ease; }
+  .li-link { width: 44px; height: 44px; padding: 0; gap: 0; justify-content: center; border-radius: 50%; background: #0A66C2; border: 1.5px solid var(--ink, #1E2033); box-shadow: 0 0 0 3px rgba(252, 247, 244, .95), 3px 4px 0 3px rgba(30, 32, 51, .16); }
   .li-link:hover { background: #0A66C2; }
-  .li-logo { width: 32px; height: 32px; border-radius: 0; }
+  .li-logo { width: 29px; height: 29px; border-radius: 0; }
   .li-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; writing-mode: horizontal-tb; }
   .li-x { position: absolute; right: -7px; top: -9px; width: 22px; height: 22px; font-size: 14px; }
   .li-x::after { inset: -8px; }

@@ -15,6 +15,9 @@ function eyebrow(key, text, raw = false) {
 
 // Numbers that count up the first time their section builds.
 const countSpan = (n, shown = String(n)) => `<span class="count" data-to="${n}">${shown}</span>`;
+// How many projects the site shows (a project can be kept out with "hidden": true); the bill of
+// materials' "{n} projects" and the All work eyebrow both use it, so they always agree.
+const shownProjects = () => D.projects.filter((p) => !p.hidden).length;
 const countify = (escaped) => escaped.replace(/\b(\d{1,3}(?:,\d{3})+)\b/g, (m) => countSpan(Number(m.replace(/,/g, '')), m));
 
 // Ambient clouds inside sections: real soft clouds and ink-outlined ones (media/ink/clouds).
@@ -66,7 +69,7 @@ function hero() {
   const ink = D.hero.copy;
   const chips = D.site.configs.map((c, i) => `<button type="button" class="vchip" data-config="${esc(c.id)}" aria-pressed="false" style="--i:${i}">${esc(c.name)}</button>`).join('');
   const bom = h.bom;
-  const rows = bom.rows.map((r, i) => `<li><a class="ih-row" data-n="${i + 1}" href="${esc(r.href)}"><span class="ih-n" aria-hidden="true">${i + 1}</span><span class="ih-part"><span class="sr-only">${i + 1}. </span>${esc(r.part)}</span><span class="ih-what">${esc(r.text)}</span></a></li>`).join('');
+  const rows = bom.rows.map((r, i) => `<li><a class="ih-row" data-n="${i + 1}" href="${esc(r.href)}"><span class="ih-n" aria-hidden="true">${i + 1}</span><span class="ih-part"><span class="sr-only">${i + 1}. </span>${esc(r.part)}</span><span class="ih-what">${esc(r.text).replace('{n}', shownProjects())}</span></a></li>`).join('');
   return `
   <section id="hero" class="ih" data-key="hero" data-build="hero" aria-labelledby="hero-title">
     ${heroSkyHTML()}
@@ -158,8 +161,8 @@ function pillars() {
   }).join('');
   return `
   <section id="pillars" class="sec sky-1" data-key="pillars" data-build="pillars" aria-labelledby="pillars-title">
-    ${cloud('real-puff-day-a.webp', 'right:-2%;top:40px;width:clamp(160px,21vw,300px);opacity:.9')}
-    ${cloud('ink-bank-blue.webp', 'left:20%;bottom:-70px;width:70%;opacity:.75')}
+    ${cloud('real-puff-day-a.webp', 'right:-2%;top:40px;width:clamp(160px,21vw,300px);opacity:.9', 'cloud-side')}
+    ${cloud('ink-bank-blue.webp', 'left:20%;bottom:-40px;width:70%;opacity:.75')}
     <div class="wrap">
       <header class="sec-head">
         ${eyebrow('pillars', P.eyebrow)}
@@ -259,7 +262,7 @@ function path() {
   }).join('');
   return `
   <section id="path" class="sec sky-3" data-key="path" data-build="path" aria-labelledby="path-title">
-    ${cloud('real-cloud-day-b.webp', 'right:-10%;top:-90px;width:min(62%,900px);opacity:.85')}
+    ${cloud('real-cloud-day-b.webp', 'right:-10%;width:min(62%,900px);opacity:.85', 'cloud-head')}
     <div class="wrap">
       <header class="sec-head">
         ${eyebrow('path', P.eyebrow)}
@@ -506,11 +509,11 @@ function work() {
   const V = D.shelves.copy;
   return `
   <section id="work" class="sec sky-4" data-key="work" data-build="work" aria-labelledby="work-title">
-    ${cloud('ink-bank-blue.webp', 'right:-6%;bottom:-150px;width:min(60%,820px);opacity:.9')}
+    ${cloud('ink-bank-blue.webp', 'right:-6%;bottom:-40px;width:min(60%,820px);opacity:.9')}
     <div class="wrap">
       <div class="work-head">
         <header class="sec-head">
-          ${eyebrow('work', esc(Wk.eyebrow).replace('{n}', countSpan(D.projects.length)), true)}
+          ${eyebrow('work', esc(Wk.eyebrow).replace('{n}', countSpan(shownProjects())), true)}
           <h2 id="work-title" class="h2">${esc(Wk.title)}</h2>
           ${sketch()}
           <p class="lead">${esc(Wk.lead)}</p>
@@ -580,7 +583,7 @@ function recognition() {
   }).join('');
   return `
   <section id="recog" class="sec sky-5" data-key="recog" data-build="recog" aria-labelledby="recog-title">
-    ${cloud('real-cloud-gold.webp', 'left:8%;top:-110px;width:min(70%,980px);opacity:.92')}
+    ${cloud('real-cloud-gold.webp', 'left:8%;width:min(70%,980px);opacity:.92', 'cloud-head')}
     ${cloud('ink-puff-gold.webp', 'right:-3%;bottom:8%;width:clamp(120px,15vw,220px);opacity:.9')}
     <div class="wrap">
       <header class="sec-head">
@@ -633,7 +636,7 @@ function clock() {
       </aside>` : '';
   return `
   <section id="clock" class="sec sky-6" data-key="clock" data-build="clock" aria-labelledby="clock-title">
-    ${cloud('ink-bank-dusk.webp', 'right:-8%;top:-120px;width:min(70%,980px);opacity:.9')}
+    ${cloud('ink-bank-dusk.webp', 'right:-8%;width:min(70%,980px);opacity:.9', 'cloud-head')}
     ${cloud('real-puff-dusk.webp', 'left:-40px;bottom:16%;width:clamp(140px,16vw,240px);opacity:.85')}
     <div class="wrap">
       <header class="sec-head on-dark">

@@ -260,7 +260,7 @@
         },
         {
           "part": "Paper crane",
-          "text": "68 projects, plotted below",
+          "text": "{n} projects, plotted below",
           "href": "#work"
         }
       ]

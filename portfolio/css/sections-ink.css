@@ -55,6 +55,13 @@
 #home .sec .cloud, .project .cloud { animation: ink-drift var(--dd, 22s) ease-in-out var(--dl, 0s) infinite alternate; will-change: auto; }
 #home .sec:not(.in-view) .cloud { animation-play-state: paused; }
 @keyframes ink-drift { from { translate: calc(var(--dx, 36px) * -1) 0; } to { translate: var(--dx, 36px) 0; } }
+/* Every section heading keeps a clear zone: a cloud that sits over the top of a section (.cloud-head) is
+   hung by its bottom edge, which stays 24px above the eyebrow (--cloud-floor is the section's top padding
+   less 24px), so it fills the gap between sections, behind the previous section's content, never under the
+   heading. Side puffs (.cloud-side) sit beside the heading on wide screens and move up into that gap on phones. */
+#home .sec { --cloud-floor: 88px; }
+#home #hero + .sec { --cloud-floor: 136px; }
+#home .sec .cloud.cloud-head { top: auto; bottom: calc(100% - var(--cloud-floor)); }
 
 /* ---------- shared ink type and parts ---------- */
 #home .sec .eyebrow, .project .pp-sub { color: var(--i-label); }
@@ -92,6 +99,9 @@
 .pcell[data-pillar="research"] { --pc: var(--i-blue); }
 .pcell[data-pillar="mentoring"] { --pc: var(--i-teal); }
 #home .pillar .pillar-media { height: 130px; border-bottom: var(--i-line); }
+/* the Mentoring card's press band grows with its headline, which stops at three lines */
+#home .pillar .pillar-press { height: auto; min-height: 130px; }
+#home .pillar-press .pp-head { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 #home .pillar-press { background: linear-gradient(135deg, #1E2033, #5C4D8C); }
 #home .pillar .plane-tag { color: var(--pc); }
 #home .pillar .bullets { color: #3A3550; font-size: 13.5px; }
@@ -163,7 +173,7 @@
 .wc-pic.loose { background: #F6EEEA; }
 .wc-badge { position: absolute; z-index: 2; left: 9px; top: 9px; padding: 4px 8px; border-radius: 999px; background: #FCF7F4; border: 1px solid var(--i-ink); font: 600 10.5px/1 var(--sans); color: #9A3328; box-shadow: 2px 2px 0 rgba(30, 32, 51, .12); }
 .wc-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 10px 12px 10px; }
-.wc-t { margin: 0; font: 600 14.5px/1.25 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wc-t { margin: 0; font: 600 14.5px/1.25 var(--sans); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; }
 .wc-m { font: 400 12.5px/1.35 var(--sans); color: var(--i-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wcard.big { border-radius: 18px; box-shadow: var(--i-shadow); }
 .wcard.big .wc-pic { aspect-ratio: 16 / 9; }
@@ -193,6 +203,10 @@
 /* an ink tile stands in for a picture: the project's own media words on tinted paper, corner folded */
 .itile { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 7px; padding: 14px 18px; background-color: var(--tb); color: var(--tf); }
 .itile:has(.wc-badge) { padding-top: 34px; }
+/* with a badge, the words never ride up under it: when they are taller than the tile they start at the
+   padding (safe centring) instead of spilling over the top, and they stop at two lines */
+.itile:has(.wc-badge) { justify-content: flex-start; justify-content: safe center; }
+.itile:has(.wc-badge) .it-text { -webkit-line-clamp: 2; }
 .itile.lined { background-image: repeating-linear-gradient(180deg, transparent 0 19px, rgba(30, 32, 51, .08) 19px 20px); }
 .it-text { max-width: 100%; font: 400 24px/1.06 var(--serif); font-optical-sizing: auto; letter-spacing: -.01em; color: var(--i-ink); text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .it-text.long { font-size: 19px; }
@@ -228,6 +242,16 @@
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 14px; scrollbar-width: none;
 }
 .shelf-row::-webkit-scrollbar { display: none; }
+/* beside the LinkedIn tab in the right margin (1000 to 1799px wide), a shelf's strip stops 6px past the
+   content and fades out there, so cards sliding by never run under the tab; the extra end padding lets
+   the last card scroll fully clear of the fade */
+@media (min-width: 1000px) and (max-width: 1799px) {
+  .shelf:not(.open) .shelf-row {
+    margin-right: -6px; padding-right: 34px; scroll-padding-inline-end: 34px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent calc(100% - 4px));
+    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent calc(100% - 4px));
+  }
+}
 .shelf-row > .wc-li { scroll-snap-align: start; }
 .shelf.open .shelf-row { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 18px 16px; overflow: visible; }
 
@@ -450,8 +474,16 @@ html.lw-open { overflow: hidden; }
 @media (hover: none) {
   .snav { display: none; }
 }
+@media (max-width: 1280px) {
+  #home .sec .cloud.cloud-side { top: auto !important; bottom: calc(100% - var(--cloud-floor)); }
+}
 @media (max-width: 999px) {
   #home #hero + .sec { padding-top: 112px; }
+  #home .sec { --cloud-floor: 52px; }
+  #home #hero + .sec { --cloud-floor: 88px; }
+}
+@media (max-width: 699px) {
+  #home .sec .cloud.cloud-side { width: 104px !important; }
 }
 @media (max-width: 699px) {
   .live-window { width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
@@ -532,3 +564,15 @@ html.lw-open { overflow: hidden; }
 .pp-top a:hover { box-shadow: 0 0 0 4px var(--tb-halo, #D0D4E5), 0 0 0 5px var(--tb-hairline, rgba(11, 13, 15, .62)); }
 /* the "Visiting as" picker: a plain name, with the file type as flavour */
 .ps-oext { margin-left: 4px; font: 500 11px/1 var(--mono, 'JetBrains Mono', ui-monospace, monospace); color: var(--ink-faint, #8E88A2); }
+
+/* ---------- touch targets on phones ----------
+   About 44px of touch height without changing the look: small links, chips and pill buttons get an
+   invisible hit area centred on them; plain links inside text get invisible padding (an inline box's
+   padding takes taps but doesn't move the lines). */
+@media (max-width: 699px) {
+  #home :is(.more, .wr-all, .os-gh, .os-name, .os-code, .os-more, .fchip, .see-all, .seg-btn, .chip, .wc-link) { position: relative; }
+  #home :is(.more, .wr-all, .os-gh, .os-name, .os-code, .os-more, .fchip, .see-all, .seg-btn, .chip, .wc-link)::before {
+    content: ''; position: absolute; left: -4px; right: -4px; top: 50%; height: 44px; translate: 0 -50%;
+  }
+  #home .sec :is(p, li) > a:not([class]) { padding-block: 11px; }
+}
