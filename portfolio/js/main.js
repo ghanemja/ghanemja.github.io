@@ -13,6 +13,7 @@ import { initReveal } from './reveal.js';
 import { icon } from './icons.js';
 import { initFavicon } from './favicon.js';
 import { initSocial } from './social.js';
+import { initSectionBar } from './sectionbar.js';
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
@@ -353,6 +354,7 @@ async function boot() {
   observeHome();
   route();
   renderTree();
+  initSectionBar();
   document.body.classList.add('ready');
 }
 

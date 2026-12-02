@@ -64,6 +64,64 @@
       "step": 1
     },
     {
+      "key": "try",
+      "icon": "mirror",
+      "label": "Try it here",
+      "op": "Mirror1",
+      "kids": [
+        {
+          "icon": "body",
+          "label": "The Vanishing Gallery",
+          "target": "tile-try-vanishing-gallery"
+        },
+        {
+          "icon": "body",
+          "label": "Behavior Search",
+          "target": "tile-try-behaviors"
+        },
+        {
+          "icon": "body",
+          "label": "YarnFlow",
+          "target": "tile-try-yarnflow"
+        },
+        {
+          "icon": "body",
+          "label": "Main Street",
+          "target": "tile-try-main-street"
+        },
+        {
+          "icon": "body",
+          "label": "equalizer",
+          "target": "tile-try-equalizer"
+        },
+        {
+          "icon": "body",
+          "label": "QR Compass",
+          "target": "tile-try-qr-compass"
+        },
+        {
+          "icon": "body",
+          "label": "Citizen Maker",
+          "target": "tile-try-citizen-maker"
+        },
+        {
+          "icon": "body",
+          "label": "Splatform",
+          "target": "tile-try-splatform"
+        },
+        {
+          "icon": "body",
+          "label": "Hookpath",
+          "target": "tile-try-hookpath"
+        },
+        {
+          "icon": "body",
+          "label": "Napkin to CAD",
+          "target": "tile-try-napkin"
+        }
+      ]
+    },
+    {
       "key": "open",
       "icon": "shell",
       "label": "Open source and writing",
@@ -325,6 +383,16 @@
     "inputLabel": "Search projects",
     "button": "Search"
   },
+  "show": {
+    "_about": "Try it here (js/showcase.js, Mirror1), right after the hero, or right after a persona's lead section. One mini screen (js/screens.js) per project in live.ids that has a clip (p.screen), in a bento grid: order lists them (live ids not listed follow), big are the larger tiles. Each tile: the clip, the title, its hook from shelves.json (or the first sentence of its summary), try (opens the live window) and page (opens the project page).",
+    "eyebrow": "Try it here",
+    "title": "Play with my work, right here.",
+    "lead": "Each window plays a short clip of one of my live sites. Press Try it here to use the site itself, without leaving this page.",
+    "try": "Try it here",
+    "page": "Open the page",
+    "order": ["vanishing-gallery", "behaviors", "yarnflow", "main-street", "equalizer", "qr-compass", "citizen-maker", "splatform", "hookpath", "napkin"],
+    "big": ["vanishing-gallery", "behaviors", "yarnflow"]
+  },
   "open": {
     "_about": "Open source and writing (js/social.js, Shell1), right after the hero. Open source lists every project with a link to github.com/ghanemja in projects.json: the ids in first lead, the rest follow in projects.json order. Each shows its hook from shelves.json (or the first sentence of its summary) and its GitHub links. show: how many before \"See all\" (showPhone under 700px wide).",
     "eyebrow": "Open source and writing",
@@ -367,6 +435,7 @@
       "default": true,
       "order": [
         "hero",
+        "try",
         "open",
         "pillars",
         "research",
@@ -385,6 +454,7 @@
       "order": [
         "hero",
         "research",
+        "try",
         "open",
         "recog",
         "work",
@@ -409,6 +479,7 @@
       "order": [
         "hero",
         "pillars",
+        "try",
         "open",
         "work",
         "research",
@@ -432,6 +503,7 @@
       "order": [
         "hero",
         "work",
+        "try",
         "open",
         "research",
         "pillars",
@@ -454,6 +526,7 @@
       "order": [
         "hero",
         "clock",
+        "try",
         "open",
         "work",
         "pillars",
@@ -954,6 +1027,10 @@
     {
       "key": "hero",
       "text": "I'm Janelle Ghanem: Technical Staff at MIT Lincoln Laboratory, leader in AI for CAD, and a co-instructor in MIT NEET. The tree is the site's map; use it to jump to any section."
+    },
+    {
+      "key": "try",
+      "text": "These windows play my live sites: a video game, a beat studio, crochet tools and a search over 2,167 objects. Press Try it here to use one without leaving the page."
     },
     {
       "key": "open",
