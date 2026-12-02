@@ -24,6 +24,13 @@ function build() {
     g.items.forEach((it) => { add(recItemText(it)); add(it.line); add(it.kind); });
   });
   (D.src.press || []).forEach((c) => { add(c.headline); add(c.outlet); add(c.kind); add(c.text); });
+  // the rest of what the search finds: the Timeline's stops, the "What I do" bullets, the sections'
+  // headings, and the contact links (LinkedIn, GitHub, Instagram, the email address)
+  (D.src.timeline || []).forEach((s) => { add(s.when); add(s.title); add(s.text); });
+  ((D.site.pillars && D.site.pillars.cards) || []).forEach((c) => { add(c.title); (c.bullets || []).forEach((b) => add(typeof b === 'string' ? b : b && b.text)); });
+  Object.values(D.site).forEach((v) => { if (v && typeof v === 'object' && !Array.isArray(v)) { add(v.eyebrow); add(v.title); } });
+  (D.src.contact || []).forEach((c) => { add(c.label); add(c.url); });
+  if (D.site.email) add(D.site.email.address);
 }
 
 // Edit distance with adjacent swaps (optimal string alignment), giving up once it passes max.
@@ -77,9 +84,14 @@ function closest(w) {
 }
 
 // q with its misspelled words corrected (lower case). Returns q itself (lower case) when nothing changed.
-export function correct(q) {
+// keep: words the caller acts on itself (the search's "linkedin", "resume", "contact"). They are known
+// words, and a word that is one of them or the start of one is never corrected ("linkedin" stays
+// "linkedin", not "linked").
+export function correct(q, keep = []) {
   if (!vocab) build();
+  for (const k of keep) if (!vocab.has(k) && k.length >= 3) { vocab.set(k, 1); fixes.clear(); }
   return String(q || '').toLowerCase().replace(/[a-z0-9]+/g, (w) => {
+    if (keep.some((k) => k.startsWith(w))) return w;
     if (w.length < 4 || /^\d+$/.test(w) || known(w)) return w;
     if (!fixes.has(w)) fixes.set(w, closest(w));
     return fixes.get(w) || w;
