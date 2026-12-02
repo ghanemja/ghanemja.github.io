@@ -175,6 +175,13 @@ function pillars() {
 // ---------- 3. research (Extrude1) ----------
 function blueprint(p) {
   const m = p.media || {};
+  // a real picture (CADME's notebook sketch → gear → drawing) takes the place of the line drawing, uncropped
+  if (m.type === 'image') {
+    return `
+    <a class="blueprint" href="#/p/${esc(p.id)}" tabindex="-1" aria-hidden="true" style="justify-content:center">
+      <img src="${esc(m.src)}" alt="" width="${m.w}" height="${m.h}" style="display:block;width:100%;height:auto;object-fit:contain;border-radius:10px;background:#fff;border:1px solid rgba(30,32,51,.18)" loading="lazy" decoding="async">
+    </a>`;
+  }
   return `
     <div class="blueprint">
       <svg class="bp-art" viewBox="0 0 320 180" aria-hidden="true" focusable="false">
@@ -234,6 +241,7 @@ function research() {
           <span class="tag">${esc(lc.tag)}</span>
           <h3 class="h3 big"><a href="#/p/${cadme.id}">${esc(cadme.title)}</a></h3>
           <p class="lc-sum">${esc(cadme.summary)}</p>
+          ${cadme.media && cadme.media.type === 'image' ? `<span class="sr-only">Image: ${esc(cadme.media.alt)}</span>` : ''}
           <dl class="facts">${facts}</dl>
           <a class="btn dark" href="#/p/${cadme.id}">Open CADME →</a>
         </div>

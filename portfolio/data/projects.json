@@ -47,11 +47,12 @@
       "summary": "Engineering drawings in, parametric CAD out, written as code and checked against physics.",
       "body": [
         "CADME is a personal project. It turns engineering drawings into parametric CAD models, written as code and checked against physics.",
+        "One input was an actual notebook page from a working mechanical engineer, with eight or more overlapping mechanical sketches and bleed-through. CADME picked out the gear, extracted its dimensions and built it as a parametric involute gear, with a CNC-ready drawing (GD&T to ASME Y14.5) and a STEP AP242 export.",
+        "It also writes the drawings themselves, each with a title block and dimensions: a spur gear, a 4-bolt flange, a finned heat sink and a gusset bracket.",
         "The Air Force fellows I mentor and I co-authored its dataset, CADME-1k."
       ],
-      "media": { "type": "tile", "text": "drawing → CAD as code", "sub": "checked against physics", "color": "coral", "lined": true},
+      "media": { "type": "image", "src": "media/napkin-cadme.jpg", "w": 1778, "h": 680, "alt": "Built with CADME: a working engineer's notebook sketch of a gear, the parametric involute gear CADME built from it, and its CNC-ready drawing", "fit": "contain" },
       "gallery": [
-        { "type": "image", "src": "media/napkin-cadme.jpg", "w": 1778, "h": 680, "alt": "Built with CADME: a working engineer's notebook sketch of a gear, the parametric involute gear CADME built from it, and its CNC-ready drawing", "fit": "contain" },
         { "type": "image", "src": "media/cadme-drawings.jpg", "w": 1600, "h": 1149, "alt": "Drawings CADME generated for a spur gear, a 4-bolt flange, a finned heat sink and a gusset bracket, each with a title block and dimensions", "fit": "contain" }
       ],
       "links": []
@@ -214,6 +215,7 @@
     },
     {
       "id": "beanbots",
+      "hidden": true,
       "title": "beanbots",
       "meta": "write-up to come",
       "status": "write-up to come",
@@ -283,7 +285,6 @@
         { "type": "image", "src": "media/linesim-tests.jpg", "w": 1600, "h": 1000, "alt": "The test report from the packaging line's integrator package: each acceptance scenario and its checks" }
       ],
       "links": [
-        { "label": "try mylab", "url": "https://ghanemja.github.io/mylab/" },
         { "label": "mylab code", "url": "https://github.com/ghanemja/mylab" }
       ]
     },
@@ -417,6 +418,7 @@
     },
     {
       "id": "hackathon2022",
+      "hidden": true,
       "title": "Investor Knowledge Graph",
       "meta": "hackathon, 2022",
       "status": "write-up to come",
@@ -685,6 +687,7 @@
     },
     {
       "id": "mentoring",
+      "hidden": true,
       "title": "Mentoring Air Force fellows",
       "meta": "research mentor",
       "pillars": ["communication"],
@@ -695,6 +698,7 @@
     },
     {
       "id": "talks",
+      "hidden": true,
       "title": "Talks and posters",
       "meta": "talks",
       "pillars": ["communication"],
@@ -707,6 +711,7 @@
     },
     {
       "id": "instagram",
+      "hidden": true,
       "title": "@janelle.builds",
       "meta": "Instagram",
       "pillars": ["communication"],
@@ -735,7 +740,6 @@
         { "type": "video", "src": "media/mylab-demo.mp4", "poster": "media/mylab-demo.jpg", "w": 1200, "h": 700, "alt": "A short demo of mylab running code in the browser" }
       ],
       "links": [
-        { "label": "try it", "url": "https://ghanemja.github.io/mylab/" },
         { "label": "code", "url": "https://github.com/ghanemja/mylab" }
       ]
     },
@@ -853,12 +857,10 @@
       "summary": "Turns your inbox into a calm task board, sorted by a local model.",
       "body": [
         "Mail is read on your machine, sorted by a local model, and shown as a task board. Nothing is sent to any third party.",
-        "It works from a manual export fully offline, or from Gmail, Outlook or Microsoft 365. The live demo runs on fake data; its login is admin / password."
+        "It works from a manual export fully offline, or from Gmail, Outlook or Microsoft 365."
       ],
       "media": { "type": "image", "src": "media/inbox-zero.jpg", "w": 1400, "h": 875, "alt": "The board view with to-do, awareness and project columns" },
-      "links": [
-        { "label": "live demo", "url": "https://ghanemja.github.io/inbox-zero-board/" }
-      ]
+      "links": []
     },
     {
       "id": "os-toolbox",
@@ -871,10 +873,7 @@
         "Code is MIT and artwork is CC0."
       ],
       "media": { "type": "image", "src": "media/os-toolbox.jpg", "w": 1400, "h": 890, "alt": "Four of the toolbox demos: color names, fake data, an environment checker and confetti" },
-      "links": [
-        { "label": "color-name", "url": "https://ghanemja.github.io/color-name/" },
-        { "label": "tiny-confetti", "url": "https://ghanemja.github.io/tiny-confetti/" }
-      ]
+      "links": []
     },
     {
       "id": "doodles",

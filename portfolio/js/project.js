@@ -25,6 +25,14 @@ function tileHTML(p, big = true) {
     </div>`;
 }
 
+// A "More in" card for a project with no picture: its own ink tile (the words its shelf card shows), not a crane.
+function relTile(p) {
+  const m = p.media || {};
+  const [bg, fg] = TILE_COLORS[m.color] || TILE_COLORS.frame;
+  const paper = m.lined ? 'repeating-linear-gradient(180deg, transparent 0 19px, rgba(30, 32, 51, .08) 19px 20px)' : 'none';
+  return `<span class="rel-crane itile" style="--tb:${bg};--tf:${fg};background:${bg};background-image:${paper};gap:4px;padding:10px 14px"><span class="it-text long">${esc(m.text || p.title)}</span>${m.sub ? `<span class="it-sub">${esc(m.sub)}</span>` : ''}</span>`;
+}
+
 function mediaHTML(m, cls = '') {
   const fit = m.fit === 'contain' ? 'contain' : 'cover';
   const ratio = m.w && m.h ? `aspect-ratio:${m.w}/${m.h};` : '';
@@ -90,6 +98,7 @@ export function renderProject(root, id) {
     const still = mediaStill(r);
     const pic = still
       ? `<img src="${esc(thumb(still.src))}" alt="" loading="lazy" decoding="async">`
+      : r.media && r.media.type === 'tile' ? relTile(r)
       : `<span class="rel-crane"><img src="${spriteOf(r)}" alt="" loading="lazy"></span>`;
     return `<li><a class="rel" href="#/p/${esc(r.id)}">${pic}<span class="rel-t">${esc(r.title)}</span><span class="rel-m">${esc(r.meta)}</span></a></li>`;
   }).join('');

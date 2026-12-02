@@ -25,8 +25,11 @@ export async function load() {
   D.src = src;
   D.site = site;
   D.plot = plot;
-  D.projects = src.projects;
+  // A project with "hidden": true stays in projects.json but drops out of everything a visitor sees:
+  // shelves, Start here, the map, search, the tree, every count and "More in" grid, and its page.
+  D.projects = src.projects.filter((p) => !p.hidden);
   D.byId = new Map(D.projects.map((p) => [p.id, p]));
+  pruneRefs(site, shelves);
   D.clusterKeys = Object.keys(site.clusters);
 
   const pillarToCluster = {};
@@ -42,8 +45,27 @@ export async function load() {
   return D;
 }
 
+// Lists in site.json and shelves.json that name projects by id: a hidden (or unknown) id is dropped
+// from each, and a recognition row keeps its words but loses its link to the page.
+function pruneRefs(site, shelves) {
+  const ok = (id) => D.byId.has(id);
+  const ids = (a) => (Array.isArray(a) ? a.filter(ok) : a);
+  const objs = (a) => (Array.isArray(a) ? a.filter((o) => !o || !o.project || ok(o.project)) : a);
+  for (const k of Object.keys(shelves.startHere || {})) shelves.startHere[k] = ids(shelves.startHere[k]);
+  if (site.live) site.live.ids = ids(site.live.ids);
+  site.research = ids(site.research);
+  if (site.open) site.open.first = ids(site.open.first);
+  if (site.path) site.path.nowProjects = ids(site.path.nowProjects);
+  if (site.clock) { site.clock.more = ids(site.clock.more); site.clock.tiles = objs(site.clock.tiles); }
+  if (site.researchSection) site.researchSection.cards = objs(site.researchSection.cards);
+  for (const f of site.features || []) f.kids = objs(f.kids);
+  for (const g of (site.recognition && site.recognition.groups) || []) {
+    for (const it of g.items) if (it.project && !ok(it.project)) delete it.project;
+  }
+}
+
 export const proj = (id) => D.byId.get(id);
-export const clusterOf = (id) => D.pillarToCluster[proj(id).pillars[0]];
+export const clusterOf = (id) => { const p = proj(id); return p ? D.pillarToCluster[p.pillars[0]] : undefined; };
 export const cluster = (k) => D.site.clusters[k];
 export const feature = (key) => D.site.features.find((f) => f.key === key);
 

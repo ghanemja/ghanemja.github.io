@@ -35,7 +35,8 @@ export function mediaStill(p) {
   const m = p.media || {};
   if (m.type === 'image') return { src: m.src, alt: m.alt, pos: m.pos };
   if (m.type === 'video') return { src: m.poster, alt: m.alt, pos: m.pos };
-  const g = (p.gallery || []).find((x) => x.type === 'image' || x.poster);
+  // a long strip (wider than 4:1, like the PLC ladder rung) crops to a blank band in a card, so it is skipped
+  const g = (p.gallery || []).find((x) => (x.type === 'image' || x.poster) && !(x.w && x.h && x.w / x.h > 4));
   if (g) return { src: g.type === 'image' ? g.src : g.poster, alt: g.alt };
   if (p.screen) return { src: p.screen.poster, alt: p.screen.alt };
   return null;
