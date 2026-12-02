@@ -272,6 +272,18 @@ a.rc:focus-visible { outline: 2.5px solid var(--i-accent); outline-offset: 1px; 
 .rc-meta .badge { margin: 0; vertical-align: 0; letter-spacing: 0; text-transform: none; padding: 2px 7px; font-size: 10.5px; }
 .rc-line { font: 500 15px/1.35 var(--sans); color: var(--i-ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .rc-go { font: 600 15px/1 var(--sans); color: var(--i-accent); }
+/* A long group shows its first rows; the rest fold under a "Show n more" pill (site.json recognition.groups[].show). */
+.rc-more { border-top: 1px dashed rgba(30, 32, 51, .26); padding: 10px 0 8px; }
+.rc-more > summary { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; list-style: none; cursor: pointer; font: 600 12.5px/1 var(--sans); color: var(--i-ink); border: 1px solid rgba(30, 32, 51, .45); border-radius: 999px; background: #FCF7F4; }
+.rc-more > summary::-webkit-details-marker { display: none; }
+.rc-more > summary:hover { border-color: var(--i-ink); }
+.rc-more > summary:focus-visible { outline: 2.5px solid var(--i-accent); outline-offset: 2px; }
+.rc-more[open] .rc-m-open, .rc-more:not([open]) .rc-m-close { display: none; }
+.rc-more > .rc-list { margin-top: 8px; border-top: 1px dashed rgba(30, 32, 51, .26); }
+/* The Lincoln Lab card in Featured research (home.js labCard): its words, then the CV bullets; one column up to 1180px wide. */
+@media (max-width: 1180px) { .lab-card > .lc-body + .lc-body { padding-top: 0; } .lab-card .facts { margin-bottom: 0; } }
+#research-lab { scroll-margin-top: 96px; }
+@media (max-width: 999px) { #research-lab { scroll-margin-top: 72px; } }
 .press { margin-top: 44px; }
 .press-title { margin-bottom: 14px !important; }
 .press-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
