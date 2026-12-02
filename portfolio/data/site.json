@@ -95,7 +95,7 @@
         },
         {
           "icon": "plane",
-          "label": "Research and building",
+          "label": "Innovation and research",
           "target": "plane-research"
         },
         {
@@ -508,7 +508,7 @@
       {
         "key": "research",
         "n": 2,
-        "title": "Research and building",
+        "title": "Innovation and research",
         "color": "#2F55C9",
         "image": {
           "src": "media/thumbs/caddy.jpg",
@@ -559,7 +559,7 @@
       "id": "research-lab",
       "tag": "At MIT Lincoln Laboratory",
       "title": "Machine learning for engineering design",
-      "summary": "I joined as the first AI hire in my group. As PI, I grew its machine learning for engineering design program from concept into a funded government program of record, now in use. Along the way I built the first prototype and led a research team.",
+      "summary": "I joined as the first AI hire in my group. As PI, I grew its machine learning for engineering design program from concept into a funded government program of record, now in use. I built the first prototype and led a research team.",
       "bullets": [
         "A sketch-to-CAD pipeline that cut modeling time and keeps large objects dimensionally accurate. The sponsor validated it independently.",
         "Bring Your Own Simulation: a reusable loop that runs generated models through aerothermal and fluids simulations and feeds the results back to optimize them within their constraints.",
