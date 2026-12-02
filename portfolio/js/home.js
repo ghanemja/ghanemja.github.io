@@ -523,7 +523,7 @@ export function setFlight(p) {
   if (flightP >= 0.999 && flightDone) { const fn = flightDone; flightDone = null; fn(); }
 }
 
-// ---------- 5. all work (Pattern1): the frame; plot.js fills it with Start here, the shelves and the map ----------
+// ---------- 5. all work (Pattern1): the frame; plot.js fills the filter bar, Start here, the grid, the list and the map ----------
 function work() {
   const Wk = D.site.work;
   const V = D.shelves.copy;
@@ -540,12 +540,13 @@ function work() {
         </header>
         <div class="work-tools">
           <div class="seg" role="group" aria-label="View">
-            <button type="button" class="seg-btn" data-view="shelves" aria-pressed="true">${icon('pattern')}<span>${esc(V.shelves)}</span></button>
+            <button type="button" class="seg-btn" data-view="grid" aria-pressed="true">${icon('pattern')}<span>${esc(V.grid)}</span></button>
+            <button type="button" class="seg-btn" data-view="list" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="#F4C64E" stroke="#8A6A12" stroke-width=".7"><rect x="1.6" y="2" width="3.4" height="3"/><rect x="1.6" y="6.5" width="3.4" height="3"/><rect x="1.6" y="11" width="3.4" height="3"/></g><path d="M7 3.5h7.4M7 8h7.4M7 12.5h7.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>${esc(V.list)}</span></button>
             <button type="button" class="seg-btn" data-view="map" aria-pressed="false"><img src="media/crane/crane-cad-a.webp" alt="" width="22" height="15"><span>${esc(V.map)}</span></button>
           </div>
         </div>
       </div>
-      <div class="filters" role="group" aria-label="Show a theme" id="filters"></div>
+      <div class="wbar filters" id="work-bar"></div>
       <div id="plot-root"></div>
     </div>
   </section>`;

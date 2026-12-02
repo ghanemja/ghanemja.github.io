@@ -36,8 +36,21 @@ export async function load() {
   for (const [k, c] of Object.entries(site.clusters)) pillarToCluster[c.pillar] = k;
   D.pillarToCluster = pillarToCluster;
 
-  D.members = Object.fromEntries(D.clusterKeys.map((k) => [k, []]));
-  for (const p of D.projects) D.members[pillarToCluster[p.pillars[0]]].push(p);
+  // All work's curated groups (site.json → work.groups, e.g. Productivity tools and Also built): a
+  // project listed in a group shows there instead of under its theme, so D.members (what every theme
+  // count, row and grid uses) leaves it out of its theme. Its cluster stays the same: it still colours
+  // its crane on the map, drives persona emphasis and names its page's theme.
+  const groups = (site.work && site.work.groups) || {};
+  D.groupKeys = Object.keys(groups).filter((k) => !k.startsWith('_'));
+  D.groupOf = new Map();
+  for (const g of D.groupKeys) {
+    groups[g].ids = (groups[g].ids || []).filter((id) => D.byId.has(id) && !D.groupOf.has(id));
+    for (const id of groups[g].ids) D.groupOf.set(id, g);
+  }
+  D.shelfKeys = [...D.clusterKeys, ...D.groupKeys];
+  D.members = Object.fromEntries(D.shelfKeys.map((k) => [k, []]));
+  for (const p of D.projects) if (!D.groupOf.has(p.id)) D.members[pillarToCluster[p.pillars[0]]].push(p);
+  for (const g of D.groupKeys) D.members[g] = groups[g].ids.map((id) => D.byId.get(id));
 
   // Crane pose: the plot's own order cycles through three folded poses.
   const order = Object.keys(plot.points);
@@ -67,6 +80,10 @@ function pruneRefs(site, shelves) {
 export const proj = (id) => D.byId.get(id);
 export const clusterOf = (id) => { const p = proj(id); return p ? D.pillarToCluster[p.pillars[0]] : undefined; };
 export const cluster = (k) => D.site.clusters[k];
+// All work's shelves: the themes, then the curated groups. shelfOf(id) is where a project shows in All
+// work (its group, or its theme); shelf(k) gives { label, color, rgb } for either kind.
+export const shelfOf = (id) => D.groupOf.get(id) || clusterOf(id);
+export const shelf = (k) => D.site.clusters[k] || D.site.work.groups[k];
 export const feature = (key) => D.site.features.find((f) => f.key === key);
 
 // Which tree feature a project page hangs under.

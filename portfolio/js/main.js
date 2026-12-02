@@ -45,9 +45,11 @@ const nav = {
     jump(document.getElementById(id));
   },
   project(id) { location.hash = '#/p/' + id; },
+  // a theme (or group) from the tree or the search: All work shows just that one, in the grid,
+  // and scrolls to its heading (js/plot.js)
   cluster(k) {
-    setFilters([k]);
-    nav.section('work');
+    setFilters([k], { theme: true });
+    nav.target('shelf-' + k);
   },
   part(i) {
     const el = document.querySelector(`#project [data-part="${i}"]`);

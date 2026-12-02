@@ -135,7 +135,7 @@
 #home .contrail .pt-now { fill: var(--i-accent); stroke: var(--i-ink); }
 #home .plane { filter: drop-shadow(1px 0 0 #1E2033) drop-shadow(-1px 0 0 #1E2033) drop-shadow(0 1px 0 #1E2033) drop-shadow(0 -1px 0 #1E2033) drop-shadow(5px 8px 0 rgba(30, 32, 51, .12)); }
 
-/* ---------- 5. all work: Start here, a shelf per theme, the quick look, and the map (js/plot.js) ----------
+/* ---------- 5. all work: Start here, a grid per theme, the list and the map (js/plot.js; css/work.css) ----------
    Every project shows as its picture (or an ink tile) with a short title and one line. */
 #home .work-head { align-items: end; }
 #home .work-tools { padding-top: 0; }
@@ -221,7 +221,7 @@
 .wcard.big .it-text.long { font-size: 24px; }
 .wcard.big .it-text.sm { font-size: 17px; }
 
-/* shelves: one sideways row per theme, "See all" opens it into a grid in place */
+/* the theme groups (each a heading and a wrapping grid of its cards; css/work.css) */
 .shelves { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 46px; }
 .shelf { min-width: 0; }
 #work.filtered .shelves { margin-top: 26px; }
@@ -230,30 +230,8 @@
 .shelf-t .fdot { width: 10px; height: 10px; box-shadow: 0 0 0 1px rgba(30, 32, 51, .35); }
 .shelf-t .n { padding: 3px 7px; border: 1px solid rgba(30, 32, 51, .3); border-radius: 999px; font: 500 12.5px/1 var(--sans); color: var(--i-soft); }
 .shelf-tools { display: flex; align-items: center; gap: 6px; margin-left: auto; }
-.snav { width: 32px; height: 32px; display: grid; place-items: center; padding: 0 0 2px; border-radius: 50%; border: 1px solid rgba(30, 32, 51, .45); background: rgba(252, 247, 244, .85); color: var(--i-ink); font: 500 19px/1 var(--sans); cursor: pointer; }
-.snav:hover:not(:disabled) { background: var(--i-ink); color: #FCF7F4; }
-.snav:disabled { opacity: .3; cursor: default; }
-.shelf:not(.scrolls) .snav, .shelf.open .snav { visibility: hidden; }
-.see-all { padding: 8px 13px; border-radius: 999px; border: 1px solid var(--i-ink); background: #FCF7F4; color: var(--i-ink); font: 600 12.5px/1 var(--sans); white-space: nowrap; cursor: pointer; box-shadow: 2px 2px 0 rgba(30, 32, 51, .12); }
-.see-all:hover { background: var(--i-ink); color: #FCF7F4; }
-.see-all:focus-visible, .snav:focus-visible, #home .seg-btn:focus-visible, #home .fchip:focus-visible { outline: 2.5px solid var(--i-accent); outline-offset: 2px; }
-.shelf-row {
-  list-style: none; margin: 0 -14px; padding: 6px 14px 16px; display: grid; grid-auto-flow: column; grid-auto-columns: 212px; gap: 16px;
-  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 14px; scrollbar-width: none;
-}
-.shelf-row::-webkit-scrollbar { display: none; }
-/* beside the LinkedIn tab in the right margin (1000 to 1799px wide), a shelf's strip stops 6px past the
-   content and fades out there, so cards sliding by never run under the tab; the extra end padding lets
-   the last card scroll fully clear of the fade */
-@media (min-width: 1000px) and (max-width: 1799px) {
-  .shelf:not(.open) .shelf-row {
-    margin-right: -6px; padding-right: 34px; scroll-padding-inline-end: 34px;
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent calc(100% - 4px));
-    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent calc(100% - 4px));
-  }
-}
-.shelf-row > .wc-li { scroll-snap-align: start; }
-.shelf.open .shelf-row { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 18px 16px; overflow: visible; }
+#home .seg-btn:focus-visible, #home .fchip:focus-visible { outline: 2.5px solid var(--i-accent); outline-offset: 2px; }
+/* the grid, the list, the filter bar and the card clips: css/work.css */
 
 /* the map: the paper cranes, smaller and calmer (no bobbing, titles on hover) */
 .map { margin-top: 24px; }
@@ -499,9 +477,6 @@ html.lw-open { overflow: hidden; }
   .start-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .press-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (hover: none) {
-  .snav { display: none; }
-}
 @media (max-width: 1280px) {
   #home .sec .cloud.cloud-side { top: auto !important; bottom: calc(100% - var(--cloud-floor)); }
 }
@@ -533,7 +508,7 @@ html.lw-open { overflow: hidden; }
   #home .night { padding-top: 220px; background-size: 100% 200px, auto; }
   #home .night .night-cloud { left: -10%; top: -90px; width: 120%; }
 
-  /* all work on phone: Start here two by three, shelves swipe sideways edge to edge */
+  /* all work on phone: Start here two by three, then two cards to a row */
   #home .work-head { gap: 14px; }
   #home .filters { margin-top: 18px; gap: 6px; }
   .start { margin-top: 24px; }
@@ -558,9 +533,6 @@ html.lw-open { overflow: hidden; }
   .it-term { font-size: 9px; padding: 6px 8px; }
   .shelves { gap: 28px; margin-top: 38px; }
   .shelf-t { font-size: 18.5px; gap: 8px; }
-  .shelf-row { grid-auto-columns: min(42vw, 180px); gap: 12px; margin: 0 -16px; padding: 4px 16px 14px; scroll-padding-inline: 16px; }
-  .shelf.open .shelf-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
-  .snav { display: none; }
   .wc-body { padding: 8px 10px 8px; }
   .wc-t { font-size: 13.5px; }
   .wc-m { font-size: 12px; }

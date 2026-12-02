@@ -1,0 +1,165 @@
+/* ---------- All work: the filter bar, the theme grid, the list, Also built, and the card clips (js/plot.js) ----------
+   Loaded after sections-ink.css, which keeps the cards themselves (.wcard, .wc-*, the ink tiles), Start
+   here and the map. Nothing here scrolls sideways. */
+
+#home :is(.wlist-view, .wempty, .wc-li, .wrow, .wclear)[hidden] { display: none !important; }
+
+/* the filter bar: themes on the first row, the quick filters, the count and "Clear filters" on the
+   second. On desktop it stays just under the top bar while you are inside All work. */
+#home .wbar {
+  display: grid; gap: 8px; margin-top: 24px; padding: 9px 10px; border-radius: 16px;
+  background: rgba(252, 247, 244, .92); border: 1px solid rgba(30, 32, 51, .22);
+  box-shadow: 0 0 0 3px rgba(211, 213, 224, .55), 0 14px 30px -24px rgba(60, 40, 90, .45);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.wbar-row { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.wbar-lab { flex: none; width: 46px; padding-top: 8px; font: 600 10px/1 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--i-label); }
+.wchips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+#home .wbar .fchip { padding: 5px 8px; gap: 4px; font-size: 12px; line-height: 1.15; }
+#home .wbar .fchip .n { font-size: 11px; }
+.wsep { align-self: stretch; width: 1px; margin: 3px 3px; background: rgba(30, 32, 51, .25); }
+.qchip svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.qchip svg .fill { fill: currentColor; stroke: none; }
+.wbar-end { display: flex; align-items: center; gap: 8px; margin-left: auto; padding-top: 2px; }
+.wcount { font: 600 13px/1 var(--sans); color: var(--i-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wclear { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--i-accent); background: #FCF7F4; color: #9A3328; font: 600 12px/1 var(--sans); white-space: nowrap; cursor: pointer; }
+.wclear:hover { background: var(--i-accent); color: #FCF7F4; }
+.wclear:focus-visible { outline: 2.5px solid var(--i-accent); outline-offset: 2px; }
+@media (min-width: 1200px) and (min-height: 700px) {
+  #home #work .wbar { position: sticky; top: 60px; z-index: 20; }
+}
+
+/* nothing matches */
+.wempty { display: grid; justify-items: center; gap: 12px; margin-top: 30px; padding: 34px 20px; border-radius: 16px; border: 1.2px dashed rgba(30, 32, 51, .4); background: rgba(252, 247, 244, .7); text-align: center; }
+.wempty p { margin: 0; font: 400 20px/1.3 var(--serif); color: var(--i-ink); }
+.wempty .wclear { padding: 9px 15px; font-size: 13px; }
+
+/* the grid: a heading per theme, all its cards below, wrapping (4 to 5 across on desktop, 2 on phone) */
+.shelves { gap: 46px; }
+.shelf { scroll-margin-top: calc(var(--wbar-h, 96px) + 84px); }
+.wgrid { list-style: none; margin: 0; padding: 4px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 18px 16px; }
+.shelf-head { margin-bottom: 12px; }
+/* the cards are narrower than the old shelf cards: the ink tiles' words come down a size to fit */
+.wgrid .itile { padding: 12px 14px; gap: 6px; }
+.wgrid .itile:has(.wc-badge) { padding-top: 32px; }
+.wgrid .it-text { font-size: 20px; }
+.wgrid .it-text.long { font-size: 16.5px; }
+.wgrid .it-text.sm { font-size: 12.5px; }
+.shelf .n-of { font-weight: 600; color: var(--i-ink); }
+/* a theme opened from the tree or the search: an ink red line runs under its name, then wipes away */
+.shelf-t { background: linear-gradient(var(--i-accent), var(--i-accent)) no-repeat 0 100% / 0 2.5px; padding-bottom: 5px; }
+.shelf.flash .shelf-t { animation: wk-mark 2s var(--i-ease) 250ms both; }
+.shelf.flash .shelf-t .fdot { animation: wk-dot 900ms ease-out 250ms 2; }
+@keyframes wk-mark { 0% { background-size: 0 2.5px; background-position: 0 100%; } 35%, 75% { background-size: 100% 2.5px; background-position: 0 100%; } 100% { background-size: 0 2.5px; background-position: 100% 100%; } }
+@keyframes wk-dot { 0% { box-shadow: 0 0 0 1px rgba(30, 32, 51, .35), 0 0 0 0 var(--c); } 100% { box-shadow: 0 0 0 1px rgba(30, 32, 51, .35), 0 0 0 9px transparent; } }
+
+/* Also built: last, after a dashed rule, as compact rows (two across on wide screens) */
+.shelf-end { margin-top: 8px; padding-top: 38px; border-top: 1.2px dashed rgba(30, 32, 51, .35); }
+.shelf-lead { margin: -4px 0 14px; font: 400 14px/1.45 var(--sans); color: var(--i-soft); }
+.wlist.compact { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 10px 16px; }
+
+/* ---------- rows (the List view, and Also built) ---------- */
+.wlist { list-style: none; margin: 0; padding: 0; display: grid; }
+.wl-head, .wrow { display: grid; grid-template-columns: 76px minmax(0, 1fr) minmax(0, 160px) 92px minmax(0, 270px); align-items: center; column-gap: 16px; }
+.wl-head { margin-top: 26px; padding: 0 16px 8px; font: 600 10.5px/1 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--i-label); }
+.wl-head span:last-child { text-align: right; }
+.wlist-view .wlist { background: var(--i-paper); border: var(--i-line); border-radius: 16px; box-shadow: var(--i-shadow-sm); overflow: hidden; }
+.wrow { position: relative; padding: 9px 16px; color: var(--i-ink); transition: background-color .15s ease, opacity .2s ease; }
+.wlist-view .wrow + .wrow { border-top: 1px solid rgba(30, 32, 51, .1); }
+.wrow:hover { background: rgba(255, 255, 255, .7); }
+.wrow:has(.wr-t:focus-visible) { outline: 2.5px solid var(--i-accent); outline-offset: -3px; }
+.wr-pic { position: relative; display: block; width: 76px; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 8px; border: var(--i-line); background: #EFE6EE; }
+.wr-pic img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.wr-tile { display: grid; place-items: center; padding: 4px; background: var(--tb); }
+.wr-tile span { font: 400 11px/1.05 var(--serif); color: var(--i-ink); text-align: center; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.wr-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wr-t { font: 600 14.5px/1.25 var(--sans); color: var(--i-ink); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wr-t::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.wr-t:focus-visible { outline: none; }
+.wrow:hover .wr-t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.wr-hook { font: 400 12.5px/1.35 var(--sans); color: var(--i-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wr-theme { display: flex; align-items: center; gap: 7px; min-width: 0; font: 500 12.5px/1.2 var(--sans); color: var(--i-soft); }
+.wr-tl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wr-built { font: 500 12px/1 var(--sans); color: rgba(74, 69, 96, .7); }
+.wr-tag { display: inline-block; padding: 4px 8px; border-radius: 999px; background: #FCF7F4; border: 1px solid var(--i-ink); font: 600 10.5px/1 var(--sans); color: #9A3328; white-space: nowrap; }
+.wr-acts { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; min-width: 0; }
+.wr-acts .wc-link { padding: 6px 9px; }
+.wrow.match { box-shadow: inset 3px 0 0 var(--i-accent); }
+.wrow.quiet { opacity: .55; }
+.wrow.quiet:hover, .wrow.quiet:has(:focus-visible) { opacity: 1; }
+/* compact rows (Also built): each its own small paper card; no theme column, the status only when not built */
+.wlist.compact .wrow { grid-template-columns: 64px minmax(0, 1fr) auto auto; column-gap: 12px; padding: 8px 12px 8px 8px; background: var(--i-paper); border: var(--i-line); border-radius: 12px; box-shadow: var(--i-shadow-sm); }
+.wlist.compact .wrow:hover { background: #FCF7F4; box-shadow: var(--tb-halo-ring-up, 0 0 0 6px #D3D5E0, 0 0 0 7px rgba(11, 13, 15, .62)); }
+.wlist.compact .wr-pic { width: 64px; }
+.wlist.compact .wr-theme, .wlist.compact .wr-built { display: none; }
+
+/* ---------- clips and "Try it here" on the cards ---------- */
+.wc-clip { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+.wc-clip.on { opacity: 1; }
+.wc-play { position: absolute; z-index: 2; right: 8px; bottom: 8px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: rgba(30, 32, 51, .74); color: #FCF7F4; box-shadow: 0 0 0 1.5px rgba(252, 247, 244, .85); transition: opacity .25s ease, transform .25s ease; }
+.wc-play svg { width: 11px; height: 11px; margin-left: 1px; fill: currentColor; }
+.wcard.clip-on .wc-play { opacity: 0; transform: scale(.6); }
+.wc-try {
+  position: absolute; z-index: 6; right: 8px; top: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px 5px 7px;
+  border-radius: 999px; border: 1px solid var(--i-ink); background: var(--i-accent); color: #FCF7F4; font: 600 11px/1 var(--sans); white-space: nowrap;
+  cursor: pointer; box-shadow: 2px 2px 0 rgba(30, 32, 51, .2); transition: background-color .15s ease, transform .15s ease;
+}
+.wc-try:hover { background: #8E3A2F; transform: translateY(-1px); }
+.wc-try:focus-visible { outline: 2.5px solid var(--i-accent); outline-offset: 2px; }
+.wc-try svg { width: 13px; height: 13px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; }
+.wc-try svg .fill { fill: currentColor; stroke: none; }
+.wc-try.in-row { position: relative; right: auto; top: auto; z-index: 2; padding: 6px 10px 6px 8px; }
+.wcard.big .wc-try { right: 12px; top: 12px; padding: 7px 12px 7px 9px; font-size: 12.5px; }
+.wcard.big .wc-play { right: 12px; bottom: 12px; width: 30px; height: 30px; }
+.wcard.big .wc-play svg { width: 13px; height: 13px; }
+@media (prefers-reduced-motion: reduce) { .wc-play { display: none; } }
+
+/* ---------- reveals: each theme's cards rise in, staggered, the first time it comes into view (js/reveal.js
+   adds .shelf-in); this replaces the shelves' slide from the right. The list's rows rise the first time it opens. */
+@keyframes wk-rise { from { opacity: 0; translate: 0 18px; } }
+html.motion .shelf:not(.shelf-in) :is(.wrow, .shelf-lead) { opacity: 0; }
+.shelf.shelf-in:not(.shelf-done) :is(.wc-li, .wrow) { animation: wk-rise 560ms var(--i-ease) calc(90ms + var(--i, 0) * 40ms) both; }
+.shelf.shelf-in:not(.shelf-done) .shelf-lead { animation: ink-up 500ms var(--i-ease) 60ms both; }
+#list-view.fresh .wrow { animation: wk-rise 460ms var(--i-ease) calc(var(--i, 0) * 28ms) both; }
+
+/* ---------- narrower screens ---------- */
+@media (max-width: 1180px) {
+  .wl-head, .wrow { grid-template-columns: 68px minmax(0, 1fr) minmax(0, 132px) 84px minmax(0, 200px); column-gap: 12px; }
+  .wl-head .wr-pic, .wrow .wr-pic { width: 68px; }
+  .wlist.compact .wrow { grid-template-columns: 64px minmax(0, 1fr) auto auto; }
+}
+@media (max-width: 1180px) {
+  .wgrid .it-text { font-size: 18px; }
+  .wgrid .it-text.long { font-size: 15px; }
+}
+@media (max-width: 699px) {
+  #home .wbar { gap: 8px; margin-top: 18px; padding: 9px 10px 10px; border-radius: 14px; }
+  .wbar-row { flex-wrap: wrap; gap: 5px 8px; }
+  .wbar-lab { width: 100%; padding-top: 0; }
+  #home .wbar .fchip { padding: 6px 8px; gap: 5px; font-size: 12px; }
+  .wsep { display: none; }
+  .wbar-end { width: 100%; margin-left: 0; padding-top: 2px; }
+  .wclear { margin-left: auto; }
+  .wgrid .it-text { font-size: 17px; }
+  .wgrid .it-text.long { font-size: 14px; }
+  .wgrid .itile { padding: 10px 12px; }
+  .wgrid .itile:has(.wc-badge) { padding-top: 28px; }
+  .shelves { gap: 34px; }
+  .wgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+  .wlist.compact { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  /* the list stacks: thumb beside the title and line, then theme and status, then the links */
+  .wl-head { display: none; }
+  .wlist-view .wlist { margin-top: 20px; }
+  .wrow, .wlist.compact .wrow { grid-template-columns: 64px auto minmax(0, 1fr); grid-template-areas: "pic main main" "pic theme st" "acts acts acts"; column-gap: 12px; row-gap: 6px; padding: 10px 12px; }
+  .wrow .wr-pic, .wlist.compact .wr-pic { grid-area: pic; align-self: start; width: 64px; }
+  .wr-main { grid-area: main; }
+  .wr-theme { grid-area: theme; }
+  .wr-st { grid-area: st; }
+  .wr-acts { grid-area: acts; justify-content: flex-start; }
+  .wr-acts:empty { display: none; }
+  .wr-hook { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .wlist.compact .wrow { grid-template-areas: "pic main main" "pic st st" "acts acts acts"; }
+  .wc-try { right: 7px; top: 7px; padding: 4px 8px 4px 6px; font-size: 10.5px; }
+  .wcard.big .wc-try { right: 8px; top: 8px; padding: 5px 9px 5px 7px; font-size: 11px; }
+  .wc-play, .wcard.big .wc-play { right: 7px; bottom: 7px; width: 22px; height: 22px; }
+}

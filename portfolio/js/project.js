@@ -198,7 +198,7 @@ export function renderProject(root, id) {
       <section class="pp-panel frost" id="pp-links" data-part="${idx('links')}" aria-labelledby="h-links">
         <h2 class="pp-h" id="h-links">${ph('links')}</h2>
         ${linkList}
-        <h3 class="pp-sub">More in ${esc(c.label)} <span class="n">${D.members[k].length - 1}</span></h3>
+        <h3 class="pp-sub">More in ${esc(c.label)} <span class="n">${D.members[k].filter((x) => x.id !== id).length}</span></h3>
         <ul class="related">${related}</ul>
       </section>
 
