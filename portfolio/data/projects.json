@@ -418,13 +418,11 @@
     },
     {
       "id": "hackathon2022",
-      "hidden": true,
       "title": "Investor Knowledge Graph",
-      "meta": "hackathon, 2022",
-      "status": "write-up to come",
+      "meta": "JPMorgan Global Hackathon 2022 · winner, AI/ML track",
       "pillars": ["foundations"],
-      "summary": "A 2022 hackathon project. Write-up to come.",
-      "body": ["Write-up to come."],
+      "summary": "An investor knowledge graph that won the AI/ML track of the JPMorgan Global Hackathon in 2022.",
+      "body": ["This project won the AI/ML track of the JPMorgan Global Hackathon in 2022. The app shows a company page with a funding prediction percentile, similar companies, potential investors and a graph of its connections."],
       "media": { "type": "image", "src": "media/hackathon2022.jpg", "w": 1400, "h": 725, "alt": "The app: a company page with a funding prediction percentile, similar companies, potential investors and a graph of connections" },
       "links": [
         { "label": "code", "url": "https://github.com/ghanemja/hackathon2022" },
