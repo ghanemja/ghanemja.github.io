@@ -5,6 +5,7 @@ import { icon } from './icons.js';
 import { $, esc, isPhone } from './util.js';
 import { C, currentOrder, currentUp, currentName } from './config.js';
 import { syncPersona } from './persona.js';
+import { correct } from './fuzzy.js';
 
 export const S = {
   view: 'home',        // 'home' | 'project'
@@ -212,8 +213,14 @@ function buildRows() {
 
   if (!filtering) return rows;
 
-  // Filter: keep rows that match, plus the feature or node they sit under.
-  const q = S.filter;
+  // A misspelled word is read as the nearest word in the site when the filter as typed finds nothing.
+  let out = filterRows(rows, S.filter);
+  if (!out) { const f = correct(S.filter); if (f !== S.filter) out = filterRows(rows, f); }
+  return out || [{ depth: 1, icon: 'doc', label: 'Nothing matches. Try the search (top right).', state: 'note', rid: 'none' }];
+}
+
+// Keep rows that match q, plus the feature or node they sit under, then matching projects; null if none.
+function filterRows(rows, q) {
   const hit = (r) => !r.bar && ((r.label || '').toLowerCase().includes(q) || (r.op || '').toLowerCase().includes(q));
   const keep = new Set();
   let parentIdx = -1;
@@ -235,7 +242,7 @@ function buildRows() {
     out.push({ depth: 1, icon: 'pattern', label: 'Projects', meta: String(ps.length), caret: 'fixed', act: 'section', arg: 'work', rid: 'fp' });
     ps.forEach((p) => out.push({ depth: 2, icon: 'body', label: p.title, act: 'project', arg: p.id, parent: 'Projects', rid: 'fp:' + p.id }));
   }
-  if (!out.length || (out.length <= 1 && !ps.length)) { out.length = 0; out.push({ depth: 1, icon: 'doc', label: 'Nothing matches. Try the search (top right).', state: 'note', rid: 'none' }); }
+  if (!out.length || (out.length <= 1 && !ps.length)) return null;
   return out;
 }
 

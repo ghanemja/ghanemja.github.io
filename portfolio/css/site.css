@@ -480,6 +480,7 @@ a.node:hover .lb { text-decoration: underline; text-decoration-color: rgba(30, 3
 .opt-enter { display: none; color: var(--accent); }
 .opt[aria-selected="true"] .opt-enter { display: block; }
 .pal-empty { margin: 0; padding: 22px 20px; font: 400 14px/1.5 var(--sans); color: var(--ink-soft); }
+.pal-fix { margin: 0; padding: 10px 16px 2px; font: 400 13px/1.4 var(--sans); color: var(--ink-soft); }
 .pal-foot { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 11px 18px; border-top: 1px solid var(--ink-line); background: rgba(30, 32, 51, .03); font: 400 12px/1.2 var(--sans); color: var(--ink-soft); }
 .pal-keys { display: flex; gap: 14px; align-items: center; }
 .pal-count { font-size: 11px; }

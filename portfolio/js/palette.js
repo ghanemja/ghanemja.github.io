@@ -3,11 +3,13 @@ import { D, proj, cluster, clusterOf, recogCounts, recItemText } from './data.js
 import { icon } from './icons.js';
 import { $, esc, isMac } from './util.js';
 import { currentOrder } from './config.js';
+import { correct } from './fuzzy.js';
 
 let nav = null;
 let opts = [];
 let sel = 0;
 let opener = null;
+let fixedTo = '';   // the corrected query, when the search read a misspelling as the nearest word
 
 export function initPalette(callbacks) {
   nav = callbacks;
@@ -69,11 +71,32 @@ function score(p, q) {
     const m = b.match(new RegExp(`[a-z0-9_.-]*${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[a-z0-9_.-]*`));
     return [20, m ? `mentions ${m[0]}` : 'in the write-up'];
   }
+  // several words that are all there, though not side by side
+  const ws = q.split(/\s+/).filter((w) => w.length >= 2);
+  if (ws.length > 1) {
+    const hay = `${t} ${p.id} ${p.meta || ''} ${p.summary || ''} ${b}`;
+    const has = (w) => hay.includes(w) || (w.length > 4 && w.endsWith('s') && hay.includes(w.slice(0, -1)));   // "hooks" finds "hook"
+    if (ws.every(has)) return [15, 'has every word'];
+  }
   return [0, ''];
 }
 
+// A misspelled word ("robtics") is read as the nearest word in the site ("robotics"), and the list
+// says so at the top.
 function build(qRaw) {
   const q = qRaw.trim().toLowerCase();
+  fixedTo = '';
+  if (q) {
+    const f = correct(q);
+    if (f !== q) {
+      const alt = results(f);
+      if (alt.some((o) => o.group !== 'Actions')) { fixedTo = f; return alt; }
+    }
+  }
+  return results(q);
+}
+
+function results(q) {
   const out = [];
   // Projects
   let ps;
@@ -147,7 +170,7 @@ function draw(q) {
     $('#pal-input').removeAttribute('aria-activedescendant');
     return;
   }
-  let html = '';
+  let html = fixedTo ? `<p class="pal-fix" role="presentation">Showing results for “${esc(fixedTo)}”</p>` : '';
   let g = null;
   opts.forEach((o, i) => {
     if (o.group !== g) {

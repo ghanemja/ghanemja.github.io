@@ -1,6 +1,6 @@
 # Janelle.asm: the workspace portfolio
 
-A static site for Janelle Ghanem's MIT Mechanical Engineering SM application. The whole portfolio is one CAD assembly called "Janelle" (`Janelle.asm`, root feature Assem1), built as you scroll. A CAD feature tree on the left is the navigation; a blue rollback bar marks the section in view, and the preview at the top inflates one more foil letter per section.
+Janelle Ghanem's portfolio: AI for CAD, research, teaching and the things she builds. The whole portfolio is one CAD assembly called "Janelle" (`Janelle.asm`, root feature Assem1), built as you scroll. A CAD feature tree on the left is the navigation; a blue rollback bar marks the section in view, and the preview at the top inflates one more foil letter per section.
 
 Plain HTML, CSS and JavaScript modules. No build step, no dependencies, fonts are self-hosted.
 
@@ -9,12 +9,19 @@ Plain HTML, CSS and JavaScript modules. No build step, no dependencies, fonts ar
 The page loads its data with `fetch`, so serve it over HTTP rather than opening the file:
 
 ```bash
-cd /home/user/portfolio/workspace
+cd portfolio
 python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-It also works from the parent folder (`cd /home/user/portfolio && python3 -m http.server`, then open `/workspace/`) and on GitHub Pages, because every path is relative.
+It also works from the repo root (`python3 -m http.server`, then open `/portfolio/`), on GitHub Pages and on Netlify, because every path is relative.
+
+## Where it is hosted
+
+- GitHub Pages: https://ghanemja.github.io/portfolio/ (this folder of the `main` branch).
+- Netlify: https://janelle-ghanem.netlify.app/ (the Netlify site `janelle-ghanem` builds from this repo's `main` branch with base directory `portfolio`, no build command, publish directory the base itself). Netlify only rebuilds when something under `portfolio/` changed.
+
+Every push to `main` updates both. The site uses relative paths only, so it works at either address.
 
 ## Structure
 
@@ -35,6 +42,8 @@ js/project.js       project pages ("<id>.part")
 js/pop.js           the balloon pop, shared by the hero and the project pages' two balloons
 js/live.js          a window into a project's live site, inside the portfolio
 js/palette.js       the ⌘K command palette
+js/fuzzy.js         typo-tolerant search: a misspelled word is read as the nearest word in the site
+js/favicon.js       the tab icon (favicon.svg, a glass balloon) pops while the tab is hidden
 js/tour.js          the 2-minute tour stepper
 js/config.js        configurations: presets, the PERSONAS file list, free-text matching, emphasis, ?for= and localStorage
 js/persona.js       "Visiting as": plain chips in the hero bar and a compact picker in the tree, kept in sync
@@ -83,7 +92,7 @@ The visitor picks who they are with the "Show me first" chips in the hero (Every
 A first-visit review found the CAD metaphor was hiding content from readers who don't use CAD software, so every label now leads with plain words and keeps the CAD name as a small grey tag (`.op-tag`, `.node .op`):
 - **First screen**: the headline, then the current roles ("Technical Staff and PI at MIT Lincoln Laboratory, leading AI research · Co-instructor in MIT NEET", `site.json` → `hero.roles`). The bar's box is "Search projects": Enter opens the ⌘K search with what was typed. Under it, "Show me first" chips choose a persona.
 - **Tree**: CV and contact first; "Recently opened" only once a project has been opened; sections named in plain words (Who I am, Teaching, research, mentoring, Research, Timeline, Publications and awards, All projects, Off the clock), every one at full strength. "Find a section or project" filters the sections and also lists matching projects, so a project name always finds something.
-- **Search** (⌘K or the hero box): projects, sections, themes, press, and the publications, patents, awards and talks themselves; asking by kind ("paper", "publication", "patent", "award", "talk") lists those first.
+- **Search** (⌘K or the hero box): projects, sections, themes, press, and the publications, patents, awards and talks themselves; asking by kind ("paper", "publication", "patent", "award", "talk") lists those first. Misspellings are forgiven (`js/fuzzy.js`): a word that appears nowhere in the site is read as the closest word that does, within one letter for short words and two for longer ones ("robtics" finds robotics, "cadqeury" finds CadQuery), and the list says "Showing results for …". The tree's filter does the same when nothing matches as typed.
 - **Section eyebrows**: a plain name, then the CAD feature as a grey tag ("Featured research Extrude1", "All 68 projects Pattern1").
 - **Order**: publications and awards come before the 68 project cards in the default and researcher orders.
 - **Project pages**: "← Back to the portfolio" at the top and the bottom; the facts read Details, Theme, Also in, Status (no CAD feature row); the eyebrow is "Research · AI for CAD" with the CAD name as a grey tag.

@@ -3,6 +3,7 @@
 // already there. It never adds content. The choice persists as ?for=<id> and in localStorage;
 // a link can also name the persona's file, as in ?for=janelle.step.
 import { D, clusterOf } from './data.js';
+import { correct } from './fuzzy.js';
 
 const KEY = 'janelle.for';
 const STOP = new Set('a an and the for of to in on into with my me i im what you are or about at by from like love lot things stuff some just'.split(' '));
@@ -84,7 +85,14 @@ export function resolve(value) {
   const key = file ? file.config : v.toLowerCase();
   const preset = D.site.configs.find((c) => c.id === key || c.name.toLowerCase() === key);
   if (preset) return { config: fromPreset(preset) };
-  const hits = matchProjects(v);
+  // a misspelled word is read as the nearest word in the site ("robtics" as "robotics")
+  let hits = matchProjects(v);
+  const fixed = correct(v);
+  let readAs = '';
+  if (fixed !== v.toLowerCase()) {
+    const alt = matchProjects(fixed);
+    if (alt.length && (!hits.length || alt.length > hits.length)) { hits = alt; readAs = fixed; }
+  }
   if (!hits.length) return { error: 'nomatch', query: v };
   // If most matches fall in one cluster, borrow that cluster's configuration order.
   const counts = {};
@@ -97,7 +105,7 @@ export function resolve(value) {
   return {
     config: {
       id: v, name: `“${v}”`, order, up, emphasis: null, matches: new Set(hits.map((h) => h.id)), query: v,
-      toast: `Rebuilt for “${v}”: ${n} ${n === 1 ? 'project matches' : 'projects match'}`,
+      toast: `Rebuilt for “${v}”${readAs ? ` (read as “${readAs}”)` : ''}: ${n} ${n === 1 ? 'project matches' : 'projects match'}`,
       pillarFirst: base ? base.pillarFirst || null : null, preset: false
     }
   };

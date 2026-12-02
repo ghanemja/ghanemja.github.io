@@ -723,7 +723,7 @@
     {
       "id": "localdesign",
       "title": "localdesign",
-      "meta": "offline AI design tool",
+      "meta": "Claude Design, but free and local",
       "pillars": ["access"],
       "summary": "AI design for teams whose work can't leave the building, on small local models.",
       "body": [
@@ -764,18 +764,6 @@
       ],
       "media": { "type": "image", "src": "media/charterscope.jpg", "w": 1400, "h": 501, "alt": "charterscope's demo page: a prompt forgets every morning; charterscope remembers what it already told you" },
       "links": []
-    },
-    {
-      "id": "data-marketplace",
-      "title": "Data Marketplace",
-      "meta": "JPMorgan Chase · I led it",
-      "pillars": ["access"],
-      "summary": "I led the Data Marketplace at JPMorgan Chase, which was featured in Forbes.",
-      "body": [
-        "As a software engineer at JPMorgan Chase, I led the Data Marketplace. It was featured in Forbes, where JPMorgan Chase CIO Gill Haus talked about it."
-      ],
-      "media": { "type": "tile", "text": "Data Marketplace", "sub": "JPMorgan Chase · featured in Forbes", "color": "blush", "lined": true },
-      "links": [{ "label": "Forbes", "url": "https://www.forbes.com/sites/randybean/2022/08/17/executive-leadership-drives-jpmorgan-chases-delivery-of-customer-and-business-value-from-data-investments/" }]
     },
     {
       "id": "coco",

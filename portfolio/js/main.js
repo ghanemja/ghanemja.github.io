@@ -11,6 +11,7 @@ import { initTour, startTour, endTour, tourActive } from './tour.js';
 import { $, $$, esc, scrollToEl, reducedMotion } from './util.js';
 import { initReveal } from './reveal.js';
 import { icon } from './icons.js';
+import { initFavicon } from './favicon.js';
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
@@ -300,6 +301,7 @@ async function boot() {
     else clearSaved();
   }
   initReveal();
+  initFavicon();
   observeHome();
   route();
   renderTree();
