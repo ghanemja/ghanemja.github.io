@@ -3,7 +3,7 @@ import { D, proj, feature, cluster, recItemText } from './data.js';
 import { icon } from './icons.js';
 import { esc, md, plain, thumb, mediaStill, isPhone, reducedMotion } from './util.js';
 import { alphaAt, burst, localPoint } from './pop.js';
-import { heroSkyHTML, heroSceneHTML, heroGardenHTML, heroNearHTML, initHeroInk, pokeHero } from './hero-ink.js';
+import { heroSkyHTML, heroSceneHTML, heroGardenHTML, heroNearHTML, initHeroInk } from './hero-ink.js';
 import { socialHTML } from './social.js';
 import { showcaseHTML, wireShowcase } from './showcase.js';
 
@@ -62,15 +62,17 @@ const newTab = '<span class="sr-only"> (opens in a new tab)</span>';
 // The ink hero (js/hero-ink.js, css/hero-ink.css): foil letters wrap the top edge of a glass planter
 // that holds the interest search and the "Open as" persona picker (js/persona.js renders it into
 // #persona-mount; the visitor chips inside are the fallback). The hobby balloons hang under it, each
-// from a letter, and carry their numbered tags; the bill of materials lists them. Hovering or
-// focusing a row lights its tag and lifts its balloon, and the reverse.
+// from a letter. Beside the intro, "What I build, and why": the tools I build, each with a few words
+// on what it is and a sentence on why I made it; the name opens its project page.
 function hero() {
   const h = D.site.hero;
   const ch = D.site.chooser;
   const ink = D.hero.copy;
   const chips = D.site.configs.map((c, i) => `<button type="button" class="vchip" data-config="${esc(c.id)}" aria-pressed="false" style="--i:${i}">${esc(c.name)}</button>`).join('');
-  const bom = h.bom;
-  const rows = bom.rows.map((r, i) => `<li><a class="ih-row" data-n="${i + 1}" href="${esc(r.href)}"><span class="ih-n" aria-hidden="true">${i + 1}</span><span class="ih-part"><span class="sr-only">${i + 1}. </span>${esc(r.part)}</span><span class="ih-what">${esc(r.text).replace('{n}', shownProjects())}</span></a></li>`).join('');
+  const tools = h.tools;
+  // a hidden project keeps its row, without the link
+  const name = (r) => (proj(r.id) ? `<a class="ih-tool-name" href="#/p/${esc(r.id)}">${esc(r.name)}</a>` : `<span class="ih-tool-name">${esc(r.name)}</span>`);
+  const rows = tools.rows.map((r) => `<li class="ih-tool"><p class="ih-tool-id">${name(r)} <span class="ih-tool-what">${esc(r.what)}</span></p><p class="ih-tool-why">${esc(r.why)}</p></li>`).join('');
   return `
   <section id="hero" class="ih" data-key="hero" data-build="hero" aria-labelledby="hero-title">
     ${heroSkyHTML()}
@@ -93,31 +95,20 @@ function hero() {
         <h1 id="hero-title" class="ih-title"><span class="ih-t">${md(D.src.site.intro[0])}</span></h1>
         <p class="ih-roles ih-rv" style="--d:520ms">${esc(h.roles)}</p>
       </div>
-      <aside class="ih-bom ih-rv" aria-labelledby="bom-title" style="--d:450ms">
-        <p class="ih-bom-title" id="bom-title">${icon('part')} ${esc(bom.title)} <span class="ih-op">${esc(bom.op)}</span></p>
-        <ol class="ih-rows">${rows}</ol>
+      <aside class="ih-tools ih-rv" aria-labelledby="tools-title" style="--d:450ms">
+        <p class="ih-tools-title"><span id="tools-title">${esc(tools.title)}</span> <span class="ih-tools-tag" aria-hidden="true">${esc(tools.tag)}</span></p>
+        <ul class="ih-tool-list">${rows}</ul>
       </aside>
     </div>
   </section>`;
 }
 
-// Row, tag and balloon light each other up on hover or focus.
+// The scene's motion, pointer and pop easter egg (js/hero-ink.js).
 export function wireHero() {
   const sec = document.getElementById('hero');
   if (!sec || sec.dataset.wired) return;
   sec.dataset.wired = '1';
   initHeroInk();
-  const set = (n) => {
-    sec.querySelectorAll('.ih-tag, .ih-row, .ih-obj[data-n]').forEach((el) => el.classList.toggle('hot', !!n && el.dataset.n === n));
-    pokeHero();
-  };
-  const sel = '.ih-row, .ih-obj[data-n]';
-  const on = (e) => { const t = e.target.closest(sel); if (t) set(t.dataset.n); };
-  const off = (e) => { const t = e.target.closest(sel); if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) set(null); };
-  sec.addEventListener('mouseover', on);
-  sec.addEventListener('mouseout', off);
-  sec.addEventListener('focusin', on);
-  sec.addEventListener('focusout', off);
 }
 
 // ---------- 2. three pillars (Planes) ----------
