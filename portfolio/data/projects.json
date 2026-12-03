@@ -962,8 +962,8 @@
         "An art heist on a tiny hand-drawn planet: a 3D browser game in three.js. Its gouache-and-ink engine later became my portfolio town, Main Street.",
         "Separate regression tests boot it in headless Chromium and play it like a person to catch broken story steps and controls."
       ],
-      "media": { "type": "image", "src": "media/vanishing-gallery.jpg", "w": 1400, "h": 698, "alt": "The Vanishing Gallery: a detective on a hand-drawn street" },
-      "screen": { "src": "media/screens/vanishing-gallery.mp4", "poster": "media/screens/vanishing-gallery.jpg", "w": 1024, "h": 640, "alt": "The Vanishing Gallery: from the museum steps the camera swings round and she runs down Main Street to Pia the courier, talks to her, and runs on past the bookshop to the bakery and the café" },
+      "media": { "type": "image", "src": "media/vanishing-gallery.jpg", "w": 1400, "h": 698, "alt": "The Vanishing Gallery: the whole tiny hand-drawn planet, its museum, streets and houses, floating among clouds" },
+      "screen": { "src": "media/screens/vanishing-gallery.mp4", "poster": "media/screens/vanishing-gallery.jpg", "w": 1024, "h": 640, "alt": "The Vanishing Gallery: the camera swoops down from the whole tiny planet to her red car by the museum, follows it down the road past the houses and the clock-tower station, and rises back out to the planet" },
       "gallery": [
         { "type": "image", "src": "media/vanishing-planet.jpg", "w": 1400, "h": 788, "alt": "The tiny planet seen from above" },
         { "type": "video", "src": "media/vanishing-clip.mp4", "poster": "media/vanishing-clip.jpg", "w": 640, "h": 400, "alt": "The opening of the game" }
