@@ -8,10 +8,10 @@
 //   Shell1      each card starts as a solid block, its middle hollows out to a thin wall, then its items
 //               appear inside (open source and writing, js/social.js and css/social.css)
 //   Sweep1      the contrail draws with scroll and the plane rides it (js/home.js setFlight)
-//   Pattern1    the Start here cards unfold from a centre crease, one after another; each theme
-//               shelf slides its cards in from the right as it arrives (the crane ripple now
-//               plays the first time the map opens, js/plot.js)
-//   Fillet1     each recognition card rises, its corner fillet draws in ink, a shine sweeps it, items follow
+//   Pattern1    the Start here cards unfold from a centre crease, one after another; each theme's
+//               cards rise in the first time its tab panel shows (the crane ripple now plays the
+//               first time the map opens, js/plot.js)
+//   Fillet1     the recognition tabs rise, the open group's card rises, its corner fillet draws in ink, a shine sweeps it, items follow
 //   Appearance1 tiles wash from grey to colour, then the chips pop in
 import { feature } from './data.js';
 import { reducedMotion, isPhone } from './util.js';
@@ -57,7 +57,7 @@ export function initReveal() {
     setFlight(1);
     return;
   }
-  // Each theme shelf builds on its own, the first time it comes into view.
+  // Each theme's panel builds on its own, the first time it comes into view (its tab is chosen).
   const sio = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
