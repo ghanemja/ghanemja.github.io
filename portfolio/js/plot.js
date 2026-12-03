@@ -1,12 +1,15 @@
-// All work (Pattern1), built so nothing hides behind a sideways scroll:
-//   Filter bar  the theme chips (themes OR themes) and quick filters (Try it here, In progress, Has
-//               code, Has video; these AND together), the visible count and "Clear filters"; on
-//               desktop it stays at the top of the screen while you are inside All work
+// All work (Pattern1), one theme at a time so the page stays short, with nothing behind a sideways scroll:
+//   Tabs        a row of tabs (js/tabs.js, the WAI-ARIA pattern): Start here, each theme with its count
+//               (emphasized themes first), then the curated groups (data/site.json → work.groups),
+//               Productivity tools and Also built. One panel shows at a time; the choice is kept for
+//               the session. All the tabs show at once and wrap onto more lines on narrow screens
 //   Start here  about six standout projects as large picture cards, picked for whoever is visiting
 //               (data/shelves.json: one set per configuration, janelle.asm uses "default")
-//   Grid        every theme as a heading with its count and all its cards in a wrapping grid; the
-//               curated groups (data/site.json → work.groups) sit with them: Productivity tools after
-//               the theme it names, Also built last, as compact rows under its own heading
+//   Panels      a theme's cards in a wrapping grid; Also built as compact rows
+//   Filters     the quick filters (Try it here, In progress, Has code, Has video; these AND together).
+//               While one is on, the tabs step aside for one grid of every matching project across
+//               the themes, with the count and "Clear filters". On desktop the bar (tabs and filters)
+//               stays at the top of the screen while you are inside All work
 //   List        every project as one compact row: thumb, title, one line, theme, status, links
 //   Map         the paper-crane plot, a calmer secondary view; a crane still unfolds its letter
 //   Cards       each card carries its buttons: up to two of the project's links (new tab) and
@@ -14,13 +17,14 @@
 //               project has a clip plays it in its picture on hover or focus (on phones, while the
 //               card is mostly on screen, two at a time); a live project's card has a "Try it here"
 //               badge that opens its site in the live window (js/live.js)
-// Projects without a picture get an ink tile drawn from their media text. The chips, the tree's
-// All projects rows and the search all go through setFilters().
+// Projects without a picture get an ink tile drawn from their media text. The tree's All projects
+// rows, the search and the pillar links all go through setFilters().
 import { D, proj, clusterOf, cluster, shelf, shelfOf, spriteOf, stageOf, stageLabel, featureOf, feature } from './data.js';
 import { $, $$, esc, md, plain, hashRand, thumb, mediaStill, reducedMotion, TILE_COLORS } from './util.js';
 import { S, render as renderTree } from './tree.js';
 import { C, isEmphasized, currentFile } from './config.js';
 import { openLive, liveUrl } from './live.js';
+import { wireTabs, markTabs } from './tabs.js';
 
 // The approved frame drew the plot on a 1440 x 900 stage; positions are kept as percentages of that box.
 const BOX = { x0: 350, x1: 1410, y0: 240, y1: 850 };
@@ -32,11 +36,13 @@ const pctY = (y) => (((y - BOX.y0) / BH) * 100).toFixed(3) + '%';
 
 const VIEWS = ['grid', 'list', 'map'];
 const VIEW_KEY = 'janelle.work.view';
+const TAB_KEY = 'janelle.work.tab';
 let pts = [];
 let view = 'grid';
+let tab = 'start';           // the selected tab: 'start' or a shelf key (a theme or a group)
 let mapBuilt = false;
 let listShown = false;
-const filters = new Set();   // shelf keys (themes and groups): a project shows if it is in any of them
+const filters = new Set();   // several themes at once (a pillar's link): a project shows if it is in any of them
 const quick = new Set();     // quick filters: a project shows only if it passes all of them
 let lastCrane = null;
 let leaving = false;
@@ -182,12 +188,13 @@ function startHTML() {
   let note = '';
   if (a && a.matches) note = fill(copy().matchesFor, { query: esc(a.name) });
   else if (a && a.preset) note = fill(copy().pickedFor, { file: `<span class="sh-file">${esc(currentFile())}</span>` });
+  // the panel is named by its tab; the heading stays for screen readers' heading list
   return `
-    <div class="start-head"><h3 id="start-title" class="start-t">${esc(copy().startHere)}</h3>${note ? `<span class="start-for">${note}</span>` : ''}</div>
+    <div class="start-head"><h3 id="start-title" class="start-t sr-only">${esc(copy().startHere)}</h3>${note ? `<span class="start-for">${note}</span>` : ''}</div>
     <ul class="start-grid" role="list">${ids.map((id, i) => startCard(proj(id), i)).join('')}</ul>`;
 }
 
-// ---------- the grid: every theme with all its cards, then Also built as compact rows ----------
+// ---------- the panels: a theme's cards in a grid, Also built as compact rows ----------
 
 function gridCard(p, i) {
   return `<li class="wc-li" data-id="${esc(p.id)}" style="--i:${Math.min(i, 11)}"><article class="wcard" data-id="${esc(p.id)}"${clipAttrs(p)}>
@@ -226,29 +233,27 @@ function rowHTML(p, i) {
     </li>`;
 }
 
-function shelfHead(k) {
-  const c = shelf(k);
-  const n = D.members[k].length;
-  return `<div class="shelf-head">
-      <h3 class="shelf-t" id="shelf-${k}-t"><span class="fdot"></span>${esc(c.label)} <span class="n"><span class="n-of" hidden></span><span class="count" data-to="${n}">${n}</span></span></h3>
-    </div>`;
-}
-
+// One tab panel per theme or group, named by its tab (and an h3 for the heading list). Hidden until
+// its tab is chosen.
 function shelfHTML(k) {
   const c = shelf(k);
-  if (isEnd(k)) {
-    const g = groupDef(k);
-    return `
-  <section class="shelf shelf-end" id="shelf-${k}" data-k="${k}" style="--c:${c.color}" aria-labelledby="shelf-${k}-t">
-    ${shelfHead(k)}
-    ${g.lead ? `<p class="shelf-lead">${esc(g.lead)}</p>` : ''}
-    <ul class="wlist compact" role="list">${D.members[k].map((p, i) => rowHTML(p, i)).join('')}</ul>
-  </section>`;
-  }
+  const g = groupDef(k);
+  const body = isEnd(k)
+    ? `${g.lead ? `<p class="shelf-lead">${esc(g.lead)}</p>` : ''}<ul class="wlist compact" role="list">${D.members[k].map((p, i) => rowHTML(p, i)).join('')}</ul>`
+    : `<ul class="wgrid" role="list">${D.members[k].map((p, i) => gridCard(p, i)).join('')}</ul>`;
   return `
-  <section class="shelf" id="shelf-${k}" data-k="${k}" style="--c:${c.color}" aria-labelledby="shelf-${k}-t">
-    ${shelfHead(k)}
-    <ul class="wgrid" role="list">${D.members[k].map((p, i) => gridCard(p, i)).join('')}</ul>
+  <section class="shelf${isEnd(k) ? ' shelf-end' : ''}" id="shelf-${k}" data-k="${k}" style="--c:${c.color}" role="tabpanel" aria-labelledby="wtab-${k}" hidden>
+    <h3 class="sr-only">${esc(c.label)}</h3>
+    ${body}
+  </section>`;
+}
+
+// While a filter is on: one grid of every project across the themes; applyFilters hides the rest.
+function resultsHTML() {
+  return `
+  <section class="shelf shelf-res" id="work-results" data-k="res" aria-labelledby="res-t" hidden>
+    <h3 class="sr-only" id="res-t">${esc(copy().results)}</h3>
+    <ul class="wgrid" id="res-grid" role="list">${emphOrder().flatMap((k) => D.members[k]).map((p, i) => gridCard(p, i)).join('')}</ul>
   </section>`;
 }
 
@@ -261,28 +266,37 @@ function listHTML() {
     <ul class="wlist" id="wlist" role="list">${emphOrder().flatMap((k) => D.members[k]).map((p, i) => rowHTML(p, i)).join('')}</ul>`;
 }
 
-// ---------- the filter bar ----------
+// ---------- the bar: the quick filters, then the tabs ----------
 
-function chip(k) {
+// The tab order: Start here, the themes (emphasized ones, or the ones holding the most matches, first),
+// then the curated groups (Productivity tools, then Also built).
+function tabKeys() {
+  return ['start', ...emphOrder().filter((k) => !groupDef(k)), ...D.groupKeys.filter((k) => !isEnd(k)), ...D.groupKeys.filter(isEnd)];
+}
+// the groups start a line of their own on wider screens (css/work.css)
+const TAB_BREAK = '<span class="wtabs-br" aria-hidden="true"></span>';
+
+function tabHTML(k) {
+  if (k === 'start') return `<button type="button" role="tab" class="wtab wtab-start" id="wtab-start" data-k="start" aria-controls="start-here" aria-selected="false" tabindex="-1">${esc(copy().startHere)}</button>`;
   const c = shelf(k);
   const n = D.members[k].length;
-  return `<button type="button" class="fchip${groupDef(k) ? ' gchip' : ''}" data-k="${k}" aria-pressed="false" style="--c:${c.color}"><span class="fdot"></span>${esc(c.label)} <span class="n count" data-to="${n}">${n}</span></button>`;
+  return `<button type="button" role="tab" class="wtab${groupDef(k) ? ' gtab' : ''}" id="wtab-${k}" data-k="${k}" aria-controls="shelf-${k}" aria-selected="false" tabindex="-1" style="--c:${c.color}"><span class="fdot"></span>${esc(c.label)} <span class="n count" data-to="${n}">${n}</span></button>`;
 }
 
 function barHTML() {
   const V = copy();
-  const all = `<button type="button" class="fchip" data-k="all" aria-pressed="true">All <span class="n count" data-to="${D.projects.length}">${D.projects.length}</span></button>`;
   const qs = Object.keys(QUICK).map((q) => {
     const n = D.projects.filter(QUICK[q]).length;
     return `<button type="button" class="fchip qchip" data-q="${q}" aria-pressed="false">${QICON[q]}${esc(V.quick[q])} <span class="n">${n}</span></button>`;
   }).join('');
+  // the quick filters first, so the tabs sit right on top of their panel (and Tab goes from the tab
+  // row straight into it)
   return `
-    <div class="wbar-row"><span class="wbar-lab" aria-hidden="true">${esc(V.themes)}</span>
-      <div class="wchips" id="filters" role="group" aria-label="Show a theme">${all}${D.clusterKeys.map(chip).join('')}<span class="wsep" aria-hidden="true"></span>${D.groupKeys.map(chip).join('')}</div></div>
-    <div class="wbar-row"><span class="wbar-lab" aria-hidden="true">${esc(V.only)}</span>
+    <div class="wbar-row wquick-row"><span class="wbar-lab" aria-hidden="true">${esc(V.only)}</span>
       <div class="wchips" id="quick" role="group" aria-label="Show only">${qs}</div>
       <span class="wbar-end"><span class="wcount" id="work-count" aria-live="polite">${esc(countText(D.projects.length))}</span>
-      <button type="button" class="wclear" data-clear hidden>${esc(V.clear)} <span aria-hidden="true">×</span></button></span></div>`;
+      <button type="button" class="wclear" data-clear hidden>${esc(V.clear)} <span aria-hidden="true">×</span></button></span></div>
+    <div class="wbar-row wtabs-row" id="wtabs-row"><div class="wtabs" id="work-tabs" role="tablist" aria-label="${esc(V.themes)}">${tabKeys().map((k, i, ks) => (k === ks.find(groupDef) ? TAB_BREAK : '') + tabHTML(k)).join('')}</div></div>`;
 }
 
 // ---------- the map (the crane plot, secondary and calmer) ----------
@@ -390,31 +404,43 @@ function emphOrder() {
 const itemsOf = (host) => [...host.querySelectorAll(':scope > li[data-id]')];
 const emOf = (li) => isEmphasized(proj(li.dataset.id));
 
+// Rows or cards across the themes (the list, the filter results): theme by theme in the shelf order,
+// the emphasized projects first inside each theme.
+function sortAcross(host, order, cap) {
+  const rank = new Map(order.map((k, i) => [k, i]));
+  itemsOf(host).map((li, i) => [li, i]).sort(([x, i], [y, j]) => {
+    const r = rank.get(shelfOf(x.dataset.id)) - rank.get(shelfOf(y.dataset.id));
+    return r || ((emOf(y) === true) - (emOf(x) === true)) || i - j;
+  }).forEach(([li], i) => { li.style.setProperty('--i', String(Math.min(i, cap))); host.appendChild(li); });
+}
+
 export function applyEmphasis() {
   const start = $('#start-here');
   if (!start) return;
   start.innerHTML = startHTML();
 
-  // Grid: emphasized themes (or the themes holding the most matches) first; inside a theme, the
-  // matching projects first, the rest a little quieter. The list follows the same order.
-  const host = $('#shelves');
+  // Tabs: emphasized themes (or the themes holding the most matches) first; inside a theme, the
+  // matching projects first, the rest a little quieter. The list and the filter results follow.
   const order = emphOrder();
   const a = C.active;
-  order.forEach((k) => host.appendChild($(`#shelf-${k}`)));
+  const tl = $('#work-tabs');
+  tabKeys().forEach((k, i, ks) => {
+    if (k === ks.find(groupDef)) tl.appendChild(tl.querySelector('.wtabs-br'));
+    const t = tl.querySelector(`[data-k="${k}"]`);
+    if (t) tl.appendChild(t);
+  });
   $$('#shelves .shelf').forEach((sh) => {
     const k = sh.dataset.k;
+    if (!D.members[k]) return;
     const ul = sh.querySelector('.wgrid, .wlist');
-    const lis = itemsOf(ul);
-    lis.sort((x, y) => (emOf(y) === true) - (emOf(x) === true)).forEach((li, i) => { li.style.setProperty('--i', String(Math.min(i, 11))); ul.appendChild(li); });
+    itemsOf(ul).sort((x, y) => (emOf(y) === true) - (emOf(x) === true)).forEach((li, i) => { li.style.setProperty('--i', String(Math.min(i, 11))); ul.appendChild(li); });
     const g = groupDef(k);
-    sh.classList.toggle('emph', !!(a && a.emphasis && a.emphasis.has(g ? g.after : k)));
+    const em = !!(a && a.emphasis && a.emphasis.has(g ? g.after : k));
+    sh.classList.toggle('emph', em);
+    tl.querySelector(`[data-k="${k}"]`)?.classList.toggle('emph', em);
   });
-  const list = $('#wlist');
-  const rank = new Map(order.map((k, i) => [k, i]));
-  itemsOf(list).map((li, i) => [li, i]).sort(([x, i], [y, j]) => {
-    const r = rank.get(shelfOf(x.dataset.id)) - rank.get(shelfOf(y.dataset.id));
-    return r || ((emOf(y) === true) - (emOf(x) === true)) || i - j;
-  }).forEach(([li], i) => { li.style.setProperty('--i', String(Math.min(i, 13))); list.appendChild(li); });
+  sortAcross($('#res-grid'), order, 11);
+  sortAcross($('#wlist'), order, 13);
   $$('#plot-root li[data-id]').forEach((li) => {
     const e = emOf(li);
     const el = li.firstElementChild.classList.contains('wcard') ? li.firstElementChild : li;
@@ -443,7 +469,7 @@ export function applyEmphasis() {
   watchClips();
 }
 
-// ---------- filters and views ----------
+// ---------- tabs, filters and views ----------
 
 export function renderPlot() {
   pts = points();
@@ -451,32 +477,37 @@ export function renderPlot() {
   const root = $('#plot-root');
   root.innerHTML = `
     <div class="wempty" id="work-empty" role="status" hidden><p>${esc(copy().empty)}</p><button type="button" class="wclear" data-clear>${esc(copy().clear)} <span aria-hidden="true">×</span></button></div>
-    <div class="start" id="start-here" role="region" aria-labelledby="start-title"></div>
-    <div class="shelves" id="shelves">${D.shelfKeys.map(shelfHTML).join('')}</div>
+    <div class="start" id="start-here" role="tabpanel" aria-labelledby="wtab-start"></div>
+    <div class="shelves" id="shelves">${D.shelfKeys.map(shelfHTML).join('')}${resultsHTML()}</div>
     <div class="wlist-view" id="list-view" hidden>${listHTML()}</div>
     <div class="map" id="map-view" hidden>${mapHTML()}</div>`;
 
   const bar = $('#work-bar');
   bar.addEventListener('click', (e) => {
-    const b = e.target.closest('.fchip');
+    const b = e.target.closest('.qchip');
     if (!b) return;
-    if (b.dataset.q) { const q = b.dataset.q; if (quick.has(q)) quick.delete(q); else quick.add(q); }
-    else if (b.dataset.k === 'all') filters.clear();
-    else if (filters.has(b.dataset.k)) filters.delete(b.dataset.k);
-    else filters.add(b.dataset.k);
+    const q = b.dataset.q;
+    if (quick.has(q)) quick.delete(q); else quick.add(q);
     applyFilters();
+  });
+  // A jump to a theme (the tree, the search) scrolls to its panel while the bar is pinned to the top
+  // of the screen, and to the bar itself where it is not, so the tab row is in view either way.
+  wireTabs($('#work-tabs'), {
+    select: (k, o) => selectTab(k, o),
+    scrollTo: (panel) => (getComputedStyle(bar).position === 'sticky' ? panel : bar)
   });
   $('#work').addEventListener('click', (e) => {
     const clr = e.target.closest('[data-clear]');
     if (clr) {
       filters.clear(); quick.clear(); applyFilters();
-      $('#filters .fchip[data-k="all"]').focus({ preventScroll: true });
+      const to = view === 'grid' ? $('#work-tabs [aria-selected="true"]') : $('#quick .qchip');
+      if (to) to.focus({ preventScroll: true });
       return;
     }
     const t = e.target.closest('[data-try]');
     if (t) { const p = proj(t.dataset.try); stopClips(); openLive(p, liveUrl(p), t); }
   });
-  // the bar's height, so a theme heading scrolled to lands just under it (css/work.css)
+  // the bar's height, so a panel scrolled to lands just under it (css/work.css)
   if ('ResizeObserver' in window) new ResizeObserver(() => $('#work').style.setProperty('--wbar-h', `${Math.round(bar.offsetHeight)}px`)).observe(bar);
 
   $$('#work .seg-btn').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view, true)));
@@ -490,8 +521,10 @@ export function renderPlot() {
   else $$('#plot .crane').forEach((b) => b.classList.add('unborn'));
 
   initClips(root);
-  let saved = null;
-  try { saved = sessionStorage.getItem(VIEW_KEY); } catch { /* storage blocked */ }
+  let saved = null, savedTab = null;
+  try { saved = sessionStorage.getItem(VIEW_KEY); savedTab = sessionStorage.getItem(TAB_KEY); } catch { /* storage blocked */ }
+  tab = savedTab === 'start' || (savedTab && D.members[savedTab]) ? savedTab : 'start';
+  markTabs($('#work-tabs'), tab);
   setView(VIEWS.includes(saved) ? saved : 'grid');
   applyEmphasis();
   initLetter();
@@ -515,47 +548,80 @@ export function setView(v, remember = false) {
   applyFilters();
 }
 
-// From outside (the tree's All projects rows, the search, the pillar links): show just these themes
-// or groups, with the quick filters off. { theme: true } (one theme from the tree or the search) also
-// brings the grid back and marks the theme's heading as it scrolls into place.
-export function setFilters(keys, opts = {}) {
-  filters.clear();
-  quick.clear();
-  for (const k of keys) if (D.members[k]) filters.add(k);
-  if (opts.theme && view !== 'grid') setView('grid', true);
+// Shows one tab's panel: Start here or a theme. From outside (the tree, the search, a pillar's link)
+// it also turns the filters off and brings the grid back. Remembered for the session.
+export function selectTab(k, o = {}) {
+  if (k !== 'start' && !(D.members[k] && k !== 'res')) k = 'start';
+  tab = k;
+  try { sessionStorage.setItem(TAB_KEY, k); } catch { /* storage blocked */ }
+  filters.clear(); quick.clear();
+  if (view !== 'grid') setView('grid', true);
+  const t = markTabs($('#work-tabs'), k);
+  stopClips();
   applyFilters();
-  if (opts.theme && keys.length === 1) {
-    const sh = document.getElementById(`shelf-${keys[0]}`);
-    if (sh) { sh.classList.remove('flash'); void sh.offsetWidth; sh.classList.add('flash'); setTimeout(() => sh.classList.remove('flash'), 2400); }
-  }
+  if (o.focus && t) t.focus();
+  // with the bar pinned to the top, a shorter panel could leave the reader below All work: bring the
+  // new panel's top back under the bar (jumps from elsewhere scroll on their own)
+  if (!o.user) return;
+  const bar = $('#work-bar');
+  const panel = k === 'start' ? $('#start-here') : document.getElementById(`shelf-${k}`);
+  if (panel && getComputedStyle(bar).position === 'sticky' && panel.getBoundingClientRect().top < bar.getBoundingClientRect().bottom) panel.scrollIntoView({ block: 'start' });
 }
 
-// Themes OR themes, AND the quick filters. Start here steps aside while a filter is on (and outside
-// the grid); a theme with nothing left hides; its count reads "3 of 12"; the map dims the rest.
+// A new configuration (a persona, a search) rebuilds Start here, so the tabs go back to it.
+export function resetTab() {
+  tab = 'start';
+  try { sessionStorage.setItem(TAB_KEY, tab); } catch { /* storage blocked */ }
+  markTabs($('#work-tabs'), tab);
+}
+
+// an ink red line runs under a tab's name: the one a jump from the tree or the search chose
+function flashTab(k) {
+  const t = document.getElementById(`wtab-${k}`);
+  if (!t) return;
+  t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash');
+  setTimeout(() => t.classList.remove('flash'), 2400);
+}
+
+// From outside (the tree's All projects rows, the search, the pillar links): one theme or group
+// selects its tab (and marks it); several (a pillar's "All 31 research projects") show just those
+// themes as one grid, with the count naming them and "Clear filters".
+export function setFilters(keys, opts = {}) {
+  const ks = keys.filter((k) => D.members[k]);
+  if (ks.length === 1) { selectTab(ks[0]); flashTab(ks[0]); return; }
+  filters.clear();
+  quick.clear();
+  ks.forEach((k) => filters.add(k));
+  if (opts.theme && view !== 'grid') setView('grid', true);
+  applyFilters();
+}
+
+const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+// The quick filters AND together (and the themes from a pillar's link, if any). With none on, the grid
+// shows the tabs and the selected panel; with any on, one grid of what matches, the count and "Clear
+// filters". The list hides the rows left out; the map dims their cranes.
 function applyFilters() {
   const V = copy();
-  $$('#filters .fchip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === 'all' ? !filters.size : filters.has(b.dataset.k))));
-  $$('#quick .fchip').forEach((b) => b.setAttribute('aria-pressed', String(quick.has(b.dataset.q))));
-  let total = 0;
-  $$('#shelves .shelf').forEach((sh) => {
-    let n = 0;
-    itemsOf(sh.querySelector('.wgrid, .wlist')).forEach((li) => { const on = shown(proj(li.dataset.id)); li.hidden = !on; if (on) n++; });
-    total += n;
-    sh.hidden = n === 0;
-    const all = D.members[sh.dataset.k].length;
-    const of = sh.querySelector('.n-of');
-    of.hidden = n === all;
-    of.textContent = n === all ? '' : `${fill(V.of, { n })} `;
-  });
+  const on = filtering();
+  const tabbed = view === 'grid' && !on;
+  $$('#quick .qchip').forEach((b) => b.setAttribute('aria-pressed', String(quick.has(b.dataset.q))));
+  const total = D.projects.filter(shown).length;
+  itemsOf($('#res-grid')).forEach((li) => { li.hidden = !shown(proj(li.dataset.id)); });
   itemsOf($('#wlist')).forEach((li) => { li.hidden = !shown(proj(li.dataset.id)); });
   $$('#plot .crane').forEach((b) => b.classList.toggle('dim', !shown(proj(b.dataset.id))));
   $$('#plot .glow, #plot .pchip').forEach((el) => el.classList.toggle('dim', !pts.some((pt) => pt.k === el.dataset.k && shown(pt.p))));
-  $('#start-here').hidden = view !== 'grid' || filtering();
-  $('#work-count').textContent = countText(total);
-  $$('#work [data-clear]').forEach((b) => { if (b.closest('#work-bar')) b.hidden = !filtering(); });
-  $('#work-empty').hidden = total > 0;
+  $('#wtabs-row').hidden = !tabbed;
+  $('#start-here').hidden = !tabbed || tab !== 'start';
+  $$('#shelves > .shelf').forEach((sh) => { sh.hidden = sh.id === 'work-results' ? !on : (!tabbed || sh.dataset.k !== tab); });
+  const cnt = $('#work-count');
+  cnt.hidden = tabbed;   // each tab carries its own count
+  cnt.textContent = filters.size ? fill(V.countIn, { count: countText(total), themes: andList([...filters].map((k) => shelf(k).label)) }) : countText(total);
+  $$('#work [data-clear]').forEach((b) => { if (b.closest('#work-bar')) b.hidden = !on; });
+  $('#work-empty').hidden = !(on && total === 0);
   const w = document.getElementById('work');
-  w?.classList.toggle('filtered', filtering());
+  w?.classList.toggle('filtered', on);
+  w?.setAttribute('data-tab', tabbed ? tab : '');
 }
 
 // ---------- clips on the cards ----------

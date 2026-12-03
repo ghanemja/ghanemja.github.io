@@ -2,7 +2,8 @@
 import { load, D, proj, featureOf } from './data.js';
 import { S, initTree, render as renderTree, preloadBuilds, closeDrawer, clearBuildStatus, noteReading } from './tree.js';
 import { renderHome, layoutFlight, wireHero, reorderHome, orderPillars, SECTION_KEYS } from './home.js';
-import { renderPlot, setFilters, applyEmphasis } from './plot.js';
+import { renderPlot, setFilters, applyEmphasis, resetTab } from './plot.js';
+import { openTab } from './tabs.js';
 import { C, resolve, currentOrder, readSaved, save, clearSaved, currentFile } from './config.js';
 import { initPersona, fileGlyph } from './persona.js';
 import { renderProject } from './project.js';
@@ -31,6 +32,10 @@ function focusAt(el) {
 const centred = (id) => id.startsWith('stop') || id.startsWith('tile');
 function jump(el) {
   if (!el) return;
+  // a place inside a tab panel (a theme in All work, a group in Recognition): its tab is selected
+  // first, the tab row scrolls into view and the tab takes the focus (js/tabs.js)
+  const t = openTab(el);
+  if (t) { scrollToEl(t.scrollEl); t.tab.focus({ preventScroll: true }); return; }
   scrollToEl(el, { block: el.id && centred(el.id) ? 'center' : 'start' });
   focusAt(el);
 }
@@ -45,8 +50,8 @@ const nav = {
     jump(document.getElementById(id));
   },
   project(id) { location.hash = '#/p/' + id; },
-  // a theme (or group) from the tree or the search: All work shows just that one, in the grid,
-  // and scrolls to its heading (js/plot.js)
+  // a theme (or group) from the tree or the search: All work selects its tab, in the grid, and
+  // scrolls its tab row into view (js/plot.js)
   cluster(k) {
     setFilters([k], { theme: true });
     nav.target('shelf-' + k);
@@ -108,12 +113,14 @@ function configure(value) {
     toast(`Nothing matches “${r.query}”, so the order stays as it is`);
     return;
   }
+  resetTab();   // All work goes back to Start here, which the new configuration rebuilt
   applyConfig(r.config);
   save(r.config.preset ? r.config.id : r.config.query);
   afterRebuild(r.config.toast);
 }
 
 function resetConfig() {
+  resetTab();
   applyConfig(null);
   clearSaved();
   afterRebuild('Rebuilt in the default order');
@@ -201,10 +208,12 @@ function showHome(hash) {
   renderTree();
   layoutFlight();
 
-  const target = hash && hash.length > 1 && !hash.startsWith('#/') ? document.getElementById(hash.slice(1)) : null;
+  let target = hash && hash.length > 1 && !hash.startsWith('#/') ? document.getElementById(hash.slice(1)) : null;
+  const tab = openTab(target);   // a place inside a tab panel: select its tab, land on the tab row
+  if (tab) target = tab.scrollEl;
   if (target) {
     requestAnimationFrame(() => target.scrollIntoView({ block: centred(target.id) ? 'center' : 'start' }));
-    if (wasProject) focusAt(target);
+    if (wasProject) { if (tab) tab.tab.focus({ preventScroll: true }); else focusAt(target); }
   } else if (wasProject) {
     window.scrollTo(0, homeScroll);
     requestAnimationFrame(() => window.scrollTo(0, homeScroll));

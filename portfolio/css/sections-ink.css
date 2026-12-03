@@ -221,15 +221,9 @@
 .wcard.big .it-text.long { font-size: 24px; }
 .wcard.big .it-text.sm { font-size: 17px; }
 
-/* the theme groups (each a heading and a wrapping grid of its cards; css/work.css) */
+/* the theme panels, one at a time under the tabs (each a wrapping grid of its cards; css/work.css) */
 .shelves { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 46px; }
 .shelf { min-width: 0; }
-#work.filtered .shelves { margin-top: 26px; }
-.shelf-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
-.shelf-t { display: flex; align-items: center; gap: 9px; margin: 0; font: 400 24px/1.1 var(--serif); font-optical-sizing: auto; color: var(--i-ink); }
-.shelf-t .fdot { width: 10px; height: 10px; box-shadow: 0 0 0 1px rgba(30, 32, 51, .35); }
-.shelf-t .n { padding: 3px 7px; border: 1px solid rgba(30, 32, 51, .3); border-radius: 999px; font: 500 12.5px/1 var(--sans); color: var(--i-soft); }
-.shelf-tools { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 #home .seg-btn:focus-visible, #home .fchip:focus-visible { outline: 2.5px solid var(--i-accent); outline-offset: 2px; }
 /* the grid, the list, the filter bar and the card clips: css/work.css */
 
@@ -249,15 +243,36 @@
 #home .crane::after { background: var(--i-paper-solid); border: 1px solid var(--i-ink); color: var(--i-ink); }
 #home .crane.perch::before { border-color: var(--i-ink); }
 
-/* ---------- 6. recognition: grouped ink cards (most notable first), then press cards ----------
+/* ---------- tabs (js/tabs.js): All work's themes and Recognition's groups ----------
+   Paper pills with an ink edge and the count beside the name; the selected tab is filled with ink.
+   They wrap onto more lines on narrow screens; nothing scrolls sideways. */
+#home :is(.wtab, .rtab) {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 11px; border-radius: 999px;
+  border: 1px solid rgba(30, 32, 51, .45); background: rgba(252, 247, 244, .82); color: var(--i-ink);
+  font: 500 13px/1.15 var(--sans); white-space: nowrap; cursor: pointer; transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+#home :is(.wtab, .rtab):hover { border-color: var(--i-ink); background: #FCF7F4; }
+#home :is(.wtab, .rtab)[aria-selected="true"] { background: var(--i-ink); border-color: var(--i-ink); color: #FCF7F4; }
+#home :is(.wtab, .rtab):focus-visible { outline: 2.5px solid var(--i-accent); outline-offset: 2px; }
+
+/* ---------- 6. recognition: one group at a time under a row of tabs (most notable first), In the news last ----------
    Each item: a type icon, a small label with its year where known, and one line. */
 #home .badge { background: rgba(194, 70, 58, .12); color: #9A3328; border: 1px solid rgba(194, 70, 58, .35); }
-.recog-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 40px; align-items: start; }
-.recog-board .rgroup:first-child { grid-row: span 2; }
-#home .rgroup { position: relative; padding: 18px 20px 10px; overflow: hidden; }
+.rtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 36px; }
+#home .rtab { padding-left: 5px; }
+#home .rtab .rg-ic { width: 24px; height: 24px; border-width: 1px; }
+#home .rtab .rg-ic .ric { width: 14px; height: 14px; }
+/* the count beside a tab's name: a small muted number */
+#home :is(.wtab .n, .rtab .rg-n) { padding: 0; border: 0; font: 500 11.5px/1 var(--sans); color: var(--i-soft); font-variant-numeric: tabular-nums; }
+#home :is(.wtab, .rtab)[aria-selected="true"] :is(.n, .rg-n) { color: rgba(252, 247, 244, .78); }
+.recog-board { margin-top: 18px; }
+#home .rpanel[hidden] { display: none; }
+#home .rgroup { position: relative; padding: 14px 24px 8px; overflow: hidden; }
+/* a group's rows run in two columns on wide screens, most notable first, left to right */
+.rpanel .rc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 44px; }
+.rpanel .rc-list > li:nth-child(2) { border-top: 0; }
 .fillet { position: absolute; left: 5px; top: 5px; width: 28px; height: 28px; overflow: visible; pointer-events: none; }
 .fillet path { fill: none; stroke: var(--i-accent); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 0; opacity: .8; }
-#home .rg-title { display: flex; align-items: center; gap: 9px; margin: 0 0 6px; font: 400 22px/1.15 var(--serif); font-optical-sizing: auto; letter-spacing: -.005em; text-transform: none; color: var(--i-ink); }
 .rg-ic { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; border: 1.2px solid var(--i-ink); background: #FCF7F4; color: var(--i-accent); }
 .rg-ic .ric { width: 18px; height: 18px; }
 #home .rg-n { padding: 3px 7px; border: 1px solid rgba(30, 32, 51, .3); border-radius: 999px; font: 500 12.5px/1 var(--sans); color: var(--i-soft); }
@@ -274,21 +289,11 @@ a.rc:focus-visible { outline: 2.5px solid var(--i-accent); outline-offset: 1px; 
 .rc-meta .badge { margin: 0; vertical-align: 0; letter-spacing: 0; text-transform: none; padding: 2px 7px; font-size: 10.5px; }
 .rc-line { font: 500 15px/1.35 var(--sans); color: var(--i-ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .rc-go { font: 600 15px/1 var(--sans); color: var(--i-accent); }
-/* A long group shows its first rows; the rest fold under a "Show n more" pill (site.json recognition.groups[].show). */
-.rc-more { border-top: 1px dashed rgba(30, 32, 51, .26); padding: 10px 0 8px; }
-.rc-more > summary { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; list-style: none; cursor: pointer; font: 600 12.5px/1 var(--sans); color: var(--i-ink); border: 1px solid rgba(30, 32, 51, .45); border-radius: 999px; background: #FCF7F4; }
-.rc-more > summary::-webkit-details-marker { display: none; }
-.rc-more > summary:hover { border-color: var(--i-ink); }
-.rc-more > summary:focus-visible { outline: 2.5px solid var(--i-accent); outline-offset: 2px; }
-.rc-more[open] .rc-m-open, .rc-more:not([open]) .rc-m-close { display: none; }
-.rc-more > .rc-list { margin-top: 8px; border-top: 1px dashed rgba(30, 32, 51, .26); }
 /* The Lincoln Lab card in Featured research (home.js labCard): its words, then the CV bullets; one column up to 1180px wide. */
 @media (max-width: 1180px) { .lab-card > .lc-body + .lc-body { padding-top: 0; } .lab-card .facts { margin-bottom: 0; } }
 #research-lab { scroll-margin-top: 96px; }
 @media (max-width: 999px) { #research-lab { scroll-margin-top: 72px; } }
-.press { margin-top: 44px; }
-.press-title { margin-bottom: 14px !important; }
-.press-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.press-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .press-grid > li { display: flex; min-width: 0; }
 #home .pcard { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px 18px 14px; border-radius: 16px; box-shadow: var(--i-shadow-sm); }
 .pc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: 0; }
@@ -402,13 +407,13 @@ html.motion #work:not(.built) .start .wc-li { opacity: 0; }
 #work.built:not(.done) .start .wcard::after { content: ''; position: absolute; z-index: 3; left: 50%; top: 0; bottom: 0; border-left: 1.2px dashed var(--i-ink); pointer-events: none; animation: ink-crease 760ms ease-out calc(240ms + var(--i, 0) * 90ms) both; }
 #work.built:not(.done) .start-head { animation: ink-up 500ms var(--i-ease) 160ms both; }
 html.motion #work:not(.built) .start-head { opacity: 0; }
-html.motion .shelf:not(.shelf-in) :is(.shelf-head, .wc-li) { opacity: 0; }
-.shelf.shelf-in:not(.shelf-done) .shelf-head { animation: ink-up 500ms var(--i-ease) both; }
+html.motion .shelf:not(.shelf-in) .wc-li { opacity: 0; }
 .shelf.shelf-in:not(.shelf-done) .wc-li { animation: ink-slide 620ms var(--i-ease) calc(110ms + var(--i, 0) * 60ms) both; }
 
 /* recognition (Fillet1): each group card rises, then its corner fillet draws in ink and a shine
    sweeps across once; the items and press cards follow, staggered (.r-item in site.css) */
-html.motion #recog:not(.built) .rgroup { opacity: 0; }
+html.motion #recog:not(.built) :is(.rgroup, .rtabs) { opacity: 0; }
+#recog.built:not(.done) .rtabs { animation: ink-up 500ms var(--i-ease) both; }
 #recog.built:not(.done) .rgroup { animation: ink-up 600ms var(--i-ease) calc(60ms + var(--o, 0) * 120ms) both; }
 html.motion #recog:not(.built) .fillet path { stroke-dashoffset: 100; }
 #recog.built:not(.done) .fillet path { animation: ink-draw 700ms var(--i-ease) calc(380ms + var(--o, 0) * 120ms) both; }
@@ -508,6 +513,12 @@ html.lw-open { overflow: hidden; }
   #home .night { padding-top: 220px; background-size: 100% 200px, auto; }
   #home .night .night-cloud { left: -10%; top: -90px; width: 120%; }
 
+  /* the longest sections on phone, a little shorter: smaller pictures on the pillar and research
+     cards, and a little less space between the research cards (desktop unchanged) */
+  #home .pillar .pillar-media { height: 112px; }
+  #home .rcard-media img { height: 140px; }
+  #home .rcards { gap: 16px; margin-top: 24px; }
+
   /* all work on phone: Start here two by three, then two cards to a row */
   #home .work-head { gap: 14px; }
   #home .filters { margin-top: 18px; gap: 6px; }
@@ -531,8 +542,6 @@ html.lw-open { overflow: hidden; }
   .itile:has(.wc-badge) .it-sub { display: none; }
   .it-sub { font-size: 10.5px; }
   .it-term { font-size: 9px; padding: 6px 8px; }
-  .shelves { gap: 28px; margin-top: 38px; }
-  .shelf-t { font-size: 18.5px; gap: 8px; }
   .wc-body { padding: 8px 10px 8px; }
   .wc-t { font-size: 13.5px; }
   .wc-m { font-size: 12px; }
@@ -540,18 +549,19 @@ html.lw-open { overflow: hidden; }
   .map-scroll { overflow-x: auto; margin: 12px -16px 0; padding: 0 16px 8px; overscroll-behavior-x: contain; }
   #home .map .plot { width: 760px; max-width: none; }
 
-  /* recognition on phone: the groups stack, the press cards swipe sideways */
-  .recog-board { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 28px; }
-  .recog-board .rgroup:first-child { grid-row: auto; }
-  #home .rgroup { padding: 14px 14px 6px; }
-  #home .rg-title { font-size: 20px; }
+  /* recognition on phone: the tabs wrap, a group's rows run in one column, the press cards stack */
+  .rtabs { gap: 6px; margin-top: 26px; }
+  #home :is(.wtab, .rtab) { min-height: 32px; padding: 4px 10px; font-size: 12.5px; gap: 5px; }
+  #home .rtab { padding-left: 4px; }
+  #home .rtab .rg-ic { width: 22px; height: 22px; }
+  .recog-board { margin-top: 14px; }
+  #home .rgroup { padding: 10px 14px 4px; }
+  .rpanel .rc-list { grid-template-columns: minmax(0, 1fr); }
+  .rpanel .rc-list > li:nth-child(2) { border-top: 1px dashed rgba(30, 32, 51, .26); }
   .rc { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; padding: 10px 8px; }
   .rc-ic { width: 28px; height: 28px; }
   .rc-line { font-size: 14.5px; }
-  .press { margin-top: 34px; }
-  .press-grid { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(80vw, 320px); gap: 12px; margin: 0 -16px; padding: 4px 16px 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; }
-  .press-grid::-webkit-scrollbar { display: none; }
-  .press-grid > li { scroll-snap-align: start; }
+  .press-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .pc-head { font-size: 18px; }
 }
 
@@ -572,8 +582,8 @@ html.lw-open { overflow: hidden; }
    invisible hit area centred on them; plain links inside text get invisible padding (an inline box's
    padding takes taps but doesn't move the lines). */
 @media (max-width: 699px) {
-  #home :is(.more, .wr-all, .os-gh, .os-name, .os-code, .os-more, .fchip, .see-all, .seg-btn, .chip, .wc-link) { position: relative; }
-  #home :is(.more, .wr-all, .os-gh, .os-name, .os-code, .os-more, .fchip, .see-all, .seg-btn, .chip, .wc-link)::before {
+  #home :is(.more, .wr-all, .os-gh, .os-name, .os-code, .os-more, .fchip, .see-all, .seg-btn, .chip, .wc-link, .wtab, .rtab) { position: relative; }
+  #home :is(.more, .wr-all, .os-gh, .os-name, .os-code, .os-more, .fchip, .see-all, .seg-btn, .chip, .wc-link, .wtab, .rtab)::before {
     content: ''; position: absolute; left: -4px; right: -4px; top: 50%; height: 44px; translate: 0 -50%;
   }
   #home .sec :is(p, li) > a:not([class]) { padding-block: 11px; }

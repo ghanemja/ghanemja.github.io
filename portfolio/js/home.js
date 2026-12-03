@@ -6,6 +6,7 @@ import { alphaAt, burst, localPoint } from './pop.js';
 import { heroSkyHTML, heroSceneHTML, heroGardenHTML, heroNearHTML, initHeroInk } from './hero-ink.js';
 import { socialHTML } from './social.js';
 import { showcaseHTML, wireShowcase } from './showcase.js';
+import { wireTabs, markTabs } from './tabs.js';
 
 
 // A section's eyebrow: its plain name first, the CAD feature name after it as a small grey tag.
@@ -553,9 +554,10 @@ function work() {
 }
 
 // ---------- 6. recognition (Fillet1) ----------
-// Scannable: grouped ink cards, most notable first (site.json recognition.groups). Each item is one
-// line under a small type label with its year where the data gives one, and a type icon. Press cards
-// lead with the outlet and the headline; the quote and the note open on demand. Nothing is dropped.
+// Scannable, one group at a time: a row of tabs (js/tabs.js), one per group with its count, most notable
+// first (site.json recognition.groups), then In the news. Each item is one line under a small type
+// label with its year where the data gives one, and a type icon. Press cards lead with the outlet and
+// the headline; the quote and the note open on demand. Nothing is dropped.
 const RICON = {
   star: '<path d="M10 2.5l2.3 4.8 5.2.7-3.8 3.6.9 5.2L10 14.3l-4.6 2.5.9-5.2-3.8-3.6 5.2-.7z"/>',
   flag: '<path d="M5 18V2.8"/><path d="M5 3.5h10.5l-2.4 3.6 2.4 3.6H5"/>',
@@ -575,7 +577,9 @@ const FILLET = '<svg class="fillet" viewBox="0 0 28 28" aria-hidden="true" focus
 function recognition() {
   const R = D.site.recognition;
   const V = D.shelves.copy;
-  const groups = R.groups.map((g, gi) => {
+  const tab = (key, icon, label, n, on) => `<button type="button" role="tab" class="rtab" id="rtab-${key}" data-k="${key}" aria-controls="rec-${key}" aria-selected="${on}" tabindex="${on ? 0 : -1}"><span class="rg-ic">${ric(icon)}</span>${esc(label)} <span class="rg-n">${n}</span></button>`;
+  const tabs = R.groups.map((g, gi) => tab(g.key, GROUP_ICON[g.icon] || g.icon, g.label, g.items.length, gi === 0));
+  const panels = R.groups.map((g, gi) => {
     const rows = g.items.map((it) => {
       const text = recItemText(it);
       const line = it.line || text;
@@ -588,11 +592,8 @@ function recognition() {
       const inner = `<span class="rc-ic">${ric(it.icon)}</span><span class="rc-main"><span class="rc-meta">${meta}${badge}</span><span class="rc-line">${esc(line)}</span></span>${go ? `<span class="rc-go" aria-hidden="true">${go}</span>` : ''}`;
       return `<li class="r-item">${href ? `<a class="rc" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${inner}${ext ? newTab : ''}</a>` : `<div class="rc">${inner}</div>`}</li>`;
     });
-    const n = g.show && rows.length > g.show + 1 ? g.show : rows.length;
-    const rest = rows.length - n;
-    const more = rest ? `<details class="rc-more"><summary><span class="rc-m-open">Show ${rest} more</span><span class="rc-m-close">Show fewer</span><span class="sr-only"> in ${esc(g.label)}</span></summary><ul class="rc-list">${rows.slice(n).join('')}</ul></details>` : '';
-    return `<div class="rgroup" id="rec-${g.key}" style="--o:${gi}">${FILLET}<h3 class="rg-title"><span class="rg-ic">${ric(GROUP_ICON[g.icon] || g.icon)}</span>${esc(g.label)} <span class="rg-n">${g.items.length}</span></h3><ul class="rc-list">${rows.slice(0, n).join('')}</ul>${more}</div>`;
-  }).join('');
+    return `<div class="rgroup rpanel" id="rec-${g.key}" role="tabpanel" aria-labelledby="rtab-${g.key}"${gi ? ' hidden' : ''}>${FILLET}<h3 class="sr-only">${esc(g.label)}</h3><ul class="rc-list">${rows.join('')}</ul></div>`;
+  });
   // Press, most notable first (shelves.json recognition.press); anything not listed there follows, so nothing drops.
   const listed = (D.shelves.recognition?.press || []).filter((i) => D.src.press[i]);
   const order = [...listed, ...D.src.press.map((_, i) => i).filter((i) => !listed.includes(i))];
@@ -606,6 +607,8 @@ function recognition() {
           ${c.quote ? `<p class="pc-quote">“${esc(c.quote)}”</p>` : ''}<p class="pc-text">${esc(c.text)}</p></details>
       </article></li>`;
   }).join('');
+  tabs.push(tab('press', 'article', R.pressLabel, D.src.press.length, false));
+  panels.push(`<div class="press rpanel" id="rec-press" role="tabpanel" aria-labelledby="rtab-press" hidden><h3 class="sr-only">${esc(R.pressLabel)}</h3><ul class="press-grid" role="list">${clips}</ul></div>`);
   return `
   <section id="recog" class="sec sky-5" data-key="recog" data-build="recog" aria-labelledby="recog-title">
     ${cloud('real-cloud-gold.webp', 'left:8%;width:min(70%,980px);opacity:.92', 'cloud-head')}
@@ -616,13 +619,20 @@ function recognition() {
         <h2 id="recog-title" class="h2">${esc(R.title)}</h2>
         ${sketch()}
       </header>
-      <div class="recog-board">${groups}</div>
-      <div class="press" id="rec-press">
-        <h3 class="rg-title press-title"><span class="rg-ic">${ric('article')}</span>${esc(R.pressLabel)} <span class="rg-n">${D.src.press.length}</span></h3>
-        <ul class="press-grid" role="list">${clips}</ul>
-      </div>
+      <div class="rtabs" id="rec-tabs" role="tablist" aria-label="${esc(R.eyebrow)}">${tabs.join('')}</div>
+      <div class="recog-board">${panels.join('')}</div>
     </div>
   </section>`;
+}
+
+// One recognition group at a time; the tree and the search jump to a group by its panel
+// (nav.target('rec-' + key) in js/main.js selects its tab, js/tabs.js).
+function selectRec(k, o = {}) {
+  const list = document.getElementById('rec-tabs');
+  if (!list) return;
+  const t = markTabs(list, k);
+  document.querySelectorAll('#recog .rpanel').forEach((p) => { p.hidden = p.id !== `rec-${k}`; });
+  if (o.focus && t) t.focus();
 }
 
 // ---------- 7. off the clock (Appearance1) ----------
@@ -768,6 +778,7 @@ export function renderHome(root) {
   root.innerHTML = hero() + showcaseHTML({ eyebrow, sketch, cloud }) + socialHTML({ eyebrow, sketch, cloud }) + pillars() + research() + path() + work() + recognition() + clock() + footer();
   wireTileClips(root);
   wireShowcase(root);
+  wireTabs(document.getElementById('rec-tabs'), { select: selectRec, scrollTo: () => document.getElementById('rec-tabs') });
 }
 
 // Off the clock: a tile whose project has a clip of its live site (p.screen) plays it like a GIF,

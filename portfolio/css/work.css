@@ -1,11 +1,12 @@
-/* ---------- All work: the filter bar, the theme grid, the list, Also built, and the card clips (js/plot.js) ----------
+/* ---------- All work: the bar (tabs and quick filters), the theme panels, the list, Also built, and the card clips (js/plot.js) ----------
    Loaded after sections-ink.css, which keeps the cards themselves (.wcard, .wc-*, the ink tiles), Start
-   here and the map. Nothing here scrolls sideways. */
+   here, the map and the tabs' look. Nothing here scrolls sideways. */
 
-#home :is(.wlist-view, .wempty, .wc-li, .wrow, .wclear)[hidden] { display: none !important; }
+#home :is(.wlist-view, .wempty, .wc-li, .wrow, .wclear, .wbar-row, .wcount)[hidden] { display: none !important; }
 
-/* the filter bar: themes on the first row, the quick filters, the count and "Clear filters" on the
-   second. On desktop it stays just under the top bar while you are inside All work. */
+/* the bar: the quick filters (and while one is on, the count and "Clear filters") on the first row;
+   the tabs on the second, right above their panel (Start here and the themes, then the groups on a
+   line of their own). On desktop it stays just under the top bar while you are inside All work. */
 #home .wbar {
   display: grid; gap: 8px; margin-top: 24px; padding: 9px 10px; border-radius: 16px;
   background: rgba(252, 247, 244, .92); border: 1px solid rgba(30, 32, 51, .22);
@@ -13,11 +14,21 @@
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
 }
 .wbar-row { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.wtabs { display: flex; flex-wrap: wrap; gap: 6px 5px; min-width: 0; }
+#home .wtab[aria-selected="true"] .fdot { box-shadow: 0 0 0 1.5px #FCF7F4; }
+/* the groups (Productivity tools, Also built): a dashed edge, since they gather projects across themes */
+#home .wtab.gtab:not([aria-selected="true"]) { border-style: dashed; }
+.wtabs-br { flex: 0 0 100%; height: 0; }
+/* the themes a persona puts first get a firmer edge */
+#home .wtab.emph:not([aria-selected="true"]) { border-color: var(--i-ink); background: #FCF7F4; }
+/* a tab chosen from the tree or the search: an ink red line runs under its name, then wipes away */
+#home .wtab.flash { background-image: linear-gradient(var(--i-accent), var(--i-accent)); background-repeat: no-repeat; background-position: 12px calc(100% - 4px); background-size: 0 2px; animation: wk-tab 2s var(--i-ease) 250ms both; }
+@keyframes wk-tab { 0% { background-size: 0 2px; } 35%, 75% { background-size: calc(100% - 24px) 2px; } 100% { background-size: 0 2px; background-position: calc(100% - 12px) calc(100% - 4px); } }
+.wtabs-row { padding-top: 9px; border-top: 1px dashed rgba(30, 32, 51, .22); }
 .wbar-lab { flex: none; width: 46px; padding-top: 8px; font: 600 10px/1 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--i-label); }
 .wchips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
 #home .wbar .fchip { padding: 5px 8px; gap: 4px; font-size: 12px; line-height: 1.15; }
 #home .wbar .fchip .n { font-size: 11px; }
-.wsep { align-self: stretch; width: 1px; margin: 3px 3px; background: rgba(30, 32, 51, .25); }
 .qchip svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 .qchip svg .fill { fill: currentColor; stroke: none; }
 .wbar-end { display: flex; align-items: center; gap: 8px; margin-left: auto; padding-top: 2px; }
@@ -34,28 +45,23 @@
 .wempty p { margin: 0; font: 400 20px/1.3 var(--serif); color: var(--i-ink); }
 .wempty .wclear { padding: 9px 15px; font-size: 13px; }
 
-/* the grid: a heading per theme, all its cards below, wrapping (4 to 5 across on desktop, 2 on phone) */
-.shelves { gap: 46px; }
-.shelf { scroll-margin-top: calc(var(--wbar-h, 96px) + 84px); }
+/* a theme's panel: its cards, wrapping (4 to 5 across on desktop, 2 on phone). A jump lands a panel
+   just under the pinned bar (desktop), or the bar itself under the top bar (js/plot.js) */
+#home #work .shelves { margin-top: 24px; }
+#home #work .start { margin-top: 22px; }
+.shelf, .start { scroll-margin-top: calc(var(--wbar-h, 96px) + 84px); }
+#work-bar { scroll-margin-top: 96px; }
+@media (max-width: 999px) { #work-bar { scroll-margin-top: 72px; } body.has-secbar #work-bar { scroll-margin-top: 112px; } }
 .wgrid { list-style: none; margin: 0; padding: 4px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 18px 16px; }
-.shelf-head { margin-bottom: 12px; }
 /* the cards are narrower than the old shelf cards: the ink tiles' words come down a size to fit */
 .wgrid .itile { padding: 12px 14px; gap: 6px; }
 .wgrid .itile:has(.wc-badge) { padding-top: 32px; }
 .wgrid .it-text { font-size: 20px; }
 .wgrid .it-text.long { font-size: 16.5px; }
 .wgrid .it-text.sm { font-size: 12.5px; }
-.shelf .n-of { font-weight: 600; color: var(--i-ink); }
-/* a theme opened from the tree or the search: an ink red line runs under its name, then wipes away */
-.shelf-t { background: linear-gradient(var(--i-accent), var(--i-accent)) no-repeat 0 100% / 0 2.5px; padding-bottom: 5px; }
-.shelf.flash .shelf-t { animation: wk-mark 2s var(--i-ease) 250ms both; }
-.shelf.flash .shelf-t .fdot { animation: wk-dot 900ms ease-out 250ms 2; }
-@keyframes wk-mark { 0% { background-size: 0 2.5px; background-position: 0 100%; } 35%, 75% { background-size: 100% 2.5px; background-position: 0 100%; } 100% { background-size: 0 2.5px; background-position: 100% 100%; } }
-@keyframes wk-dot { 0% { box-shadow: 0 0 0 1px rgba(30, 32, 51, .35), 0 0 0 0 var(--c); } 100% { box-shadow: 0 0 0 1px rgba(30, 32, 51, .35), 0 0 0 9px transparent; } }
 
-/* Also built: last, after a dashed rule, as compact rows (two across on wide screens) */
-.shelf-end { margin-top: 8px; padding-top: 38px; border-top: 1.2px dashed rgba(30, 32, 51, .35); }
-.shelf-lead { margin: -4px 0 14px; font: 400 14px/1.45 var(--sans); color: var(--i-soft); }
+/* Also built: compact rows (two across on wide screens) under a line about them */
+.shelf-lead { margin: 0 0 14px; font: 400 14px/1.45 var(--sans); color: var(--i-soft); }
 .wlist.compact { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 10px 16px; }
 
 /* ---------- rows (the List view, and Also built) ---------- */
@@ -137,15 +143,16 @@ html.motion .shelf:not(.shelf-in) :is(.wrow, .shelf-lead) { opacity: 0; }
   .wbar-row { flex-wrap: wrap; gap: 5px 8px; }
   .wbar-lab { width: 100%; padding-top: 0; }
   #home .wbar .fchip { padding: 6px 8px; gap: 5px; font-size: 12px; }
-  .wsep { display: none; }
   .wbar-end { width: 100%; margin-left: 0; padding-top: 2px; }
   .wclear { margin-left: auto; }
   .wgrid .it-text { font-size: 17px; }
   .wgrid .it-text.long { font-size: 14px; }
   .wgrid .itile { padding: 10px 12px; }
   .wgrid .itile:has(.wc-badge) { padding-top: 28px; }
-  .shelves { gap: 34px; }
-  .wgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+  #home #work .shelves { margin-top: 18px; }
+  #home #work .start { margin-top: 16px; }
+  .wtabs { gap: 6px 5px; }
+  .wtabs-br { display: none; }  .wgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
   .wlist.compact { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   /* the list stacks: thumb beside the title and line, then theme and status, then the links */
   .wl-head { display: none; }

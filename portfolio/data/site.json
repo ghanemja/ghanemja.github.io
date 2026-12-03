@@ -643,7 +643,7 @@
   "work": {
     "eyebrow": "All {n} projects",
     "title": "Every project, by theme.",
-    "lead": "A few to start with, then every project by theme. Narrow it down with the filters, or switch to a list. Open any card for the whole story.",
+    "lead": "A few to start with, then a tab for each theme. Narrow it down with the filters, or switch to a list. Open any card for the whole story.",
     "legendTitle": "The fold is the stage",
     "legend": [
       [
@@ -660,7 +660,7 @@
       ]
     ],
     "groups": {
-      "_about": "Curated groups in All work (js/data.js, js/plot.js). A project listed here shows in its group instead of under its theme, and its theme's counts leave it out; its theme still colours its crane on the map, drives persona emphasis and names its page's theme. productivity is placed right after the theme named in after (so it moves with that theme when a persona puts it first). also comes last, as compact rows under its own heading, and its projects stay out of Start here. Each group has a filter chip and a row in the tree under All projects.",
+      "_about": "Curated groups in All work (js/data.js, js/plot.js). A project listed here shows in its group instead of under its theme, and its theme's counts leave it out; its theme still colours its crane on the map, drives persona emphasis and names its page's theme. Each group is a tab after the themes' tabs: productivity first (after names the theme whose persona emphasis it shares), also last, as compact rows, and its projects stay out of Start here. Each group also has a row in the tree under All projects.",
       "productivity": {
         "label": "Productivity tools",
         "color": "#B07A12",
@@ -686,7 +686,6 @@
         "key": "awards",
         "icon": "star",
         "label": "Highlights and awards",
-        "show": 7,
         "items": [
           {
             "rec": 0,
@@ -755,7 +754,6 @@
         "key": "pubs",
         "icon": "doc",
         "label": "Papers and reports",
-        "show": 3,
         "items": [
           {
             "rec": 5,
@@ -920,7 +918,7 @@
       }
     ],
     "pressLabel": "In the news",
-    "_about": "Groups run most notable first, and so do the items in each group. A group with show lists that many items and folds the rest under a \"Show n more\" button. Each item: rec (projects.json recognition index) or text; optional press (projects.json press index), url (a source link) or project link; kind and icon (its type); when (a year, only where the data gives one); line (a shorter display line, made of the same words; the full text stays the accessible name). Press (In the news) holds real coverage only: the paper and the patents link from their rows here. The press order is in shelves.json."
+    "_about": "Groups run most notable first, and so do the items in each group. Each group is a tab (with In the news last), and one tab shows at a time. Each item: rec (projects.json recognition index) or text; optional press (projects.json press index), url (a source link) or project link; kind and icon (its type); when (a year, only where the data gives one); line (a shorter display line, made of the same words; the full text stays the accessible name). Press (In the news) holds real coverage only: the paper and the patents link from their rows here. The press order is in shelves.json."
   },
   "clock": {
     "eyebrow": "Off the clock",
