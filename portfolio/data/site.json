@@ -328,7 +328,7 @@
         }
       ]
     },
-    "roles": "Technical Staff at MIT Lincoln Laboratory, leader in AI for CAD · Co-instructor in MIT NEET"
+    "roles": "Technical Staff at MIT Lincoln Laboratory · Co-instructor in MIT NEET"
   },
   "chooser": {
     "label": "Who's visiting? Janelle rebuilds for you.",
@@ -988,7 +988,7 @@
   "tour": [
     {
       "key": "hero",
-      "text": "I'm Janelle Ghanem: Technical Staff at MIT Lincoln Laboratory, leader in AI for CAD, and a co-instructor in MIT NEET. The tree is the site's map; use it to jump to any section."
+      "text": "I'm Janelle Ghanem: Technical Staff at MIT Lincoln Laboratory and a co-instructor in MIT NEET. The tree is the site's map; use it to jump to any section."
     },
     {
       "key": "try",
