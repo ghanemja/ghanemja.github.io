@@ -685,15 +685,8 @@
       {
         "key": "awards",
         "icon": "star",
-        "label": "Highlights and awards",
+        "label": "Awards",
         "items": [
-          {
-            "rec": 0,
-            "kind": "Lincoln Lab program of record",
-            "icon": "flag",
-            "when": "2026",
-            "line": "From concept to a funded government program, now in use"
-          },
           {
             "rec": 8,
             "kind": "Award nominee",
