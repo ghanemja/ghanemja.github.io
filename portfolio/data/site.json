@@ -306,25 +306,31 @@
           "id": "mylab",
           "name": "mylab",
           "what": "runs MATLAB code",
-          "why": "For students, researchers and engineers who can't afford a MATLAB license."
+          "why": "Free MATLAB-style code, for people without a license and for agents too."
         },
         {
           "id": "caddy",
           "name": "caddy",
           "what": "AI CAD tool",
-          "why": "Renders show how a part looks, not whether it works, so I made the CAD kernel the judge."
+          "why": "You can't change what you don't understand, so model and engineer share a whiteboard."
+        },
+        {
+          "id": "agent-whiteboard",
+          "name": "Whiteboard",
+          "what": "steer coding agents",
+          "why": "To read a coding agent's plan at a glance, and steer it by editing the board."
         },
         {
           "id": "smlibquery",
           "name": "smlibquery",
-          "what": "Python CAD API",
-          "why": "Models already write CadQuery, but their scripts often fail, so it checks each one first."
+          "what": "CadQuery for SMLib",
+          "why": "NVIDIA's original SMLib library, with the CadQuery syntax models already write."
         },
         {
           "id": "localdesign",
           "name": "localdesign",
-          "what": "local AI design",
-          "why": "For teams whose work can't leave the building."
+          "what": "my Claude Design",
+          "why": "More Figma-like features, for teams whose work can't leave the building."
         }
       ]
     },
