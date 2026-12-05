@@ -244,6 +244,20 @@ export function selectWhat(k, o = {}) {
 }
 
 // ---------- 4. flight path (Sweep1) ----------
+// The little cards under a Timeline stop: an accomplishment or a tool, each linking where its details live
+// (a project page, or a Milestones tab through data-nav), tinted with the stop's colour.
+function stopCards(s) {
+  if (!s.cards || !s.cards.length) return '';
+  const [bg] = TILE_COLORS[s.color] || TILE_COLORS.frame;
+  const one = (c) => {
+    const inner = `<span class="sc-ic" aria-hidden="true">${icon(c.icon || 'star', 13)}</span>${esc(c.label)}`;
+    if (c.href) return `<li><a class="sc" href="${esc(c.href)}">${inner}</a></li>`;
+    if (c.nav) return `<li><a class="sc" href="#${esc(c.nav)}" data-nav="${esc(c.nav)}">${inner}</a></li>`;
+    return `<li><span class="sc">${inner}</span></li>`;
+  };
+  return `<ul class="stop-cards" style="--scb:${bg}">${s.cards.map(one).join('')}</ul>`;
+}
+
 function path() {
   const T = D.src.timeline;
   const P = D.site.path;
@@ -251,7 +265,7 @@ function path() {
       <li class="stop" id="stop-${i}">
         <p class="when">${esc(s.when)}</p>
         <h3 class="stop-title">${esc(s.title)}</h3>
-        <p class="stop-text">${esc(s.text)}</p>
+        <p class="stop-text">${esc(s.text)}</p>${stopCards(s)}
       </li>`).join('');
   const nowCards = P.nowProjects.map((id) => {
     const p = proj(id);

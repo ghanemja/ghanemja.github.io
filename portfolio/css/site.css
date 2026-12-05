@@ -305,6 +305,16 @@ a.node:hover .lb { text-decoration: underline; text-decoration-color: rgba(30, 3
 .stop-title { margin: 6px 0 0; font: 400 22px/1.1 var(--serif); font-optical-sizing: auto; color: #0B1633; }
 .stop-text { margin: 8px 0 0; font: 400 14px/1.5 var(--sans); color: #2E3A5C; }
 .stop.now .when { color: #A63C14; }
+/* little accomplishment / tool cards under a stop: tinted stickers, slightly askew, straighten on hover */
+.stop-cards { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px 6px; }
+.sc { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px 5px 7px; border-radius: 9px; border: 1px solid rgba(30, 32, 51, .55); background: var(--scb, #FFFDF8); font: 600 12px/1.2 var(--sans); color: #1E2033; box-shadow: 2px 2px 0 rgba(30, 32, 51, .14); rotate: -1.6deg; transition: rotate .15s ease, translate .15s ease, box-shadow .15s ease; }
+.stop-cards li:nth-child(2n) .sc { rotate: 1.4deg; }
+.stop-cards li:nth-child(3n) .sc { rotate: -.6deg; }
+a.sc:hover, a.sc:focus-visible { rotate: 0deg; translate: 0 -2px; box-shadow: 3px 4px 0 rgba(30, 32, 51, .18); }
+a.sc:focus-visible { outline: 2.5px solid var(--accent, #C0392B); outline-offset: 2px; }
+.sc-ic { display: inline-flex; color: #1E2033; opacity: .8; }
+.sc-ic svg { width: 13px; height: 13px; }
+@media (prefers-reduced-motion: reduce) { .sc { transition: none; } }
 .now-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
 .now-card { display: block; padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, .7); border: 1px solid var(--frost-bd); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: transform .15s ease, box-shadow .15s ease; }
 .now-card:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -20px rgba(30, 60, 120, .55); }

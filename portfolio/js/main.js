@@ -292,6 +292,8 @@ function wire() {
       if (ks.length === 1) nav.cluster(ks[0]); else nav.target('work-bar');
       return;
     }
+    const nv = e.target.closest('[data-nav]');
+    if (nv) { e.preventDefault(); nav.target(nv.dataset.nav); return; }
     const qk = e.target.closest('[data-quick]');
     if (qk) { e.preventDefault(); nav.quick(qk.dataset.quick); return; }
     // In-page anchors (the skip link, section links) scroll smoothly and move the focus to the target.
