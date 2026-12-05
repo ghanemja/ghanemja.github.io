@@ -20,7 +20,7 @@
       "mark": "1",
       "color": "coral",
       "blurb": "Models that turn drawings and sketches into CAD written as code, check parts against physics, and show the engineer every decision.",
-      "featured": ["cadme", "caddy", "smlibquery", "behaviors"]
+      "featured": ["napkin", "caddy", "smlibquery", "behaviors"]
     },
     { "id": "foundations", "name": "Foundational ML research", "short": "Foundational ML", "marquee": "foundational ML research", "deskLabel": "foundational ML", "kicker": "pillar two", "mark": "2", "color": "mint", "blurb": "How models transfer, what they represent and when they fail, tested on data they never saw.", "featured": ["adapter-portability", "armwm", "sonar"]},
     {
@@ -41,6 +41,8 @@
   "projects": [
     {
       "id": "cadme",
+      "hidden": true,
+      "_hidden": "Napkin to CAD shows the same work (its first example is CADME), so this page is not shown; its own lines are on Napkin to CAD.",
       "title": "CADME",
       "meta": "personal project",
       "pillars": ["physics"],
@@ -121,6 +123,7 @@
     },
     {
       "id": "caddy-query",
+      "hidden": true,
       "title": "caddy-query",
       "meta": "agent CAD iteration · CadQuery",
       "pillars": ["physics"],
@@ -233,6 +236,7 @@
       "summary": "Two routes from a napkin to CAD: CADME builds a real engineer's notebook gear with a CNC-ready drawing, and a formula pipeline redraws a wobbly gear in 927 bytes of Python.",
       "body": [
         "The first example was built with CADME. The input is an actual notebook sketch from a working mechanical engineer: a friend's page of a multi-part assembly, with eight or more overlapping mechanical sketches and bleed-through. CADME picks out the gear, extracts its dimensions and builds it as a parametric involute gear, with a CNC-ready drawing (GD&T to ASME Y14.5) and a STEP AP242 export.",
+        "CADME also writes the drawings themselves, each with a title block and dimensions: a spur gear, a 4-bolt flange, a finned heat sink and a gusset bracket. The Air Force fellows I mentor and I co-authored its dataset, CADME-1k.",
         "The second is a case study inside Yeganeh Formula Studio, where Claude proposes a short formula, sees its own render next to the target, and iterates. One pass of upload, formula extraction and a text edit turned a deliberately wobbly hand-drawn gear into a clean, 6-fold-symmetric CAD-style blueprint in 927 bytes of Python source, in about 76 seconds end to end.",
         "For real engineering drawings, a second pipeline in that project segments the page, reads the handwritten dimensions, and writes ISO-compliant DXF files in which every dimension is a named parameter."
       ],
@@ -607,7 +611,7 @@
       "id": "processchamp",
       "title": "ProcessChamp",
       "meta": "a 3D factory floor website · three.js",
-      "pillars": ["communication"],
+      "pillars": ["physics", "communication"],
       "summary": "A rebuild of processchamp.com whose home page is one continuous 3D factory floor you scroll through.",
       "body": [
         "A rebuild of processchamp.com as a React and Vite site whose home page is a single continuous 3D factory floor you scroll through, in place of the old WordPress theme. Nearly all of the old site's copy, videos and products carried over.",
@@ -623,7 +627,10 @@
         { "type": "image", "src": "media/processchamp-paper.jpg", "w": 1600, "h": 1000, "alt": "The paper style: azure robots, black type on white bands and blue tags" },
         { "type": "image", "src": "media/processchamp-hero.jpg", "w": 1400, "h": 875, "alt": "The home page: the factory floor behind the headline" }
       ],
-      "links": []
+      "links": [
+        { "label": "factory floor", "url": "https://process-champ-draft.netlify.app/" },
+        { "label": "patent book", "url": "https://process-champ-draft.netlify.app/flip" }
+      ]
     },
     {
       "id": "patent-book",
@@ -746,7 +753,7 @@
       "title": "vero (questa)",
       "meta": "Questa-compatible Verilog simulation, no license server",
       "status": "in progress",
-      "pillars": ["access"],
+      "pillars": ["physics", "access"],
       "summary": "Simulate Verilog and SystemVerilog with one command, and debug the waveforms in a browser.",
       "body": [
         "vero is my Verilog and SystemVerilog simulator, in the questa repo. One command simulates a design: no C++ compiler, no license server, no project setup. Existing Questa or ModelSim vlog and vsim commands and .do scripts work too, and vero gui opens a waveform debugger in the browser.",

@@ -59,7 +59,7 @@
    hung by its bottom edge, which stays 24px above the eyebrow (--cloud-floor is the section's top padding
    less 24px), so it fills the gap between sections, behind the previous section's content, never under the
    heading. Side puffs (.cloud-side) sit beside the heading on wide screens and move up into that gap on phones. */
-#home .sec { --cloud-floor: 88px; }
+#home .sec { --cloud-floor: 48px; }
 #home #hero + .sec { --cloud-floor: 136px; }
 #home .sec .cloud.cloud-head { top: auto; bottom: calc(100% - var(--cloud-floor)); }
 
@@ -485,7 +485,7 @@ html.lw-open { overflow: hidden; }
 }
 @media (max-width: 999px) {
   #home #hero + .sec { padding-top: 112px; }
-  #home .sec { --cloud-floor: 52px; }
+  #home .sec { --cloud-floor: 28px; }
   #home #hero + .sec { --cloud-floor: 88px; }
 }
 @media (max-width: 699px) {

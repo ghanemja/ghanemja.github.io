@@ -55,6 +55,9 @@ html.motion #home #try.built .tr-grid.pz .tr-tile { animation: pz-in 700ms cubic
 #home .wgrid.pz .wcard { padding: var(--pz-pad); background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
 #home .wgrid.pz .wcard:hover, #home .wgrid.pz .wcard:has(:focus-visible), #home .wgrid.pz .wcard.match { box-shadow: none; }
 #home .wgrid.pz .wc-pic { border: 1px solid rgba(30, 32, 51, .2); border-radius: 10px; }
+/* a picture shown whole (js/puzzle.js fitPics) on a mat the colour of its own edges */
+#home .wgrid.pz .wc-pic.pz-fit { background: var(--pz-mat, #F4EFF1); }
+#home .wgrid.pz .wc-pic.pz-fit > img, #home .wgrid.pz .wc-pic.pz-fit > video { object-fit: contain; object-position: 50% 50% !important; }
 #home .wgrid.pz .wc-body { padding: 12px 2px 8px; }
 #home .wgrid.pz .wc-acts { padding: 0 2px; }
 #home .wgrid.pz > .wc-li:has(> .wcard.match) > .pz-shape path { stroke: var(--i-accent, #A9483B); stroke-width: 2; }

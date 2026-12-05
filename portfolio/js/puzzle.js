@@ -229,6 +229,48 @@ function draw(ul) {
     t.li.style.setProperty('--pz-rot', `${(((hh >> 9) % 15) - 7) * 1.6}deg`);
   }
   ul.style.setProperty('--pz-r', `${R}px`);
+  items.forEach(fitPics);
+}
+
+// ---------- pictures that fit their frames ----------
+// A piece's frame can be wider or taller than its picture (a large piece's frame grows to the height its
+// neighbours set). Where filling the frame would crop more than a tenth of the picture, the whole picture
+// is shown instead, on a mat the colour of the picture's own edges, so it looks like the picture's own
+// paper rather than a band.
+const mats = new Map();
+function matOf(img) {
+  const src = img.currentSrc || img.src;
+  if (mats.has(src)) return mats.get(src);
+  let mat = '';
+  try {
+    const n = 24, c = document.createElement('canvas');
+    c.width = c.height = n;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0, n, n);
+    const px = g.getImageData(0, 0, n, n).data;
+    const ring = [];
+    for (let i = 0; i < n; i++) for (const [x, y] of [[i, 0], [i, n - 1], [0, i], [n - 1, i]]) ring.push((y * n + x) * 4);
+    const avg = [0, 1, 2].map((ch) => ring.reduce((s, o) => s + px[o + ch], 0) / ring.length);
+    const spread = Math.sqrt(ring.reduce((s, o) => s + [0, 1, 2].reduce((q, ch) => q + (px[o + ch] - avg[ch]) ** 2, 0), 0) / ring.length / 3);
+    // a busy edge (a photo running off the frame) has no single colour: the plain mat then
+    if (spread < 34) mat = `rgb(${avg.map(Math.round).join(',')})`;
+  } catch { /* a picture from elsewhere can't be read: the plain mat */ }
+  mats.set(src, mat);
+  return mat;
+}
+function fitPic(pic, img) {
+  if (!img.naturalWidth || !pic.clientHeight) return;
+  const box = pic.clientWidth / pic.clientHeight, nat = img.naturalWidth / img.naturalHeight;
+  const fit = 1 - Math.min(box / nat, nat / box) > 0.1;
+  pic.classList.toggle('pz-fit', fit);
+  if (fit) { const m = matOf(img); if (m) pic.style.setProperty('--pz-mat', m); else pic.style.removeProperty('--pz-mat'); }
+}
+function fitPics(li) {
+  const pic = li.querySelector('.wc-pic');
+  const img = pic && pic.querySelector(':scope > img');
+  if (!img) return;
+  if (img.complete && img.naturalWidth) fitPic(pic, img);
+  else if (!img.dataset.pzWait) { img.dataset.pzWait = '1'; img.addEventListener('load', () => fitPic(pic, img), { once: true }); }
 }
 
 function colsFor(w) { return w >= 840 ? 12 : w >= 560 ? 4 : 2; }

@@ -231,7 +231,7 @@ a.node:hover .lb { text-decoration: underline; text-decoration-color: rgba(30, 3
 /* ---------- home sections ---------- */
 .home { overflow-x: clip; }
 .view[hidden] { display: none !important; }
-.sec { position: relative; padding: 112px var(--gutter) 104px calc(var(--side) + var(--gutter)); }
+.sec { position: relative; padding: 72px var(--gutter) 56px calc(var(--side) + var(--gutter)); }
 .sec > .wrap, .night > .wrap { position: relative; z-index: 2; }
 .wrap { max-width: var(--wrap); margin: 0 auto; }
 .sec, .night { scroll-margin-top: 0; }
@@ -295,7 +295,7 @@ a.node:hover .lb { text-decoration: underline; text-decoration-color: rgba(30, 3
 /* 4. flight path (Sweep1): labels sit in a row under the contrail, joined by leader lines */
 .when { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 12px/1.2 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: #1D3F96; }
 .flight { position: relative; margin-top: 6px; }
-.flight-sky { position: relative; height: 250px; }
+.flight-sky { position: relative; height: 190px; }
 .contrail { position: absolute; left: 0; top: 0; overflow: visible; }
 .contrail .leader { stroke: rgba(29, 63, 150, .38); stroke-width: 1; stroke-dasharray: 2 4; }
 .contrail .pt { fill: #fff; stroke: rgba(255, 255, 255, .45); stroke-width: 5; paint-order: stroke; filter: drop-shadow(0 3px 5px rgba(30, 60, 120, .35)); }
@@ -797,7 +797,7 @@ html.motion [data-build]:not(.built) .stars span { opacity: 0 !important; }
   .caret { width: 18px; height: 26px; font-size: 10px; }
   .caret-sp { width: 18px; }
 
-  .sec { padding: 76px var(--gutter) 72px; }
+  .sec { padding: 52px var(--gutter) 40px; }
   .night { padding: 180px var(--gutter) 48px; }
   .project { padding: 76px var(--gutter) 30vh; }
   .h2 { font-size: 40px; }

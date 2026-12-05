@@ -32,7 +32,7 @@
   },
   "startHere": {
     "default": [
-      "cadme",
+      "napkin",
       "caddy",
       "behaviors",
       "neet",
@@ -40,7 +40,7 @@
       "museum"
     ],
     "faculty": [
-      "cadme",
+      "napkin",
       "caddy",
       "behaviors",
       "sim-agents",
@@ -48,7 +48,7 @@
       "neet"
     ],
     "researcher": [
-      "cadme",
+      "napkin",
       "behaviors",
       "cad-optimizer",
       "armwm",

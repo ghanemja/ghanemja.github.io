@@ -443,7 +443,7 @@ export function layoutFlight() {
   // room after it for the plane.
   const pw = W < 820 ? 120 : 150;
   const x0 = -30, y0 = H - 28;
-  const tail = { x: Math.max(W - 205, Math.min(xs[xs.length - 1] + 40, W - pw)), y: 92 };
+  const tail = { x: Math.max(W - 205, Math.min(xs[xs.length - 1] + 40, W - pw)), y: 66 };
   const k = 1.65;
   const y = (x) => y0 - (y0 - tail.y) * Math.pow(Math.max(0, (x - x0) / (tail.x - x0)), k);
   let d = '';
