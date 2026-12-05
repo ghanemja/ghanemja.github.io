@@ -13,6 +13,10 @@
     "_sound": "Sites that play sound by themselves; the window's bar says \"has sound\".",
     "sound": ["equalizer"]
   },
+  "analytics": {
+    "_about": "Visit counting with GoatCounter (js/analytics.js). Empty means off. Put the site's GoatCounter code here (for janelle.goatcounter.com, the code is janelle) to turn it on.",
+    "goatcounter": ""
+  },
   "email": {
     "label": "Email · to confirm",
     "address": "janghanem@gmail.com"

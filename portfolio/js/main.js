@@ -13,6 +13,7 @@ import { $, $$, esc, scrollToEl, reducedMotion } from './util.js';
 import { initReveal } from './reveal.js';
 import { icon } from './icons.js';
 import { initFavicon } from './favicon.js';
+import { initAnalytics } from './analytics.js';
 import { initSocial } from './social.js';
 import { initSectionBar } from './sectionbar.js';
 
@@ -362,6 +363,7 @@ async function boot() {
   }
   initReveal();
   initFavicon();
+  initAnalytics();
   observeHome();
   route();
   renderTree();

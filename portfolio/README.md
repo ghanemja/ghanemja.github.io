@@ -53,6 +53,7 @@ js/screens.js       mini screens: a short looping clip of a live site in a small
 js/palette.js       the ⌘K command palette
 js/fuzzy.js         typo-tolerant search: a misspelled word is read as the nearest word in the site
 js/favicon.js       the tab icon (balloon-icon.svg, a glass balloon; balloon-icon.ico and favicon.ico for older browsers) pops while the tab is hidden
+js/analytics.js     visit counting with GoatCounter, off until site.json → analytics.goatcounter is set; counts project pages (#/p/<id>) as their own pages
 js/tour.js          the 2-minute tour stepper
 js/config.js        configurations: presets, the PERSONAS file list, free-text matching, emphasis, ?for= and localStorage
 js/persona.js       "Visiting as": plain chips in the hero bar and a compact picker in the tree, kept in sync
@@ -216,6 +217,12 @@ Everything below the hero is drawn in ink on pastel paper, to the tastebook (`TA
 - Phone (under 1000px): the tree becomes a drawer behind the "Tree" button, with the configuration row and a "2-minute tour" button at its top; the tab strip collapses into the top bar; the hero has its own phone layout (see Hero).
 - Section bar (phones and tablets, under 1000px; `js/sectionbar.js`, `css/sectionbar.css`): a slim 40px ink row under the top bar with every section's plain name in the current persona's order, then CV and contact. The section crossing the same 38% band as the tree is the filled chip, kept in view as the row scrolls sideways; a tap scrolls to the section and moves the focus there. It sits inside the top bar (so the tree drawer makes it inert with the bar) and hides on project pages, which have "← Back to the portfolio". While it shows, the home starts 40px lower and anchors land below it (sections 36px, cards and stops 112px from the top). Desktop has the tree instead.
 - `prefers-reduced-motion` turns off the hero's motion (the balloons, plants and clouds stay still), the scroll reveals (every section renders in its final state), the floating cranes, the crane flight and smooth scrolling.
+
+## Visit counting
+
+`js/analytics.js` counts visits with GoatCounter (free, no cookies, no personal data), and is off until `data/site.json` → `analytics.goatcounter` holds the site's code. To turn it on: sign up at goatcounter.com, choose a code (for example `janelle`, giving the dashboard janelle.goatcounter.com), put that code in `analytics.goatcounter`, and push. Every home visit and every project page (`#/p/<id>`, counted as `/p/<id>`) is a page view.
+
+To follow one reader, give them a tagged link, for example `https://janelle-ghanem.netlify.app/?ref=a7`. GoatCounter shows `ref` (or `utm_source`) as the visit's source, so the dashboard lists the visits that came through that link, with their times. Use a neutral tag, since the reader sees it. No analytics can say who a visitor is; a tagged link only says the visit came through that link.
 
 ## Adding a project
 
