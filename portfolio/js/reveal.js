@@ -28,13 +28,26 @@ function quicken(el) {
   if (!el.getAnimations) return 1;
   const anims = el.getAnimations({ subtree: true }).filter((a) => {
     const t = a.effect && a.effect.getComputedTiming();
-    return a.playState !== 'finished' && t && isFinite(t.endTime) && !(typeof CSSTransition !== 'undefined' && a instanceof CSSTransition);
+    // the puzzle pieces snapping together (css/puzzle.css) keep their own pace, about a second
+    return a.playState !== 'finished' && t && isFinite(t.endTime) && a.animationName !== 'pz-in' && !(typeof CSSTransition !== 'undefined' && a instanceof CSSTransition);
   });
   let end = 0;
   for (const a of anims) end = Math.max(end, a.effect.getComputedTiming().endTime);
   const rate = end > MAX_BUILD ? end / MAX_BUILD : 1;
   if (rate > 1) anims.forEach((a) => { a.playbackRate = rate; });
   return rate;
+}
+
+// when the last puzzle piece in el has landed (ms from now), so its panel's build waits for it
+function puzzlePace(el) {
+  if (!el.getAnimations) return 0;
+  let end = 0;
+  for (const a of el.getAnimations({ subtree: true })) {
+    if (a.animationName !== 'pz-in') continue;
+    const t = a.effect && a.effect.getComputedTiming();
+    if (t && isFinite(t.endTime)) end = Math.max(end, t.endTime - (t.localTime || 0));
+  }
+  return end + 40;
 }
 
 export function motionOn() { return document.documentElement.classList.contains('motion'); }
@@ -61,7 +74,7 @@ export function initReveal() {
       const shelf = e.target;
       shelf.classList.add('shelf-in');
       countUp(shelf, 100);
-      requestAnimationFrame(() => { const rate = quicken(shelf); setTimeout(() => shelf.classList.add('shelf-done'), 1300 / rate); });
+      requestAnimationFrame(() => { const rate = quicken(shelf); setTimeout(() => shelf.classList.add('shelf-done'), Math.max(1300 / rate, puzzlePace(shelf))); });
     }
   }, { rootMargin: AHEAD, threshold: 0 });
   shelves.forEach((s) => sio.observe(s));

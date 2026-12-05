@@ -28,6 +28,7 @@ import { C, isEmphasized } from './config.js';
 import { openLive, liveUrl } from './live.js';
 import { wireTabs, markTabs } from './tabs.js';
 import { bentoHTML, wireShowcase } from './showcase.js';
+import { puzzle } from './puzzle.js';
 
 // The approved frame drew the plot on a 1440 x 900 stage; positions are kept as percentages of that box.
 const BOX = { x0: 350, x1: 1410, y0: 240, y1: 850 };
@@ -453,6 +454,9 @@ export function renderPlot() {
     <div class="map" id="map-view" hidden>${mapHTML()}</div>`;
 
   wireShowcase(root);
+  // every grid of cards is a jigsaw board (js/puzzle.js); the theme grids' pieces come in different sizes
+  $$('#plot-root .tr-grid').forEach((ul) => puzzle(ul));
+  $$('#plot-root .wgrid').forEach((ul) => puzzle(ul, { sizes: true }));
   const bar = $('#work-bar');
   bar.addEventListener('click', (e) => {
     const b = e.target.closest('.qchip');
@@ -670,14 +674,16 @@ function stopClips() { [...playing].forEach(stopClip); }
 // waits until the page has rested for a moment, so a quick scroll past loads nothing.
 let pickT = 0;
 function pickSoon() { clearTimeout(pickT); pickT = setTimeout(pickInView, 320); }
+// wide screens: the large puzzle pieces (js/puzzle.js) play on their own the same way; the rest on hover
+const autoClip = (c) => inViewMode() || !!c.closest('.pz-big');
 function pickInView() {
-  if (!inViewMode() || reducedMotion()) { stopClips(); return; }
+  if (reducedMotion()) { stopClips(); return; }
   const mid = innerHeight / 2;
-  const want = [...ratios].filter(([c, r]) => r >= 0.65 && c.isConnected).map(([c, r]) => {
+  const want = [...ratios].filter(([c, r]) => r >= 0.65 && c.isConnected && autoClip(c)).map(([c, r]) => {
     const b = c.getBoundingClientRect();
     return [c, r, Math.abs(b.top + b.height / 2 - mid)];
   }).sort((a, b) => (b[1] - a[1]) || (a[2] - b[2])).slice(0, 2).map(([c]) => c);
-  [...playing].forEach((c) => { if (!want.includes(c)) stopClip(c); });
+  [...playing].forEach((c) => { if (!want.includes(c) && (inViewMode() || !c.matches(':hover'))) stopClip(c); });
   want.forEach((c) => { if (!playing.has(c)) startClip(c); });
 }
 
@@ -691,11 +697,11 @@ function initClips(root) {
   const over = (e) => {
     if (e.pointerType === 'touch' || inViewMode()) return;
     const c = e.target.closest('.wcard[data-clip]');
-    if (c && !c.contains(e.relatedTarget)) { stopClips(); startClip(c); }
+    if (c && !c.contains(e.relatedTarget)) { [...playing].forEach((x) => { if (x !== c && !autoClip(x)) stopClip(x); }); startClip(c); }
   };
   const out = (e) => {
     const c = e.target.closest('.wcard[data-clip]');
-    if (c && !c.contains(e.relatedTarget) && !inViewMode()) stopClip(c);
+    if (c && !c.contains(e.relatedTarget) && !inViewMode()) { if (!autoClip(c)) stopClip(c); pickSoon(); }
   };
   root.addEventListener('pointerover', over);
   root.addEventListener('pointerout', out);
@@ -705,7 +711,7 @@ function initClips(root) {
     clipIO = new IntersectionObserver((entries) => {
       for (const e of entries) ratios.set(e.target, e.isIntersecting ? e.intersectionRatio : 0);
       // a card leaving the screen stops at once; new ones start once the scroll rests
-      for (const c of [...playing]) if ((ratios.get(c) || 0) < 0.35 && inViewMode()) stopClip(c);
+      for (const c of [...playing]) if ((ratios.get(c) || 0) < 0.35 && autoClip(c)) stopClip(c);
       pickSoon();
     }, { threshold: [0, 0.35, 0.65, 0.8, 1] });
   }
