@@ -306,31 +306,31 @@
           "id": "mylab",
           "name": "mylab",
           "what": "runs MATLAB code",
-          "why": "Free MATLAB-style code, for people without a license and for agents too."
+          "why": "For people who can't afford a MATLAB license, and to empower better agentic integration with MATLAB-style code."
         },
         {
           "id": "caddy",
           "name": "caddy",
           "what": "AI CAD tool",
-          "why": "You can't change what you don't understand, so model and engineer share a whiteboard."
+          "why": "Visualizing agentic CAD modeling so engineers understand model construction and how to iterate on AI-generated designs."
         },
         {
           "id": "agent-whiteboard",
           "name": "Whiteboard",
-          "what": "steer coding agents",
-          "why": "To read a coding agent's plan at a glance, and steer it by editing the board."
+          "what": "two-way agent board",
+          "why": "A two-way data communication board with agents, to give direct feedback on architectural changes while also visualizing exactly how models are implementing a design."
         },
         {
           "id": "smlibquery",
           "name": "smlibquery",
           "what": "CadQuery for SMLib",
-          "why": "NVIDIA's original SMLib library, with the CadQuery syntax models already write."
+          "why": "CadQuery-like syntax in Python, from the original NVIDIA SMLib library."
         },
         {
           "id": "localdesign",
           "name": "localdesign",
-          "what": "my Claude Design",
-          "why": "More Figma-like features, for teams whose work can't leave the building."
+          "what": "custom Claude Design",
+          "why": "A customized copy of Claude Design that allows for more Figma-like features."
         }
       ]
     },
