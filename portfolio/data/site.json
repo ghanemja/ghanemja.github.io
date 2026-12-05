@@ -90,8 +90,13 @@
         },
         {
           "icon": "body",
-          "label": "Main Street",
-          "target": "tile-try-main-street"
+          "label": "Agent Whiteboard",
+          "target": "tile-try-agent-whiteboard"
+        },
+        {
+          "icon": "body",
+          "label": "caddy",
+          "target": "tile-try-caddy"
         },
         {
           "icon": "body",
@@ -100,13 +105,8 @@
         },
         {
           "icon": "body",
-          "label": "QR Compass",
-          "target": "tile-try-qr-compass"
-        },
-        {
-          "icon": "body",
-          "label": "Citizen Maker",
-          "target": "tile-try-citizen-maker"
+          "label": "mylab",
+          "target": "tile-try-mylab"
         },
         {
           "icon": "body",
@@ -463,7 +463,9 @@
     "lead": "Each window plays a short clip of one of my live sites. Press Try it here to use the site itself, without leaving this page.",
     "try": "Try it here",
     "page": "Open the page",
-    "order": ["vanishing-gallery", "behaviors", "yarnflow", "main-street", "equalizer", "qr-compass", "citizen-maker", "splatform", "hookpath", "napkin"],
+    "order": ["vanishing-gallery", "behaviors", "yarnflow", "agent-whiteboard", "caddy", "equalizer", "mylab", "splatform", "hookpath", "napkin"],
+    "_extra": "Projects without a live window that still get a tile: their own demo video plays, and the tile offers their code link instead of Try it here.",
+    "extra": ["agent-whiteboard", "caddy", "mylab"],
     "big": ["vanishing-gallery", "behaviors", "yarnflow"]
   },
   "open": {
@@ -850,6 +852,13 @@
             "when": "2022"
           },
           {
+            "rec": 29,
+            "kind": "Award",
+            "icon": "star",
+            "when": "2022",
+            "line": "JPMorgan DeepRacer global finalist, top 10%"
+          },
+          {
             "rec": 12,
             "kind": "Scholar-athlete",
             "icon": "star",
@@ -970,13 +979,6 @@
             "icon": "mic",
             "when": "2026",
             "line": "AI for Generative Engineering: Bring Your Own Simulation"
-          },
-          {
-            "rec": 16,
-            "kind": "Briefing for the Navy CIO Chief of Staff",
-            "icon": "mic",
-            "when": "2026",
-            "line": "Agentic orchestration for generative CAD and design workflows"
           },
           {
             "rec": 14,
