@@ -481,7 +481,7 @@ export function renderPlot() {
   // the bar's height, so a panel scrolled to lands just under it (css/work.css)
   if ('ResizeObserver' in window) new ResizeObserver(() => $('#work').style.setProperty('--wbar-h', `${Math.round(bar.offsetHeight)}px`)).observe(bar);
 
-  $$('#work .seg-btn').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view, true)));
+  $$('#try .work-tools .seg-btn').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view, true)));
 
   $('#plot').addEventListener('click', (e) => {
     const b = e.target.closest('.crane');
@@ -508,7 +508,7 @@ export function setView(v, remember = false) {
   $('#shelves').hidden = view !== 'grid';
   $('#list-view').hidden = view !== 'list';
   $('#map-view').hidden = view !== 'map';
-  $$('#work .seg-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+  $$('#try .work-tools .seg-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
   document.getElementById('work')?.setAttribute('data-view', view);
   if (view === 'map' && !mapBuilt) { mapBuilt = true; runCraneBuild(); }
   if (view === 'list' && !listShown) {
