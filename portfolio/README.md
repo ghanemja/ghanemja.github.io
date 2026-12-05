@@ -53,7 +53,7 @@ js/screens.js       mini screens: a short looping clip of a live site in a small
 js/palette.js       the ⌘K command palette
 js/fuzzy.js         typo-tolerant search: a misspelled word is read as the nearest word in the site
 js/favicon.js       the tab icon (balloon-icon.svg, a glass balloon; balloon-icon.ico and favicon.ico for older browsers) pops while the tab is hidden
-js/analytics.js     visit counting with GoatCounter, off until site.json → analytics.goatcounter is set; counts project pages (#/p/<id>) as their own pages
+js/analytics.js     visit counting with GoatCounter into her ghanemja dashboard: pages as /portfolio/..., clicks as events
 js/tour.js          the 2-minute tour stepper
 js/config.js        configurations: presets, the PERSONAS file list, free-text matching, emphasis, ?for= and localStorage
 js/persona.js       "Visiting as": plain chips in the hero bar and a compact picker in the tree, kept in sync
@@ -220,9 +220,7 @@ Everything below the hero is drawn in ink on pastel paper, to the tastebook (`TA
 
 ## Visit counting
 
-`js/analytics.js` counts visits with GoatCounter (free, no cookies, no personal data), and is off until `data/site.json` → `analytics.goatcounter` holds the site's code. To turn it on: sign up at goatcounter.com, choose a code (for example `janelle`, giving the dashboard janelle.goatcounter.com), put that code in `analytics.goatcounter`, and push. Every home visit and every project page (`#/p/<id>`, counted as `/p/<id>`) is a page view.
-
-To follow one reader, give them a tagged link, for example `https://janelle-ghanem.netlify.app/?ref=a7`. GoatCounter shows `ref` (or `utm_source`) as the visit's source, so the dashboard lists the visits that came through that link, with their times. Use a neutral tag, since the reader sees it. No analytics can say who a visitor is; a tagged link only says the visit came through that link.
+`js/analytics.js` counts visits with GoatCounter (no cookies, no personal data) into the dashboard her other sites already use, ghanemja.goatcounter.com (`data/site.json` → `analytics.goatcounter` is `ghanemja`; empty turns it off). Page views are counted as `/portfolio/` and `/portfolio/p/<id>` on both addresses, so the portfolio stays apart from her other sites, and the page title names the address the visit was on (ghanemja.github.io or janelle-ghanem.netlify.app). Like the `analytics.js` on her other sites, link and button clicks are counted as events, `portfolio click: <label>`. The dashboard shows each visit's time, the pages read, the source (a link's `?ref=` or `utm_source`, or the referring site), country, browser and screen size. It can't say who a visitor is. To leave her own visits out, open `/#toggle-goatcounter` once in each browser on each address. If visits from janelle-ghanem.netlify.app don't appear, add that address to the allowed sites in GoatCounter's settings.
 
 ## Adding a project
 

@@ -14,8 +14,8 @@
     "sound": ["equalizer"]
   },
   "analytics": {
-    "_about": "Visit counting with GoatCounter (js/analytics.js). Empty means off. Put the site's GoatCounter code here (for janelle.goatcounter.com, the code is janelle) to turn it on.",
-    "goatcounter": ""
+    "_about": "Visit counting with GoatCounter (js/analytics.js), into the dashboard her other sites already use (ghanemja.goatcounter.com). Empty means off.",
+    "goatcounter": "ghanemja"
   },
   "email": {
     "label": "Email · to confirm",
