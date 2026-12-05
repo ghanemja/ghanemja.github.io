@@ -187,7 +187,7 @@
         "The instructions are spread evenly across five kinds of edit: adding a component, scaling a dimension, swapping a component, moving or rotating a part, and changing an assembly. Holding the camera at exactly the same pose for before and after is still in progress."
       ],
       "media": { "type": "image", "src": "media/cq-dataset.jpg", "w": 1400, "h": 945, "alt": "Two samples: a round part swapped for a square one, and a pulley made 50% thicker, each with its instruction", "fit": "contain" },
-      "links": []
+      "links": [{ "label": "CADME-1k report", "url": "https://dspace.mit.edu/entities/publication/52b11bf0-b933-497a-abf9-a016755159db" }]
     },
     {
       "id": "partsmith",
