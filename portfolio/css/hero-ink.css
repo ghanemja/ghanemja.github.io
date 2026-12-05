@@ -1,15 +1,18 @@
 /* The ink hero (js/hero-ink.js): a pastel paper sky with soft and ink-outlined clouds, the name as
    foil letter balloons wrapped around a glass planter search bar, the hobby balloons hanging under it
-   on strings tied to the letters, the intro and "What I build, and why" (the tools panel).
+   on strings tied to the letters, the intro, and what's inside the balloons (the little graph of tags
+   that pops out of a balloon, or the list under the scene on narrower screens).
    Owned by the Hero session. Loaded after site.css; uses its ink tokens (with fallbacks).
 
    --u is one unit of the approved prototype (one px of its 1440 x 900 page), so the scene keeps the
    approved proportions at any width. The bar is laid out here; js measures it and hangs everything
    else from it. Stacking, all inside #hero: sky and far clouds 0, strings 1, balloons behind the
-   glass 90 to 99, the glass bar 100, balloons in front 101 to 110, near clouds 200, text 210.
-   Layouts: from 1280px the intro and the tools panel sit on the scene; 1000 to 1279 they stack
-   under it (beside the tree); 700 to 999 the scene is cropped to x 400 to 1440; under 700 the phone
-   layout puts the name on top, the bar full width under it and the balloons below. */
+   glass 90 to 99, the glass bar 100, the graph's strings 100 (after the bar), balloons in front 101
+   to 110, near clouds 200, text and the graph's tags 210.
+   Layouts: from 1280px the intro sits on the scene and the tags around their balloon; 1000 to 1279 the
+   list and the intro stack under it (beside the tree); 700 to 999 the scene is cropped to x 400 to
+   1440; under 700 the phone layout puts the name on top, the bar full width under it and the balloons
+   below, then the list and the intro. */
 
 #hero.ih {
   --h-ink: var(--ink, #1E2033);
@@ -79,6 +82,7 @@
 .ih-pop-word { font: italic 600 20px/1 var(--serif, 'Fraunces', Georgia, serif); fill: var(--tb-vermilion, #A9483B); }
 .ih-pop.glass .ih-pop-scrap { fill: #D3E1F5; }   /* a project page's glass balloon */
 .ih-pop.paper .ih-pop-scrap { fill: #FFFDF9; }    /* the Timeline's paper plane */
+.ih-pop.part .ih-pop-scrap { display: none; }     /* the hex part: no foil, only the ring */
 
 /* ---------- the glass planter: the search bar ---------- */
 .ih-bar {
@@ -122,43 +126,85 @@
 .ih-persona .vchip:hover { background: #FFFCF9; }
 .ih-persona .vchip[aria-pressed="true"] { background: var(--h-ink); border-color: var(--h-ink); color: #FCF7F4; }
 
-/* ---------- intro and the tools panel: on the scene from 1280px ---------- */
+/* ---------- intro, and what's inside the balloons: on the scene from 1280px ---------- */
 .ih-text { position: absolute; z-index: 210; left: 0; right: 0; bottom: 0; height: 0; margin-inline: auto; width: calc(var(--fw) * var(--u)); }
-.ih-intro { position: absolute; left: calc((340 - var(--x0)) * var(--u)); bottom: calc(50 * var(--u)); width: calc(470 * var(--u)); min-width: 380px; }
+.ih-intro { position: absolute; left: calc((340 - var(--x0)) * var(--u)); bottom: calc(20 * var(--u)); width: calc(470 * var(--u)); min-width: 380px; }
 .ih-eyebrow { margin: 0; font: 600 clamp(12px, calc(13 * var(--u)), 15px)/1.3 var(--sans); color: #7A3A4A; }
 .ih-title { margin: 8px 0 0; font: 400 clamp(22px, calc(27 * var(--u)), 32px)/1.15 var(--serif); font-optical-sizing: auto; letter-spacing: -.02em; color: var(--h-ink); }
 .ih-title strong { font-weight: 500; }
 .ih-t { display: block; }
 .ih-hint { margin: 10px 0 0; font: 400 clamp(12.5px, calc(13 * var(--u)), 15px)/1.4 var(--sans); color: var(--h-soft); }
-/* "What I build, and why": each tool's name (its project page), a few words on what it is, and why I
-   made it. On the scene it sits at the bottom right, under the hobby balloons and right of the hex part. */
-.ih-tools {
-  position: absolute; right: calc((1440 - 1428) * var(--u)); bottom: calc(8 * var(--u)); width: calc(436 * var(--u)); min-width: 360px;
-  box-sizing: border-box; padding: calc(8 * var(--u)) calc(14 * var(--u)) calc(2 * var(--u)); border-radius: 14px;
-  background: var(--h-paper); border: 1px solid rgba(30, 32, 51, .1);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  box-shadow: 0 12px 26px -18px rgba(90, 60, 110, .45);   /* short enough to end inside the hero */
-  font: 400 max(11px, calc(12 * var(--u)))/1.3 var(--sans); color: #3A3550;
+
+/* The row of buttons under the intro (js/hero-ink.js heroKeysHTML): the same sets as the balloons,
+   for the keyboard and screen readers. Quiet: small words with dotted underlines; the open one is ink
+   with a red underline. */
+.ih-keys { display: flex; flex-wrap: nowrap; width: max-content; align-items: baseline; margin: 8px 0 0 -3px; font: 500 12.5px/1.3 var(--sans); color: var(--h-soft); }
+.ih-key {
+  margin: 0; padding: 3px 3px; border: 0; border-radius: 5px; background: none; font: inherit; color: inherit; cursor: pointer;
+  text-decoration: underline dotted rgba(30, 32, 51, .4); text-decoration-thickness: 1px; text-underline-offset: 3px;
+  transition: color .15s ease, text-decoration-color .15s ease;
 }
-.ih-tools-title {
-  display: flex; align-items: baseline; gap: 10px; margin: 0 0 calc(3 * var(--u));
-  font: 500 max(14px, calc(15.5 * var(--u)))/1.15 var(--serif); font-optical-sizing: auto; letter-spacing: -.01em; color: var(--h-ink);
+.ih-key:hover { color: var(--h-ink); text-decoration-color: currentColor; }
+.ih-key[aria-expanded="true"] { color: var(--h-ink); text-decoration: underline solid var(--h-accent); text-decoration-thickness: 1.5px; }
+.ih-key:focus-visible { outline: 2px solid var(--h-accent); outline-offset: 1px; }
+.ih-kdot { padding: 0 3px; opacity: .45; }
+
+/* What's inside (js/hero-ink.js: openGraph, placeGraph). From 1280px each tag is a small paper tag,
+   placed by js around its balloon (left and top), with a punched hole at the end facing the balloon
+   (.hr: the right end) where its ink string ties on; a caption sits by the balloon. The line under the name
+   shows on hover or focus. Only transform and opacity animate. */
+.ih-graph { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.ih-gset[hidden], .ih-ghint[hidden] { display: none !important; }
+.ih-gstrings { position: absolute; left: 0; top: 0; z-index: 100; overflow: visible; pointer-events: none; fill: none; stroke: var(--h-ink); stroke-opacity: .62; stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: 1 1; }
+.ih-gcap, .ih-gnode, .ih-ghint { position: absolute; left: 0; top: 0; }
+.ih-gcap {
+  margin: 0; padding: 3px 10px 4px; border-radius: 999px; white-space: nowrap;
+  background: rgba(252, 247, 244, .72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  font: italic 500 15px/1.2 var(--serif); font-optical-sizing: auto; letter-spacing: -.01em; color: var(--h-ink);
 }
-.ih-tools-tag { margin-left: auto; font: 500 max(9.5px, calc(10.5 * var(--u)))/1 var(--mono); letter-spacing: .02em; color: #8E88A2; }
-.ih-tool-list { list-style: none; margin: 0; padding: 0; }
-.ih-tool {
-  display: grid; grid-template-columns: max(98px, calc(106 * var(--u))) minmax(0, 1fr); gap: 0 calc(10 * var(--u));
-  padding: max(3px, calc(3.5 * var(--u))) 0; border-top: 1px solid rgba(30, 32, 51, .1);
+.ih-gtag { margin-left: 6px; font: normal 500 10.5px/1 var(--mono); letter-spacing: .02em; color: #8E88A2; }
+.ih-glist { list-style: none; margin: 0; padding: 0; }
+.ih-gnode { display: flex; width: max-content; max-width: 260px; rotate: var(--rot, 0deg); }
+.ih-gnode > .ih-glink { flex: 1; justify-content: center; }
+.ih-gnode:is(:hover, :focus-within) { z-index: 2; }
+.ih-glink {
+  position: relative; display: flex; flex-direction: column; gap: 1px; padding: 6px 12px 7px 21px;
+  border: 1.2px solid rgba(30, 32, 51, .78); border-radius: 6px 11px 11px 6px; background: #FCF8F3; color: var(--h-ink); text-decoration: none;
+  box-shadow: 3px 3px 0 rgba(30, 32, 51, .1), 0 10px 22px -14px rgba(70, 40, 100, .5);
+  transition: transform .18s var(--h-ease), box-shadow .18s ease;
 }
-.ih-tool p { margin: 0; }
-.ih-tool-id { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
-.ih-tool-name {
-  font-weight: 600; color: var(--h-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;
-  text-decoration-color: rgba(30, 32, 51, .3); transition: color .15s ease, text-decoration-color .15s ease;
+.ih-glink:hover { transform: translateY(-2px); box-shadow: 4px 5px 0 rgba(30, 32, 51, .12), 0 14px 26px -14px rgba(70, 40, 100, .55); }
+.ih-glink:focus-visible { outline: 2px solid var(--h-accent); outline-offset: 3px; }
+.ih-gnode.hr .ih-glink { padding: 6px 21px 7px 12px; }
+.ih-gnode.hr .ih-ghole { left: auto; right: 9px; margin: -3.5px -3.5px 0 0; }
+.ih-ghole {
+  position: absolute; left: 9px; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px;
+  border: 1.1px solid rgba(30, 32, 51, .7); border-radius: 50%; background: #E9DCE6;
 }
-a.ih-tool-name:hover { color: var(--h-accent); text-decoration-color: currentColor; }
-.ih-tool-what { font-size: max(10.5px, calc(11 * var(--u))); color: #6E6884; }
-.ih-tool-why { text-wrap: balance; }
+.ih-gname { font: 500 15px/1.2 var(--serif); font-optical-sizing: auto; letter-spacing: -.01em; }
+.ih-glink:hover .ih-gname { color: var(--h-accent); }
+.ih-gwhat { font: 400 11.5px/1.3 var(--sans); color: #6E6884; }
+/* the line under the name: a paper flap below the tag on hover or focus (above it near the bottom) */
+.ih-gmore {
+  position: absolute; left: -1px; top: calc(100% + 5px); width: 264px; box-sizing: border-box; padding: 7px 11px 8px;
+  border-radius: 8px; background: #FCF8F3; border: 1px solid rgba(30, 32, 51, .2); box-shadow: 0 12px 24px -14px rgba(70, 40, 100, .55);
+  font: 400 12px/1.4 var(--sans); color: #3A3550; text-wrap: pretty;
+  opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .18s ease, transform .18s var(--h-ease);
+}
+.ih-gnode.flip .ih-gmore { top: auto; bottom: calc(100% + 5px); transform: translateY(4px); }
+.ih-gnode.left .ih-gmore { left: auto; right: -1px; }
+.ih-glink:is(:hover, :focus-visible) .ih-gmore { opacity: 1; transform: none; }
+/* "Pop a balloon to see what's inside": once, then it fades */
+.ih-ghint {
+  margin: 0; padding: 4px 11px 5px; border-radius: 999px; white-space: nowrap; pointer-events: none;
+  background: rgba(252, 247, 244, .8); font: italic 400 14px/1.2 var(--serif); color: var(--h-ink);
+  opacity: 0; transform: translateY(4px); transition: opacity .6s ease, transform .6s var(--h-ease);
+}
+.ih-ghint.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ih-ghint, .ih-glink, .ih-gmore { transition: none; }
+  .ih-ghint, .ih-glink:hover { transform: none; }
+}
 
 /* ---------- Sketch1: the bar and the words fade up, an ink line sketches under the h1 ---------- */
 @keyframes ih-up { from { opacity: 0; translate: 0 14px; } }
@@ -178,16 +224,39 @@ html.motion .ih-title::after { content: ''; position: absolute; left: 0; bottom:
     position: relative; height: auto; width: auto; margin: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 22px 40px;
     padding: 4px var(--gutter) 40px calc(var(--side) + var(--gutter));
   }
-  .ih-intro, .ih-tools { position: relative; left: auto; right: auto; bottom: auto; min-width: 0; }
-  .ih-intro { flex: 1 1 420px; max-width: 600px; }
-  .ih-tools { flex: 0 1 460px; width: auto; padding: 11px 15px 5px; font-size: 12.5px; }
+  .ih-intro { position: relative; left: auto; bottom: auto; min-width: 0; flex: 1 1 420px; max-width: 600px; }
   .ih-title { font-size: 28px; }
   .ih-eyebrow { font-size: 13px; }
   .ih-hint { font-size: 13.5px; }
-  .ih-tools-title { margin-bottom: 6px; font-size: 16.5px; }
-  .ih-tools-tag { font-size: 10.5px; }
-  .ih-tool { grid-template-columns: 116px minmax(0, 1fr); gap: 0 12px; padding: 6px 0; }
-  .ih-tool-what { font-size: 11.5px; }
+  .ih-keys { flex-wrap: wrap; width: auto; font-size: 13px; }
+  .ih-key { padding: 5px 3px; }
+  /* what's inside: a list under the scene, with a notch under its balloon (--nx) and a string to it */
+  .ih-graph { position: relative; width: auto; height: auto; flex: 1 1 100%; max-width: 560px; margin-top: 14px; }
+  .ih-gset {
+    position: relative; box-sizing: border-box; padding: 11px 15px 5px; border-radius: 14px;
+    background: var(--h-paper); border: 1px solid rgba(30, 32, 51, .12);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 12px 26px -18px rgba(90, 60, 110, .45);
+  }
+  .ih-gset::before {
+    content: ''; position: absolute; top: -6.5px; left: calc(var(--nx, 40px) - 6px); width: 11px; height: 11px;
+    background: #FBF6F3; border: solid rgba(30, 32, 51, .16); border-width: 1px 0 0 1px; border-radius: 2px 0 0 0; transform: rotate(45deg);
+  }
+  .ih-gcap, .ih-gnode, .ih-ghint { position: static; }
+  .ih-gcap { display: flex; align-items: baseline; padding: 0 0 5px; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; font: 500 16.5px/1.15 var(--serif); }
+  .ih-gtag { margin-left: auto; }
+  .ih-gnode { display: block; width: auto; max-width: none; rotate: none; border-top: 1px solid rgba(30, 32, 51, .1); }
+  .ih-glink { display: block; padding: 7px 0 8px; border: 0; border-radius: 4px; background: none; box-shadow: none; }
+  .ih-glink:hover { transform: none; box-shadow: none; }
+  .ih-glink:focus-visible { outline-offset: 1px; }
+  .ih-ghole { display: none; }
+  .ih-gname {
+    display: inline-block; margin-right: 6px; font: 600 14px/1.3 var(--sans); letter-spacing: 0;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; text-decoration-color: rgba(30, 32, 51, .3);
+  }
+  .ih-gwhat { font-size: 12px; }
+  .ih-gmore { position: static; display: block; width: auto; margin-top: 2px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; opacity: 1; transform: none; font-size: 13px; }
+  .ih-ghint { position: absolute; left: auto; right: 2px; top: -34px; }
 }
 
 /* ---------- 700 to 999: no tree; the scene is cropped to x 400 to 1440 ---------- */
@@ -218,14 +287,16 @@ html.motion .ih-title::after { content: ''; position: absolute; left: 0; bottom:
   .ih-or { font-size: 13px; }
   .ih-persona .vchip { min-height: 40px; padding: 0 14px; font-size: 13.5px; }
   .ih-text { padding: 2px var(--gutter) 34px; gap: 22px; }
-  .ih-intro, .ih-tools { flex: 1 1 100%; max-width: none; }
+  .ih-intro, .ih-graph { flex: 1 1 100%; max-width: none; }
   .ih-title { font-size: 26px; }
-  /* compact rows: the name and what it is on one line, why under it */
-  .ih-tools { padding: 13px 15px 5px; font-size: 14px; line-height: 1.4; }
-  .ih-tools-title { margin-bottom: 4px; font-size: 19px; }
-  .ih-tools-tag { font-size: 11px; }
-  .ih-tool { display: block; padding: 7px 0 9px; }
-  .ih-tool-id { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-  .ih-tool-name { display: inline-block; padding: 3px 0; font-size: 15px; }
-  .ih-tool-what { font-size: 13px; }
+  /* compact rows: the name and what it is on one line, the line under it */
+  .ih-graph { margin-top: 12px; }
+  .ih-gset { padding: 13px 15px 5px; }
+  .ih-gcap { font-size: 19px; }
+  .ih-gtag { font-size: 11px; }
+  .ih-glink { padding: 7px 0 9px; }
+  .ih-gname { padding: 3px 0; font-size: 15px; }
+  .ih-gwhat { font-size: 13px; }
+  .ih-gmore { font-size: 14px; line-height: 1.4; }
+  .ih-keys { font-size: 13.5px; }
 }

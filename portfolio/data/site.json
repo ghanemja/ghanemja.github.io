@@ -291,48 +291,159 @@
   "hero": {
     "eyebrow": "Janelle Ghanem · AI for CAD",
     "alt": "The name Janelle as seven foil letter balloons and seven foil shape balloons (a tennis racket and ball, piano keys, my horse painting, yarn with a crochet hook, a small robot, a paper crane), all tied to one knot weighted by a machined hex part.",
-    "_tools": "The hero panel, What I build, and why: each tool's name (its project page is #/p/<id>), a few words on what it is, and why it was made, taken from the tool's own README or its project text.",
-    "tools": {
-      "title": "What I build, and why",
-      "tag": "Assem1",
-      "rows": [
-        {
-          "id": "linesim",
-          "name": "LineSim",
-          "what": "factory line sim",
-          "why": "To test a line's real PLC program before anything is built."
+    "graph": {
+      "_about": "What pops out of each balloon in the hero (js/hero-ink.js), keyed by the balloon's id in hero-ink.json. Click a balloon (or the hex part) and its nodes spring out around it on ink strings; on phones they show as a list under the scene. label names it in the row of buttons under the intro, title is its caption. Each node is a project (id: opens #/p/<id>; a hidden or unknown id is left out) or a place on the page (href), with its name, a few words (what) and a line shown on hover or focus (why or more). {n} in a name is the number of projects shown. A balloon with same opens that balloon's graph.",
+      "hint": "Pop a balloon to see what's inside",
+      "keysLabel": "What's inside the balloons",
+      "balloons": {
+        "part": {
+          "label": "Tools",
+          "title": "What I build, and why",
+          "tag": "Assem1",
+          "nodes": [
+            {
+              "id": "linesim",
+              "name": "LineSim",
+              "what": "factory line sim",
+              "why": "To test a line's real PLC program before anything is built."
+            },
+            {
+              "id": "mylab",
+              "name": "mylab",
+              "what": "runs MATLAB code",
+              "why": "For people who can't afford a MATLAB license, and to empower better agentic integration with MATLAB-style code."
+            },
+            {
+              "id": "caddy",
+              "name": "caddy",
+              "what": "AI CAD tool",
+              "why": "Visualizing agentic CAD modeling so engineers understand model construction and how to iterate on AI-generated designs."
+            },
+            {
+              "id": "agent-whiteboard",
+              "name": "Whiteboard",
+              "what": "two-way agent board",
+              "why": "A two-way data communication board with agents, to give direct feedback on architectural changes while also visualizing exactly how models are implementing a design."
+            },
+            {
+              "id": "smlibquery",
+              "name": "smlibquery",
+              "what": "CadQuery for SMLib",
+              "why": "CadQuery-like syntax in Python, from the original NVIDIA SMLib library."
+            },
+            {
+              "id": "localdesign",
+              "name": "localdesign",
+              "what": "custom Claude Design",
+              "why": "A customized copy of Claude Design that allows for more Figma-like features."
+            }
+          ]
         },
-        {
-          "id": "mylab",
-          "name": "mylab",
-          "what": "runs MATLAB code",
-          "why": "For people who can't afford a MATLAB license, and to empower better agentic integration with MATLAB-style code."
+        "obj-yarn": {
+          "label": "Crochet",
+          "title": "Crochet",
+          "nodes": [
+            {
+              "id": "yarnflow",
+              "name": "YarnFlow",
+              "what": "crochet patterns in 3D",
+              "more": "See a crochet pattern built in 3D"
+            },
+            {
+              "id": "hookpath",
+              "name": "Hookpath",
+              "what": "crochet hook motion planning",
+              "more": "Plan a crochet hook's motion in 3D, shot by shot, without opening Blender"
+            }
+          ]
         },
-        {
-          "id": "caddy",
-          "name": "caddy",
-          "what": "AI CAD tool",
-          "why": "Visualizing agentic CAD modeling so engineers understand model construction and how to iterate on AI-generated designs."
+        "obj-canvas": {
+          "label": "Art and games",
+          "title": "Art and games",
+          "nodes": [
+            {
+              "id": "museum",
+              "name": "The floating museum",
+              "what": "my paintings · three.js",
+              "more": "My paintings hang in a museum on a floating island"
+            },
+            {
+              "id": "vanishing-gallery",
+              "name": "The Vanishing Gallery",
+              "what": "a video game",
+              "more": "An art heist on a tiny hand-drawn planet"
+            },
+            {
+              "id": "borrowed-eyes",
+              "name": "Borrowed Eyes",
+              "what": "browser game · animal vision",
+              "more": "Find and photograph 14 hidden animals"
+            }
+          ]
         },
-        {
-          "id": "agent-whiteboard",
-          "name": "Whiteboard",
-          "what": "two-way agent board",
-          "why": "A two-way data communication board with agents, to give direct feedback on architectural changes while also visualizing exactly how models are implementing a design."
+        "obj-piano": {
+          "label": "Music",
+          "title": "Music",
+          "nodes": [
+            {
+              "id": "equalizer",
+              "name": "equalizer",
+              "what": "beats made from math",
+              "more": "A beat-making studio where every drum, bass line and melody is an equation"
+            }
+          ]
         },
-        {
-          "id": "smlibquery",
-          "name": "smlibquery",
-          "what": "CadQuery for SMLib",
-          "why": "CadQuery-like syntax in Python, from the original NVIDIA SMLib library."
+        "obj-robot": {
+          "label": "Teaching",
+          "title": "Teaching",
+          "nodes": [
+            {
+              "id": "neet",
+              "name": "Teaching in MIT NEET",
+              "what": "co-instructor · MIT NEET",
+              "more": "Co-instructor for Control, Dynamics, and Automation"
+            },
+            {
+              "id": "rl-tutorial",
+              "name": "RL Tutorial",
+              "what": "MuJoCo cart-pole · teaching material",
+              "more": "Reinforcement learning on a MuJoCo cart-pole"
+            },
+            {
+              "id": "ros2-depth",
+              "name": "ROS 2 depth camera tutorial",
+              "what": "teaching material · RealSense D435",
+              "more": "Two ROS 2 nodes stream a RealSense camera's RGB and IR feeds to a browser."
+            }
+          ]
         },
-        {
-          "id": "localdesign",
-          "name": "localdesign",
-          "what": "custom Claude Design",
-          "why": "A customized copy of Claude Design that allows for more Figma-like features."
+        "obj-racket": {
+          "label": "Tennis",
+          "title": "Tennis",
+          "nodes": [
+            {
+              "href": "#stop-0",
+              "name": "Miami · Division I tennis",
+              "what": "2017 to 2021, on the Timeline",
+              "more": "B.S. in computer science, minor in mechanical engineering, on the Division I tennis team."
+            }
+          ]
+        },
+        "obj-ball": {
+          "same": "obj-racket"
+        },
+        "obj-crane": {
+          "label": "All projects",
+          "title": "All projects",
+          "nodes": [
+            {
+              "href": "#work",
+              "name": "All {n} projects",
+              "what": "Every project, by theme."
+            }
+          ]
         }
-      ]
+      }
     },
     "roles": "Technical Staff at MIT Lincoln Laboratory · Co-instructor in MIT NEET"
   },
