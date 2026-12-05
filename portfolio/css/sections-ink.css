@@ -613,7 +613,7 @@ html.lw-open { overflow: hidden; }
 #home .wd-sum { margin: 10px 0 0; font: 400 15px/1.55 var(--sans); color: var(--i-soft); }
 #home .wd-lab .facts { margin: 14px 0 0; grid-template-columns: 52px minmax(0, 1fr); font-size: 13.5px; }
 #home .wd-lab .bullets { margin: 0; color: #3A3550; font-size: 14px; }
-#home .wd-more { position: relative; z-index: 1; margin-top: 16px; padding: 14px 22px 12px; border-radius: 16px; background: rgba(252, 247, 244, .78); border: 1.2px dashed rgba(30, 32, 51, .4); }
+#home .wd-more { position: relative; z-index: 1; margin-top: 16px; padding: 14px 22px 12px; border-radius: 16px; background: #FAF4F1; border: 1.2px dashed rgba(30, 32, 51, .4); }
 #home .wd-more .bullets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 26px; margin: 4px 0 0; color: #3A3550; font-size: 13.5px; }
 #home .wd-more .bullets li:nth-child(-n+3) { border-top: 0; }
 #home .wd-more .more { margin-top: 4px; }
@@ -655,7 +655,9 @@ html.motion #home #what.built:not(.done) .pillar > * { animation: none; }
   #home .wd-lab { padding: 18px 18px 14px; }
   #home .wd-lab .h3 { font-size: 21px; }
   #home .wd-sum { font-size: 14.5px; }
-  #home .wd-lab .bullets, #home .wd-card .bullets, #home .wd-more .bullets { font-size: 13.5px; }
+  #home .wd-lab .bullets, #home .wd-card .bullets, #home .wd-more .bullets { font-size: 13px; line-height: 1.45; }
+  #home .wd-panel .bullets li { padding-block: 7px; }
+  #what .sec-head .lead { display: none; }   /* the planes line: the tabs say it on a phone */
   #home .wd-more { padding: 12px 16px 10px; }
   #home .wd-card { grid-template-columns: minmax(0, 1fr); }
   #home .wd-card .pillar-media { height: 120px; min-height: 0; border-right: 0; border-bottom: var(--i-line); }
@@ -678,12 +680,12 @@ html.motion #home #what.built:not(.done) .pillar > * { animation: none; }
 @media (max-width: 699px) { #home #try .tr-start { margin-top: 18px; } }
 
 /* ---------- the footer: "Contact me" and, beside it, the Writing card (js/social.js writingHTML) ---------- */
-#home .night .foot-ask { display: flex; align-items: flex-start; gap: 22px 30px; flex-wrap: wrap; }
-#home .night .foot-ask .ask { flex: 0 1 auto; }
-#home .night .wr-card { flex: 0 1 330px; min-width: 0; margin-top: -10px; color: var(--i-ink); padding: 14px 16px 10px; }
-#home .night .wr-card .os-h { font-size: 19px; }
-#home .night .wr-card .os-ic { width: 28px; height: 28px; }
-#home .night .wr-card .wr-empty { margin: 4px 0 2px; padding: 12px; gap: 10px 12px; grid-template-columns: auto minmax(0, 1fr); }
+#home .night .foot-ask { display: flex; align-items: flex-start; gap: 22px 28px; }
+#home .night .foot-ask .ask { flex: 0 1 auto; min-width: 0; }
+#home .night .wr-card { flex: 0 0 290px; min-width: 0; color: var(--i-ink); padding: 14px 16px 10px; }
+/* one small card: its "Writing" heading stays for screen readers' heading list */
+#home .night .wr-card .os-top { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+#home .night .wr-card .wr-empty { margin: 0; padding: 0; gap: 10px 12px; grid-template-columns: auto minmax(0, 1fr); background: none; border: 0; box-shadow: none; }
 #home .night .wr-card .wr-empty .in-logo { width: 36px; height: 36px; }
 #home .night .wr-card .wr-title { font-size: 17px; }
 #home .night .wr-card .wr-blurb { font-size: 13px; }
@@ -693,7 +695,13 @@ html.motion #home #what.built:not(.done) .pillar > * { animation: none; }
 html.motion #notes:not(.built) .wr-card { opacity: 0; }
 #notes.built:not(.done) .wr-card { animation: ink-up 520ms var(--i-ease) 420ms both; }
 @media (max-width: 999px) { #foot-writing { scroll-margin-top: 112px; } }
+@media (max-width: 1180px) { #home .night .foot-ask { flex-direction: column; gap: 40px; } #home .night .wr-card { flex: none; width: min(100%, 420px); } }
 @media (max-width: 699px) {
-  #home .night .foot-ask { flex-direction: column; gap: 34px; }
-  #home .night .wr-card { flex: none; width: 100%; margin-top: 0; }
+  #home .night .foot-ask { gap: 34px; }
+  #home .night .wr-card { width: 100%; }
+  #home .night .wr-card .wr-blurb { display: none; }
 }
+#home .night .wr-card .wr-empty:hover { background: none; box-shadow: none; }
+#home .night .wr-card .wr-empty:hover .wr-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* (work.css names a list row's .wr-main as a grid area on phones; here it is just the card's words) */
+#home .wr-card .wr-main { grid-area: auto; }
