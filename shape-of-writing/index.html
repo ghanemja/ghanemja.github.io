@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Real stories by people and five AI models, each drawn as one thread shaped by twelve measured traits.">
+<title>How to read the shape of writing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&family=Caveat:wght@600;700&display=swap">
+<style>
+/* VOICE everyday-to-work: an illustration that is also a data drawing, marked up by an editor
+   IDEA a story as a thread pulled from first line to last; an editor's grease pencil circles what to notice
+   PICTURE five model threads braided into one cable above a single human thread, same prompt, with hand-drawn callouts
+   COLOUR white / #191919; writers blue #257de0 and orange #f47230; trait families violet, aqua, gold (validated all-pairs), rhythm green and ending red shown alone
+   TYPE Libre Franklin 800 + Libre Franklin; Caveat for the grease-pencil notes
+   LAYOUT title and two figures across the top, filter chips over the drawing, the drawing full width, a key by family beneath */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#191919);--plane:light-dark(#f6f7f9,#111111);--ink:light-dark(#191919,#efefef);--ink2:light-dark(#5f5f5f,#a3a3a3);--grid:light-dark(#e7e7e7,#303030);
+ --hu:light-dark(#257de0,#338ced);--ai:light-dark(#f47230,#e76624);--img:light-dark(#6a4ce2,#9887ef);--mean:light-dark(#00b894,#00a888);--voice:light-dark(#f2a600,#d28e05);--rhy:light-dark(#008a17,#0aac23);--end:light-dark(#ec4647,#eb6263);
+ --you:light-dark(#00b894,#00a888);--thr:light-dark(#8e939a,#80858c);--fade:light-dark(#d5d8dd,#34373c);--pencil:light-dark(#2b2523,#f4efe4)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+.kicker{font-size:clamp(19px,1.8vw,22px);line-height:1.3;font-weight:500;margin:0 0 12px;max-width:40ch}
+.stagehead{font-weight:800;font-size:18px;margin:0 0 2px}
+.means{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;margin-top:14px}
+.means div{border-top:2px solid var(--ink);padding-top:8px;font-size:14.5px;line-height:1.45}
+.means b{display:block;font-size:16px;font-weight:800;margin-bottom:4px}
+.means .n{font-size:13px;color:var(--ink2)}
+@media(max-width:900px){.means{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.means{grid-template-columns:minmax(0,1fr)}}
+h2{font-weight:800;font-size:20px;margin:0 0 4px}
+h3{font-weight:600;font-size:15px;margin:0;display:flex;align-items:center;gap:8px}
+p{margin:0 0 8px}
+.lede{font-size:17px;max-width:62ch}
+.sub{color:var(--ink2);font-size:14px}
+.head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,4vw,56px);align-items:end}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;border-top:2px solid var(--ink);padding-top:12px}
+.fig-n{font-weight:800;font-size:clamp(30px,3.4vw,42px);line-height:1;letter-spacing:-.02em}
+.fig-l{font-size:13px;color:var(--ink2);margin-top:6px;line-height:1.35}
+.stage{background:var(--plane);border-radius:14px;padding:14px clamp(12px,2vw,24px) 10px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.prompt{font-size:15px}
+.prompt b{font-weight:800}
+.ctl{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink2)}
+button{font:600 14px "Libre Franklin",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--grid);border-radius:8px;padding:0 14px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--ink2)}
+button:focus-visible{outline:2px solid var(--hu);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips button{display:inline-flex;align-items:center;gap:7px;border-radius:99px;padding:0 13px;min-height:36px;font-size:13.5px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sw{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.sw.w{background:linear-gradient(90deg,var(--hu) 50%,var(--ai) 50%)}
+.sw.all{background:conic-gradient(var(--img) 0 33%,var(--mean) 0 66%,var(--voice) 0)}
+.fig{position:relative;height:clamp(400px,48vw,540px)}
+.fig.three{height:clamp(560px,64vw,740px)}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.try{margin-top:12px;padding:14px;border:1px solid var(--grid);border-radius:12px;background:var(--bg)}
+.try[hidden]{display:none}
+.try textarea{width:100%;min-height:150px;resize:vertical;font:16px/1.5 "Libre Franklin",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ink2);border-radius:8px;padding:10px 12px}
+.try .row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
+.try .status{font-size:14px;color:var(--ink2)}
+.try .fine{font-size:12.5px;color:var(--ink2);margin:8px 0 0}
+.report{margin-top:14px}
+.report[hidden]{display:none}
+.verdict{font-size:17px;margin:0 0 10px}
+.verdict b{font-weight:800}
+.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;max-width:520px;margin-bottom:6px}
+.strip i{height:14px;border-radius:3px}
+.strip i.m{background:var(--ai)}.strip i.h{background:var(--hu)}
+.pulls{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 24px;margin-top:12px}
+.pull{border-top:1px solid var(--grid);padding-top:8px;font-size:14px;line-height:1.45}
+.pull b{display:block;font-size:14.5px}
+.pull q{display:block;color:var(--ink2);font-style:italic;margin:3px 0}
+.pull .fx{font-weight:600}
+.pull .n{font-size:12.5px;color:var(--ink2)}
+.ok{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ok span{font-size:13px;border:1px solid var(--grid);border-radius:99px;padding:3px 10px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:600 13px "Libre Franklin",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--plane);stroke-width:4px}
+.fig text.s{font-weight:400;fill:var(--ink2)}
+.fig text.gp{font-family:Caveat,"Segoe Print","Comic Sans MS",cursive;font-weight:700;fill:var(--pencil);stroke-width:5px}
+.gp-line{fill:none;stroke:var(--pencil);stroke-linecap:round;stroke-linejoin:round}
+.note{opacity:0;transition:opacity .35s}
+.note.on{opacity:1}
+.note path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .55s ease-out}
+.note.on path{stroke-dashoffset:0}
+.thread{transition:opacity .25s}
+.dim .thread{opacity:.15}
+.dim .thread.on{opacity:1}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--grid);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;box-shadow:0 2px 10px rgba(0,0,0,.08);max-width:260px;z-index:2}
+.tip[hidden]{display:none}
+.key{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.dot.hu{background:var(--hu)}.dot.ai{background:var(--ai)}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px 28px;margin-top:16px}
+.fam{border-top:2px solid var(--ink);padding-top:8px}
+.fam button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
+.fam button:focus-visible{outline:2px solid var(--hu);outline-offset:3px}
+.li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--grid)}
+.li svg{width:88px;height:40px;overflow:visible}
+.li b{display:block;font-weight:600;font-size:14px;line-height:1.3}
+.li .m{font-size:14px;line-height:1.35}
+.li span.n{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.notes{font-size:13px;color:var(--ink2);max-width:90ch}
+code{font:13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--plane);padding:1px 5px;border-radius:4px}
+@media(max-width:900px){.head{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.thread,.note,.note path{transition:none}}
+</style>
+
+<style>[hidden]{display:none!important}</style>
+</head>
+<body>
+<header class="band"><div class="wrap head">
+ <div>
+  <h1>How to read the shape of writing</h1>
+  <p class="kicker">What patterns LLMs fall into, and what that means for your essays.</p>
+  <p class="lede">Each thread below is one real story, followed from its first line to its last. Its loops, ripples and tail come from twelve traits researchers measured in it: five AI models on top, the person who wrote to the same prompt underneath. Then paste your own writing and see where it falls.</p>
+ </div>
+ <div class="figs">
+  <div><div class="fig-n">87%</div><div class="fig-l">of 10,214 prompts: the person&#8217;s story is farther from the five models than the models are from each other</div></div>
+  <div><div class="fig-n">1.72&#215;</div><div class="fig-l">the average distance from person to model, against model to model, over the twelve traits</div></div>
+ </div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <div class="stage">
+  <div class="bar">
+   <div class="prompt"><p class="stagehead">Same prompt, six writers</p>Prompt: <b id="ptitle"></b></div>
+   <div class="ctl"><span id="pcount"></span><button id="prev" aria-label="Previous prompt">&#8592;</button><button id="next">Another prompt &#8594;</button><button class="primary" id="tryopen" aria-expanded="false" aria-controls="try">Try your own writing</button></div>
+  </div>
+  <div class="try" id="try" hidden>
+   <label for="mine"><b>Paste something you wrote</b>, or something you suspect a model wrote. An essay, an article, a story: a paragraph or a page.</label>
+   <textarea id="mine" placeholder="At least 80 words. Structure needs room to show."></textarea>
+   <div class="row"><button class="primary" id="read">Draw my thread</button><button id="stop" hidden>Stop</button><button id="clearmine" hidden>Remove my thread</button><span class="status" id="status" aria-live="polite"></span></div>
+   <p class="fine">Claude reads it on your own Claude account and rates the same twelve traits, with the same rubric used for the demo drafts. Nothing is saved. The research data is fiction, so placing an essay is an extrapolation, and a second read can rate a trait differently.</p>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Colour the threads by"></div>
+  <div class="fig" id="fig" role="img" aria-label="Six story threads for one prompt: five model threads drawn together above one human thread, with handwritten notes on what differs"><svg id="svg"></svg><div class="tip" id="tip" hidden></div></div>
+  <div class="report" id="report" hidden aria-live="polite"></div>
+ </div>
+ <p class="sub" style="margin-top:10px">Pick a trait family to colour just those marks; the pencil notes follow. Hover a thread to see whose it is. All six share the same random placement, so any difference between two threads comes from a difference in their traits.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>How to read a thread</h2>
+ <p class="sub">Each mark is one measured trait, grouped into five families. The figures are the share of all stories by <span class="key"><i class="dot hu"></i>people</span> and by <span class="key"><i class="dot ai"></i>models</span> that show it. Click a family to colour it in the drawing.</p>
+ <div class="legend" id="legend"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>What it means for your essays</h2>
+ <p class="sub">The four widest gaps a writer can act on. None of them is about word choice, so deleting em dashes and stock phrases leaves every one in place.</p>
+ <div class="means" id="means"></div>
+ <p class="sub" style="margin-top:12px">Measured on fiction, so for essays treat these as strong hints rather than laws. The <code>natural-voice-writing</code> skill builds all twelve in as rules.</p>
+</div></section>
+
+<footer class="band"><div class="wrap"><p class="notes">Data: Russell, Rajendhran, Pham, Iyyer and Wieting, <a href="https://arxiv.org/abs/2604.03136">StoryScope</a> (COLM 2026), from <a href="https://github.com/jenna-russell/storyscope">their release</a>; trait values were assigned by an LLM judge (kappa 0.84 against people). Every thread is a real story; the arc that all threads share, and where marks fall along it, are drawing choices, not data. The pencil notes are written by the page from each prompt&#8217;s traits. Prompts are a seeded random sample of 120; the page opens on the one with the median gap. Distance counts how far apart two stories are across the twelve traits, with ordinal scales scaled to 0&#8211;1.</p>
+</div></footer>
+
+<script>window.__D__={"traits":["STY_FIG_001","STY_FIG_004","STY_FIG_003","SIT_MET_303","SIT_MET_501","PLT_THM_008","PLT_MOR_007","STY_ALL_015","STY_TON_024","STY_TON_029","STY_TON_023","STY_ALL_018"],"writers":["human","claude","gpt","gemini","deepseek","kimi"],"n":10214,"farther":87.3,"ratio":1.72,"hm":0.27,"mm":0.157,"prompts":[{"title":"PLAGUE OF PYTHONS","w":{"human":[3,0,2,4,1,4,1,2,3,3,2,0],"claude":[3,1,3,5,1,5,2,0,4,4,1,0],"gpt":[4,1,3,4,1,5,1,2,4,4,3,0],"gemini":[4,1,3,4,1,4,1,2,4,4,2,0],"deepseek":[4,1,3,4,0,4,1,0,4,4,1,0],"kimi":[4,1,3,5,1,5,2,1,4,3,1,0]}},{"title":"Dundee","w":{"human":[3,1,3,3,1,5,1,0,4,4,1,0],"claude":[3,1,3,4,1,5,1,1,4,4,1,0],"gpt":[4,1,3,4,1,5,0,2,4,4,2,0],"gemini":[4,1,3,5,1,5,1,1,4,4,1,0],"deepseek":[4,1,3,5,1,5,1,0,4,4,1,0],"kimi":[4,1,3,4,1,5,1,1,4,4,1,0]}},{"title":"Guleesh","w":{"human":[3,0,2,2,0,4,1,2,4,3,2,0],"claude":[3,0,2,3,1,4,2,1,4,3,2,0],"gpt":[4,0,2,4,1,4,2,0,4,3,2,0],"gemini":[4,0,2,4,1,4,2,0,4,4,1,0],"deepseek":[4,0,2,4,1,4,2,0,4,4,1,0],"kimi":[4,0,2,4,1,4,2,1,4,3,1,0]}},{"title":"Incident on a Rainy Night in Beverly Hills","w":{"human":[3,1,2,4,1,4,1,2,3,4,2,1],"claude":[3,1,3,4,1,5,2,0,4,4,2,0],"gpt":[4,1,3,4,1,5,1,0,4,4,2,0],"gemini":[4,1,3,4,1,5,1,2,3,3,2,1],"deepseek":[3,1,2,4,1,5,2,1,3,4,2,0],"kimi":[4,1,3,4,1,5,1,0,4,4,2,0]}},{"title":"West of the Known","w":{"human":[4,0,3,3,0,5,0,2,4,3,2,0],"claude":[3,1,3,3,1,5,2,1,4,3,1,0],"gpt":[4,1,3,4,0,5,2,2,4,4,1,0],"gemini":[4,1,3,4,0,5,1,1,4,3,1,0],"deepseek":[4,0,2,3,0,4,0,1,3,3,1,0],"kimi":[4,0,3,4,1,5,0,2,4,4,1,0]}},{"title":"TIME OUT","w":{"human":[3,1,2,4,1,5,1,2,3,3,2,1],"claude":[3,1,2,2,1,4,0,1,3,3,2,0],"gpt":[4,1,3,3,1,5,0,1,4,4,2,0],"gemini":[4,1,3,4,1,5,1,2,3,4,2,1],"deepseek":[3,0,2,4,1,4,2,1,3,3,2,0],"kimi":[4,1,3,4,1,5,2,1,3,3,2,1]}},{"title":"Service for the Burial of the Dead","w":{"human":[3,1,2,2,0,4,2,1,3,3,2,0],"claude":[3,1,2,4,1,5,2,1,4,4,2,0],"gpt":[3,1,3,4,1,5,2,0,4,4,2,0],"gemini":[4,1,2,4,1,5,2,1,3,3,1,0],"deepseek":[3,0,2,4,1,5,1,1,3,3,2,0],"kimi":[4,1,2,4,0,4,1,1,3,3,2,0]}},{"title":"Magda's a Dancer","w":{"human":[2,0,2,2,0,4,1,2,2,2,2,1],"claude":[4,1,3,3,0,5,1,1,4,4,2,1],"gpt":[4,1,3,4,1,5,1,1,4,4,2,0],"gemini":[4,1,3,4,0,5,1,2,4,4,2,1],"deepseek":[4,1,3,4,0,5,1,2,4,4,2,1],"kimi":[4,1,3,4,0,5,1,2,4,3,2,1]}},{"title":"A MIXED THREESOME","w":{"human":[3,1,3,3,1,5,1,2,4,4,3,1],"claude":[3,1,2,4,1,5,2,0,4,4,3,0],"gpt":[3,1,3,4,1,5,2,0,4,4,3,0],"gemini":[4,1,3,4,1,5,1,2,4,4,3,0],"deepseek":[4,1,3,4,1,5,2,0,4,4,3,0],"kimi":[4,1,3,4,1,4,1,2,4,4,3,0]}},{"title":"VICTORIA'S ONE-WAY TICKET","w":{"human":[4,0,3,3,0,5,0,1,4,3,1,0],"claude":[4,1,3,4,1,5,2,0,4,4,1,0],"gpt":[4,1,3,4,1,5,0,0,4,4,2,0],"gemini":[4,1,2,4,1,5,2,1,3,3,1,0],"deepseek":[4,1,3,4,1,5,1,0,4,4,1,0],"kimi":[4,1,3,4,1,5,1,0,4,4,1,0]}},{"title":"The First to Look Away","w":{"human":[2,0,2,3,1,4,1,1,2,3,3,1],"claude":[3,1,2,4,1,5,2,1,3,3,2,0],"gpt":[3,1,3,4,0,5,1,1,3,3,2,1],"gemini":[4,1,3,4,1,5,2,1,3,3,2,0],"deepseek":[4,1,3,4,1,5,2,1,3,3,2,0],"kimi":[3,1,2,4,1,5,2,1,3,3,2,0]}},{"title":"The Bad Graft","w":{"human":[4,1,3,4,1,4,1,2,4,4,2,1],"claude":[4,1,3,4,0,5,2,1,4,4,2,0],"gpt":[4,1,3,3,0,5,2,0,4,4,2,0],"gemini":[4,1,3,4,1,5,1,0,4,4,1,0],"deepseek":[4,1,3,3,0,5,2,1,3,3,1,0],"kimi":[4,1,3,3,0,5,2,0,4,4,1,0]}},{"title":"The Fox and the Forest","w":{"human":[4,1,3,4,0,4,1,2,4,4,2,0],"claude":[3,1,2,4,0,5,1,1,3,4,2,0],"gpt":[4,1,3,3,0,4,1,2,4,4,2,0],"gemini":[4,1,3,4,1,4,2,1,3,4,2,0],"deepseek":[4,1,3,4,0,5,2,1,4,4,1,0],"kimi":[4,1,3,4,0,5,1,2,4,4,1,0]}},{"title":"The Unsolved Puzzle of the Man with No Face","w":{"human":[3,0,2,4,1,5,1,2,3,3,2,1],"claude":[3,1,2,4,1,5,2,0,4,4,2,0],"gpt":[4,1,3,4,1,5,2,0,4,4,3,0],"gemini":[4,1,3,4,1,4,1,2,4,4,2,0],"deepseek":[4,1,3,4,1,4,2,0,4,4,2,0],"kimi":[4,1,3,4,1,5,2,0,4,4,2,0]}},{"title":"Pokky Man","w":{"human":[4,1,3,4,1,5,1,2,4,4,3,1],"claude":[3,1,3,4,1,5,1,0,4,4,1,0],"gpt":[4,1,3,4,1,5,1,0,4,4,2,0],"gemini":[4,1,3,4,1,4,1,2,3,4,1,0],"deepseek":[4,1,3,4,1,4,1,0,3,4,1,0],"kimi":[4,1,3,4,1,5,1,0,4,4,2,0]}},{"title":"The Bright Day","w":{"human":[3,0,2,3,1,4,2,1,3,3,2,0],"claude":[3,1,2,4,1,5,2,1,3,3,1,0],"gpt":[4,1,3,4,1,5,2,0,4,4,2,0],"gemini":[4,1,3,4,1,5,1,0,4,4,2,0],"deepseek":[3,1,2,4,1,5,1,1,3,3,1,0],"kimi":[4,1,3,3,1,5,1,0,4,4,1,0]}},{"title":"A Sahibs' War","w":{"human":[3,0,2,4,1,5,2,2,4,3,2,0],"claude":[3,0,2,4,1,5,2,0,4,4,2,0],"gpt":[4,1,3,4,1,5,2,0,4,4,2,0],"gemini":[4,0,3,4,1,5,2,2,4,3,2,0],"deepseek":[4,1,2,4,1,5,2,0,4,4,1,0],"kimi":[4,1,3,5,1,5,2,2,4,3,2,0]}},{"title":"Iron Aria","w":{"human":[4,1,3,4,0,5,1,1,4,3,1,0],"claude":[4,1,3,4,0,5,2,0,4,4,1,0],"gpt":[4,1,3,3,0,5,2,0,4,3,1,0],"gemini":[4,1,2,4,0,5,2,1,3,3,1,0],"deepseek":[4,1,3,4,0,5,2,1,3,3,1,0],"kimi":[4,1,3,4,0,5,1,1,4,3,1,0]}},{"title":"Better Life","w":{"human":[2,0,2,2,0,4,1,1,2,3,2,1],"claude":[3,0,2,4,1,4,2,1,3,3,2,0],"gpt":[3,1,2,3,0,4,2,1,3,3,2,0],"gemini":[4,0,2,4,1,4,2,1,3,3,2,0],"deepseek":[4,1,3,4,0,4,1,1,3,4,2,0],"kimi":[4,1,3,4,0,5,2,2,3,3,2,0]}},{"title":"The Drunkard's Death","w":{"human":[3,1,2,5,1,5,1,0,4,4,1,0],"claude":[3,1,2,3,0,4,1,0,4,4,1,0],"gpt":[4,1,3,4,1,5,1,0,4,4,1,0],"gemini":[4,1,2,5,1,4,2,2,4,4,1,0],"deepseek":[4,1,3,3,0,4,1,1,4,3,1,0],"kimi":[4,1,3,4,1,4,2,2,4,4,1,0]}},{"title":"Heist","w":{"human":[4,1,3,5,1,5,1,2,4,4,3,0],"claude":[3,1,2,4,1,5,2,1,3,4,2,0],"gpt":[3,1,3,4,1,5,2,2,4,4,2,0],"gemini":[4,1,3,5,1,5,2,2,4,4,2,1],"deepseek":[4,1,3,5,1,5,2,0,4,4,2,0],"kimi":[3,1,3,4,1,5,2,0,3,4,2,0]}},{"title":"DE COMPOSITION","w":{"human":[4,1,3,4,1,4,0,2,4,4,2,0],"claude":[3,1,2,4,1,5,1,0,4,4,2,0],"gpt":[4,1,3,4,1,5,0,0,4,4,2,0],"gemini":[4,1,3,4,1,5,1,1,4,3,1,0],"deepseek":[3,1,2,4,0,4,1,1,3,3,1,0],"kimi":[4,1,3,4,1,5,1,1,3,3,1,0]}},{"title":".191","w":{"human":[2,0,2,3,0,4,1,2,2,2,2,1],"claude":[3,0,2,3,0,4,1,1,3,3,2,1],"gpt":[3,1,3,4,1,5,1,1,4,3,2,0],"gemini":[4,1,2,4,1,4,1,2,3,3,2,0],"deepseek":[3,1,2,4,0,4,1,2,3,3,2,1],"kimi":[3,0,2,4,0,4,1,1,3,3,2,1]}},{"title":"YOU'RE AN ANIMAL, VISKOVITZ!","w":{"human":[4,1,3,4,1,5,1,2,3,3,3,0],"claude":[3,1,3,4,1,4,1,2,3,3,3,0],"gpt":[4,1,3,4,1,5,1,2,3,4,3,0],"gemini":[4,1,3,4,1,5,1,2,3,3,3,0],"deepseek":[4,1,3,4,1,5,1,2,3,4,3,0],"kimi":[5,1,3,5,1,5,1,2,3,4,3,1]}},{"title":"Christ in the House of Martha and Mary","w":{"human":[3,1,3,5,0,5,1,0,4,4,2,0],"claude":[3,1,3,4,0,5,1,0,4,4,1,0],"gpt":[4,1,3,5,1,5,1,0,4,4,2,0],"gemini":[4,1,3,5,1,5,2,0,4,4,1,0],"deepseek":[4,1,2,5,1,5,2,0,3,3,1,0],"kimi":[4,1,3,4,1,5,2,0,4,4,1,0]}},{"title":"Uncle Chaim and Aunt Rifke and the Angel","w":{"human":[3,0,2,3,0,5,1,2,3,3,2,1],"claude":[3,1,3,5,1,5,2,0,4,4,1,0],"gpt":[4,1,3,4,1,5,2,2,4,4,2,0],"gemini":[4,1,3,4,1,5,2,2,4,4,2,0],"deepseek":[4,0,3,3,0,4,0,2,3,3,3,1],"kimi":[5,0,3,3,1,4,1,0,4,4,1,0]}},{"title":"Oliver","w":{"human":[4,0,3,3,0,4,1,2,3,4,2,1],"claude":[3,1,2,3,1,5,1,1,3,3,2,0],"gpt":[3,1,3,4,1,5,2,1,4,3,2,0],"gemini":[3,1,2,4,1,4,1,2,3,3,2,0],"deepseek":[4,1,3,4,1,5,1,1,4,4,2,0],"kimi":[4,1,3,4,1,4,1,2,4,4,2,0]}},{"title":"A Million\u2014And One","w":{"human":[2,0,2,4,1,4,1,2,3,3,2,1],"claude":[3,1,2,3,1,5,1,2,3,3,2,0],"gpt":[4,1,3,4,1,4,1,2,4,4,3,0],"gemini":[4,1,3,4,1,4,1,2,4,3,2,0],"deepseek":[4,1,3,4,1,5,1,2,4,4,2,1],"kimi":[3,1,2,4,1,4,1,2,3,3,3,1]}},{"title":"Andersen's Witch","w":{"human":[4,1,3,4,1,5,1,2,4,3,2,0],"claude":[4,1,3,4,1,5,1,0,4,4,1,0],"gpt":[4,1,3,4,1,5,1,0,4,4,2,0],"gemini":[4,1,3,5,1,5,2,0,4,4,1,0],"deepseek":[4,1,3,4,1,5,1,0,4,4,1,0],"kimi":[4,1,3,4,1,5,1,0,4,4,1,0]}},{"title":"The Hole in the Hole","w":{"human":[3,0,2,2,0,4,2,2,3,3,3,1],"claude":[3,1,3,4,1,5,2,1,3,4,2,0],"gpt":[4,1,3,4,1,5,2,2,4,4,2,0],"gemini":[3,1,2,3,0,4,1,1,3,3,2,0],"deepseek":[3,1,3,4,1,4,2,1,3,3,2,0],"kimi":[4,1,3,4,1,4,2,2,3,3,2,0]}},{"title":"A Sensitive Dependence on Initial Conditions","w":{"human":[3,1,3,5,1,5,0,2,3,4,2,0],"claude":[3,1,2,5,1,5,2,0,4,4,1,0],"gpt":[4,1,3,5,1,5,2,0,4,4,1,0],"gemini":[4,1,3,5,1,5,2,0,4,4,1,0],"deepseek":[4,1,3,4,1,5,2,0,4,4,1,0],"kimi":[4,1,3,4,1,5,1,0,4,4,1,0]}},{"title":"Seven Drops of Blood","w":{"human":[3,0,2,4,0,4,1,2,2,3,2,1],"claude":[3,1,2,4,1,4,2,2,3,3,2,1],"gpt":[4,1,3,4,1,5,2,2,4,4,2,0],"gemini":[4,1,2,4,1,4,2,2,3,3,2,0],"deepseek":[4,1,2,4,1,4,2,2,3,3,2,1],"kimi":[4,1,3,4,1,5,2,2,4,3,2,1]}},{"title":"THE DUKE OF ZAMORNA","w":{"human":[3,1,2,4,1,3,0,2,3,4,3,0],"claude":[3,1,2,4,1,5,2,0,4,4,2,0],"gpt":[4,1,3,4,1,4,0,0,4,4,2,0],"gemini":[4,1,2,4,1,4,1,0,4,4,2,0],"deepseek":[4,1,2,4,1,4,1,0,4,4,2,0],"kimi":[4,1,3,4,1,4,2,0,4,4,2,0]}},{"title":"Frosting Mother's Hair","w":{"human":[2,0,2,3,0,4,1,1,2,3,2,1],"claude":[3,1,3,3,0,4,1,1,3,3,2,1],"gpt":[4,1,3,3,1,4,2,2,4,4,2,1],"gemini":[3,1,2,4,1,4,1,2,3,3,2,1],"deepseek":[3,1,2,4,1,4,1,2,3,3,2,1],"kimi":[4,1,3,4,1,5,1,1,3,4,2,1]}},{"title":"Welcome Thieves","w":{"human":[3,0,3,3,1,4,1,2,3,4,3,1],"claude":[3,1,3,4,0,5,2,1,3,4,2,0],"gpt":[4,1,3,4,1,5,2,2,4,4,2,1],"gemini":[4,1,3,4,1,5,2,2,3,4,3,1],"deepseek":[4,1,3,4,1,5,2,1,3,4,2,0],"kimi":[4,1,3,4,1,5,1,2,3,3,2,0]}},{"title":"The Curse","w":{"human":[4,1,3,3,0,5,0,0,4,4,1,0],"claude":[4,0,3,3,0,5,0,0,4,4,1,0],"gpt":[4,0,3,3,0,5,1,0,4,4,1,0],"gemini":[4,1,3,4,1,5,1,0,4,4,1,0],"deepseek":[4,1,3,3,0,5,1,0,4,4,1,0],"kimi":[4,1,3,4,0,5,1,0,4,4,1,0]}},{"title":"Southwest of Bunia, Congo, People's Paradise of Africa","w":{"human":[3,0,2,2,0,3,0,1,2,3,2,0],"claude":[4,1,3,4,0,4,1,1,4,3,1,0],"gpt":[4,1,3,3,0,4,1,1,4,4,2,0],"gemini":[4,1,3,4,1,4,1,0,3,4,1,0],"deepseek":[4,1,3,4,0,4,1,0,4,4,1,0],"kimi":[4,1,3,4,0,4,1,0,4,4,1,0]}},{"title":"GIANT KILLER","w":{"human":[3,0,2,4,0,5,0,1,3,3,1,0],"claude":[3,1,2,4,1,5,1,1,3,3,1,0],"gpt":[4,1,3,4,1,5,2,0,4,4,1,0],"gemini":[4,1,3,4,1,4,1,2,3,3,2,0],"deepseek":[3,1,2,4,0,4,1,1,3,3,1,0],"kimi":[3,0,2,4,1,5,2,1,3,3,1,0]}},{"title":"Renn and the Little Men","w":{"human":[2,0,2,2,1,4,1,2,3,3,2,1],"claude":[3,0,2,4,1,5,2,1,3,3,2,0],"gpt":[4,0,3,4,0,5,2,2,4,4,2,0],"gemini":[4,1,3,4,1,4,1,2,4,3,2,0],"deepseek":[3,0,2,4,0,4,2,1,3,3,2,0],"kimi":[4,1,3,4,1,4,2,0,4,4,2,0]}},{"title":"Killing Carl","w":{"human":[2,0,2,2,0,4,0,2,3,3,3,1],"claude":[3,0,2,3,0,4,1,1,3,3,2,1],"gpt":[4,0,3,3,1,4,1,2,3,3,3,1],"gemini":[3,0,2,3,0,4,1,2,3,3,3,1],"deepseek":[4,0,3,3,0,4,1,2,3,3,3,1],"kimi":[3,0,2,2,0,4,1,2,3,3,3,1]}},{"title":"SAUCE FOR THE GANDER","w":{"human":[2,0,2,2,0,4,1,1,2,3,2,1],"claude":[3,0,2,4,1,4,2,1,3,3,2,0],"gpt":[4,1,3,3,0,4,2,1,4,3,2,0],"gemini":[4,1,2,4,0,4,1,1,3,3,2,1],"deepseek":[3,1,2,4,0,4,1,1,3,3,2,0],"kimi":[3,0,2,4,1,4,2,1,3,3,2,1]}},{"title":"THE PLACE WITH NO NAME","w":{"human":[4,1,3,4,1,4,1,2,4,4,3,1],"claude":[4,1,2,4,1,5,2,2,4,4,1,0],"gpt":[4,1,3,4,1,5,2,2,4,4,2,0],"gemini":[4,1,2,4,1,5,2,2,3,3,2,0],"deepseek":[4,1,2,4,1,4,2,2,3,3,2,0],"kimi":[4,1,3,4,1,4,1,2,3,4,2,0]}},{"title":"Reeducation","w":{"human":[3,1,2,2,0,4,0,2,3,4,2,1],"claude":[3,1,2,4,1,5,1,1,4,4,2,0],"gpt":[3,1,3,4,1,5,2,1,4,4,2,0],"gemini":[4,1,3,4,0,5,2,1,4,4,2,0],"deepseek":[3,1,2,4,1,5,2,1,3,3,2,0],"kimi":[3,1,2,4,0,5,2,1,3,3,2,0]}},{"title":"A Midsummer Daydream","w":{"human":[2,0,2,2,0,4,1,2,3,3,3,1],"claude":[2,0,2,4,1,4,2,1,3,3,3,1],"gpt":[3,0,3,3,1,4,1,2,3,3,3,1],"gemini":[3,1,2,3,1,4,2,1,3,3,3,1],"deepseek":[3,0,3,3,1,5,2,1,3,3,3,0],"kimi":[3,0,3,3,1,4,1,2,3,3,3,1]}},{"title":"A Short Guide to the City","w":{"human":[4,1,3,4,1,5,0,2,4,4,2,0],"claude":[4,1,3,4,1,5,0,0,4,4,2,0],"gpt":[4,1,3,5,1,5,0,0,4,4,2,0],"gemini":[4,1,3,4,1,5,0,0,4,4,2,0],"deepseek":[4,1,3,5,1,5,1,0,4,4,1,0],"kimi":[4,1,3,4,1,5,0,0,4,4,1,0]}},{"title":"A Country Doctor","w":{"human":[4,1,3,4,1,5,1,2,4,4,2,0],"claude":[4,1,3,4,1,5,1,0,4,4,2,0],"gpt":[4,1,3,4,1,5,2,0,4,4,2,0],"gemini":[4,1,3,4,1,5,2,0,4,4,2,0],"deepseek":[4,0,3,3,1,5,2,0,4,4,1,0],"kimi":[5,1,3,4,1,5,2,0,4,4,2,0]}},{"title":"GOOD NIGHT","w":{"human":[3,1,3,3,1,4,1,2,4,4,1,0],"claude":[3,0,3,4,1,5,1,1,4,3,1,0],"gpt":[4,1,3,4,1,5,1,0,4,4,1,0],"gemini":[4,1,3,4,1,5,1,0,4,4,1,0],"deepseek":[4,1,3,4,1,5,1,0,4,4,1,0],"kimi":[4,0,3,4,1,5,1,0,4,4,1,0]}},{"title":"ONCE A GREECH","w":{"human":[3,1,2,4,1,4,1,2,3,3,3,0],"claude":[3,1,2,4,1,5,2,1,3,4,2,0],"gpt":[4,1,3,4,1,5,2,2,4,4,3,0],"gemini":[4,1,2,4,1,4,2,2,3,3,3,1],"deepseek":[4,1,3,4,0,4,2,1,3,3,2,0],"kimi":[4,1,3,4,0,5,1,2,3,4,3,1]}},{"title":"TWILIGHT ANIMALS","w":{"human":[2,0,2,2,0,4,1,1,2,3,2,1],"claude":[3,1,2,4,1,5,2,1,3,3,2,0],"gpt":[3,1,3,3,1,5,2,2,3,4,3,0],"gemini":[3,1,3,4,1,4,2,2,3,3,2,0],"deepseek":[3,1,3,3,1,5,1,2,3,4,2,0],"kimi":[3,1,3,4,1,5,1,2,3,4,2,0]}},{"title":"THE ARTIST OF THE BEAUTIFUL","w":{"human":[4,1,3,5,1,5,1,0,4,4,2,0],"claude":[3,1,2,5,1,5,2,0,4,4,2,0],"gpt":[4,1,3,5,1,5,2,0,4,4,2,0],"gemini":[4,1,2,5,1,5,1,0,4,4,2,0],"deepseek":[4,1,3,4,1,5,2,0,4,4,2,0],"kimi":[4,1,2,5,1,5,2,0,4,4,2,0]}},{"title":"Chance","w":{"human":[3,1,3,4,0,5,1,1,4,3,1,0],"claude":[3,1,2,4,1,5,1,1,3,4,2,0],"gpt":[4,1,3,4,1,5,2,1,4,4,2,0],"gemini":[4,1,3,4,1,5,1,0,4,4,1,0],"deepseek":[4,1,2,4,1,5,2,0,3,4,2,0],"kimi":[4,1,2,4,1,5,2,0,4,4,1,0]}},{"title":"Number Three, Garden Road","w":{"human":[3,0,2,2,0,4,1,1,3,4,2,1],"claude":[3,1,3,3,0,5,2,1,4,4,2,0],"gpt":[4,1,3,4,1,5,2,1,4,4,2,0],"gemini":[4,1,3,4,1,4,1,1,3,3,2,0],"deepseek":[4,1,3,4,1,5,2,1,4,3,1,0],"kimi":[4,1,3,4,0,5,1,1,4,4,2,1]}},{"title":"Green Georgette","w":{"human":[3,0,2,2,0,4,1,1,3,3,2,0],"claude":[4,1,3,4,1,5,1,0,4,4,2,0],"gpt":[4,1,3,4,1,5,2,0,4,4,2,0],"gemini":[4,1,3,4,1,5,2,0,4,4,2,0],"deepseek":[4,1,3,4,1,5,1,0,4,4,2,0],"kimi":[4,1,3,4,0,5,2,0,4,4,2,0]}},{"title":"Good Indian Girls","w":{"human":[3,0,2,3,0,4,0,1,3,3,2,1],"claude":[3,1,2,4,0,5,2,1,3,3,2,1],"gpt":[3,1,3,4,1,5,2,1,4,3,2,1],"gemini":[4,1,2,4,1,5,1,1,3,3,2,1],"deepseek":[3,1,2,5,1,5,2,1,3,3,2,1],"kimi":[4,1,3,4,0,5,1,1,4,3,2,1]}},{"title":"ANGEL WINGS","w":{"human":[3,0,2,3,0,4,0,1,3,3,2,0],"claude":[3,1,2,4,1,5,2,1,4,4,1,0],"gpt":[4,1,3,4,1,5,2,1,4,4,2,0],"gemini":[4,1,2,5,1,5,2,1,4,3,1,0],"deepseek":[4,1,3,4,0,5,2,0,4,4,1,0],"kimi":[4,1,3,4,0,5,2,1,3,4,1,0]}},{"title":"Epiphany, or Whatever You Wish","w":{"human":[3,0,2,3,1,4,1,2,3,3,3,0],"claude":[3,1,3,4,1,5,1,1,4,3,2,0],"gpt":[3,1,3,4,1,5,2,1,4,4,2,0],"gemini":[4,1,3,4,0,5,2,2,3,4,3,0],"deepseek":[3,1,3,4,0,5,2,1,3,3,2,0],"kimi":[3,0,2,3,0,5,1,1,3,3,2,0]}},{"title":"Changeling","w":{"human":[3,0,2,4,0,4,1,1,3,3,2,0],"claude":[3,1,2,4,1,5,2,1,4,4,2,0],"gpt":[4,1,3,4,1,4,2,0,4,4,2,0],"gemini":[4,1,2,4,0,4,1,0,4,4,1,0],"deepseek":[3,1,2,4,0,4,2,1,3,3,1,0],"kimi":[4,0,3,4,0,5,1,0,4,4,1,0]}},{"title":"Wizard, Cabalist, Ascendant","w":{"human":[4,1,3,4,1,5,1,2,4,4,2,0],"claude":[4,1,3,4,1,4,2,0,4,4,2,0],"gpt":[4,1,3,4,1,5,2,0,4,4,2,0],"gemini":[4,1,3,5,1,5,2,0,3,3,1,0],"deepseek":[4,1,3,5,0,5,1,2,4,4,2,0],"kimi":[4,1,3,5,1,5,1,0,4,4,1,0]}},{"title":"Fleuve Bleu","w":{"human":[4,1,3,3,1,4,0,2,4,4,2,0],"claude":[3,0,2,4,1,4,2,1,3,4,2,0],"gpt":[3,1,3,4,1,5,2,0,4,4,2,0],"gemini":[4,1,2,4,1,4,2,1,3,3,1,0],"deepseek":[4,1,2,4,1,5,2,1,3,4,1,0],"kimi":[4,1,3,4,0,5,2,1,3,4,2,0]}},{"title":"The Truth is in the Clothes","w":{"human":[4,1,3,4,1,5,0,2,4,4,2,0],"claude":[4,1,3,4,1,5,2,1,4,3,2,0],"gpt":[4,1,3,4,1,5,2,0,4,4,2,0],"gemini":[4,1,3,5,1,5,2,2,4,4,2,0],"deepseek":[4,1,3,4,1,5,2,2,4,4,2,0],"kimi":[4,1,3,5,1,5,2,2,4,4,2,0]}},{"title":"THE CHRISTMAS BANQUET","w":{"human":[4,1,3,5,1,5,1,0,4,4,2,0],"claude":[3,1,3,4,1,5,1,0,4,4,1,0],"gpt":[4,1,3,4,0,5,2,0,4,4,2,0],"gemini":[4,1,3,5,1,5,2,0,4,4,1,0],"deepseek":[4,1,3,5,1,5,1,0,3,4,2,0],"kimi":[4,1,3,5,1,5,1,0,4,4,1,0]}},{"title":"Bothon","w":{"human":[3,0,2,3,0,4,1,0,3,4,1,0],"claude":[3,1,2,4,1,5,2,0,4,4,2,0],"gpt":[4,1,3,4,1,5,2,0,4,4,2,0],"gemini":[4,1,3,4,1,5,2,0,4,4,1,0],"deepseek":[4,1,3,4,1,5,2,0,4,4,1,0],"kimi":[4,1,3,4,1,5,2,0,4,4,1,0]}},{"title":"MR. GOLDBAUM","w":{"human":[2,0,2,2,1,5,1,2,5,4,3,1],"claude":[3,0,2,3,1,5,1,1,3,3,2,0],"gpt":[4,1,3,4,1,5,2,1,4,4,3,0],"gemini":[3,1,3,4,1,5,2,1,3,4,3,1],"deepseek":[3,1,3,4,0,5,1,1,3,3,2,1],"kimi":[4,1,3,4,1,5,1,2,4,5,2,1]}},{"title":"The Iron and the Radio Have Gone","w":{"human":[4,0,3,3,0,4,0,2,3,3,2,1],"claude":[3,0,2,4,1,5,1,1,3,4,2,0],"gpt":[4,1,3,4,1,5,2,0,4,4,2,0],"gemini":[4,1,3,4,1,5,1,2,4,4,2,0],"deepseek":[4,0,3,4,1,5,0,0,3,4,2,0],"kimi":[4,1,3,4,1,5,0,0,4,4,2,1]}},{"title":"PECKISH","w":{"human":[3,1,2,3,0,5,1,2,3,3,2,0],"claude":[3,1,3,4,1,5,1,0,4,4,2,0],"gpt":[4,1,3,4,0,5,1,0,4,4,2,0],"gemini":[4,1,3,4,0,5,1,0,3,3,2,0],"deepseek":[4,1,3,3,0,5,1,0,4,4,2,0],"kimi":[4,1,3,4,0,5,2,0,4,4,2,0]}},{"title":"THE SECOND BAKERY ATTACK","w":{"human":[3,1,3,3,1,5,1,2,3,3,3,1],"claude":[3,1,3,4,1,5,2,1,4,4,2,0],"gpt":[3,1,3,4,1,5,2,1,3,4,3,1],"gemini":[4,1,3,4,1,5,2,2,4,3,2,1],"deepseek":[4,1,3,4,1,4,1,2,3,3,3,1],"kimi":[4,1,3,4,1,5,1,2,4,4,2,1]}},{"title":"STRAYS","w":{"human":[3,0,3,2,0,4,1,2,3,3,2,1],"claude":[3,1,2,3,1,5,1,1,4,3,2,0],"gpt":[4,1,3,4,1,5,1,2,4,4,2,0],"gemini":[4,1,3,3,1,4,1,2,4,4,2,0],"deepseek":[4,1,3,3,1,5,1,1,3,3,2,0],"kimi":[4,1,3,4,1,5,1,2,4,4,2,0]}},{"title":"Hula Ville","w":{"human":[3,1,2,3,1,5,1,1,3,4,2,0],"claude":[3,1,2,4,1,5,2,1,4,4,2,0],"gpt":[4,0,3,4,1,5,2,0,4,4,2,1],"gemini":[4,1,3,4,1,5,2,0,4,4,2,0],"deepseek":[4,1,3,5,1,5,2,0,4,4,1,0],"kimi":[4,1,3,4,1,5,1,2,4,4,2,0]}},{"title":"In The Wrong Paradise An Occidental Apologue","w":{"human":[3,1,2,4,1,5,1,2,3,4,3,0],"claude":[3,1,3,4,1,5,2,0,3,4,2,0],"gpt":[4,1,3,5,1,5,1,0,4,4,3,0],"gemini":[4,1,3,5,1,5,2,2,3,4,3,1],"deepseek":[4,1,3,4,1,5,1,2,3,4,3,1],"kimi":[4,1,3,5,1,5,1,2,3,4,3,1]}},{"title":"Magic","w":{"human":[2,0,2,2,0,4,1,2,3,3,1,0],"claude":[3,0,2,4,1,4,1,1,3,3,1,0],"gpt":[4,0,3,3,0,4,1,2,4,3,2,0],"gemini":[4,0,2,3,0,4,1,2,3,3,1,0],"deepseek":[4,1,3,3,0,4,1,1,4,3,1,0],"kimi":[4,1,3,3,1,4,1,2,4,4,1,0]}},{"title":"The Keystone","w":{"human":[3,1,2,4,0,4,1,2,3,3,1,0],"claude":[3,0,2,4,1,5,2,1,3,3,2,0],"gpt":[4,1,3,4,1,5,2,0,4,4,2,0],"gemini":[4,1,3,4,1,4,2,2,3,4,2,0],"deepseek":[3,1,2,4,1,4,2,1,3,4,2,0],"kimi":[4,1,3,4,1,4,2,2,4,4,2,1]}},{"title":"The Diplomat's Daughter","w":{"human":[3,1,3,3,0,5,1,2,4,4,2,0],"claude":[3,1,2,3,0,5,2,1,3,3,2,0],"gpt":[4,1,3,3,0,5,2,1,4,4,2,1],"gemini":[4,1,2,4,0,5,2,1,3,3,1,0],"deepseek":[4,1,3,4,0,4,1,1,4,4,1,1],"kimi":[4,1,3,4,0,4,1,1,4,4,1,1]}},{"title":"Jorkens Consults a Prophet","w":{"human":[2,0,2,4,1,5,1,1,2,3,2,0],"claude":[3,1,2,5,1,4,2,0,4,4,2,0],"gpt":[3,1,3,4,1,5,2,0,4,4,3,0],"gemini":[4,1,3,5,1,5,1,0,4,4,2,0],"deepseek":[3,1,2,5,1,5,1,0,3,4,2,0],"kimi":[4,1,3,4,1,5,1,0,4,4,2,0]}},{"title":"For the Ahkoond","w":{"human":[3,0,2,3,1,4,0,0,3,4,3,0],"claude":[3,1,3,4,1,5,1,0,4,4,3,0],"gpt":[4,1,3,4,1,5,1,0,4,4,3,1],"gemini":[4,1,3,4,1,4,1,2,3,4,3,1],"deepseek":[4,1,3,4,1,4,1,2,4,4,3,1],"kimi":[4,1,3,3,0,5,1,2,4,4,3,1]}},{"title":"More Than Human, Less Than Ape","w":{"human":[3,0,2,4,0,4,1,1,3,3,2,1],"claude":[3,1,2,5,1,5,1,0,3,4,2,0],"gpt":[4,1,3,5,1,5,2,0,4,4,1,0],"gemini":[3,0,2,4,1,5,2,0,3,3,1,0],"deepseek":[3,1,2,4,1,5,2,0,3,4,1,1],"kimi":[4,0,2,4,1,5,2,0,3,3,1,0]}},{"title":"Neanderthal Tongues","w":{"human":[4,1,3,4,1,5,0,0,4,4,1,0],"claude":[4,1,3,5,1,5,0,0,4,4,1,0],"gpt":[4,1,3,5,1,5,0,0,4,4,2,0],"gemini":[4,1,3,5,1,5,1,0,4,4,1,0],"deepseek":[4,1,3,5,1,5,1,2,4,4,1,0],"kimi":[4,1,3,5,1,5,1,0,4,4,1,0]}},{"title":"Between Dry Ribs","w":{"human":[3,1,3,3,1,5,1,2,3,4,2,1],"claude":[3,1,3,4,1,5,2,1,4,4,1,0],"gpt":[3,1,3,4,1,5,2,1,4,4,2,0],"gemini":[4,1,3,4,1,5,2,2,4,4,2,0],"deepseek":[4,1,3,4,1,4,1,1,3,4,2,0],"kimi":[4,1,3,4,1,5,1,1,4,4,1,0]}},{"title":"The Last Master of Aeronautical Winters","w":{"human":[3,0,2,3,1,4,1,2,3,3,2,0],"claude":[3,0,2,2,0,4,0,1,3,4,2,0],"gpt":[4,0,3,4,1,4,2,0,4,4,2,0],"gemini":[4,1,2,3,0,4,1,1,3,3,2,1],"deepseek":[4,1,3,3,0,4,2,0,4,4,2,0],"kimi":[4,0,3,4,1,4,2,1,3,4,2,1]}},{"title":"Horse from a Different Sea","w":{"human":[3,0,2,4,1,4,1,2,3,3,3,1],"claude":[3,1,3,4,1,4,2,0,4,4,2,0],"gpt":[4,1,3,4,1,5,1,2,4,4,2,0],"gemini":[4,0,2,3,0,4,1,2,3,3,2,1],"deepseek":[3,1,2,4,1,4,1,2,3,3,2,0],"kimi":[4,1,3,4,1,4,2,2,3,3,2,0]}},{"title":"Journal Entry from the End of the Universe","w":{"human":[3,0,2,5,1,5,1,1,3,3,2,0],"claude":[4,1,3,4,1,5,0,0,4,4,2,0],"gpt":[4,1,3,5,1,5,1,0,4,4,1,0],"gemini":[4,1,3,5,1,5,2,0,4,4,2,0],"deepseek":[4,1,3,4,1,5,1,0,4,4,1,0],"kimi":[4,1,3,4,1,5,1,0,4,4,1,0]}},{"title":"Severini","w":{"human":[4,1,3,4,1,5,1,0,4,4,1,0],"claude":[4,1,3,4,1,5,1,0,4,4,1,0],"gpt":[4,1,3,4,1,5,2,0,4,4,2,0],"gemini":[4,1,3,4,1,5,1,2,4,4,1,0],"deepseek":[4,1,3,4,1,5,1,0,4,4,2,0],"kimi":[4,1,3,4,1,5,1,0,4,4,2,0]}},{"title":"NO WAY OUT","w":{"human":[3,0,2,4,1,4,1,2,3,3,2,1],"claude":[3,1,2,4,1,4,2,1,3,3,2,0],"gpt":[3,0,3,3,1,4,2,2,4,4,3,0],"gemini":[3,1,2,4,1,4,2,2,3,3,2,0],"deepseek":[4,0,2,2,0,4,0,2,3,3,2,1],"kimi":[4,1,3,2,1,4,0,2,4,4,2,1]}},{"title":"The Miracles of Life","w":{"human":[4,1,3,5,1,5,1,0,4,4,1,0],"claude":[3,1,2,4,1,5,2,0,4,4,1,0],"gpt":[3,1,3,4,1,5,1,0,4,4,1,0],"gemini":[4,1,2,5,1,5,2,0,4,4,1,0],"deepseek":[4,1,2,4,1,5,1,0,3,4,1,0],"kimi":[4,1,3,5,1,5,2,0,4,4,1,0]}},{"title":"Yawns Under a Sepulchral Sky","w":{"human":[2,0,2,4,1,4,1,1,2,3,2,0],"claude":[3,1,3,3,0,5,0,0,4,4,2,0],"gpt":[4,1,3,4,1,5,1,0,4,4,2,0],"gemini":[4,1,3,4,1,5,1,0,4,4,2,0],"deepseek":[4,1,3,4,1,5,1,0,4,4,1,0],"kimi":[4,1,3,4,1,5,1,0,4,4,2,0]}},{"title":"LONDON ANTIQUES","w":{"human":[3,1,2,3,1,4,1,0,3,4,2,0],"claude":[4,1,3,4,1,4,1,0,4,4,2,0],"gpt":[4,1,3,4,1,5,1,0,4,4,2,0],"gemini":[4,1,2,4,1,5,1,2,3,4,2,0],"deepseek":[4,1,3,4,1,4,1,0,4,4,2,0],"kimi":[4,1,3,4,1,5,1,0,4,4,2,0]}},{"title":"WORLD OF THE MYTH","w":{"human":[3,0,2,4,0,4,1,1,3,3,2,0],"claude":[3,1,2,4,0,5,2,1,4,4,1,0],"gpt":[4,1,3,4,1,5,2,1,4,4,2,0],"gemini":[4,1,3,4,0,5,1,1,3,3,1,0],"deepseek":[4,1,3,4,1,5,1,1,3,3,1,0],"kimi":[4,1,3,5,0,5,2,0,4,4,1,0]}},{"title":"The Story of a Masterpiece","w":{"human":[3,1,3,3,1,5,1,0,4,4,2,0],"claude":[3,1,2,4,1,5,2,0,4,4,1,0],"gpt":[4,1,3,4,1,5,2,0,4,4,2,0],"gemini":[4,1,2,4,1,5,1,0,3,3,2,0],"deepseek":[3,1,2,4,1,5,2,0,3,3,1,0],"kimi":[4,1,3,4,1,5,2,0,4,4,2,0]}},{"title":"Half a Grapefruit","w":{"human":[3,0,3,3,1,5,1,2,3,3,2,0],"claude":[3,1,3,3,0,5,1,0,4,4,2,0],"gpt":[3,1,3,4,1,5,2,2,4,4,2,0],"gemini":[3,0,2,3,0,5,1,2,3,3,2,0],"deepseek":[4,1,3,4,1,5,2,2,4,4,2,0],"kimi":[3,1,2,4,1,5,2,1,3,3,2,1]}},{"title":"Cat Scratch Fever","w":{"human":[3,0,2,3,0,4,1,2,3,3,2,1],"claude":[3,1,2,4,0,5,2,1,4,4,2,0],"gpt":[3,0,2,4,1,5,2,1,3,3,2,0],"gemini":[3,1,2,4,0,4,1,2,3,3,2,0],"deepseek":[3,1,2,4,0,5,2,2,3,3,2,0],"kimi":[4,1,2,5,0,5,2,2,3,4,2,0]}},{"title":"Dr. Clair's Place","w":{"human":[3,0,2,4,1,4,1,1,3,3,2,0],"claude":[3,1,2,4,0,5,1,1,3,3,2,0],"gpt":[3,0,2,4,1,5,1,1,3,3,2,0],"gemini":[4,1,2,4,1,5,1,1,4,3,2,0],"deepseek":[3,1,2,4,0,5,1,1,3,3,1,0],"kimi":[4,1,3,4,1,5,1,0,4,4,2,0]}},{"title":"A Ghost Story","w":{"human":[3,1,3,4,1,4,2,2,4,3,2,0],"claude":[3,1,3,4,1,5,2,0,4,4,1,0],"gpt":[4,1,3,3,1,5,2,0,4,4,2,0],"gemini":[4,1,3,4,1,5,1,0,4,4,1,0],"deepseek":[4,1,3,4,1,4,1,0,4,4,2,0],"kimi":[4,1,3,4,1,5,2,0,4,4,1,0]}},{"title":"THE ADULTERY OF JENNY CRAIG","w":{"human":[3,1,2,4,1,4,1,2,3,4,2,0],"claude":[3,1,3,4,1,5,1,0,4,4,2,0],"gpt":[4,1,3,4,1,5,1,2,4,4,2,0],"gemini":[4,1,3,5,1,5,1,0,4,4,2,0],"deepseek":[4,1,3,4,1,5,1,2,4,4,2,0],"kimi":[4,1,3,4,1,5,1,2,4,4,2,0]}},{"title":"Daughter of Necessity","w":{"human":[4,1,3,3,1,5,1,0,4,4,1,0],"claude":[4,1,3,3,0,5,1,0,4,3,1,0],"gpt":[4,1,3,3,1,5,1,0,4,4,1,0],"gemini":[4,1,3,4,1,5,1,0,4,4,1,0],"deepseek":[4,1,3,3,0,5,1,0,4,4,1,0],"kimi":[4,1,3,4,1,5,1,0,4,4,1,0]}},{"title":"Eat Fist!","w":{"human":[3,0,3,3,0,4,1,2,3,3,2,1],"claude":[3,1,2,4,1,5,2,1,3,3,2,0],"gpt":[3,1,3,4,0,5,1,2,3,3,2,0],"gemini":[4,1,2,5,1,5,2,2,3,3,2,0],"deepseek":[4,1,3,4,1,5,1,2,4,4,1,0],"kimi":[4,1,3,4,0,5,1,2,4,3,2,0]}},{"title":"Gregor","w":{"human":[3,1,3,4,1,5,1,2,4,4,2,0],"claude":[3,1,3,4,1,5,2,1,4,4,2,0],"gpt":[4,1,3,4,1,4,1,0,4,4,2,0],"gemini":[4,1,3,4,1,5,1,0,4,4,1,0],"deepseek":[4,1,3,4,1,5,2,0,3,4,1,0],"kimi":[4,1,3,4,1,5,1,0,4,4,2,0]}},{"title":"A Defensive Diamond","w":{"human":[3,0,3,3,0,5,1,0,4,4,3,0],"claude":[3,1,3,3,0,5,1,0,4,4,3,0],"gpt":[4,1,3,4,1,5,1,0,4,4,3,0],"gemini":[4,1,3,4,1,5,1,0,4,4,3,0],"deepseek":[3,1,3,4,1,5,1,0,3,4,3,0],"kimi":[4,1,3,3,1,5,1,0,4,4,3,0]}},{"title":"TINY, SMILING DADDY","w":{"human":[3,0,3,3,1,4,1,2,3,4,2,1],"claude":[3,0,2,3,0,5,1,1,4,3,2,1],"gpt":[3,1,2,4,1,4,1,2,4,3,2,0],"gemini":[4,1,3,4,0,5,1,1,4,4,1,0],"deepseek":[4,1,3,4,0,5,1,1,3,3,2,1],"kimi":[4,1,3,4,0,5,1,2,4,4,2,1]}},{"title":"Closing Time","w":{"human":[3,0,2,3,1,5,1,2,3,3,2,1],"claude":[3,1,3,4,1,5,1,0,4,4,1,0],"gpt":[4,1,3,4,1,5,2,0,4,4,1,0],"gemini":[4,1,3,4,1,5,1,0,4,4,1,0],"deepseek":[4,1,3,4,1,5,2,0,4,4,1,0],"kimi":[4,1,3,3,1,5,1,0,4,4,2,0]}},{"title":"The Thief of Precious Things","w":{"human":[4,1,3,3,0,4,2,0,4,3,1,0],"claude":[4,1,3,4,1,5,2,0,4,4,2,0],"gpt":[4,1,3,3,0,5,1,2,4,4,2,0],"gemini":[4,1,2,4,0,5,2,1,3,3,1,0],"deepseek":[4,1,3,4,0,4,1,1,3,4,1,0],"kimi":[4,1,3,4,0,4,2,2,4,4,1,0]}},{"title":"Ozymandias Revisited","w":{"human":[4,1,2,4,1,4,0,2,4,4,3,1],"claude":[3,0,3,4,1,5,1,0,4,4,2,0],"gpt":[4,0,3,3,1,5,1,0,4,4,2,0],"gemini":[4,1,3,4,1,5,1,0,4,4,2,0],"deepseek":[4,1,3,4,1,5,1,0,4,4,2,0],"kimi":[4,1,3,4,1,5,1,0,4,4,2,0]}},{"title":"Beauty","w":{"human":[3,0,2,4,1,4,1,1,3,3,2,0],"claude":[3,1,2,4,0,5,2,1,3,3,2,0],"gpt":[4,1,3,4,0,5,2,0,4,4,2,0],"gemini":[4,1,2,4,0,4,2,1,3,3,2,0],"deepseek":[4,1,2,4,0,4,2,1,3,3,2,0],"kimi":[4,1,2,4,0,4,1,1,3,3,1,0]}},{"title":"From The Voyages and Travels of Sir John Mandeville","w":{"human":[2,0,1,2,1,3,0,0,3,3,1,0],"claude":[3,1,2,4,1,5,2,0,3,4,1,0],"gpt":[4,1,3,4,1,5,2,0,4,4,2,0],"gemini":[4,1,3,5,1,5,2,0,4,4,1,0],"deepseek":[4,1,3,4,1,5,1,0,4,4,1,0],"kimi":[4,1,3,5,1,5,1,0,4,4,1,0]}},{"title":"Mr. Oddy","w":{"human":[3,0,2,4,1,4,1,1,4,4,2,1],"claude":[3,0,2,4,1,5,2,0,4,4,2,0],"gpt":[3,0,2,4,1,5,2,0,3,4,2,0],"gemini":[4,1,2,5,1,5,2,1,3,3,2,0],"deepseek":[3,1,2,5,1,5,2,0,3,3,2,0],"kimi":[4,1,2,4,1,5,1,0,4,4,1,0]}},{"title":"Spirits You Can't Drink","w":{"human":[2,0,2,2,0,3,0,1,2,3,2,0],"claude":[3,0,2,3,0,4,1,1,3,3,2,0],"gpt":[3,0,2,4,1,4,2,1,3,3,2,0],"gemini":[3,1,2,4,1,4,2,1,3,3,2,0],"deepseek":[3,0,2,4,1,4,2,1,3,3,1,0],"kimi":[3,0,2,4,0,4,2,1,3,3,1,0]}},{"title":"Cosi-Sancta","w":{"human":[2,0,2,5,1,5,1,0,3,4,3,0],"claude":[3,1,3,4,1,5,1,0,4,4,2,0],"gpt":[3,1,2,4,1,5,2,0,3,3,2,0],"gemini":[4,1,2,5,1,5,1,0,4,4,3,0],"deepseek":[4,1,3,5,1,5,2,0,4,4,2,0],"kimi":[4,1,3,5,1,5,2,0,4,4,1,0]}},{"title":"The Plymouth Express","w":{"human":[2,0,2,1,0,4,1,2,2,3,2,0],"claude":[3,0,2,4,1,5,2,1,3,4,2,0],"gpt":[3,0,2,3,1,4,0,0,4,3,2,0],"gemini":[3,1,2,4,1,5,2,1,3,3,2,0],"deepseek":[3,1,2,3,0,5,2,1,3,3,2,0],"kimi":[3,0,2,4,1,5,2,1,3,3,2,0]}},{"title":"Spelling","w":{"human":[3,0,3,3,1,5,1,2,3,3,2,1],"claude":[3,0,2,3,0,5,2,1,4,4,2,0],"gpt":[3,1,3,3,1,5,2,2,3,3,2,0],"gemini":[4,1,3,4,1,5,2,2,4,4,2,0],"deepseek":[4,1,3,4,1,5,2,1,3,4,1,0],"kimi":[4,0,3,3,0,5,2,2,3,4,2,0]}},{"title":"THE VISA","w":{"human":[2,0,2,2,0,4,1,2,2,3,2,1],"claude":[3,1,3,4,1,5,2,0,4,4,2,0],"gpt":[4,1,3,4,1,5,2,0,4,4,2,0],"gemini":[4,1,3,4,1,5,2,1,4,4,2,0],"deepseek":[3,1,2,4,1,4,2,1,3,3,2,1],"kimi":[3,1,2,4,1,4,2,1,3,4,2,0]}},{"title":"A MIDSUMMER KNIGHT'S DREAM","w":{"human":[3,1,2,3,1,5,1,2,3,4,3,0],"claude":[3,0,2,3,0,4,1,0,4,4,2,0],"gpt":[4,1,3,4,1,5,1,0,4,4,2,0],"gemini":[4,1,2,4,1,5,1,0,4,4,2,0],"deepseek":[4,1,3,4,1,5,1,0,4,4,2,0],"kimi":[4,1,3,3,0,5,1,0,4,4,2,0]}},{"title":"Touch Me","w":{"human":[3,1,2,2,0,4,1,1,3,3,2,1],"claude":[3,1,2,4,1,5,2,1,3,3,2,0],"gpt":[3,1,2,4,1,5,2,1,4,3,2,0],"gemini":[4,1,2,4,1,5,1,1,3,3,1,0],"deepseek":[4,1,2,4,1,5,1,1,3,3,1,0],"kimi":[4,1,2,4,0,4,1,1,3,3,1,0]}},{"title":"THE BLUES I'M PLAYING","w":{"human":[3,1,2,4,1,5,1,2,4,3,2,0],"claude":[3,0,2,4,1,5,2,1,4,4,2,0],"gpt":[4,1,3,4,1,5,2,2,4,4,2,0],"gemini":[4,1,2,4,0,5,1,2,4,3,2,0],"deepseek":[3,1,2,4,0,5,1,2,3,3,1,1],"kimi":[3,0,2,4,1,5,2,1,3,3,2,1]}},{"title":"Sweet Sorrow","w":{"human":[3,1,2,3,0,5,0,1,3,4,2,1],"claude":[3,0,2,4,1,5,2,1,3,3,1,0],"gpt":[4,1,3,3,0,5,2,1,4,4,1,0],"gemini":[3,1,2,4,0,4,2,1,3,3,1,1],"deepseek":[3,1,2,4,1,5,2,1,3,3,1,1],"kimi":[4,1,3,4,1,5,1,0,4,4,1,0]}},{"title":"Settling Down","w":{"human":[2,0,2,3,0,4,1,1,2,3,2,1],"claude":[3,0,2,4,1,4,1,1,3,4,2,0],"gpt":[4,1,3,4,1,5,2,0,4,4,2,0],"gemini":[3,1,2,5,1,4,1,1,3,3,2,0],"deepseek":[3,1,2,4,1,4,1,1,3,4,2,0],"kimi":[3,1,2,4,1,4,1,0,3,4,2,0]}},{"title":"Firefly","w":{"human":[3,0,2,4,1,5,1,0,3,3,2,0],"claude":[3,1,2,4,1,5,1,0,4,4,1,0],"gpt":[4,1,3,5,1,5,2,0,4,4,2,0],"gemini":[4,1,2,4,1,4,1,0,3,3,1,0],"deepseek":[4,0,2,4,1,5,0,0,3,4,1,0],"kimi":[4,1,3,4,1,5,0,0,4,4,2,1]}},{"title":"Chablis","w":{"human":[2,0,2,2,0,4,1,1,3,3,3,1],"claude":[3,0,3,4,1,4,1,2,4,4,2,1],"gpt":[4,0,3,4,1,4,1,2,4,4,2,0],"gemini":[4,1,3,4,1,4,1,2,3,3,3,1],"deepseek":[4,1,3,4,1,4,1,2,4,4,3,1],"kimi":[4,1,3,3,1,4,1,2,4,4,3,1]}},{"title":"THE MODESTY OF HISTORY","w":{"human":[3,0,3,5,1,5,1,0,4,4,2,0],"claude":[4,1,3,5,1,5,1,0,4,4,2,0],"gpt":[4,1,3,5,1,5,1,0,4,4,2,0],"gemini":[4,1,3,5,1,5,1,0,4,4,2,0],"deepseek":[4,1,3,5,1,5,1,0,4,4,2,0],"kimi":[4,1,3,5,1,5,1,0,4,4,2,0]}},{"title":"Duty","w":{"human":[3,0,2,4,1,5,1,1,3,3,2,0],"claude":[3,0,2,5,1,5,2,1,3,3,1,0],"gpt":[3,1,3,5,1,5,2,1,3,3,2,0],"gemini":[3,1,2,4,1,4,1,1,3,3,1,0],"deepseek":[4,1,3,5,1,5,1,2,4,4,1,0],"kimi":[4,0,3,4,1,5,2,0,4,4,1,0]}},{"title":"The Maid's Shoes","w":{"human":[2,0,2,3,0,4,1,1,2,3,2,0],"claude":[3,1,3,4,1,5,2,1,3,3,2,0],"gpt":[3,1,3,4,1,5,2,0,4,3,2,0],"gemini":[3,1,2,4,1,5,2,1,3,3,2,0],"deepseek":[3,1,2,4,1,5,1,1,3,3,2,0],"kimi":[4,1,3,4,0,5,1,2,4,4,2,0]}},{"title":"All the Time in the World","w":{"human":[4,1,3,4,1,5,1,2,4,4,3,0],"claude":[4,1,3,4,1,5,2,1,4,4,2,0],"gpt":[4,1,3,4,1,5,1,0,4,4,2,0],"gemini":[4,1,3,5,1,5,1,2,4,4,2,0],"deepseek":[4,1,3,4,1,5,0,0,3,4,2,0],"kimi":[5,1,3,4,1,5,0,0,4,4,2,1]}},{"title":"Blue","w":{"human":[3,1,2,4,0,5,1,2,3,3,2,0],"claude":[4,1,3,4,1,5,1,1,4,3,1,0],"gpt":[4,1,3,4,1,5,1,1,4,4,1,0],"gemini":[4,1,3,4,1,5,2,1,4,3,1,0],"deepseek":[4,1,3,4,1,5,2,1,4,4,1,1],"kimi":[4,1,3,4,1,5,2,2,4,4,1,0]}}],"key":[{"hu":17.8,"ai":66.1},{"hu":39.9,"ai":82.8},{"hu":30.2,"ai":64.5},{"hu":28.3,"ai":61.1},{"hu":35.6,"ai":62.4},{"hu":41.7,"ai":85.1},{"hu":14.7,"ai":51.2},{"hu":51.0,"ai":76.1},{"hu":58.3,"ai":25.5},{"hu":55.6,"ai":18.7},{"hu":87.9,"ai":61.8},{"hu":40.2,"ai":13.4}],"rubric":[{"key":"figurative","q":"How dense is the figurative language (metaphor, simile, personification)?","name":"Dense figurative language","fix":"Cut most of the images. Keep the one that earns its place.","opts":[{"c":2,"say":"sparse: little or none","hu":17.8,"ai":0.5},{"c":3,"say":"moderate: some, where it helps","hu":64.1,"ai":33.2},{"c":4,"say":"dense: most sentences carry an image","hu":17.6,"ai":65.4},{"c":5,"say":"saturated: nearly every phrase is figurative","hu":0.2,"ai":0.7}]},{"key":"conceit","q":"Is there an extended conceit: one metaphor developed across several sentences or the whole piece?","name":"A metaphor that runs through the piece","fix":"Break the running metaphor. Say the plain thing instead of extending the image.","opts":[{"c":0,"say":"no","hu":59.9,"ai":17.1},{"c":1,"say":"yes","hu":39.9,"ai":82.8}]},{"key":"fresh","q":"When it does use figurative language, is it conventional or fresh?","name":"Straining for fresh imagery","fix":"Stop straining for fresh imagery. A plain phrase is fine.","opts":[{"c":2,"say":"a mix of familiar phrases and a few fresh ones (or barely any imagery)","hu":69.3,"ai":35.2},{"c":3,"say":"mostly fresh, inventive, striving images","hu":30.2,"ai":64.5}]},{"key":"moral","q":"How explicitly does it state its theme, moral or lesson?","name":"States its moral outright","fix":"Delete the sentence that states the moral. Let the example carry it.","opts":[{"c":2,"say":"mostly implied","hu":16.3,"ai":1.5},{"c":3,"say":"somewhat stated","hu":41.0,"ai":13.3},{"c":4,"say":"stated clearly","hu":37.3,"ai":74.8},{"c":5,"say":"preached or moralised","hu":4.4,"ai":10.3}]},{"key":"commentary","q":"Does the writer step back to comment on what it all means, beyond the specifics?","name":"Explains what it all means","fix":"Cut the part where you explain what it all means.","opts":[{"c":0,"say":"no","hu":47.9,"ai":23.5},{"c":1,"say":"yes","hu":51.0,"ai":76.1}]},{"key":"unity","q":"How tightly does every part serve one central point?","name":"Every sentence serves one point","fix":"Leave in a detail that isn\u2019t strictly on-thesis.","opts":[{"c":4,"say":"mostly unified, with real digressions or loose ends","hu":58.3,"ai":25.5},{"c":5,"say":"tightly unified: every sentence serves the one point","hu":40.9,"ai":73.9}]},{"key":"ending","q":"After its main point or turn, how long does it keep going?","name":"Keeps going after the point","fix":"End at the point. Drop the wind-down.","opts":[{"c":1,"say":"briefly","hu":72.3,"ai":44.0},{"c":2,"say":"a long wind-down or restatement","hu":14.7,"ai":51.2},{"c":0,"say":"stops right at the point","hu":12.7,"ai":4.7}]},{"key":"register","q":"What does the register do?","name":"One unbroken register","fix":"Let the register move: a casual aside, a blunt short sentence.","opts":[{"c":0,"say":"elevated or literary throughout","hu":11.4,"ai":39.7},{"c":1,"say":"plain and steady throughout","hu":32.3,"ai":41.5},{"c":2,"say":"shifts register: casual next to formal, asides, slang","hu":55.6,"ai":18.7}]},{"key":"cadence","q":"How marked is the rhythm of the prose (cadence, parallel builds, sentences that land on a beat)?","name":"A steady, marked cadence","fix":"Break the cadence. Let a sentence land off the beat.","opts":[{"c":2,"say":"unremarkable","hu":12.0,"ai":0.4},{"c":3,"say":"some noticeable rhythm","hu":59.1,"ai":38.3},{"c":4,"say":"strongly marked, steady cadence","hu":28.3,"ai":61.1}]},{"key":"density","q":"How much information does a typical sentence carry?","name":"Every sentence packed","fix":"Let some sentences carry one small fact, not three.","opts":[{"c":3,"say":"moderate","hu":62.2,"ai":37.4},{"c":4,"say":"high: most sentences are packed","hu":35.6,"ai":62.4}]},{"key":"humor","q":"How much irony or humour is there?","name":"Entirely straight-faced","fix":"Let a little irony or humour through, where you\u2019d actually use it.","opts":[{"c":1,"say":"none at all","hu":11.9,"ai":38.1},{"c":2,"say":"a little","hu":69.1,"ai":55.2},{"c":3,"say":"throughout","hu":18.8,"ai":6.6}]},{"key":"names","q":"Does it name specific real-world things: brands, products, places, pop culture?","name":"Categories instead of names","fix":"Name the real thing: the brand, the place, the price, the person.","opts":[{"c":0,"say":"no","hu":59.7,"ai":86.5},{"c":1,"say":"yes","hu":40.2,"ai":13.4}]}]};</script>
+<script>
+{
+const D=window.__D__, P=D.prompts, $=s=>document.querySelector(s);
+const NAME={you:"Your writing",human:"The person",claude:"Claude",gpt:"GPT",gemini:"Gemini",deepseek:"DeepSeek",kimi:"Kimi"};
+const MODELS=["claude","gpt","gemini","deepseek","kimi"];
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const [FIG,CONCEIT,FRESH,MORAL,COMMENT,UNITY,ENDING,REGISTER,CADENCE,DENSE,HUMOR,NAMES]=[0,1,2,3,4,5,6,7,8,9,10,11];
+/* five families; each mark kind belongs to one. Writers and All are the two whole-picture views. */
+const VIEWS=[["writers","Writers","w"],["all","All traits","all"],["img","Imagery","img"],["mean","Meaning","mean"],["voice","Voice","voice"],["rhy","Rhythm","rhy"],["end","Ending","end"]];
+const FAMILY={l:"img",d:"mean",s:"mean",a:"mean",k:"voice",o:"voice"};
+let view="writers", mine=null;   /* mine: {t: twelve codes, q: quotes} once the viewer's own text is read */
+
+function rng(seed){ let s=seed>>>0||1; return ()=>((s=Math.imul(s^(s>>>15),1|s),s=s+Math.imul(s^(s>>>7),61|s)^s,((s^(s>>>14))>>>0)/4294967296)); }
+/* everything random is drawn once per prompt and shared by all six writers */
+function draws(k){
+ const r=rng(k*7919+13), a=n=>Array.from({length:n},r);
+ return {loopU:a(10).sort((x,y)=>x-y),loopR:a(10),loopS:a(10),detour:r(),kink:a(3).sort(),dots:a(2),arcs:a(2),n1:a(40),n2:a(40),n3:a(40)};
+}
+const noise=(knots,u)=>{ const x=u*(knots.length-2), i=Math.floor(x), f=x-i, w=(1-Math.cos(Math.PI*f))/2; return knots[i]*(1-w)+knots[i+1]*w; };
+const C=.6;                                       /* where the climax falls along the story */
+const arc=u=>u<=C?(1-Math.cos(Math.PI*u/C))/2:.22*Math.max(0,1-(u-C)/.42)+.78*Math.exp(-(u-C)/.055);
+
+/* one story: points tagged by what drew them (b body, l loop, d detour, k kink, s spiral), plus anchors for the notes */
+function thread(t,R,L){
+ const uEnd=[C+.02,C+.14,.985][t[ENDING]]??C+.14;
+ const k=L.k||1, lam=(t[DENSE]>=4?28:42)*k/(L.x1-L.x0), amp=Math.sqrt(k)*({1:2,2:2.5,3:4,4:5,5:5.5}[t[CADENCE]]??4), jit={1:.8,2:.7,3:.38,4:0,5:0}[t[CADENCE]]??.4;
+ const width=u=>t[REGISTER]===2?1.1+3.4*noise(R.n3,u):t[REGISTER]===0?3.2:2;
+ const N=700, base=[]; let ph=0;
+ for(let i=0;i<=N;i++){ const u=uEnd*i/N;
+  if(i) ph+=2*Math.PI*(uEnd/N)/lam*(1+jit*.7*(noise(R.n1,u)-.5)*2);
+  const a=Math.max(0,amp*(1+jit*(noise(R.n2,u)-.5)*1.6));
+  base.push({u,x:L.x0+u*(L.x1-L.x0),y:L.base-L.amp*arc(u)+a*Math.sin(ph),w:width(u),g:"b"}); }
+ const marks=[], nL={1:0,2:1,3:3,4:6,5:8}[t[FIG]]??3, R0=k*(t[FRESH]>=3?9:5.5), lo=.05, hi=Math.min(uEnd,.95)-.04;
+ for(let j=0;j<nL;j++){
+  if(t[CONCEIT]===1) marks.push([lo+(j+.5)*(hi-lo)/nL,"loop",{r:R0,side:1}]);
+  else marks.push([lo+R.loopU[j]*(hi-lo),"loop",{r:R0*(.55+.8*R.loopR[j]),side:R.loopS[j]<.5?1:-1}]); }
+ if(t[UNITY]!==undefined&&t[UNITY]<=4) marks.push([.2+.26*R.detour,"detour",{}]);
+ const nK={1:0,2:1,3:3}[t[HUMOR]]??0;
+ for(let j=0;j<nK;j++) marks.push([.08+R.kink[j]*(uEnd-.14),"kink",{}]);
+ marks.sort((a,b)=>a[0]-b[0]);
+ const out=[], A={loops:[],detour:null,kinks:[],dots:[],arcs:[],spiral:null}; let m=0;
+ const frame=i=>{ const p=base[Math.max(0,i-2)], q=base[Math.min(N,i+2)], dx=q.x-p.x, dy=q.y-p.y, l=Math.hypot(dx,dy)||1; return {tx:dx/l,ty:dy/l,nx:dy/l,ny:-dx/l}; };
+ for(let i=0;i<=N;i++){ const P0=base[i]; out.push(P0);
+  while(m<marks.length&&marks[m][0]<=P0.u){ const [,kind,o]=marks[m++], F=frame(i), S=48;
+   if(kind==="loop"){ const cx=P0.x+F.nx*o.r*o.side, cy=P0.y+F.ny*o.r*o.side, th0=Math.atan2(P0.y-cy,P0.x-cx), dir=o.side===1?-1:1;
+    A.loops.push({x:cx,y:cy,r:o.r});
+    for(let s=1;s<=S;s++){ const th=th0+dir*2*Math.PI*s/S; out.push({x:cx+o.r*Math.cos(th)+F.tx*o.r*.5*Math.sin(Math.PI*s/S),y:cy+o.r*Math.sin(th)+F.ty*o.r*.5*Math.sin(Math.PI*s/S),w:P0.w,g:"l"}); } }
+   if(kind==="detour"){ const Dp=Math.max(L.amp*.42,28*k), Wd=34*k, pts=[];
+    for(let s=1;s<=S*2;s++){ const v=s/(S*2), a=Wd*.5*Math.sin(2*Math.PI*v), b=Dp*Math.sin(Math.PI*v); const q={x:P0.x+F.tx*a-F.nx*b,y:P0.y+F.ty*a-F.ny*b,w:P0.w,g:"d"}; out.push(q); pts.push(q); }
+    A.detour=bbox(pts); }
+   if(kind==="kink"){ A.kinks.push({x:P0.x,y:P0.y}); [[3,10],[7,-9],[10,0]].forEach(([a,b])=>out.push({x:P0.x+F.tx*a*k+F.nx*b*k,y:P0.y+F.ty*a*k+F.ny*b*k,w:P0.w,g:"k"})); } } }
+ const at=u=>base[Math.min(N,Math.round(u/uEnd*N))];
+ if(t[NAMES]===1) R.dots.forEach(v=>A.dots.push(at(.08+v*(uEnd-.16))));
+ if(t[COMMENT]===1) R.arcs.forEach(v=>A.arcs.push(at(.1+v*(uEnd-.2))));
+ const end=base[N], sp=t[MORAL]>=5?[11,2]:t[MORAL]===4?[7,1.3]:null;
+ if(sp){ const F=frame(N), r0=sp[0]*Math.sqrt(k), turns=sp[1], cx=end.x+F.nx*r0, cy=end.y+F.ny*r0, th0=Math.atan2(end.y-cy,end.x-cx), S=Math.round(60*turns);
+  A.spiral={x:cx,y:cy,r:r0};
+  for(let s=1;s<=S;s++){ const v=s/S, th=th0-2*Math.PI*turns*v, r=r0*(1-.82*v); out.push({x:cx+r*Math.cos(th),y:cy+r*Math.sin(th),w:end.w,g:"s"}); } }
+ A.climax=at(C); A.end=end; A.tail=bbox(base.filter(p=>p.u>=C)); A.all=bbox(base);
+ return {pts:out,A,uEnd};
+}
+function bbox(pts){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; pts.forEach(p=>{x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y);}); return {x:x0,y:y0,w:x1-x0,h:y1-y0}; }
+
+/* colour of a stretch of thread in the current view */
+function colourOf(p,who){
+ const own={human:"hu",you:"you"}[who]||"ai", fam=p.g==="b"?null:FAMILY[p.g];
+ if(view==="writers") return own;
+ if(view==="all") return fam||"thr";
+ if(view==="rhy") return p.g==="b"?"rhy":"fade";
+ if(view==="end") return p.g==="b"&&p.u>=C?"end":"fade";
+ if(view==="voice"&&p.g==="b") return "fade";
+ return fam===view?view:"fade";
+}
+function drawThread(T,who,off){
+ const runs=[]; let cur=null;
+ for(let i=1;i<T.pts.length;i++){ const a=T.pts[i-1], b=T.pts[i], col=colourOf(b.g==="b"&&a.g!=="b"?a:b,who), w=Math.round(b.w*4)/4, key=col+"|"+w;
+  if(!cur||cur.key!==key){ cur={key,col,w,d:`M${a.x.toFixed(1)} ${(a.y+off).toFixed(1)}`}; runs.push(cur); }
+  cur.d+=`L${b.x.toFixed(1)} ${(b.y+off).toFixed(1)}`; }
+ const own={human:"hu",you:"you"}[who]||"ai", mk=f=>view==="writers"?own:view==="all"||view===f?f:"fade";
+ return runs.map(r=>`<path d="${r.d}" fill="none" stroke="var(--${r.col})" stroke-width="${r.w}" stroke-linecap="round" stroke-linejoin="round"/>`).join("")+
+  T.A.dots.map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${(p.y+off).toFixed(1)}" r="4.2" fill="var(--${mk("voice")})" stroke="var(--plane)" stroke-width="2"/>`).join("")+
+  T.A.arcs.map(p=>`<path d="M${(p.x-11).toFixed(1)} ${(p.y+off-20).toFixed(1)} q11 -9 22 0" fill="none" stroke="var(--${mk("mean")})" stroke-width="1.8" stroke-linecap="round"/>`).join("");
+}
+/* words for a thread, so the hover reads the same traits the drawing used */
+function words(t){ const w=[];
+ if(t[FIG]>=4) w.push("dense imagery"); if(t[CONCEIT]===1) w.push("one running metaphor"); if(t[FRESH]>=3) w.push("strains for fresh images");
+ if(t[CADENCE]>=4) w.push("steady cadence"); if(t[DENSE]>=4) w.push("packed sentences"); if(t[UNITY]<=4) w.push("a detour off the point");
+ if(t[REGISTER]===2) w.push("register shifts"); if(t[ENDING]===2) w.push("long ending"); if(t[ENDING]===0) w.push("stops at the peak");
+ if(t[MORAL]>=4) w.push("states the moral"); if(t[COMMENT]===1) w.push("explains what it means"); if(t[HUMOR]>=2) w.push("some humour");
+ if(t[NAMES]===1) w.push("real names and brands"); return w.join(", ")||"plain on every trait"; }
+
+/* ---------- grease pencil ---------- */
+const meas=document.createElement("canvas").getContext("2d");
+function textW(s,fs){ meas.font=`700 ${fs}px Caveat, cursive`; return meas.measureText(s).width; }
+function rough(pts,r,wob){ return pts.map(([x,y])=>[x+(r()-.5)*wob,y+(r()-.5)*wob]); }
+function pathD(pts){ return "M"+pts.map(([x,y])=>x.toFixed(1)+" "+y.toFixed(1)).join(" L"); }
+/* a pencil stroke is drawn twice, a little apart, so it reads as wax rather than a vector line */
+function stroke(pts,r,w){ const a=rough(pts,r,1.2), b=rough(pts,r,1.6).map(([x,y])=>[x+.8,y+.6]);
+ return `<path class="gp-line" pathLength="1" d="${pathD(a)}" stroke-width="${w}"/><path class="gp-line" pathLength="1" d="${pathD(b)}" stroke-width="${w*.55}" opacity=".5"/>`; }
+function ellipse(b,r){ const cx=b.x+b.w/2, cy=b.y+b.h/2, rx=b.w/2+10, ry=b.h/2+9, t0=-2.4+r()*.6, pts=[];
+ for(let i=0;i<=70;i++){ const t=t0+2*Math.PI*1.12*i/70, j=1+.05*Math.sin(i*.31+r()); pts.push([cx+rx*j*Math.cos(t),cy+ry*j*Math.sin(t)]); } return pts; }
+function curve(a,b,bend){ const mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2, dx=b[0]-a[0], dy=b[1]-a[1], cx=mx-dy*bend, cy=my+dx*bend, pts=[];
+ for(let i=0;i<=24;i++){ const t=i/24; pts.push([(1-t)*(1-t)*a[0]+2*(1-t)*t*cx+t*t*b[0],(1-t)*(1-t)*a[1]+2*(1-t)*t*cy+t*t*b[1]]); } return pts; }
+function head(pts,r){ const [x,y]=pts[pts.length-1], [px,py]=pts[pts.length-4], an=Math.atan2(y-py,x-px), L=10;
+ return [[[x-L*Math.cos(an-.5),y-L*Math.sin(an-.5)],[x,y]],[[x,y],[x-L*Math.cos(an+.45),y-L*Math.sin(an+.45)]]]; }
+function nearest(b,p){ return [Math.max(b.x,Math.min(p[0],b.x+b.w)),Math.max(b.y,Math.min(p[1],b.y+b.h))]; }
+
+/* place a label where it covers the least thread, near its target */
+function placeLabel(target,lw,lh,obst,W,H){
+ const cx=target.x+target.w/2, cy=target.y+target.h/2, cand=[];
+ [[0,-1],[1,-1],[-1,-1],[0,1],[1,1],[-1,1],[1,0],[-1,0]].forEach(([dx,dy],o)=>[14,30,52,80,115].forEach((d,di)=>{
+  const x=cx+dx*(target.w/2+lw/2+d)-lw/2, y=cy+dy*(target.h/2+lh/2+d*.7)-lh/2; cand.push({x,y,cost:o*.3+di*1.2}); }));
+ let best=null;
+ cand.forEach(c=>{ if(c.x<4||c.y<4||c.x+lw>W-4||c.y+lh>H-18) return;
+  let hit=0; obst.pts.forEach(p=>{ if(p.x>c.x-6&&p.x<c.x+lw+6&&p.y>c.y-6&&p.y<c.y+lh+6) hit++; });
+  obst.boxes.forEach(b=>{ if(c.x<b.x+b.w+6&&c.x+lw+6>b.x&&c.y<b.y+b.h+6&&c.y+lh+6>b.y) hit+=b.label?400:150; });
+  const s=hit*3+c.cost; if(!best||s<best.s) best={...c,s}; });
+ return best;
+}
+/* what to point out, written from this prompt's traits */
+function callouts(p,lines){
+ const hum=lines.find(l=>l.w==="human"), mods=lines.filter(l=>MODELS.includes(l.w)), tm=MODELS.map(w=>p.w[w]), th=p.w.human;
+ const cnt=f=>tm.filter(f).length, first=f=>mods.find(l=>f(p.w[l.w])), out=[], of=n=>n===5?"all 5 models":n+" of 5 models";
+ const shift=(b,o)=>({x:b.x,y:b.y+o,w:b.w,h:b.h}), pt=(q,o=0,s=8)=>({x:q.x-s,y:q.y+o-s,w:2*s,h:2*s});
+ /* circle a short run of loops, so the note points at a few marks rather than the whole thread */
+ const loopsBox=(l,n)=>{ const L=l.T.A.loops, i=Math.max(0,Math.min(L.length-n,Math.floor(L.length/2)-1));
+  return bbox(L.slice(i,i+n).flatMap(q=>[{x:q.x-q.r,y:q.y-q.r+l.off},{x:q.x+q.r,y:q.y+q.r+l.off}])); };
+ if(view==="writers"||view==="all"){
+  const mm=pairMean(tm), hm=tm.reduce((s,t)=>s+dist(th,t),0)/5;
+  const seg=bbox(mods.flatMap(l=>l.T.pts.filter(q=>q.g==="b"&&q.u>.14&&q.u<.3).map(q=>({x:q.x,y:q.y+l.off}))));
+  out.push({style:"circle",b:seg,text:hm>mm?"five models, nearly one line":"the models split on this one"});
+  const nT=cnt(t=>t[ENDING]===2); if(nT>=3){ const l=first(t=>t[ENDING]===2); out.push({style:"span",b:shift(l.T.A.tail,l.off),text:`${of(nT)} keep going after the climax`}); }
+  if(th[ENDING]<=1) out.push({style:"point",b:pt(hum.T.A.end),text:th[ENDING]===0?"the person stops at the peak":"the person wraps up quickly"});
+  const you=lines.find(l=>l.w==="you"); if(you) out.push({style:"point",b:pt(you.T.A.climax),text:`yours: model-like on ${modelLike(mine.t)} of 12`});
+ }
+ if(view==="img"){
+  const nC=cnt(t=>t[CONCEIT]===1), l=first(t=>t[CONCEIT]===1)||first(t=>t[FIG]>=3);
+  out.cov=["m:loop","h:loop"];
+  if(l&&l.T.A.loops.length) out.push({style:"circle",b:loopsBox(l,2),text:nC>=3?`the same image, again and again (${of(nC)})`:`images all the way through`});
+  const nh=hum.T.A.loops.length;
+  if(nh) out.push({style:"circle",b:loopsBox(hum,3),text:nh===1?"the person: one image":`the person: ${nh} images${th[CONCEIT]===1?", one metaphor":""}`});
+  else out.push({style:"point",b:pt(hum.T.A.climax),text:"the person: no imagery to speak of"});
+ }
+ if(view==="mean"){
+  const nM=cnt(t=>t[MORAL]>=4), lm=first(t=>t[MORAL]>=4);
+  out.cov=["m:spiral","m:arcs",hum.T.A.detour?"h:detour":hum.T.A.spiral?"h:spiral":""];
+  if(lm) out.push({style:"point",b:pt(lm.T.A.spiral,lm.off,lm.T.A.spiral.r),text:`spells out the moral (${of(nM)})`});
+  const lc=first(t=>t[COMMENT]===1); if(lc) out.push({style:"circle",b:pt(lc.T.A.arcs[0],lc.off-20,13),text:`narrator explains what it means (${of(cnt(t=>t[COMMENT]===1))})`});
+  if(hum.T.A.detour) out.push({style:"circle",b:hum.T.A.detour,text:"the person wanders off the point"});
+  else if(hum.T.A.spiral) out.push({style:"point",b:pt(hum.T.A.spiral,0,hum.T.A.spiral.r),text:"the person states a moral too"});
+  else out.push({style:"point",b:pt(hum.T.A.end),text:"the person leaves the meaning unsaid"});
+ }
+ if(view==="voice"){
+  out.cov=["h:kink","h:dot"];
+  if(hum.T.A.kinks.length) out.push({style:"circle",b:pt(hum.T.A.kinks[0],0,10),text:"a joke"});
+  if(hum.T.A.dots.length) out.push({style:"point",b:pt(hum.T.A.dots[0],0,6),text:"names a real thing"});
+  if(th[REGISTER]===2){ const q=hum.T.pts.filter(q=>q.g==="b"&&q.u>.3&&q.u<.42); out.push({style:"circle",b:bbox(q),text:"thick, then thin: register shifts"}); }
+  const nS=cnt(t=>t[HUMOR]===1); if(nS>=2){ const l=first(t=>t[HUMOR]===1); out.push({style:"circle",b:shift(bbox(l.T.pts.filter(q=>q.u>.2&&q.u<.34)),l.off),text:`straight-faced (${of(nS)})`}); }
+  if(!out.length) out.push({style:"point",b:pt(hum.T.A.climax),text:"no jokes or names here"});
+ }
+ if(view==="rhy"){
+  const nE=cnt(t=>t[CADENCE]>=4), l=mods[0]; out.push({style:"circle",b:shift(bbox(l.T.pts.filter(q=>q.g==="b"&&q.u>.06&&q.u<.2)),l.off),text:nE>=3?`an even beat (${of(nE)})`:"the beat varies"});
+  out.push({style:"circle",b:bbox(hum.T.pts.filter(q=>q.g==="b"&&q.u>.06&&q.u<.2)),text:th[CADENCE]>=4?"the person keeps a beat too":"the person's rhythm wanders"});
+ }
+ if(view==="end"){
+  const nT=cnt(t=>t[ENDING]===2), l=first(t=>t[ENDING]===2)||mods[0];
+  out.push({style:"span",b:shift(l.T.A.tail,l.off),text:nT?`long ending (${of(nT)})`:"the models end soon after the climax"});
+  out.push({style:"point",b:pt(hum.T.A.end),text:["stops right at the peak","a short ending","a long ending, like the models"][th[ENDING]]});
+ }
+ return out;
+}
+/* one pencil label per kind of mark per lane, so nothing on the drawing is left unexplained */
+const KINDS={loop:"img",arcs:"mean",detour:"mean",spiral:"mean",kink:"voice",dot:"voice"};
+function markLabels(p,lines,cov){
+ const hum=lines.find(l=>l.w==="human"), mods=lines.filter(l=>MODELS.includes(l.w)), out=[];
+ const on=k=>view==="writers"||view==="all"||KINDS[k]===view;
+ const pt=(q,o=0,s=7)=>({x:q.x-s,y:q.y+o-s,w:2*s,h:2*s});
+ const has={loop:l=>l.T.A.loops.length,arcs:l=>l.T.A.arcs.length,detour:l=>l.T.A.detour,spiral:l=>l.T.A.spiral,kink:l=>l.T.A.kinks.length,dot:l=>l.T.A.dots.length};
+ const target={loop:(l,f)=>{ const L=l.T.A.loops, q=L[Math.min(L.length-1,Math.floor(L.length*f))]; return pt(q,l.off,q.r+2); },
+  arcs:(l,f)=>pt(l.T.A.arcs[f>.5?l.T.A.arcs.length-1:0],l.off-24,12), detour:l=>({x:l.T.A.detour.x,y:l.T.A.detour.y+l.off,w:l.T.A.detour.w,h:l.T.A.detour.h}),
+  spiral:l=>pt(l.T.A.spiral,l.off,l.T.A.spiral.r+2), kink:(l,f)=>pt(l.T.A.kinks[f>.5?l.T.A.kinks.length-1:0],l.off,8), dot:l=>pt(l.T.A.dots[0],l.off,6)};
+ const say=(k,l,many)=>({loop:many?((l.w==="you"?mine.t:p.w[l.w])[CONCEIT]===1?"evenly spaced loops = one metaphor":"loops = images"):"loop = an image",arcs:"arcs = narrator explains the meaning",
+  detour:"side loop = a detour off the point",spiral:"spiral = states the moral",kink:"kink = a joke",dot:"dot = a real name or brand"})[k];
+ const who=ws=>ws.length===5?"all 5":ws.length>=3?ws.length+" of 5":ws.map(w=>NAME[w]).join(" & ");
+ Object.keys(KINDS).forEach(k=>{ if(!on(k)) return;
+  const ms=mods.filter(has[k]);
+  if(ms.length&&!cov.includes("m:"+k)){ const l=ms[0]; out.push({style:"mark",b:target[k](l,.62),text:`${say(k,l,true)} (${who(ms.map(m=>m.w))})`}); }
+  if(has[k](hum)&&!cov.includes("h:"+k)) out.push({style:"mark",b:target[k](hum,.2),text:say(k,hum,hum.T.A.loops.length>1)});
+  const you=lines.find(l=>l.w==="you"); if(you&&has[k](you)) out.push({style:"mark",b:target[k](you,.35),text:"yours: "+say(k,you,you.T.A.loops.length>1)});
+ });
+ return out;
+}
+const ORD={0:4,2:2,3:4,5:4,6:2,8:4,9:4,10:2};
+function dist(a,b){ let d=0,n=0; a.forEach((v,i)=>{ if(v==null||b[i]==null) return; d+=ORD[i]?Math.abs(v-b[i])/ORD[i]:+(v!==b[i]); n++; }); return n?d/n:0; }
+function pairMean(ts){ let s=0,n=0; for(let i=0;i<ts.length;i++) for(let j=i+1;j<ts.length;j++){ s+=dist(ts[i],ts[j]); n++; } return s/n; }
+function drawNotes(p,lines,W,H,narrow){
+ const r=rng(cur*31+view.length*7), obst={pts:[],boxes:[]}, nl=mine?3:2, lh2=H/nl;
+ /* the lane captions are drawn text too: keep pencil labels off them */
+ (narrow?[[0,0,110,26],[0,lh2,110,26],[0,lh2*2,110,26]]:[[0,lh2*.86-18,150,72],[0,lh2*1.86-18,112,26],[0,lh2*2.86-18,112,26]]).slice(0,nl).forEach(([x,y,w,h])=>obst.boxes.push({x,y,w,h,label:1}));
+ lines.forEach(l=>l.T.pts.forEach((q,i)=>{ if(i%5===0) obst.pts.push({x:q.x,y:q.y+l.off}); }));
+ let svgOut="";
+ const big=callouts(p,lines), marks=markLabels(p,lines,big.cov||[]);
+ [...big.slice(0,narrow?2:4),...marks.slice(0,narrow?2:20)].forEach(c=>{
+  const fs=c.style==="mark"?(narrow?14:16):(narrow?16:19), b=c.b, lw=textW(c.text,fs)+6, lh=fs+4; let g="";
+  if(c.style==="circle"){ g+=stroke(ellipse(b,r),r,2.2); obst.boxes.push({x:b.x-12,y:b.y-12,w:b.w+24,h:b.h+24}); }
+  if(c.style==="span"){ const y=b.y-12, x0=b.x, x1=b.x+b.w; g+=stroke(curve([x0,y+6],[x0+2,y],.0),r,2)+stroke(curve([x0,y],[x1,y],.03),r,2)+stroke(curve([x1-2,y],[x1,y+6],0),r,2);
+   obst.boxes.push({x:x0,y:y-4,w:x1-x0,h:10}); }
+  const L=c.style==="span"?{x:Math.min(W-lw-6,Math.max(6,b.x+b.w/2-lw/2)),y:b.y-18-lh}:placeLabel({x:b.x-10,y:b.y-10,w:b.w+20,h:b.h+20},lw,lh,obst,W,H);
+  if(!L) return;
+  obst.boxes.push({x:L.x,y:L.y,w:lw,h:lh,label:1});
+  if(c.style!=="span"){ const from=nearest({x:L.x,y:L.y,w:lw,h:lh},[b.x+b.w/2,b.y+b.h/2]), tb=c.style==="circle"?{x:b.x-10,y:b.y-9,w:b.w+20,h:b.h+18}:b, to=nearest(tb,from);
+   if(Math.hypot(to[0]-from[0],to[1]-from[1])>6){ const cv=curve(from,to,.18*(r()<.5?1:-1)); g+=stroke(cv,r,1.8)+head(cv,r).map(h=>stroke(h,r,1.8)).join(""); } }
+  g+=`<text class="gp" x="${(L.x+3).toFixed(1)}" y="${(L.y+lh-5).toFixed(1)}" style="font-size:${fs}px" transform="rotate(${((r()-.5)*3).toFixed(2)} ${(L.x+lw/2).toFixed(1)} ${(L.y+lh/2).toFixed(1)})">${c.text.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</text>`;
+  svgOut+=`<g class="note">${g}</g>`;
+ });
+ return svgOut;
+}
+
+/* ---------- the drawing ---------- */
+const fig=$("#fig"), svg=$("#svg"), tip=$("#tip"); let cur=0, lines=[], anim=null, noteTimer=null, lastSize="";
+function showNotes(delay){ clearTimeout(noteTimer); noteTimer=setTimeout(()=>{ [...document.querySelectorAll(".note")].forEach((n,i)=>setTimeout(()=>n.classList.add("on"),reduce?0:i*320)); },delay); }
+/* the notes are measured in the pencil font, so redo them (only them) once it has loaded */
+function refreshNotes(){ const n=$("#notes"); if(!n) return; const W=fig.clientWidth, H=fig.clientHeight; n.innerHTML=drawNotes(P[cur],lines,W,H,W<560); showNotes(0); }
+function draw(animate){
+ const W=fig.clientWidth, H=fig.clientHeight, narrow=W<560, padL=narrow?8:96, padR=16;
+ lastSize=W+"x"+H;
+ const laneH=H/(mine?3:2), R=draws(cur), p=P[cur];
+ const sc=Math.max(.5,Math.min(1,(W-padL-padR)/1000)), box=k=>({x0:padL,x1:W-padR,base:laneH*k+laneH*.86,amp:laneH*.5,k:sc});
+ lines=MODELS.map((w,i)=>({w,T:thread(p.w[w],R,box(0)),off:(i-2)*3.2*sc}));
+ lines.push({w:"human",T:thread(p.w.human,R,box(1)),off:0});
+ if(mine) lines.push({w:"you",T:thread(mine.t,R,box(2)),off:0});
+ const g=lines.map(l=>`<g class="thread" data-w="${l.w}">${drawThread(l.T,l.w,l.off)}</g>`).join("");
+ const yl=mine?(narrow?`<text x="10" y="${laneH*2+18}">Your writing</text>`:`<text x="8" y="${laneH*2.86-4}">Your writing</text>`):"";
+ const lab=yl+(narrow?`<text x="10" y="18">Five models</text><text x="10" y="${laneH+18}">The person</text>`:
+  `<text x="8" y="${laneH*.86-4}">Five models</text><text class="s" x="8" y="${laneH*.86+13}">Claude, GPT,</text><text class="s" x="8" y="${laneH*.86+29}">Gemini, DeepSeek,</text><text class="s" x="8" y="${laneH*.86+45}">Kimi</text><text x="8" y="${laneH*1.86-4}">The person</text>`);
+ svg.innerHTML=`<defs><clipPath id="reveal"><rect id="rv" x="0" y="0" width="${animate&&!reduce?0:W}" height="${H}"/></clipPath></defs>`+
+  `<line x1="${padL}" x2="${W-padR}" y1="${laneH}" y2="${laneH}" stroke="var(--grid)"/>`+(mine?`<line x1="${padL}" x2="${W-padR}" y1="${laneH*2}" y2="${laneH*2}" stroke="var(--grid)"/>`:"")+lab+
+  `<text class="s" x="${padL}" y="${H-6}">first line</text><text class="s" x="${W-padR}" y="${H-6}" text-anchor="end">last line</text>`+
+  `<g clip-path="url(#reveal)" id="threads">${g}</g><g id="notes">${drawNotes(p,lines,W,H,narrow)}</g>`;
+ $("#ptitle").textContent=p.title.replace(/\b([A-Z])([A-Z']+)\b/g,(m,a,b)=>a+b.toLowerCase());
+ $("#pcount").textContent=`${cur+1} of ${P.length}`;
+ if(animate&&!reduce){ if(anim) cancelAnimationFrame(anim); const rv=$("#rv"), t0=performance.now();
+  const step=t=>{ const v=Math.max(0,Math.min(1,(t-t0)/1700)); rv.setAttribute("width",(W*(1-Math.pow(1-v,3))).toFixed(1)); if(v<1) anim=requestAnimationFrame(step); }; anim=requestAnimationFrame(step); showNotes(1500); }
+ else showNotes(reduce?0:60);
+}
+const ro=new ResizeObserver(()=>{ if(fig.clientWidth+"x"+fig.clientHeight!==lastSize) draw(false); }); ro.observe(fig);
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(refreshNotes);
+$("#next").onclick=()=>{ cur=(cur+1)%P.length; draw(true); };
+$("#prev").onclick=()=>{ cur=(cur-1+P.length)%P.length; draw(true); };
+
+/* ---------- what it means: four takeaways, figures from the key data ---------- */
+$("#means").innerHTML=[[5,"Delete the moral.","End on the specific thing and let the reader draw the point."],
+ [6,"Stop when the point lands.","Cut the paragraph that restates or widens it."],
+ [1,"Let one image be enough.","Don\u2019t carry a metaphor through the whole piece."],
+ [8,"Leave in a detour.","A real aside, one detail that isn\u2019t strictly on-thesis."]].map(([k,h,t])=>{ const s=D.key[k];
+ return `<div><b>${h}</b>${t}<br><span class="n">${{5:"States the moral",6:"Runs on after the climax",1:"Runs one metaphor through",8:"Takes a detour"}[k]}: <span class="key"><i class="dot ai"></i>${s.ai}% of models\u2019 stories</span>, <span class="key"><i class="dot hu"></i>${s.hu}% of people\u2019s</span></span></div>`; }).join("");
+
+/* ---------- try your own writing ---------- */
+const RUB=D.rubric, LAB={figurative:"imagery",conceit:"running metaphor",fresh:"image style",moral:"the moral",commentary:"commentary",unity:"focus",ending:"ending",register:"register",cadence:"rhythm",density:"sentence load",humor:"humour",names:"real names"};
+const optOf=(i,c)=>RUB[i].opts.find(o=>o.c===c);
+const leansModel=(i,c)=>{ const o=optOf(i,c); return !!o&&o.ai>o.hu; };
+function modelLike(t){ return t.filter((c,i)=>leansModel(i,c)).length; }
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c]);
+const tryBox=$("#try"), ta=$("#mine"), readBtn=$("#read"), stopBtn=$("#stop"), clearBtn=$("#clearmine"), status=$("#status"), report=$("#report");
+let sample=null, ctl=null;
+const COPY={not_granted:"Claude isn\u2019t allowed for this page in your view.",sampling_disabled:"Claude isn\u2019t available on this account.",
+ rate_limited:"Too many reads just now. Give it a minute, then try again.",session_expired:"Sign in to Claude again, then retry.",
+ refused:"Claude wouldn\u2019t read this text. Try a different passage.",invalid_json:"The read came back garbled. Try again.",
+ empty_completion:"Nothing came back. Try a shorter passage.",prompt_too_large:"That\u2019s too long. Paste a section instead.",
+ upstream_error:"Something went wrong on the way. Try again."};
+const HIDE={not_granted:1,sampling_disabled:1,not_declared:1,capability_disabled:1,capability_removed:1};
+function unavailable(msg){ readBtn.disabled=true; readBtn.textContent="Open in Claude to read your own"; status.textContent=msg; }
+readBtn.disabled=true; readBtn.textContent="Checking\u2026";
+if(window.claude&&typeof window.claude.use==="function"){
+ window.claude.use("sample").then(s=>{ sample=s; if(s){ readBtn.disabled=false; readBtn.textContent="Draw my thread"; } else unavailable("Reading your writing needs this page opened inside Claude."); });
+} else unavailable("Reading your writing needs this page opened inside Claude.");
+$("#tryopen").onclick=()=>{ const open=tryBox.hidden; tryBox.hidden=!open; $("#tryopen").setAttribute("aria-expanded",String(open)); if(open) ta.focus(); };
+function prompt(text){
+ const L=["You are rating a piece of writing on twelve structural traits. Judge only how it is built, not its topic or its quality. It may be an essay, article, post, story or slide text.",
+  "For every trait choose exactly one of the allowed numbers. Also give, for every trait, a quote of at most 15 words copied from the text that best shows your rating, or an empty string if nothing does.",
+  'Reply with only JSON in this shape: {"traits": {"figurative": 3, "conceit": 0, ...}, "quotes": {"figurative": "short quote", ...}}',"","The traits:"];
+ RUB.forEach(r=>{ L.push(r.key+": "+r.q); r.opts.forEach(o=>L.push("  "+o.c+" = "+o.say)); });
+ L.push("","The writing:","<<<",text.slice(0,12000),">>>");
+ return L.join("\n");
+}
+function renderReport(){
+ const t=mine.t, n=modelLike(t), q=mine.q||{};
+ const lean=n>=7?"Built more like the models\u2019 stories than people\u2019s.":n<=4?"Built more like people\u2019s stories than the models\u2019.":"Somewhere between the two.";
+ const pulls=t.map((c,i)=>({i,c,o:optOf(i,c)})).filter(x=>x.o&&x.o.ai>x.o.hu).sort((a,b)=>b.o.ai/Math.max(b.o.hu,.5)-a.o.ai/Math.max(a.o.hu,.5));
+ const keeps=t.map((c,i)=>({i,c,o:optOf(i,c)})).filter(x=>x.o&&x.o.ai<=x.o.hu);
+ report.innerHTML=`<p class="verdict"><b>Your writing is model-like on ${n} of 12 traits.</b> ${lean} Your thread is the teal one at the bottom.</p>`+
+  `<div class="strip" aria-hidden="true">${t.map((c,i)=>`<i class="${leansModel(i,c)?"m":"h"}" title="${esc(LAB[RUB[i].key])}"></i>`).join("")}</div>`+
+  `<p class="sub"><span class="key"><i class="dot ai"></i>at a level more common in models\u2019 stories</span> &nbsp; <span class="key"><i class="dot hu"></i>more common in people\u2019s</span></p>`+
+  (pulls.length?`<div class="pulls">${pulls.slice(0,4).map(x=>{ const r=RUB[x.i], qt=q[r.key]?String(q[r.key]).slice(0,160):"";
+   return `<div class="pull"><b>${esc(r.name)}</b>${qt?`<q>${esc(qt)}</q>`:""}<span class="fx">${esc(r.fix)}</span><br><span class="n">At this level: ${x.o.ai}% of models\u2019 stories, ${x.o.hu}% of people\u2019s.</span></div>`; }).join("")}</div>`:"")+
+  (keeps.length?`<p class="sub" style="margin-top:12px">Already reads like a person:</p><div class="ok">${keeps.map(x=>`<span>${esc(LAB[RUB[x.i].key])}: ${esc(x.o.say)}</span>`).join("")}</div>`:"");
+ report.hidden=false;
+}
+function showMine(){ fig.classList.add("three"); requestAnimationFrame(()=>{ draw(true); renderReport(); clearBtn.hidden=false; fig.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"}); }); }
+readBtn.onclick=async()=>{
+ const text=ta.value.trim();
+ if(text.split(/\s+/).length<80){ status.textContent="Paste at least 80 words; structure needs room to show."; return; }
+ if(!sample) return;
+ ctl=new AbortController(); readBtn.disabled=true; stopBtn.hidden=false; status.textContent="Reading how it\u2019s built\u2026 this can take up to a minute.";
+ try{
+  const res=await sample.json(prompt(text),{signal:ctl.signal});
+  const got=res&&res.traits||{}, t=RUB.map(r=>{ const v=Number(got[r.key]); return r.opts.some(o=>o.c===v)?v:null; });
+  if(t.filter(v=>v!==null).length<8){ status.textContent="That read was incomplete. Try again."; return; }
+  /* an unrated trait takes the level most stories share, so it draws as plain as the corpus allows */
+  mine={t:t.map((v,i)=>v!==null?v:RUB[i].opts.reduce((a,b)=>a.hu+a.ai>=b.hu+b.ai?a:b).c),q:res.quotes||{}};
+  status.textContent="Done. Change a sentence and draw it again to see what moves.";
+  showMine();
+ }catch(e){
+  if(e&&e.code==="cancelled") status.textContent="";
+  else { status.textContent=COPY[e&&e.code]||COPY.upstream_error; if(e&&HIDE[e.code]) unavailable(status.textContent); }
+ }finally{ if(sample&&!readBtn.textContent.startsWith("Open")) readBtn.disabled=false; stopBtn.hidden=true; }
+};
+stopBtn.onclick=()=>{ if(ctl) ctl.abort(); };
+clearBtn.onclick=()=>{ mine=null; report.hidden=true; clearBtn.hidden=true; fig.classList.remove("three"); requestAnimationFrame(()=>draw(false)); };
+
+/* ---------- filters ---------- */
+function setView(v){ view=v; document.querySelectorAll("#chips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v?"true":"false")); draw(false); }
+$("#chips").innerHTML=VIEWS.map(([v,lab,sw])=>`<button data-v="${v}" aria-pressed="${v===view}"><i class="sw ${sw==="w"||sw==="all"?sw:""}" style="${sw==="w"||sw==="all"?"":`background:var(--${sw})`}"></i>${lab}</button>`).join("");
+$("#chips").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) setView(b.dataset.v); });
+
+fig.addEventListener("pointermove",e=>{
+ const r=fig.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top; let best=null, bd=1e9;
+ lines.forEach(l=>{ for(let i=0;i<l.T.pts.length;i+=3){ const p=l.T.pts[i], d=(p.x-x)**2+(p.y+l.off-y)**2; if(d<bd){bd=d;best=l;} } });
+ const tg=$("#threads"); if(!tg) return;
+ if(!best||bd>26*26){ tg.classList.remove("dim"); tip.hidden=true; return; }
+ tg.classList.add("dim"); tg.querySelectorAll(".thread").forEach(n=>n.classList.toggle("on",n.dataset.w===best.w));
+ tip.innerHTML=`<b>${NAME[best.w]}</b><br>${words(best.w==="you"?mine.t:P[cur].w[best.w])}`; tip.hidden=false;
+ tip.style.left=Math.min(x+14,r.width-tip.offsetWidth-6)+"px"; tip.style.top=Math.max(6,y-tip.offsetHeight-12)+"px";
+});
+fig.addEventListener("pointerleave",()=>{ const tg=$("#threads"); if(tg) tg.classList.remove("dim"); tip.hidden=true; });
+draw(true);
+
+/* ---------- the key, by family; each mark drawn by the same code on a flat thread with only that trait on ---------- */
+const PLAIN=[1,0,2,3,0,5,1,1,2,3,1,0];
+const FAMS=[["img","Imagery",[[FIG,4,"Many loops","Dense imagery: an image in most sentences",0],[CONCEIT,1,"Identical, evenly spaced loops","One metaphor running through the piece",1],[FRESH,3,"Big loops","Straining for fresh, inventive images",2]]],
+ ["mean","Meaning",[[MORAL,5,"A spiral at the end","States the moral outright",5],[COMMENT,1,"Arcs above the line","The narrator explains what it all means",7],[UNITY,4,"A side loop","A detour off the main point",8]]],
+ ["voice","Voice",[[HUMOR,2,"A sharp kink","A joke or a bit of irony",10],[NAMES,1,"Dots","Real names, brands and places",11],[REGISTER,2,"Changing thickness","Register shifts: casual next to formal",9]]],
+ ["rhy","Rhythm",[[CADENCE,4,"An even ripple","A steady, marked cadence",3],[DENSE,4,"A tight ripple","Every sentence packed with information",4]]],
+ ["end","Ending",[[ENDING,2,"A long tail","Keeps going after the climax",6]]]];
+const KR=draws(3);
+function keyGlyph(fam,i,v){ const t=PLAIN.slice(); t[i]=v; if(i===FIG) t[CONCEIT]=0; if(i===CONCEIT) t[FIG]=4; if(i===FRESH) t[FIG]=3;
+ const T=thread(t,KR,{x0:2,x1:86,base:30,amp:12,k:.5}), keep=view; view=fam==="voice"&&i===REGISTER?"rhy":fam;
+ let s=drawThread(T,"human",0); if(fam==="voice"&&i===REGISTER) s=s.replace(/var\(--rhy\)/g,"var(--voice)"); view=keep; return s.replace(/var\(--plane\)/g,"var(--bg)"); }
+$("#legend").innerHTML=FAMS.map(([fam,lab,items])=>`<div class="fam"><button data-v="${fam}"><i class="sw" style="background:var(--${fam})"></i>${lab}</button>${items.map(([i,v,mark,meaning,k])=>{ const s=D.key[k];
+ return `<div class="li"><svg viewBox="0 0 88 40" aria-hidden="true">${keyGlyph(fam,i,v)}</svg><div><b>${mark}</b><span class="m">${meaning}</span><br><span class="n"><span class="key"><i class="dot hu"></i>${s.hu}%</span> &nbsp; <span class="key"><i class="dot ai"></i>${s.ai}%</span></span></div></div>`; }).join("")}</div>`).join("");
+$("#legend").addEventListener("click",e=>{ const b=e.target.closest("button[data-v]"); if(b){ setView(b.dataset.v); fig.scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"}); } });
+}
+</script>
+
+</body>
+</html>

@@ -13,6 +13,10 @@ flat ground. three.js via importmap, no build step.
 - `js/apps.js` — one entry per shop: title, blurbs, URL, screenshot. Add an app here,
   give it a storefront in `js/town.js` (`FRONTS`) and a room in `js/interiors.js` (`SETS`).
 - `screenshots/` — the framed shots hung inside each room.
+- `shape-of-writing/` — How to read the shape of writing, the live page for the humanplease project
+  (https://ghanemja.github.io/shape-of-writing/). It is built in the private `humanplease` repo
+  (`python3 site/build_index.py` writes `site/standalone/shape-of-writing.html`); copy that file over as
+  `index.html` after rebuilding. Its "Try your own writing" reads text only when opened inside Claude.
 - `portfolio/` — the CAD-workspace portfolio
   (its own `portfolio/README.md`). `portfolio/lab/` is the design prototype for its ink hero
   and cloud transitions. Self-contained: nothing in the town links to it yet.

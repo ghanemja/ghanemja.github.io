@@ -682,13 +682,17 @@
       "title": "humanplease",
       "meta": "writing skills for Claude",
       "pillars": ["communication"],
-      "summary": "Writing skills that keep Claude's prose sounding like a person wrote it.",
+      "summary": "Writing skills for Claude, built from a study of how AI prose is shaped differently from people's.",
       "body": [
-        "Two writing skills for Claude. natural-voice-writing covers rhythm, punctuation and the stock phrasing to avoid. natural-word-choice picks open-ended words the way a specific person would.",
-        "In a Mad Libs test on 10 held-out stories, Claude with no skill gave the same answer to the same blank 49.2% of the time. With natural-word-choice it was 14.0%, and for people, 1.0%, so it narrows the gap but doesn't close it. Across 20 documents, em dashes went from 54 to 0. The Two Cities page turns a chart of 61,575 stories into a hand-drawn map."
+        "Two writing skills for Claude. natural-voice-writing covers rhythm, punctuation, the stock phrasing to avoid and twelve rules about how a piece is built. natural-word-choice picks open-ended words the way a specific person would.",
+        "The structural rules come from StoryScope (Russell et al.), 61,575 stories by people and five AI models. I reproduced 13 of its 15 stated percentages from the released data, then went past it: in 87% of the 10,214 prompts that a person and all five models wrote to, the person's story sits farther from the models than the models sit from each other.",
+        "How to read the shape of writing draws each story as one thread, its loops and tail set by the measured traits, with grease-pencil notes on what differs. Opened inside Claude, it also reads your own writing and draws it beside them. In a Mad Libs test on 10 held-out stories, natural-word-choice cut repeat answers from 49.2% to 14.0%, against 1.0% for people."
       ],
-      "media": { "type": "image", "src": "media/humanplease.jpg", "w": 1400, "h": 875, "alt": "Two Cities: AI-written stories as one city and human writing as the countryside across the water" },
-      "links": []
+      "media": { "type": "image", "src": "media/humanplease.jpg", "w": 1400, "h": 875, "alt": "How to read the shape of writing: six stories written to one prompt drawn as threads, five model threads braided together above the person's, with grease-pencil notes naming each mark" },
+      "screen": { "src": "media/screens/humanplease.mp4", "poster": "media/screens/humanplease.jpg", "w": 1024, "h": 640, "alt": "How to read the shape of writing: six stories to one prompt drawn as threads, grease-pencil notes writing themselves in, then the Meaning and Ending filters" },
+      "links": [
+        { "label": "open it", "url": "https://ghanemja.github.io/shape-of-writing/" }
+      ]
     },
     {
       "id": "mentoring",
