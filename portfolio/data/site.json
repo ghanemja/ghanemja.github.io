@@ -790,7 +790,7 @@
         "color": "#77728A",
         "rgb": "119,114,138",
         "end": true,
-        "ids": ["borrowed-eyes", "zen-garden", "charterscope", "inbox-zero", "doodle-libs", "test-harness", "space-station", "doodles", "mini-avatars", "os-toolbox"]
+        "ids": ["borrowed-eyes", "zen-garden", "charterscope", "inbox-zero", "doodle-libs", "test-harness", "space-station", "doodles", "mini-avatars", "os-toolbox", "accessible-patterns"]
       }
     }
   },
