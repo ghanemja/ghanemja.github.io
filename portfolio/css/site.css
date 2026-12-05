@@ -418,8 +418,8 @@ a.node:hover .lb { text-decoration: underline; text-decoration-color: rgba(30, 3
 .sky-6 .mq-label { color: #fff; text-shadow: 0 1px 2px rgba(40, 20, 60, .35); }
 .chip { display: inline-flex; align-items: center; border-radius: 999px; padding: 9px 14px; font: 500 13px/1 var(--sans); background: rgba(255, 255, 255, .86); color: var(--ink); border: 1px solid rgba(255, 255, 255, .95); }
 .chip:hover { background: #fff; }
-/* "Contact me": a small speech bubble after the side quests (site.json clock.ask). Fill, halo and hairline
-   like every card; its tail is two round lobes, like the clouds', trailing down toward the footer. */
+/* "Contact me": a small speech bubble at the top of the footer (site.json clock.ask). Fill, halo and hairline
+   like every card; its tail is two round lobes, like the clouds', trailing down to her name. */
 .ask { position: relative; display: flex; align-items: center; gap: 16px 28px; width: fit-content; max-width: 720px; margin: 46px 0 40px; padding: 18px 20px 18px 26px; border-radius: 26px; background: var(--tb-paper-solid, #F7F1EC); border: 1px solid var(--tb-edge, rgba(30, 32, 51, .22)); box-shadow: var(--tb-halo-ring); color: var(--ink); transform-origin: 40px 100%; }
 .ask::before, .ask::after { content: ''; position: absolute; border-radius: 50%; background: inherit; border: inherit; box-shadow: var(--tb-halo-ring-sm); }
 .ask::before { left: 34px; top: calc(100% + 11px); width: 17px; height: 17px; }
@@ -697,9 +697,9 @@ html.motion [data-build]:not(.built) .tile-color { clip-path: inset(0 100% 0 0);
 #clock.built:not(.done) .tile-color { animation: rv-wash 750ms var(--ease) calc(420ms + var(--i, 0) * 90ms) both; }
 #clock.built:not(.done) .more-quests .chip { animation: rv-pop 420ms var(--ease) calc(1050ms + var(--i, 0) * 55ms) both; }
 html.motion [data-build]:not(.built) .ask { opacity: 0; }
-#clock.built:not(.done) .ask { animation: rv-ask 520ms var(--tb-ease, var(--ease)) 1150ms both; }
-#clock.built:not(.done) .ask::before { animation: rv-pop 300ms var(--ease) 1370ms both; }
-#clock.built:not(.done) .ask::after { animation: rv-pop 300ms var(--ease) 1440ms both; }
+#notes.built:not(.done) .ask { animation: rv-ask 520ms var(--tb-ease, var(--ease)) 260ms both; }
+#notes.built:not(.done) .ask::before { animation: rv-pop 300ms var(--ease) 480ms both; }
+#notes.built:not(.done) .ask::after { animation: rv-pop 300ms var(--ease) 550ms both; }
 @keyframes rv-ask { from { opacity: 0; scale: .86; translate: 0 10px; } }
 @keyframes rv-wireframe { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes rv-wash { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }

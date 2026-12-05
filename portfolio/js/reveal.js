@@ -12,7 +12,7 @@
 //               cards rise in the first time its tab panel shows (the crane ripple now plays the
 //               first time the map opens, js/plot.js)
 //   Fillet1     the recognition tabs rise, the open group's card rises, its corner fillet draws in ink, a shine sweeps it, items follow
-//   Appearance1 tiles wash from grey to colour, then the chips pop in
+//   the night  the stars twinkle in, then the "Contact me" bubble pops up over the dusk clouds
 import { feature } from './data.js';
 import { reducedMotion, isPhone } from './util.js';
 import { flashBuilt } from './tree.js';
@@ -21,7 +21,7 @@ import { setFlight, onFlightDone, flightReady, revealStopsInView, layoutPlanes, 
 import { initClouds } from './clouds.js';
 
 // How long each build runs before it is marked done (ms), at its designed pace.
-const DUR = { hero: 1900, open: 1500, pillars: 1350, research: 1600, recog: 2000, clock: 1750, notes: 1900 };
+const DUR = { hero: 1900, open: 1500, pillars: 1350, research: 1600, recog: 2000, notes: 1900 };
 // A build starts 200px before its section scrolls into view and is played fast enough to be over in
 // MAX_BUILD ms (the same choreography, sped up), so no card waits ghosted while the reader looks at it.
 const AHEAD = '0px 0px 200px 0px';

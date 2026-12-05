@@ -1,7 +1,7 @@
 // Renders the home page: one CAD part built section by section.
 import { D, proj, feature, cluster, recItemText } from './data.js';
 import { icon } from './icons.js';
-import { esc, md, plain, thumb, mediaStill, isPhone, reducedMotion } from './util.js';
+import { esc, md, isPhone, reducedMotion } from './util.js';
 import { alphaAt, burst, localPoint } from './pop.js';
 import { heroSkyHTML, heroSceneHTML, heroGardenHTML, heroNearHTML, heroGraphHTML, heroGraphStringsHTML, heroKeysHTML, initHeroInk } from './hero-ink.js';
 import { socialHTML } from './social.js';
@@ -631,55 +631,24 @@ function selectRec(k, o = {}) {
   if (o.focus && t) t.focus();
 }
 
-// ---------- 7. off the clock (Appearance1) ----------
-// Six project tiles in an even grid (three by two, then two by three), the other side quests as
-// chips, then a small "Contact me" speech bubble that pops in last (site.json clock.ask).
-function clock() {
-  const C = D.site.clock;
-  const O = D.src.offTheClock;
-  const tiles = C.tiles.map((t, i) => {
-    const p = proj(t.project);
-    const img = mediaStill(p);
-    const title = t.title || p.title;
-    const text = t.text || p.summary;
-    return `
-      <a class="tile" id="${esc(t.id)}" href="#/p/${p.id}" style="--i:${i}">
-        <span class="tile-pic"><img class="tile-gray" src="${esc(thumb(img.src))}" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="tile-color" src="${esc(thumb(img.src))}" alt="${esc(img.alt)}" loading="lazy" decoding="async">${p.screen ? `<video class="tile-clip" muted loop playsinline preload="none" poster="${esc(p.screen.poster)}" data-src="${esc(p.screen.src)}" aria-hidden="true"></video>` : ''}</span>
-        <span class="tile-title">${esc(title)}</span>
-        <span class="tile-text">${esc(text)}</span>
-      </a>`;
-  }).join('');
-  // The other side quests: each chip carries a small round picture, so they scan as pictures too.
-  const more = C.more.map((id, i) => {
-    const s = mediaStill(proj(id));
-    const pic = s && s.src ? `<img class="mq-pic" src="${esc(thumb(s.src))}" alt="" width="28" height="28" loading="lazy" decoding="async">` : '';
-    return `<a class="chip glass${pic ? ' has-pic' : ''}" href="#/p/${id}" style="--i:${i}">${pic}${esc(proj(id).title)}</a>`;
-  }).join('');
-  // "Contact me": a speech bubble whose tail is two round lobes (css/site.css draws them).
-  const A = C.ask;
-  const ask = A ? `
-      <aside class="ask" id="tile-ask" aria-labelledby="ask-kicker">
+// ---------- "Contact me", at the top of the night ----------
+// Off the clock is no longer rendered (its projects are in the hero balloons, Try it here and All
+// projects; site.json clock and projects.json offTheClock keep its data). Its "Contact me" speech
+// bubble (site.json clock.ask) stays: it opens the footer, over the dusk clouds, its two round lobes
+// trailing down to her name, so it reads as something she is saying. It pops in as the footer builds.
+function ask() {
+  const A = D.site.clock && D.site.clock.ask;
+  if (!A) return '';
+  return `
+    <div class="wrap foot-ask">
+      <aside class="ask" id="ask" aria-labelledby="ask-kicker">
         <div class="ask-words">
           <p class="ask-kicker" id="ask-kicker"><span class="ask-dot" aria-hidden="true"></span>${esc(A.kicker)}</p>
           <p class="ask-text">${esc(A.text)}</p>
         </div>
         <a class="btn dark ask-btn" href="${esc(A.url)}"${ext(A.url)}>${esc(A.button)} <span aria-hidden="true">↗</span>${newTab}</a>
-      </aside>` : '';
-  return `
-  <section id="clock" class="sec sky-6" data-key="clock" data-build="clock" aria-labelledby="clock-title">
-    ${cloud('ink-bank-dusk.webp', 'right:-8%;width:min(70%,980px);opacity:.9', 'cloud-head')}
-    ${cloud('real-puff-dusk.webp', 'left:-40px;bottom:16%;width:clamp(140px,16vw,240px);opacity:.85')}
-    <div class="wrap">
-      <header class="sec-head on-dark">
-        ${eyebrow('clock', C.eyebrow)}
-        <h2 id="clock-title" class="h2">${esc(O.title)}.</h2>
-        ${sketch()}
-        <p class="lead">${esc(O.text[0])}</p>
-      </header>
-      <div class="tiles">${tiles}</div>
-      <div class="more-quests"><span class="mq-label">${esc(C.moreLabel)}</span>${more}</div>${ask}
-    </div>
-  </section>`;
+      </aside>
+    </div>`;
 }
 
 // ---------- footer, at night ----------
@@ -697,9 +666,9 @@ function footer() {
   // no CV yet: no button at all (data/site.json → cv.url turns it on)
   const cvBtn = cv.url ? `<a class="btn light" href="${esc(cv.url)}">CV (PDF) <span aria-hidden="true">↓</span></a>` : '';
   return `
-  <footer id="notes" class="night" data-key="clock" data-build="notes" aria-label="${cv.url ? 'CV and contact' : 'Contact'}">
+  <footer id="notes" class="night" data-key="notes" data-build="notes" aria-label="${cv.url ? 'CV and contact' : 'Contact'}">
     <div class="stars" aria-hidden="true">${stars}</div>
-    <img class="night-cloud" src="media/ink/clouds/ink-bank-dusk.webp" alt="" loading="lazy" decoding="async">
+    <img class="night-cloud" src="media/ink/clouds/ink-bank-dusk.webp" alt="" loading="lazy" decoding="async">${ask()}
     <div class="wrap foot">
       <div>
         <p class="foot-name">${esc(F.name)}</p>
@@ -771,28 +740,9 @@ export function layoutPlanes() {
 }
 
 export function renderHome(root) {
-  root.innerHTML = hero() + showcaseHTML({ eyebrow, sketch, cloud }) + socialHTML({ eyebrow, sketch, cloud }) + pillars() + research() + path() + work() + recognition() + clock() + footer();
-  wireTileClips(root);
+  root.innerHTML = hero() + showcaseHTML({ eyebrow, sketch, cloud }) + socialHTML({ eyebrow, sketch, cloud }) + pillars() + research() + path() + work() + recognition() + footer();
   wireShowcase(root);
   wireTabs(document.getElementById('rec-tabs'), { select: selectRec, scrollTo: () => document.getElementById('rec-tabs') });
 }
 
-// Off the clock: a tile whose project has a clip of its live site (p.screen) plays it like a GIF,
-// silent and looping, only while the tile is on screen. It loads when first seen; under reduced
-// motion the still picture stays.
-function wireTileClips(root) {
-  const clips = [...root.querySelectorAll('.tile-clip')];
-  if (!clips.length || reducedMotion() || !('IntersectionObserver' in window)) return;
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      const v = e.target;
-      if (e.isIntersecting) {
-        if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', () => v.classList.add('on'), { once: true }); }
-        v.play().catch(() => {});
-      } else if (!v.paused) v.pause();
-    }
-  }, { threshold: 0.35 });
-  clips.forEach((v) => io.observe(v));
-}
-
-export const SECTION_KEYS = ['hero', 'try', 'open', 'pillars', 'research', 'path', 'work', 'recog', 'clock'];
+export const SECTION_KEYS = ['hero', 'try', 'open', 'pillars', 'research', 'path', 'work', 'recog'];

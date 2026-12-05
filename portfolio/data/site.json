@@ -251,45 +251,6 @@
       "op": "Fillet1",
       "step": 6,
       "groups": true
-    },
-    {
-      "key": "clock",
-      "icon": "appear",
-      "label": "Off the clock",
-      "op": "Appearance1",
-      "step": 7,
-      "kids": [
-        {
-          "icon": "body",
-          "label": "The floating museum",
-          "target": "tile-museum"
-        },
-        {
-          "icon": "body",
-          "label": "The Vanishing Gallery",
-          "target": "tile-vanishing"
-        },
-        {
-          "icon": "body",
-          "label": "QR Compass",
-          "target": "tile-qr"
-        },
-        {
-          "icon": "body",
-          "label": "YarnFlow and Hookpath",
-          "target": "tile-yarnflow"
-        },
-        {
-          "icon": "body",
-          "label": "equalizer",
-          "target": "tile-equalizer"
-        },
-        {
-          "icon": "annot",
-          "label": "Contact me",
-          "target": "tile-ask"
-        }
-      ]
     }
   ],
   "hero": {
@@ -467,7 +428,7 @@
     "big": ["vanishing-gallery", "behaviors", "yarnflow"]
   },
   "open": {
-    "_about": "Open source and writing (js/social.js, Shell1), right after the hero. Open source lists every project with a link to github.com/ghanemja in projects.json: the ids in first lead, the rest follow in projects.json order. Each shows its hook from shelves.json (or the first sentence of its summary) and its GitHub links. show: how many before \"See all\" (showPhone under 700px wide).",
+    "_about": "Open source and writing (js/social.js, Shell1), right after the hero. Open source lists every project with a link to github.com/ghanemja in projects.json: the ids in first lead, the rest follow in projects.json order. Each shows its hook from shelves.json (or the first sentence of its summary) and its GitHub links. show: how many before \"See all\" (showPhone under 700px wide): four on both, so the section stays short.",
     "eyebrow": "Open source and writing",
     "title": "Code I share, and what I write.",
     "lead": "Every project whose code is public on GitHub, and my posts and blogs on LinkedIn.",
@@ -477,8 +438,8 @@
       "less": "Show fewer"
     },
     "first": ["caddy", "smlibquery", "behaviors", "sim-agents", "mylab", "localdesign", "coco", "agent-whiteboard"],
-    "show": 8,
-    "showPhone": 6
+    "show": 4,
+    "showPhone": 4
   },
   "writing": {
     "_about": "LinkedIn posts, shown as cards that open on LinkedIn in a new tab, in this order. To add one, put { \"title\": ..., \"date\": ..., \"url\": ..., \"blurb\": ... } in posts: title and url (the post's own link) are needed, date (for example \"Nov 2026\") and blurb (one line, in Janelle's words) are optional. While posts is empty, one card (all) links to all of her posts on LinkedIn.",
@@ -514,8 +475,7 @@
         "research",
         "path",
         "recog",
-        "work",
-        "clock"
+        "work"
       ],
       "up": [],
       "emphasis": [],
@@ -532,8 +492,7 @@
         "recog",
         "work",
         "pillars",
-        "path",
-        "clock"
+        "path"
       ],
       "up": [
         "research",
@@ -557,8 +516,7 @@
         "work",
         "research",
         "path",
-        "recog",
-        "clock"
+        "recog"
       ],
       "up": [
         "pillars",
@@ -581,8 +539,7 @@
         "research",
         "pillars",
         "path",
-        "recog",
-        "clock"
+        "recog"
       ],
       "up": [
         "work"
@@ -598,7 +555,6 @@
       "name": "Just curious",
       "order": [
         "hero",
-        "clock",
         "try",
         "open",
         "work",
@@ -608,13 +564,12 @@
         "recog"
       ],
       "up": [
-        "clock",
         "work"
       ],
       "emphasis": [
         "side"
       ],
-      "toast": "Rebuilt for the curious: off the clock and all work moved up"
+      "toast": "Rebuilt for the curious: all work moved up, with the side quests in front"
     }
   ],
   "clusterConfig": {
@@ -1034,6 +989,7 @@
     "_about": "Groups run most notable first, and so do the items in each group. Each group is a tab (with In the news last), and one tab shows at a time. Each item: rec (projects.json recognition index) or text; optional press (projects.json press index), url (a source link) or project link; kind and icon (its type); when (a year, only where the data gives one); line (a shorter display line, made of the same words; the full text stays the accessible name). Press (In the news) holds real coverage only: the paper and the patents link from their rows here. The press order is in shelves.json."
   },
   "clock": {
+    "_about": "Off the clock is not shown on the home page now: its projects are in the hero balloons, Try it here and All projects. eyebrow, tiles, moreLabel and more are kept so it can come back. ask is still shown: the \"Contact me\" speech bubble at the top of the footer (js/home.js ask()).",
     "eyebrow": "Off the clock",
     "tiles": [
       {
@@ -1137,10 +1093,6 @@
     {
       "key": "recog",
       "text": "Two granted U.S. patents, an R&D 100 Award nomination, Lincoln Lab's Rookie of the Year, a peer-reviewed paper, and technical reports with the fellows I mentor."
-    },
-    {
-      "key": "clock",
-      "text": "Off the clock I paint, play piano and crochet, and I build for all three with AI: a floating museum for my paintings, crochet tools and beats made from math."
     }
   ]
 }

@@ -331,6 +331,10 @@ a.rc:focus-visible { outline: 2.5px solid var(--i-accent); outline-offset: 1px; 
 #home .night .btn.glass { background: rgba(252, 247, 244, .1); border: 1px solid rgba(252, 247, 244, .7); color: #FCF7F4; -webkit-backdrop-filter: none; backdrop-filter: none; }
 #home .night { padding-top: 300px; }
 #home .night .night-cloud { position: absolute; z-index: 1; left: 4%; top: -150px; width: 92%; height: auto; opacity: .8; pointer-events: none; }
+/* "Contact me" (js/home.js ask()) opens the night: the paper bubble floats over the dusk clouds, above
+   the marbled horizon, and its two lobes trail down to her name, as if she were saying it. */
+#home .night .foot-ask { margin: -250px 0 100px; }
+#home .night .ask { margin: 0; }
 
 /* ---------- project pages ---------- */
 .project { background: linear-gradient(180deg, #E2E1E8 0px, #E9E2E3 520px, #EFE6E1 1100px, #EEE4E0 70%, #EEDDD5 100%); }
@@ -512,6 +516,7 @@ html.lw-open { overflow: hidden; }
   #home .stop.now::before { background: var(--i-accent); }
   #home .night { padding-top: 220px; background-size: 100% 200px, auto; }
   #home .night .night-cloud { left: -10%; top: -90px; width: 120%; }
+  #home .night .foot-ask { margin: -196px 0 64px; }
 
   /* the longest sections on phone, a little shorter: smaller pictures on the pillar and research
      cards, and a little less space between the research cards (desktop unchanged) */
