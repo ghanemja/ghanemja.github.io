@@ -1,10 +1,12 @@
-// All work (Pattern1), one theme at a time so the page stays short, with nothing behind a sideways scroll:
-//   Tabs        a row of tabs (js/tabs.js, the WAI-ARIA pattern): Start here, each theme with its count
-//               (emphasized themes first), then the curated groups (data/site.json → work.groups),
-//               Productivity tools and Also built. One panel shows at a time; the choice is kept for
-//               the session. All the tabs show at once and wrap onto more lines on narrow screens
-//   Start here  about six standout projects as large picture cards, picked for whoever is visiting
-//               (data/shelves.json: one set per configuration, janelle.asm uses "default")
+// All projects (Pattern1), inside Try it here (js/showcase.js frames it), one tab at a time so the page
+// stays short, with nothing behind a sideways scroll:
+//   Tabs        a row of tabs (js/tabs.js, the WAI-ARIA pattern): Try it here (the bento of mini screens,
+//               js/showcase.js), each theme with its count (emphasized themes first), then the curated
+//               groups (data/site.json → work.groups), Productivity tools and Also built. One panel shows
+//               at a time; the choice is kept for the session, and a configuration picks its own first
+//               tab (site.json configs[].tab; a free-text search opens on the theme with the most matches).
+//               All the tabs show at once and wrap onto more lines on narrow screens. (Start here is gone:
+//               the bento is the featured set; shelves.json startHere keeps its picks.)
 //   Panels      a theme's cards in a wrapping grid; Also built as compact rows
 //   Filters     the quick filters (Try it here, In progress, Has code, Has video; these AND together).
 //               While one is on, the tabs step aside for one grid of every matching project across
@@ -22,9 +24,10 @@
 import { D, proj, clusterOf, cluster, shelf, shelfOf, spriteOf, stageOf, stageLabel, featureOf, feature } from './data.js';
 import { $, $$, esc, md, plain, hashRand, thumb, mediaStill, reducedMotion, TILE_COLORS } from './util.js';
 import { S, render as renderTree } from './tree.js';
-import { C, isEmphasized, currentFile } from './config.js';
+import { C, isEmphasized } from './config.js';
 import { openLive, liveUrl } from './live.js';
 import { wireTabs, markTabs } from './tabs.js';
+import { bentoHTML, wireShowcase } from './showcase.js';
 
 // The approved frame drew the plot on a 1440 x 900 stage; positions are kept as percentages of that box.
 const BOX = { x0: 350, x1: 1410, y0: 240, y1: 850 };
@@ -39,12 +42,14 @@ const VIEW_KEY = 'janelle.work.view';
 const TAB_KEY = 'janelle.work.tab';
 let pts = [];
 let view = 'grid';
-let tab = 'start';           // the selected tab: 'start' or a shelf key (a theme or a group)
+let tab = 'start';           // the selected tab: 'start' (the bento) or a shelf key (a theme or a group)
 let mapBuilt = false;
 let listShown = false;
 const filters = new Set();   // several themes at once (a pillar's link): a project shows if it is in any of them
 const quick = new Set();     // quick filters: a project shows only if it passes all of them
 let lastCrane = null;
+let restored = false;        // the tab came back from earlier in the session
+export const tabRestored = () => restored;
 let leaving = false;
 
 const copy = () => D.shelves.copy;
@@ -142,16 +147,6 @@ function clipAttrs(p) {
   return ` data-clip="${esc(src)}"${pos ? ` data-pos="${esc(pos)}"` : ''}`;
 }
 
-// ---------- start here ----------
-
-function startIds() {
-  const a = C.active;
-  const ok = (id) => D.byId.has(id) && !isEnd(shelfOf(id));
-  if (a && a.matches) return [...a.matches].filter(ok).slice(0, 6);
-  const sets = D.shelves.startHere;
-  return ((a && sets[a.id]) || sets.default).filter(ok);
-}
-
 // A one-line hook from the project's own summary: the curated fragment, or its first sentence.
 function hookOf(p) {
   const h = D.shelves.hooks[p.id];
@@ -169,29 +164,6 @@ function pillsHTML(p) {
 }
 function actsHTML(p) {
   return `<div class="wc-acts">${pillsHTML(p)}<a class="wc-open" href="#/p/${esc(p.id)}">${esc(copy().openPage)}<span class="sr-only">: ${esc(p.title)}</span> <span aria-hidden="true">→</span></a></div>`;
-}
-
-function startCard(p, i) {
-  const c = shelf(shelfOf(p.id));
-  return `<li class="wc-li" style="--i:${i}"><article class="wcard big" data-id="${esc(p.id)}"${clipAttrs(p)} style="--c:${c.color}">
-      ${picHTML(p)}
-      <div class="wc-body">
-        <span class="wc-kicker"><span class="fdot"></span>${esc(c.label)}</span>
-        <h4 class="wc-t">${esc(p.title)}</h4>
-        <span class="wc-hook">${esc(hookOf(p))}</span>
-      </div>${actsHTML(p)}</article></li>`;
-}
-
-function startHTML() {
-  const a = C.active;
-  const ids = startIds();
-  let note = '';
-  if (a && a.matches) note = fill(copy().matchesFor, { query: esc(a.name) });
-  else if (a && a.preset) note = fill(copy().pickedFor, { file: `<span class="sh-file">${esc(currentFile())}</span>` });
-  // the panel is named by its tab; the heading stays for screen readers' heading list
-  return `
-    <div class="start-head"><h3 id="start-title" class="start-t sr-only">${esc(copy().startHere)}</h3>${note ? `<span class="start-for">${note}</span>` : ''}</div>
-    <ul class="start-grid" role="list">${ids.map((id, i) => startCard(proj(id), i)).join('')}</ul>`;
 }
 
 // ---------- the panels: a theme's cards in a grid, Also built as compact rows ----------
@@ -268,7 +240,7 @@ function listHTML() {
 
 // ---------- the bar: the quick filters, then the tabs ----------
 
-// The tab order: Start here, the themes (emphasized ones, or the ones holding the most matches, first),
+// The tab order: Try it here (the bento), the themes (emphasized ones, or the ones holding the most matches, first),
 // then the curated groups (Productivity tools, then Also built).
 function tabKeys() {
   return ['start', ...emphOrder().filter((k) => !groupDef(k)), ...D.groupKeys.filter((k) => !isEnd(k)), ...D.groupKeys.filter(isEnd)];
@@ -277,7 +249,7 @@ function tabKeys() {
 const TAB_BREAK = '<span class="wtabs-br" aria-hidden="true"></span>';
 
 function tabHTML(k) {
-  if (k === 'start') return `<button type="button" role="tab" class="wtab wtab-start" id="wtab-start" data-k="start" aria-controls="start-here" aria-selected="false" tabindex="-1">${esc(copy().startHere)}</button>`;
+  if (k === 'start') return `<button type="button" role="tab" class="wtab wtab-start" id="wtab-start" data-k="start" aria-controls="start-here" aria-selected="false" tabindex="-1">${QICON.live}${esc((D.site.show && D.site.show.tab) || copy().startHere)}</button>`;
   const c = shelf(k);
   const n = D.members[k].length;
   return `<button type="button" role="tab" class="wtab${groupDef(k) ? ' gtab' : ''}" id="wtab-${k}" data-k="${k}" aria-controls="shelf-${k}" aria-selected="false" tabindex="-1" style="--c:${c.color}"><span class="fdot"></span>${esc(c.label)} <span class="n count" data-to="${n}">${n}</span></button>`;
@@ -415,9 +387,7 @@ function sortAcross(host, order, cap) {
 }
 
 export function applyEmphasis() {
-  const start = $('#start-here');
-  if (!start) return;
-  start.innerHTML = startHTML();
+  if (!$('#work-tabs')) return;
 
   // Tabs: emphasized themes (or the themes holding the most matches) first; inside a theme, the
   // matching projects first, the rest a little quieter. The list and the filter results follow.
@@ -477,11 +447,12 @@ export function renderPlot() {
   const root = $('#plot-root');
   root.innerHTML = `
     <div class="wempty" id="work-empty" role="status" hidden><p>${esc(copy().empty)}</p><button type="button" class="wclear" data-clear>${esc(copy().clear)} <span aria-hidden="true">×</span></button></div>
-    <div class="start" id="start-here" role="tabpanel" aria-labelledby="wtab-start"></div>
+    <div class="start tr-start" id="start-here" role="tabpanel" aria-labelledby="wtab-start">${bentoHTML()}</div>
     <div class="shelves" id="shelves">${D.shelfKeys.map(shelfHTML).join('')}${resultsHTML()}</div>
     <div class="wlist-view" id="list-view" hidden>${listHTML()}</div>
     <div class="map" id="map-view" hidden>${mapHTML()}</div>`;
 
+  wireShowcase(root);
   const bar = $('#work-bar');
   bar.addEventListener('click', (e) => {
     const b = e.target.closest('.qchip');
@@ -523,7 +494,8 @@ export function renderPlot() {
   initClips(root);
   let saved = null, savedTab = null;
   try { saved = sessionStorage.getItem(VIEW_KEY); savedTab = sessionStorage.getItem(TAB_KEY); } catch { /* storage blocked */ }
-  tab = savedTab === 'start' || (savedTab && D.members[savedTab]) ? savedTab : 'start';
+  restored = savedTab === 'start' || !!(savedTab && D.members[savedTab]);
+  tab = restored ? savedTab : defaultTab();
   markTabs($('#work-tabs'), tab);
   setView(VIEWS.includes(saved) ? saved : 'grid');
   applyEmphasis();
@@ -568,11 +540,37 @@ export function selectTab(k, o = {}) {
   if (panel && getComputedStyle(bar).position === 'sticky' && panel.getBoundingClientRect().top < bar.getBoundingClientRect().bottom) panel.scrollIntoView({ block: 'start' });
 }
 
-// A new configuration (a persona, a search) rebuilds Start here, so the tabs go back to it.
+// The tab a configuration opens on: its own (site.json configs[].tab, e.g. Open tools for Engineers), the
+// theme holding the most matches for a free-text search, or else the bento.
+function defaultTab() {
+  const a = C.active;
+  if (a && a.matches) return emphOrder().find((k) => D.members[k].some((p) => a.matches.has(p.id))) || 'start';
+  return a && a.tab && D.members[a.tab] ? a.tab : 'start';
+}
+
+// A new configuration (a persona, a search) opens on its own tab, with the filters off.
 export function resetTab() {
-  tab = 'start';
+  tab = defaultTab();
   try { sessionStorage.setItem(TAB_KEY, tab); } catch { /* storage blocked */ }
+  filters.clear(); quick.clear();
   markTabs($('#work-tabs'), tab);
+  applyFilters();
+}
+
+// From outside (the search's "Open source", the "see everything I've open-sourced" link): one quick
+// filter on, alone (Has code), in whichever view is showing.
+export function showQuick(q) {
+  if (!QUICK[q]) return;
+  filters.clear(); quick.clear(); quick.add(q);
+  applyFilters();
+}
+
+// From outside (the hero crane's "All 64 projects"): every theme and group as one grid.
+export function showAll() {
+  filters.clear(); quick.clear();
+  D.shelfKeys.forEach((k) => filters.add(k));
+  if (view === 'map') setView('grid', true);
+  applyFilters();
 }
 
 // an ink red line runs under a tab's name: the one a jump from the tree or the search chose
@@ -616,7 +614,8 @@ function applyFilters() {
   $$('#shelves > .shelf').forEach((sh) => { sh.hidden = sh.id === 'work-results' ? !on : (!tabbed || sh.dataset.k !== tab); });
   const cnt = $('#work-count');
   cnt.hidden = tabbed;   // each tab carries its own count
-  cnt.textContent = filters.size ? fill(V.countIn, { count: countText(total), themes: andList([...filters].map((k) => shelf(k).label)) }) : countText(total);
+  const all = filters.size === D.shelfKeys.length;
+  cnt.textContent = all && !quick.size ? fill(D.site.work.eyebrow, { n: total }) : filters.size && !all ? fill(V.countIn, { count: countText(total), themes: andList([...filters].map((k) => shelf(k).label)) }) : countText(total);
   $$('#work [data-clear]').forEach((b) => { if (b.closest('#work-bar')) b.hidden = !on; });
   $('#work-empty').hidden = !(on && total === 0);
   const w = document.getElementById('work');
@@ -714,14 +713,8 @@ function initClips(root) {
   window.addEventListener('hashchange', stopClips);   // a project page opened over the grid
 }
 
-// ---------- the build: the start cards unfold from a crease, each theme's cards rise as it arrives ----------
-// (js/reveal.js calls these; the crane ripple now plays the first time the map opens)
-
-// Returns how long (ms) the start cards take to unfold.
-export function runPlotBuild() {
-  const n = $$('#start-here .wc-li').length;
-  return 260 + n * 90 + 700;
-}
+// ---------- the build: each theme's cards rise as it arrives (js/reveal.js); the crane ripple plays the
+// first time the map opens ----------
 
 function runCraneBuild() {
   const seed = pts.find((p) => p.id === 'cadme') || pts[0];

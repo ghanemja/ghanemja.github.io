@@ -129,7 +129,7 @@ function build(qRaw) {
 }
 
 // The section's own words, so "teaching" or "tennis" finds the section whose heading says it.
-const SEC_COPY = { research: 'researchSection', recog: 'recognition' };
+const SEC_COPY = { what: 'pillars', try: 'show', recog: 'recognition' };
 const secWords = (f) => { const c = D.site[SEC_COPY[f.key] || f.key] || {}; return `${f.label} ${f.op} ${c.eyebrow || ''} ${c.title || ''}`.toLowerCase(); };
 const bulletText = (b) => (typeof b === 'string' ? b : (b && b.text) || '');
 
@@ -162,9 +162,9 @@ function results(q) {
       const c = shelf(k);
       if (has(c.label.toLowerCase(), q)) out.push({ group: 'Go to', ic: 'dot:' + c.color, label: `All projects: ${c.label}`, meta: `${D.members[k].length} projects`, run: () => nav.cluster(k) });
     });
-    // Open source and writing: its two parts by name, and each LinkedIn post by its words (js/social.js).
+    // Open source (the Has code filter) and Writing (in the footer) by name, and each LinkedIn post by its words (js/social.js).
     out.push(...socialResults(q, nav));
-    // The Timeline's stops ("tennis" finds Miami) and the bullets on the three "What I do" cards.
+    // The Timeline's stops ("tennis" finds Miami) and the bullets in What I do's three tabs (a hit selects its tab).
     (D.src.timeline || []).forEach((s, i) => {
       if (!document.getElementById('stop-' + i)) return;   // only the stops the page shows
       if (has(`${s.when} ${s.title} ${s.text}`.toLowerCase(), q)) out.push({ group: 'Timeline', ic: 'sweep', label: `${s.title} · ${s.when}`, sub: s.text, run: () => nav.target('stop-' + i) });

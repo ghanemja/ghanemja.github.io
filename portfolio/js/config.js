@@ -8,7 +8,8 @@ import { correct } from './fuzzy.js';
 const KEY = 'janelle.for';
 const STOP = new Set('a an and the for of to in on into with my me i im what you are or about at by from like love lot things stuff some just'.split(' '));
 
-export const C = { active: null }; // { id, name, order, up, emphasis:Set<cluster>|null, matches:Set<id>|null, query, toast, pillarFirst }
+export const C = { active: null }; // { id, name, order, up, emphasis:Set<cluster>|null, matches:Set<id>|null, query, toast, pillarFirst, tab }
+// pillarFirst: the What I do tab it opens on; tab: the All projects tab it opens on (js/plot.js)
 
 // The "Open as" picker (js/persona.js) shows each configuration as a file type of Janelle.
 // janelle.asm is the default order (no configuration); the others map to the presets in site.json.
@@ -74,7 +75,7 @@ export function matchProjects(q) {
 }
 
 function fromPreset(c) {
-  return { id: c.id, name: c.name, order: c.order.slice(), up: c.up.slice(), emphasis: c.emphasis.length ? new Set(c.emphasis) : null, matches: null, query: '', toast: c.toast, pillarFirst: c.pillarFirst || null, preset: true };
+  return { id: c.id, name: c.name, order: c.order.slice(), up: c.up.slice(), emphasis: c.emphasis.length ? new Set(c.emphasis) : null, matches: null, query: '', toast: c.toast, pillarFirst: c.pillarFirst || null, tab: c.tab || null, preset: true };
 }
 
 // Turns a configuration id, a persona file name or free text into a configuration.

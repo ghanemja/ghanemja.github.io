@@ -29,7 +29,7 @@
   /* the bar sits over the top 96px: anchors land below it, and the page's top starts under it */
   body.has-secbar #home { padding-top: 40px; }
   body.has-secbar #home > .sec, body.has-secbar #home > .night { scroll-margin-top: 36px; }
-  body.has-secbar :is([id^="stop-"], [id^="rec-"], [id^="tile-"], [id^="plane-"], #open-source, #open-writing, #research-lab) { scroll-margin-top: 112px; }
+  body.has-secbar :is([id^="stop-"], [id^="rec-"], [id^="tile-"], [id^="plane-"], #foot-writing, #research-lab) { scroll-margin-top: 112px; }
   body.has-secbar .toast { top: 104px; }
   /* a section the bar jumped to takes the focus quietly */
   #home > section[tabindex="-1"]:focus, #notes[tabindex="-1"]:focus { outline: none; }

@@ -17,7 +17,7 @@
   position: relative; padding: 18px 22px 14px; border-radius: 18px;
   background: var(--i-paper, rgba(247, 241, 236, .94)); border: var(--i-line, 1px solid rgba(30, 32, 51, .22)); box-shadow: var(--i-shadow, 0 0 0 4px #D3D5E0, 0 0 0 5px rgba(11, 13, 15, .62));
 }
-#open-source, #open-writing { scroll-margin-top: 96px; }
+
 .os-top { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; margin-bottom: 8px; }
 #home .os-h { display: flex; align-items: center; gap: 9px; margin: 0; font: 400 22px/1.15 var(--serif); font-optical-sizing: auto; letter-spacing: -.005em; color: var(--i-ink, #1E2033); }
 .os-ic { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; border: 1.2px solid var(--i-ink, #1E2033); background: #FCF7F4; color: var(--i-accent, #A9483B); }
@@ -140,7 +140,6 @@ body.touring .li-box, body.drawer-open .li-box, html.lw-open .li-box, body:has(d
   .wr-list { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 }
 @media (max-width: 999px) {
-  #open-source, #open-writing { scroll-margin-top: 72px; }
   /* it tucks away to the right while the reader scrolls down, so it never sits over the text being read */
   .li-box { right: 12px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transition: opacity .25s ease, visibility 0s linear .25s, translate .3s var(--tb-ease, ease); }
   .li-box.on { transition: opacity .25s ease, translate .3s var(--tb-ease, ease); }

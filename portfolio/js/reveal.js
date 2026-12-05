@@ -3,25 +3,21 @@
 // site.css): ink lines draw in with stroke-dashoffset, everything else is transform, opacity and
 // clip-path. Under prefers-reduced-motion everything is shown in its final state.
 //   every head  a hand-drawn ink line draws under the section heading
-//   Planes      the ink reference planes draw, middle first, then the cards rise onto them
-//   Extrude1    cards extrude from a dashed footprint, CADME first
-//   Shell1      each card starts as a solid block, its middle hollows out to a thin wall, then its items
-//               appear inside (open source and writing, js/social.js and css/social.css)
+//   Mirror1     Try it here's mini screens open (css/showcase.css); All projects' bar rises with them
+//   Planes      What I do: the open tab's ink reference plane draws, then its cards rise onto it
 //   Sweep1      the contrail draws with scroll and the plane rides it (js/home.js setFlight)
-//   Pattern1    the Start here cards unfold from a centre crease, one after another; each theme's
-//               cards rise in the first time its tab panel shows (the crane ripple now plays the
-//               first time the map opens, js/plot.js)
+//   Pattern1    each theme's cards rise in the first time its tab panel shows (the crane ripple plays
+//               the first time the map opens, js/plot.js)
 //   Fillet1     the recognition tabs rise, the open group's card rises, its corner fillet draws in ink, a shine sweeps it, items follow
 //   the night  the stars twinkle in, then the "Contact me" bubble pops up over the dusk clouds
 import { feature } from './data.js';
 import { reducedMotion, isPhone } from './util.js';
 import { flashBuilt } from './tree.js';
-import { runPlotBuild } from './plot.js';
 import { setFlight, onFlightDone, flightReady, revealStopsInView, layoutPlanes, inkDrivesFlight } from './home.js';
 import { initClouds } from './clouds.js';
 
 // How long each build runs before it is marked done (ms), at its designed pace.
-const DUR = { hero: 1900, open: 1500, pillars: 1350, research: 1600, recog: 2000, notes: 1900 };
+const DUR = { hero: 1900, what: 1350, recog: 2000, notes: 1900 };
 // A build starts 200px before its section scrolls into view and is played fast enough to be over in
 // MAX_BUILD ms (the same choreography, sped up), so no card waits ghosted while the reader looks at it.
 const AHEAD = '0px 0px 200px 0px';
@@ -47,7 +43,7 @@ export function initReveal() {
   const secs = [...document.querySelectorAll('[data-build]')];
   // The planes are sized to their cells; keep them in step with layout changes.
   layoutPlanes();
-  const grid = document.querySelector('#pillars .pillars');
+  const grid = document.querySelector('#what .wd-board');
   if (grid && 'ResizeObserver' in window) new ResizeObserver(() => layoutPlanes()).observe(grid);
   initClouds();
   const shelves = [...document.querySelectorAll('#shelves .shelf')];
@@ -107,13 +103,7 @@ function trackFlight() {
 
 function build(sec) {
   const key = sec.dataset.build;
-  if (key === 'pillars') {
-    // Middle plane first, then left and right.
-    layoutPlanes();
-    const cards = [...sec.querySelectorAll('.pcell')];
-    const order = [1, 0, 2];
-    cards.forEach((c, i) => c.style.setProperty('--o', String(Math.max(0, order.indexOf(i)))));
-  }
+  if (key === 'what') layoutPlanes();   // the open tab's plane, sized before it draws
   sec.querySelectorAll('.r-item').forEach((el, i) => el.style.setProperty('--i', String(i)));
   sec.classList.add('built');
   countUp(sec, 100);
@@ -123,7 +113,7 @@ function build(sec) {
     if (pendingPath) finish(sec);
     return; // finishes when the plane reaches "Next"
   }
-  const ms = key === 'work' ? runPlotBuild() : DUR[key] || 1200;
+  const ms = DUR[key] || 1200;
   if (key === 'hero') { setTimeout(() => finish(sec), ms); return; }   // the hero's own entrance keeps its pace
   requestAnimationFrame(() => { const rate = quicken(sec); setTimeout(() => finish(sec), ms / rate); });
 }

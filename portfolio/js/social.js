@@ -1,13 +1,14 @@
-// Open source and writing (Shell1), and the LinkedIn box that keeps falling down the page.
-//   The section: the projects whose code is public on GitHub (a link to github.com/ghanemja in
-//   data/projects.json; site.json open.first leads, the rest follow in projects.json order), and
-//   the LinkedIn posts in site.json writing.posts, as cards that open on LinkedIn. While that list
-//   is empty, one card links to all of her posts there.
+// The Writing card and the LinkedIn box that keeps falling down the page.
+//   Open source and writing is no longer a section (site.json open and writing keep its data): the
+//   projects whose code is public on GitHub (a link to github.com/ghanemja in data/projects.json) are
+//   the Has code filter in Try it here, and the search's "Open source" turns it on. The Writing card
+//   (writingHTML: the LinkedIn posts in site.json writing.posts, as cards that open on LinkedIn, or while
+//   that list is empty one card that links to all of her posts there) sits in the footer by "Contact me".
 //   The box (site.json linkedin): one fixed element on the right, a round button on phones. When the
 //   page scrolls it is carried along, then gravity drops it back to its place with a small bounce.
 //   Only its transform changes each frame; under reduced motion it sits still.
-import { D, proj, cluster, clusterOf, stageOf, stageLabel } from './data.js';
-import { esc, plain, scrollToEl } from './util.js';
+import { D, proj } from './data.js';
+import { esc } from './util.js';
 
 const GH = /^https?:\/\/(www\.)?github\.com\/ghanemja\//i;
 const newTab = '<span class="sr-only"> (opens in a new tab)</span>';
@@ -28,28 +29,9 @@ export function openProjects() {
   return [...first, ...D.projects.filter((p) => !first.includes(p))].filter((p) => codeLinks(p).length);
 }
 
-// One line in the project's own words: its hook in shelves.json, or the first sentence of its summary.
-function hookOf(p) {
-  const h = D.shelves.hooks[p.id];
-  if (h) return h;
-  return plain(p.summary).split(/(?<=[.!?])\s+/)[0].replace(/[.]$/, '');
-}
-
-function item(p, i, O) {
-  const c = cluster(clusterOf(p.id));
-  const st = stageOf(p);
-  const tag = st === 'folded' ? '' : `<span class="os-tag">${esc(stageLabel(st))}</span>`;
-  const links = codeLinks(p).map((l) => `<a class="os-code" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}<span aria-hidden="true">↗</span><span class="sr-only">, ${esc(p.title)} on GitHub (opens in a new tab)</span></a>`).join('');
-  const cls = `os-item${i >= O.show ? ' os-extra' : ''}${i >= O.showPhone ? ' os-extra-phone' : ''}`;
-  return `<li class="${cls}" style="--c:${c.color};--i:${Math.min(i, O.show)};--k:${Math.max(0, i - O.show)}">
-          <span class="os-dot" title="${esc(c.label)}" aria-hidden="true"></span>
-          <span class="os-head"><a class="os-name" href="#/p/${esc(p.id)}">${esc(p.title)}</a>${tag}</span>
-          <span class="os-sum">${esc(hookOf(p))}</span>
-          <span class="os-links">${links}</span>
-        </li>`;
-}
-
-function writing() {
+// The Writing card, in the footer beside "Contact me": the posts, or while there are none one card,
+// "My posts on LinkedIn", then "Let's connect on LinkedIn".
+export function writingHTML() {
   const W = D.site.writing;
   const A = W.all;
   const posts = (W.posts || []).filter((p) => p && p.title && p.url);
@@ -73,43 +55,10 @@ function writing() {
   if (L && L.url) body += `
         <a class="wr-all" href="${esc(L.url)}" target="_blank" rel="noopener">${esc(L.label)} ${esc(L.sub)} <span aria-hidden="true">↗</span>${newTab}</a>`;
   return `
-      <div class="os-card wr-card" id="open-writing" style="--o:1">
-        <div class="os-top"><h3 class="os-h"><span class="os-ic">${ric('pen')}</span>${esc(W.title)}${posts.length ? ` <span class="os-n">${posts.length}</span>` : ''}</h3></div>
+      <section class="os-card wr-card" id="foot-writing" aria-labelledby="foot-writing-t">
+        <div class="os-top"><h2 class="os-h" id="foot-writing-t"><span class="os-ic">${ric('pen')}</span>${esc(W.title)}${posts.length ? ` <span class="os-n">${posts.length}</span>` : ''}</h2></div>
         ${body}
-      </div>`;
-}
-
-// The section's markup; home.js passes in its shared helpers (eyebrow, the brush stroke, a cloud).
-export function socialHTML({ eyebrow, sketch, cloud }) {
-  const O = D.site.open;
-  const ps = openProjects();
-  const n = ps.length;
-  const gh = (D.src.contact || []).find((c) => /github\.com/.test(c.url));
-  const more = n > O.showPhone ? `<button type="button" class="os-more${n > O.show ? '' : ' os-more-phone'}" aria-expanded="false" aria-controls="os-list" data-os-more><span class="os-m-open">${esc(O.code.all.replace('{n}', n))}</span><span class="os-m-close">${esc(O.code.less)}</span></button>` : '';
-  return `
-  <section id="open" class="sec sky-1" data-key="open" data-build="open" aria-labelledby="open-title">
-    ${cloud('ink-puff-blue.webp', 'right:-2%;top:96px;width:clamp(110px,13vw,190px);opacity:.85', 'cloud-side')}
-    <div class="wrap">
-      <header class="sec-head">
-        ${eyebrow('open', O.eyebrow)}
-        <h2 id="open-title" class="h2">${esc(O.title)}</h2>
-        ${sketch()}
-        <p class="lead">${esc(O.lead)}</p>
-      </header>
-      <div class="os-grid">
-      <div class="os-card" id="open-source" style="--o:0">
-        <div class="os-top">
-          <h3 class="os-h"><span class="os-ic">${ric('code')}</span>${esc(O.code.title)} <span class="os-n"><span class="count" data-to="${n}">${n}</span></span></h3>
-          ${gh ? `<a class="os-gh" href="${esc(gh.url)}" target="_blank" rel="noopener">${esc(gh.label)} <span aria-hidden="true">↗</span>${newTab}</a>` : ''}
-        </div>
-        <ul class="os-list" id="os-list">
-        ${ps.map((p, i) => item(p, i, O)).join('')}
-        </ul>
-        ${more}
-      </div>${writing()}
-      </div>
-    </div>
-  </section>`;
+      </section>`;
 }
 
 // Palette results for this section: its two parts by name, and each post by its words.
@@ -120,9 +69,9 @@ export function socialResults(q, nav) {
   const out = [];
   if (!D.site.open) return out;
   const n = openProjects().length;
-  if (asks(q, OPEN_WORDS) || 'open source'.startsWith(q)) out.push({ group: 'Go to', ic: 'shell', label: `${D.site.open.code.title}: ${n} projects with public code`, meta: 'github.com', run: () => nav.target('open-source') });
+  if (asks(q, OPEN_WORDS) || 'open source'.startsWith(q)) out.push({ group: 'Go to', ic: 'shell', label: `${D.site.open.code.title}: ${n} projects with public code`, meta: 'github.com', run: () => nav.quick('code') });
   const W = D.site.writing;
-  if (asks(q, WRITE_WORDS)) out.push({ group: 'Go to', ic: 'quote', label: W.all.title, meta: 'LinkedIn', run: () => nav.target('open-writing') });
+  if (asks(q, WRITE_WORDS)) out.push({ group: 'Go to', ic: 'quote', label: W.all.title, meta: 'LinkedIn', run: () => nav.target('foot-writing') });
   (W.posts || []).forEach((p) => {
     if (p && p.title && p.url && `${p.title} ${p.blurb || ''} ${p.date || ''}`.toLowerCase().includes(q)) out.push({ group: W.title, ic: 'quote', label: p.title, sub: p.blurb || '', meta: p.date || 'LinkedIn', url: p.url });
   });
@@ -130,16 +79,6 @@ export function socialResults(q, nav) {
 }
 
 export function initSocial() {
-  const btn = document.querySelector('[data-os-more]');
-  if (btn) {
-    btn.addEventListener('click', () => {
-      const open = btn.getAttribute('aria-expanded') !== 'true';
-      btn.setAttribute('aria-expanded', String(open));
-      document.getElementById('os-list').classList.toggle('all', open);
-      // folding the list back up: keep the button in view
-      if (!open) { const r = btn.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) scrollToEl(btn, { block: 'center' }); }
-    });
-  }
   initBox();
 }
 

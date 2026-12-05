@@ -1,11 +1,11 @@
 // Renders the home page: one CAD part built section by section.
 import { D, proj, feature, cluster, recItemText } from './data.js';
 import { icon } from './icons.js';
-import { esc, md, isPhone, reducedMotion } from './util.js';
+import { esc, md, plain, thumb, mediaStill, TILE_COLORS, isPhone, reducedMotion } from './util.js';
 import { alphaAt, burst, localPoint } from './pop.js';
 import { heroSkyHTML, heroSceneHTML, heroGardenHTML, heroNearHTML, heroGraphHTML, heroGraphStringsHTML, heroKeysHTML, initHeroInk } from './hero-ink.js';
-import { socialHTML } from './social.js';
-import { showcaseHTML, wireShowcase } from './showcase.js';
+import { writingHTML } from './social.js';
+import { showcaseHTML } from './showcase.js';
 import { wireTabs, markTabs } from './tabs.js';
 
 
@@ -108,159 +108,139 @@ export function wireHero() {
   initHeroInk();
 }
 
-// ---------- 2. three pillars (Planes) ----------
-function pillars() {
-  const P = D.site.pillars;
-  const cards = P.cards.map((c) => {
-    let media;
-    if (typeof c.press === 'number') {
-      const pr = D.src.press[c.press];
-      media = `<div class="pillar-media pillar-press"><p class="pp-out">${esc(pr.outlet)} · ${esc(pr.date)}</p><p class="pp-head">${esc(pr.headline)}</p></div>`;
-    } else {
-      media = `<img class="pillar-media" src="${esc(c.image.src)}" alt="${esc(c.image.alt)}" style="object-position:${esc(c.image.pos || '50% 50%')}" loading="lazy" decoding="async" width="640" height="400">`;
-    }
-    const ink = PLANE_INK[c.key] || c.color;
-    const bullets = c.bullets.map((b) => {
-      const t = typeof b === 'string' ? b : b.text;
-      const dot = typeof b === 'string' ? 'var(--pc)' : b.dot;
-      return `<li><span class="dot" style="background:${dot}" aria-hidden="true"></span><span>${countify(esc(t))}</span></li>`;
-    }).join('');
-    let link = '';
-    if (c.link.clusters) {
-      const n = c.link.clusters.reduce((s, k) => s + D.members[k].length, 0);
-      link = `<a class="more" href="#work" data-clusters="${c.link.clusters.join(',')}">${esc(c.link.label).replace('{n}', countSpan(n))}</a>`;
-    } else if (typeof c.link.press === 'number') {
-      link = `<a class="more" href="${esc(D.src.press[c.link.press].url)}" target="_blank" rel="noopener">${esc(c.link.label)}${newTab}</a>`;
-    }
-    // Each card stands on its reference plane: a skewed parallelogram drawn in ink (layoutPlanes).
-    return `
-      <div class="pcell${c.key === 'research' ? ' raised' : ''}" data-pillar="${c.key}" style="--pc:${ink}">
-        <svg class="iplane" aria-hidden="true" focusable="false"><path pathLength="100"/></svg>
-        <span class="iplane-label" aria-hidden="true">Plane${c.n}</span>
-        <article class="card pillar" id="plane-${c.key}" data-pillar="${c.key}">
-          ${media}
+// ---------- 2. what I do (Planes): research, teaching and mentoring, one tab at a time ----------
+// One section with a tab per pillar card (site.json pillars.tabs; js/tabs.js, like Recognition). Each panel
+// stands on its ink reference plane (layoutPlanes). Research is the Lincoln Lab card (researchSection.lab)
+// and the Innovation and research bullets it doesn't already say; Teaching adds a small card per course
+// material (pillars.cards[].materials); Mentoring keeps its press card and link. A configuration's
+// pillarFirst picks the tab (selectWhat). The old Featured research section is no longer rendered: Try it
+// here, the hero balloons and All projects cover its cards (site.json researchSection keeps them).
+const bulletText = (b) => (typeof b === 'string' ? b : b.text);
+
+// A bullet's words, with the projects it names linked to their pages (bullet.links).
+function bulletHTML(b) {
+  let t = countify(esc(bulletText(b)));
+  for (const id of (typeof b === 'object' && b.links) || []) {
+    const p = proj(id);
+    if (!p) continue;
+    const name = esc(p.title);
+    const at = t.indexOf(name);
+    if (at >= 0) t = `${t.slice(0, at)}<a href="#/p/${esc(p.id)}">${name}</a>${t.slice(at + name.length)}`;
+  }
+  const dot = typeof b === 'string' || !b.dot ? 'var(--pc)' : b.dot;
+  return `<li><span class="dot" style="background:${dot}" aria-hidden="true"></span><span>${t}</span></li>`;
+}
+
+function pillarLink(c) {
+  if (c.link.clusters) {
+    const n = c.link.clusters.reduce((s, k) => s + D.members[k].length, 0);
+    return `<a class="more" href="#work-bar" data-clusters="${c.link.clusters.join(',')}">${esc(c.link.label).replace('{n}', countSpan(n))}</a>`;
+  }
+  if (typeof c.link.press === 'number') return `<a class="more" href="${esc(D.src.press[c.link.press].url)}" target="_blank" rel="noopener">${esc(c.link.label)}${newTab}</a>`;
+  return '';
+}
+
+function pillarMedia(c) {
+  if (typeof c.press === 'number') {
+    const pr = D.src.press[c.press];
+    return `<div class="pillar-media pillar-press"><p class="pp-out">${esc(pr.outlet)} · ${esc(pr.date)}</p><p class="pp-head">${esc(pr.headline)}</p></div>`;
+  }
+  return `<img class="pillar-media" src="${esc(c.image.src)}" alt="${esc(c.image.alt)}" style="object-position:${esc(c.image.pos || '50% 50%')}" loading="lazy" decoding="async" width="640" height="400">`;
+}
+
+// Her MIT Lincoln Laboratory work: a text-led card (no page, no picture), in the words of her CV.
+function labCard() {
+  const L = D.site.researchSection.lab;
+  if (!L) return '';
+  const bullets = L.bullets.map((b) => `<li><span class="dot" style="background:var(--pc)" aria-hidden="true"></span><span>${esc(b)}</span></li>`).join('');
+  const facts = (L.facts || []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  return `
+        <article class="card pillar wd-lab" id="${esc(L.id)}" aria-labelledby="${esc(L.id)}-title">
+          <div class="wd-lab-words">
+            <p class="plane-tag">${icon('plane')} ${esc(L.tag)}</p>
+            <h3 class="h3" id="${esc(L.id)}-title">${esc(L.title)}</h3>
+            <p class="wd-sum">${esc(L.summary)}</p>
+            ${facts ? `<dl class="facts">${facts}</dl>` : ''}
+          </div>
+          <ul class="bullets">${bullets}</ul>
+        </article>`;
+}
+
+// A small card for a course material: its picture (or ink tile), its title and one line; it opens its page.
+function materialCard(p) {
+  const still = mediaStill(p);
+  const m = p.media || {};
+  const [bg, fg] = TILE_COLORS[m.color] || TILE_COLORS.frame;
+  const pic = still && still.src
+    ? `<img src="${esc(thumb(still.src))}" alt=""${still.pos ? ` style="object-position:${esc(still.pos)}"` : ''} loading="lazy" decoding="async">`
+    : `<span class="wd-tile" style="--tb:${bg};--tf:${fg}">${esc(m.text || p.title)}</span>`;
+  const line = D.shelves.hooks[p.id] || plain(p.summary).split(/(?<=[.!?])\s+/)[0].replace(/[.]$/, '');
+  return `<li><a class="wd-mat" href="#/p/${esc(p.id)}"><span class="wd-mat-pic">${pic}</span><span class="wd-mat-t">${esc(p.title)}</span><span class="wd-mat-l">${esc(line)}</span></a></li>`;
+}
+
+function whatPanel(c, on) {
+  const ink = PLANE_INK[c.key] || c.color;
+  let body;
+  if (c.key === 'research') {
+    const rest = c.bullets.filter((b) => !(typeof b === 'object' && b.repeats));
+    body = `${labCard()}
+        <div class="wd-more">
+          <p class="plane-tag">${icon('plane')} ${esc(c.title)}</p>
+          <ul class="bullets">${rest.map(bulletHTML).join('')}</ul>
+          ${pillarLink(c)}
+        </div>`;
+  } else {
+    const mats = (c.materials || []).map(proj).filter(Boolean);
+    body = `
+        <article class="card pillar wd-card">
+          ${pillarMedia(c)}
           <div class="pillar-body">
             <p class="plane-tag">${icon('plane')} Plane ${c.n}</p>
             <h3 class="h3">${esc(c.title)}</h3>
-            <ul class="bullets">${bullets}</ul>
-            ${link}
+            <ul class="bullets">${c.bullets.map(bulletHTML).join('')}</ul>
+            ${pillarLink(c)}
           </div>
-        </article>
-      </div>`;
-  }).join('');
+        </article>${mats.length ? `
+        <ul class="wd-mats" role="list">${mats.map(materialCard).join('')}</ul>` : ''}`;
+  }
   return `
-  <section id="pillars" class="sec sky-1" data-key="pillars" data-build="pillars" aria-labelledby="pillars-title">
+      <div class="pcell wd-panel" id="plane-${c.key}" data-pillar="${c.key}" role="tabpanel" aria-labelledby="wdtab-${c.key}" style="--pc:${ink}"${on ? '' : ' hidden'}>
+        <svg class="iplane" aria-hidden="true" focusable="false"><path pathLength="100"/></svg>
+        <span class="iplane-label" aria-hidden="true">Plane${c.n}</span>
+        ${body}
+      </div>`;
+}
+
+function what() {
+  const P = D.site.pillars;
+  const byKey = Object.fromEntries(P.cards.map((c) => [c.key, c]));
+  const cards = (P.tabs || P.cards.map((c) => c.key)).map((k) => byKey[k]).filter(Boolean);
+  const tabs = cards.map((c, i) => `<button type="button" role="tab" class="rtab wdtab" id="wdtab-${c.key}" data-k="${c.key}" aria-controls="plane-${c.key}" aria-selected="${!i}" tabindex="${i ? -1 : 0}" style="--pc:${PLANE_INK[c.key] || c.color}"><span class="rg-ic">${icon('plane')}</span>${esc(c.key === 'research' ? 'Research' : c.title)}</button>`).join('');
+  return `
+  <section id="what" class="sec sky-2" data-key="what" data-build="what" aria-labelledby="what-title">
     ${cloud('real-puff-day-a.webp', 'right:-2%;top:40px;width:clamp(160px,21vw,300px);opacity:.9', 'cloud-side')}
     ${cloud('ink-bank-blue.webp', 'left:20%;bottom:-40px;width:70%;opacity:.75')}
     <div class="wrap">
       <header class="sec-head">
-        ${eyebrow('pillars', P.eyebrow)}
-        <h2 id="pillars-title" class="h2">${esc(P.title)}</h2>
+        ${eyebrow('what', P.eyebrow)}
+        <h2 id="what-title" class="h2">${esc(P.title)}</h2>
         ${sketch()}
         <p class="lead">${esc(P.lead)}</p>
       </header>
-      <div class="pillars">${cards}</div>
+      <div class="rtabs wdtabs" id="what-tabs" role="tablist" aria-label="${esc(P.eyebrow)}">${tabs}</div>
+      <div class="wd-board">${cards.map((c, i) => whatPanel(c, !i)).join('')}</div>
     </div>
   </section>`;
 }
 
-// ---------- 3. research (Extrude1) ----------
-function blueprint(p) {
-  const m = p.media || {};
-  // a real picture (CADME's notebook sketch → gear → drawing) takes the place of the line drawing, uncropped
-  if (m.type === 'image') {
-    return `
-    <a class="blueprint" href="#/p/${esc(p.id)}" tabindex="-1" aria-hidden="true" style="justify-content:center">
-      <img src="${esc(m.src)}" alt="" width="${m.w}" height="${m.h}" style="display:block;width:100%;height:auto;object-fit:contain;border-radius:10px;background:#fff;border:1px solid rgba(30,32,51,.18)" loading="lazy" decoding="async">
-    </a>`;
-  }
-  return `
-    <div class="blueprint">
-      <svg class="bp-art" viewBox="0 0 320 180" aria-hidden="true" focusable="false">
-        <g fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.4">
-          <rect x="40" y="46" width="120" height="78" rx="3"/>
-          <circle cx="100" cy="85" r="18"/>
-          <path d="M40 140v12M160 140v12M40 148h120" stroke-width="1"/>
-          <path d="M28 46h-10M28 124h-10M22 46v78" stroke-width="1"/>
-        </g>
-        <path d="M178 85h34m-8-6 8 6-8 6" stroke="#F4C64E" stroke-width="2" fill="none"/>
-        <g transform="translate(226 44)" fill="none" stroke="#F4C64E" stroke-width="1.4">
-          <path d="M0 22 40 0l40 22v44L40 88 0 66z" fill="rgba(244,198,78,.14)"/>
-          <path d="M0 22l40 22 40-22M40 44v44"/>
-        </g>
-      </svg>
-      <div class="bp-text">
-        <p class="bp-big">${esc(m.text || p.title)}</p>
-        ${m.sub ? `<p class="bp-sub">${esc(m.sub)}</p>` : ''}
-      </div>
-    </div>`;
-}
-
-// Her MIT Lincoln Laboratory work: a text-led card (no page, no picture) above the four projects.
-function labCard() {
-  const L = D.site.researchSection.lab;
-  if (!L) return '';
-  const bullets = L.bullets.map((b) => `<li><span class="dot" style="background:var(--i-accent, #A9483B)" aria-hidden="true"></span><span>${esc(b)}</span></li>`).join('');
-  const facts = (L.facts || []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
-  return `
-      <div class="xcell xcell-lead" style="--o:0"><span class="xarrow" aria-hidden="true">↑</span>
-      <article class="card lead-card lab-card" id="${esc(L.id)}" aria-labelledby="${esc(L.id)}-title">
-        <div class="lc-body">
-          <span class="tag">${esc(L.tag)}</span>
-          <h3 class="h3 big" id="${esc(L.id)}-title">${esc(L.title)}</h3>
-          <p class="lc-sum">${esc(L.summary)}</p>
-          ${facts ? `<dl class="facts">${facts}</dl>` : ''}
-        </div>
-        <div class="lc-body"><ul class="bullets">${bullets}</ul></div>
-      </article></div>`;
-}
-
-function research() {
-  const R = D.site.researchSection;
-  const lc = R.lead_card;
-  const cadme = proj(lc.project);
-  const facts = lc.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
-  const cards = R.cards.map((c, i) => {
-    const p = proj(c.project);
-    return `
-      <div class="xcell" style="--o:${i + 1}"><span class="xarrow" aria-hidden="true">↑</span>
-      <article class="card rcard">
-        <a class="rcard-media" href="#/p/${p.id}" tabindex="-1" aria-hidden="true"><img src="${esc(c.image)}" alt="" style="object-fit:${c.fit || 'cover'};object-position:${c.pos || '50% 50%'}" loading="lazy" decoding="async"></a>
-        <div class="rcard-body">
-          <span class="tag">${esc(c.tag)}</span>
-          <h3 class="h3"><a href="#/p/${p.id}">${esc(p.title)}</a></h3>
-          <p>${countify(esc(p.summary))}</p>
-          <span class="sr-only">Image: ${esc(c.alt)}</span>
-          <a class="more" href="#/p/${p.id}">Open ${esc(p.title)} →</a>
-        </div>
-      </article></div>`;
-  }).join('');
-  return `
-  <section id="research" class="sec sky-2" data-key="research" data-build="research" aria-labelledby="research-title">
-    ${cloud('ink-puff-blush.webp', 'left:-60px;top:46%;width:clamp(120px,15vw,220px);opacity:.9')}
-    <div class="wrap">
-      <header class="sec-head">
-        ${eyebrow('research', R.eyebrow)}
-        <h2 id="research-title" class="h2">${esc(R.title)}</h2>
-        ${sketch()}
-        <p class="lead">${esc(R.lead)}</p>
-      </header>
-      ${labCard()}
-      <div class="xcell xcell-lead" style="--o:0"><span class="xarrow" aria-hidden="true">↑</span>
-      <article class="card lead-card">
-        ${blueprint(cadme)}
-        <div class="lc-body">
-          <span class="tag">${esc(lc.tag)}</span>
-          <h3 class="h3 big"><a href="#/p/${cadme.id}">${esc(cadme.title)}</a></h3>
-          <p class="lc-sum">${esc(cadme.summary)}</p>
-          ${cadme.media && cadme.media.type === 'image' ? `<span class="sr-only">Image: ${esc(cadme.media.alt)}</span>` : ''}
-          <dl class="facts">${facts}</dl>
-          <a class="btn dark" href="#/p/${cadme.id}">Open CADME →</a>
-        </div>
-      </article></div>
-      <div class="rcards">${cards}</div>
-    </div>
-  </section>`;
+// One tab at a time; a jump to a place inside a panel (the tree, the search) selects its tab (js/tabs.js).
+export function selectWhat(k, o = {}) {
+  const list = document.getElementById('what-tabs');
+  if (!list || !list.querySelector(`[data-k="${k}"]`)) return;
+  const t = markTabs(list, k);
+  document.querySelectorAll('#what .wd-panel').forEach((p) => { p.hidden = p.dataset.pillar !== k; });
+  layoutPlanes();
+  if (o.focus && t) t.focus();
 }
 
 // ---------- 4. flight path (Sweep1) ----------
@@ -520,33 +500,18 @@ export function setFlight(p) {
   if (flightP >= 0.999 && flightDone) { const fn = flightDone; flightDone = null; fn(); }
 }
 
-// ---------- 5. all work (Pattern1): the frame; plot.js fills the filter bar, Start here, the grid, the list and the map ----------
-function work() {
-  const Wk = D.site.work;
+// ---------- All projects (Pattern1), inside Try it here ----------
+// All projects is no longer a section of its own: its Grid, List and Map switch sits beside Try it here's
+// heading, and js/plot.js fills its bar (the tabs, the bento first, and the quick filters), the theme
+// grids, the list and the map under it (js/showcase.js puts the frame together).
+function workTools() {
   const V = D.shelves.copy;
   return `
-  <section id="work" class="sec sky-4" data-key="work" data-build="work" aria-labelledby="work-title">
-    ${cloud('ink-bank-blue.webp', 'right:-6%;bottom:-40px;width:min(60%,820px);opacity:.9')}
-    <div class="wrap">
-      <div class="work-head">
-        <header class="sec-head">
-          ${eyebrow('work', esc(Wk.eyebrow).replace('{n}', countSpan(shownProjects())), true)}
-          <h2 id="work-title" class="h2">${esc(Wk.title)}</h2>
-          ${sketch()}
-          <p class="lead">${esc(Wk.lead)}</p>
-        </header>
-        <div class="work-tools">
           <div class="seg" role="group" aria-label="View">
             <button type="button" class="seg-btn" data-view="grid" aria-pressed="true">${icon('pattern')}<span>${esc(V.grid)}</span></button>
             <button type="button" class="seg-btn" data-view="list" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="#F4C64E" stroke="#8A6A12" stroke-width=".7"><rect x="1.6" y="2" width="3.4" height="3"/><rect x="1.6" y="6.5" width="3.4" height="3"/><rect x="1.6" y="11" width="3.4" height="3"/></g><path d="M7 3.5h7.4M7 8h7.4M7 12.5h7.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>${esc(V.list)}</span></button>
             <button type="button" class="seg-btn" data-view="map" aria-pressed="false"><img src="media/crane/crane-cad-a.webp" alt="" width="22" height="15"><span>${esc(V.map)}</span></button>
-          </div>
-        </div>
-      </div>
-      <div class="wbar filters" id="work-bar"></div>
-      <div id="plot-root"></div>
-    </div>
-  </section>`;
+          </div>`;
 }
 
 // ---------- 6. recognition (Fillet1) ----------
@@ -636,18 +601,21 @@ function selectRec(k, o = {}) {
 // projects; site.json clock and projects.json offTheClock keep its data). Its "Contact me" speech
 // bubble (site.json clock.ask) stays: it opens the footer, over the dusk clouds, its two round lobes
 // trailing down to her name, so it reads as something she is saying. It pops in as the footer builds.
+// Beside it, the Writing card (js/social.js writingHTML): "My posts on LinkedIn" and "Let's connect", moved
+// here from the Open source and writing section, which is no longer rendered.
 function ask() {
   const A = D.site.clock && D.site.clock.ask;
-  if (!A) return '';
+  const wr = writingHTML();
+  if (!A && !wr) return '';
   return `
-    <div class="wrap foot-ask">
+    <div class="wrap foot-ask">${A ? `
       <aside class="ask" id="ask" aria-labelledby="ask-kicker">
         <div class="ask-words">
           <p class="ask-kicker" id="ask-kicker"><span class="ask-dot" aria-hidden="true"></span>${esc(A.kicker)}</p>
           <p class="ask-text">${esc(A.text)}</p>
         </div>
         <a class="btn dark ask-btn" href="${esc(A.url)}"${ext(A.url)}>${esc(A.button)} <span aria-hidden="true">↗</span>${newTab}</a>
-      </aside>
+      </aside>` : ''}${wr}
     </div>`;
 }
 
@@ -713,21 +681,10 @@ export function reorderHome(order) {
   });
 }
 
-// Puts one pillar card first and raises it (by default the research card is raised, in the middle).
-export function orderPillars(first) {
-  const grid = document.querySelector('.pillars');
-  if (!grid) return;
-  const keys = D.site.pillars.cards.map((c) => c.key);
-  const order = first ? [first, ...keys.filter((k) => k !== first)] : keys;
-  order.forEach((k) => { const el = grid.querySelector(`.pcell[data-pillar="${k}"]`); if (el) grid.appendChild(el); });
-  grid.querySelectorAll('.pcell').forEach((el) => el.classList.toggle('raised', el.dataset.pillar === (first || 'research')));
-  layoutPlanes();
-}
-
 // The ink reference planes: one skewed parallelogram behind each pillar card, sized to its cell
 // in real pixels (so the 1.3px line stays even and its draw-in, by stroke-dashoffset, is smooth).
 export function layoutPlanes() {
-  document.querySelectorAll('#pillars .pcell').forEach((cell) => {
+  document.querySelectorAll('#what .pcell').forEach((cell) => {
     const svg = cell.querySelector('.iplane');
     const path = svg && svg.querySelector('path');
     if (!path || !cell.offsetWidth) return;
@@ -740,9 +697,11 @@ export function layoutPlanes() {
 }
 
 export function renderHome(root) {
-  root.innerHTML = hero() + showcaseHTML({ eyebrow, sketch, cloud }) + socialHTML({ eyebrow, sketch, cloud }) + pillars() + research() + path() + work() + recognition() + footer();
-  wireShowcase(root);
+  root.innerHTML = hero() + showcaseHTML({ eyebrow, sketch, cloud, tools: workTools() }) + what() + path() + recognition() + footer();
+  wireTabs(document.getElementById('what-tabs'), { select: selectWhat, scrollTo: () => document.getElementById('what-tabs') });
   wireTabs(document.getElementById('rec-tabs'), { select: selectRec, scrollTo: () => document.getElementById('rec-tabs') });
 }
 
-export const SECTION_KEYS = ['hero', 'try', 'open', 'pillars', 'research', 'path', 'work', 'recog'];
+// Open source and writing, Featured research and All projects are no longer sections of their own (their
+// data stays in site.json: open, researchSection, work; featuresOff keeps their tree rows).
+export const SECTION_KEYS = ['hero', 'try', 'what', 'path', 'recog'];

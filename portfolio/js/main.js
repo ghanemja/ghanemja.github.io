@@ -1,8 +1,8 @@
 // Boot, routing (#/p/<id>), scroll tracking and the document tabs.
 import { load, D, proj, featureOf } from './data.js';
 import { S, initTree, render as renderTree, preloadBuilds, closeDrawer, clearBuildStatus, noteReading } from './tree.js';
-import { renderHome, layoutFlight, wireHero, reorderHome, orderPillars, SECTION_KEYS } from './home.js';
-import { renderPlot, setFilters, applyEmphasis, resetTab } from './plot.js';
+import { renderHome, layoutFlight, wireHero, reorderHome, selectWhat, SECTION_KEYS } from './home.js';
+import { renderPlot, setFilters, applyEmphasis, resetTab, showQuick, showAll, tabRestored } from './plot.js';
 import { openTab } from './tabs.js';
 import { C, resolve, currentOrder, readSaved, save, clearSaved, currentFile } from './config.js';
 import { initPersona, fileGlyph } from './persona.js';
@@ -31,6 +31,17 @@ function focusAt(el) {
   el.focus({ preventScroll: true });
 }
 const centred = (id) => id.startsWith('stop') || id.startsWith('tile');
+
+// Places that moved when sections were folded together, so old links and hashes still land: What I do was
+// #pillars, Featured research's Lincoln Lab card is in What I do's Research tab, Open source is the Has code
+// filter and Writing is in the footer, and All projects (#work) is in Try it here ("#work" shows every
+// project, as the hero crane's "All 64 projects" does). Returns the id to go to.
+const MOVED = { pillars: 'what', research: 'plane-research', 'open-writing': 'foot-writing' };
+function place(id) {
+  if (id === 'work') { showAll(); return 'work-bar'; }
+  if (id === 'open' || id === 'open-source') { showQuick('code'); return 'work-bar'; }
+  return MOVED[id] || id;
+}
 function jump(el) {
   if (!el) return;
   // a place inside a tab panel (a theme in All work, a group in Recognition): its tab is selected
@@ -44,18 +55,27 @@ function jump(el) {
 const nav = {
   section(key) {
     if (S.view === 'project') { location.hash = '#' + key; return; }
-    jump(document.getElementById(key));
+    jump(document.getElementById(place(key)));
   },
   target(id) {
     if (S.view === 'project') { location.hash = '#' + id; return; }
-    jump(document.getElementById(id));
+    jump(document.getElementById(place(id)));
   },
   project(id) { location.hash = '#/p/' + id; },
   // a theme (or group) from the tree or the search: All work selects its tab, in the grid, and
   // scrolls its tab row into view (js/plot.js)
   cluster(k) {
+    if (k === 'start') { nav.target('start-here'); return; }   // the bento, Try it here's first tab
     setFilters([k], { theme: true });
     nav.target('shelf-' + k);
+  },
+  // one quick filter on, alone (the search's "Open source": Has code), and its chip takes the focus
+  quick(q) {
+    showQuick(q);
+    if (S.view === 'project') { location.hash = '#work-bar'; return; }
+    scrollToEl(document.getElementById('work-bar'));
+    const b = document.querySelector(`#quick .qchip[data-q="${q}"]`);
+    if (b) b.focus({ preventScroll: true });
   },
   part(i) {
     const el = document.querySelector(`#project [data-part="${i}"]`);
@@ -83,13 +103,13 @@ function syncChooser() {
   if (input) input.value = a && !a.preset ? a.query : '';
 }
 
-// Reorders the sections, the tree and the pillar cards, and sets crane emphasis.
+// Reorders the sections and the tree, opens What I do on the configuration's tab, and sets crane emphasis.
 function applyConfig(cfg) {
   C.active = cfg;
   clearBuildStatus();
   const order = currentOrder();
   reorderHome(order);
-  orderPillars(cfg ? cfg.pillarFirst : null);
+  selectWhat((cfg && cfg.pillarFirst) || 'research');
   applyEmphasis();
   syncChooser();
   layoutFlight();
@@ -114,15 +134,15 @@ function configure(value) {
     toast(`Nothing matches “${r.query}”, so the order stays as it is`);
     return;
   }
-  resetTab();   // All work goes back to Start here, which the new configuration rebuilt
   applyConfig(r.config);
+  resetTab();   // All projects opens on the configuration's own tab (the bento by default)
   save(r.config.preset ? r.config.id : r.config.query);
   afterRebuild(r.config.toast);
 }
 
 function resetConfig() {
-  resetTab();
   applyConfig(null);
+  resetTab();
   clearSaved();
   afterRebuild('Rebuilt in the default order');
 }
@@ -209,7 +229,7 @@ function showHome(hash) {
   renderTree();
   layoutFlight();
 
-  let target = hash && hash.length > 1 && !hash.startsWith('#/') ? document.getElementById(hash.slice(1)) : null;
+  let target = hash && hash.length > 1 && !hash.startsWith('#/') ? document.getElementById(place(hash.slice(1))) : null;
   const tab = openTab(target);   // a place inside a tab panel: select its tab, land on the tab row
   if (tab) target = tab.scrollEl;
   if (target) {
@@ -265,14 +285,22 @@ function wire() {
     const tour = e.target.closest('[data-tour]');
     if (tour) { e.preventDefault(); startTour(); return; }
     const cl = e.target.closest('[data-clusters]');
-    if (cl) { e.preventDefault(); setFilters(cl.dataset.clusters.split(',')); nav.section('work'); return; }
+    if (cl) {
+      e.preventDefault();
+      const ks = cl.dataset.clusters.split(',');
+      setFilters(ks);
+      if (ks.length === 1) nav.cluster(ks[0]); else nav.target('work-bar');
+      return;
+    }
+    const qk = e.target.closest('[data-quick]');
+    if (qk) { e.preventDefault(); nav.quick(qk.dataset.quick); return; }
     // In-page anchors (the skip link, section links) scroll smoothly and move the focus to the target.
     // On a project page only anchors into the page itself (the skip link to #main) stay on it.
     const a = e.target.closest('a[href^="#"]');
     if (a && !a.closest('#tree-list')) {
       const h = a.getAttribute('href');
       if (h.length > 1 && !h.startsWith('#/')) {
-        const el = document.getElementById(h.slice(1));
+        const el = document.getElementById(place(h.slice(1)));
         if (el && (S.view === 'home' || !$('#home').contains(el))) { e.preventDefault(); jump(el); }
       }
     }
@@ -358,7 +386,7 @@ async function boot() {
   const saved = readSaved();
   if (saved) {
     const r = resolve(saved);
-    if (r.config) applyConfig(r.config);
+    if (r.config) { applyConfig(r.config); if (!tabRestored()) resetTab(); }
     else clearSaved();
   }
   initReveal();

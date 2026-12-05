@@ -72,79 +72,10 @@
       "icon": "mirror",
       "label": "Try it here",
       "op": "Mirror1",
-      "kids": [
-        {
-          "icon": "body",
-          "label": "The Vanishing Gallery",
-          "target": "tile-try-vanishing-gallery"
-        },
-        {
-          "icon": "body",
-          "label": "Behavior Search",
-          "target": "tile-try-behaviors"
-        },
-        {
-          "icon": "body",
-          "label": "YarnFlow",
-          "target": "tile-try-yarnflow"
-        },
-        {
-          "icon": "body",
-          "label": "Agent Whiteboard",
-          "target": "tile-try-agent-whiteboard"
-        },
-        {
-          "icon": "body",
-          "label": "caddy",
-          "target": "tile-try-caddy"
-        },
-        {
-          "icon": "body",
-          "label": "equalizer",
-          "target": "tile-try-equalizer"
-        },
-        {
-          "icon": "body",
-          "label": "mylab",
-          "target": "tile-try-mylab"
-        },
-        {
-          "icon": "body",
-          "label": "Splatform",
-          "target": "tile-try-splatform"
-        },
-        {
-          "icon": "body",
-          "label": "Hookpath",
-          "target": "tile-try-hookpath"
-        },
-        {
-          "icon": "body",
-          "label": "Napkin to CAD",
-          "target": "tile-try-napkin"
-        }
-      ]
+      "clusters": true
     },
     {
-      "key": "open",
-      "icon": "shell",
-      "label": "Open source and writing",
-      "op": "Shell1",
-      "kids": [
-        {
-          "icon": "body",
-          "label": "Open source",
-          "target": "open-source"
-        },
-        {
-          "icon": "quote",
-          "label": "Writing on LinkedIn",
-          "target": "open-writing"
-        }
-      ]
-    },
-    {
-      "key": "pillars",
+      "key": "what",
       "icon": "plane",
       "label": "What I do",
       "op": "Planes",
@@ -152,13 +83,18 @@
       "kids": [
         {
           "icon": "plane",
-          "label": "Teaching",
-          "target": "plane-teaching"
+          "label": "Research",
+          "target": "plane-research"
+        },
+        {
+          "icon": "body",
+          "label": "At Lincoln Lab",
+          "target": "research-lab"
         },
         {
           "icon": "plane",
-          "label": "Innovation and research",
-          "target": "plane-research"
+          "label": "Teaching",
+          "target": "plane-teaching"
         },
         {
           "icon": "plane",
@@ -168,46 +104,11 @@
       ]
     },
     {
-      "key": "research",
-      "icon": "extrude",
-      "label": "Research",
-      "op": "Extrude1",
-      "step": 3,
-      "kids": [
-        {
-          "icon": "body",
-          "label": "At Lincoln Lab",
-          "target": "research-lab"
-        },
-        {
-          "icon": "body",
-          "label": "CADME",
-          "meta": "personal",
-          "project": "cadme"
-        },
-        {
-          "icon": "body",
-          "label": "caddy",
-          "project": "caddy"
-        },
-        {
-          "icon": "body",
-          "label": "smlibquery",
-          "project": "smlibquery"
-        },
-        {
-          "icon": "body",
-          "label": "Behavior Search",
-          "project": "behaviors"
-        }
-      ]
-    },
-    {
       "key": "path",
       "icon": "sweep",
       "label": "Timeline",
       "op": "Sweep1",
-      "step": 4,
+      "step": 3,
       "kids": [
         {
           "icon": "dot:#2F6BFF",
@@ -237,19 +138,11 @@
       ]
     },
     {
-      "key": "work",
-      "icon": "pattern",
-      "label": "All projects",
-      "op": "Pattern1",
-      "step": 5,
-      "clusters": true
-    },
-    {
       "key": "recog",
       "icon": "fillet",
       "label": "Publications and awards",
       "op": "Fillet1",
-      "step": 6,
+      "step": 4,
       "groups": true
     }
   ],
@@ -424,10 +317,32 @@
     "lead": "Each window plays a short clip of one of my live sites. Press Try it here to use the site itself, without leaving this page.",
     "try": "Try it here",
     "page": "Open the page",
-    "order": ["vanishing-gallery", "behaviors", "yarnflow", "agent-whiteboard", "caddy", "equalizer", "mylab", "splatform", "hookpath", "napkin"],
+    "order": [
+      "vanishing-gallery",
+      "behaviors",
+      "yarnflow",
+      "agent-whiteboard",
+      "caddy",
+      "equalizer",
+      "mylab",
+      "splatform",
+      "hookpath",
+      "napkin"
+    ],
     "_extra": "Projects without a live window that still get a tile: their own demo video plays, and the tile offers their code link instead of Try it here.",
-    "extra": ["agent-whiteboard", "caddy", "mylab"],
-    "big": ["vanishing-gallery", "behaviors", "yarnflow"]
+    "extra": [
+      "agent-whiteboard",
+      "caddy",
+      "mylab"
+    ],
+    "big": [
+      "vanishing-gallery",
+      "behaviors",
+      "yarnflow"
+    ],
+    "tab": "Try it here",
+    "codeLink": "Or see everything I've open-sourced.",
+    "_tab": "Try it here is also All projects now (js/plot.js): tab names the first tab, the bento; codeLink is the line after the lead that turns on Has code."
   },
   "open": {
     "_about": "Open source and writing (js/social.js, Shell1), right after the hero. Open source lists every project with a link to github.com/ghanemja in projects.json: the ids in first lead, the rest follow in projects.json order. Each shows its hook from shelves.json (or the first sentence of its summary) and its GitHub links. show: how many before \"See all\" (showPhone under 700px wide): four on both, so the section stays short.",
@@ -439,9 +354,19 @@
       "all": "See all {n}",
       "less": "Show fewer"
     },
-    "first": ["caddy", "smlibquery", "behaviors", "sim-agents", "mylab", "localdesign", "coco", "agent-whiteboard"],
+    "first": [
+      "caddy",
+      "smlibquery",
+      "behaviors",
+      "sim-agents",
+      "mylab",
+      "localdesign",
+      "coco",
+      "agent-whiteboard"
+    ],
     "show": 4,
-    "showPhone": 4
+    "showPhone": 4,
+    "_shown": "Open source and writing is not shown as a section now: the Has code filter in Try it here lists the same projects, and the Writing card (writing, linkedin) sits in the footer beside Contact me. Kept so it can come back."
   },
   "writing": {
     "_about": "LinkedIn posts, shown as cards that open on LinkedIn in a new tab, in this order. To add one, put { \"title\": ..., \"date\": ..., \"url\": ..., \"blurb\": ... } in posts: title and url (the post's own link) are needed, date (for example \"Nov 2026\") and blurb (one line, in Janelle's words) are optional. While posts is empty, one card (all) links to all of her posts on LinkedIn.",
@@ -463,7 +388,7 @@
     "sub": "on LinkedIn",
     "hide": "Hide the LinkedIn box"
   },
-  "_configs": "Configurations only reorder and emphasize what is already on the page. order: section keys top to bottom. up: features that get a green arrow in the tree. emphasis: clusters whose cranes stay full strength. pillarFirst: the pillar card shown first and raised. clusterConfig: which configuration a free-text search borrows its order from when most matches fall in one cluster.",
+  "_configs": "Configurations only reorder and emphasize what is already on the page. order: section keys top to bottom. up: features that get a green arrow in the tree. emphasis: clusters whose cranes stay full strength. pillarFirst: the tab What I do opens on (research by default). tab: the tab Try it here opens on (its bento, start, by default). clusterConfig: which configuration a free-text search borrows its order from when most matches fall in one cluster.",
   "configs": [
     {
       "id": "faculty",
@@ -472,85 +397,76 @@
       "order": [
         "hero",
         "try",
-        "open",
-        "pillars",
-        "research",
+        "what",
         "path",
-        "recog",
-        "work"
+        "recog"
       ],
       "up": [],
       "emphasis": [],
-      "toast": "Rebuilt for faculty: the default order, from the three pillars down"
+      "toast": "Rebuilt for faculty: the default order"
     },
     {
       "id": "researcher",
       "name": "Researcher",
       "order": [
         "hero",
-        "research",
+        "what",
         "try",
-        "open",
         "recog",
-        "work",
-        "pillars",
         "path"
       ],
       "up": [
-        "research",
-        "work",
+        "what",
+        "try",
         "recog"
       ],
       "emphasis": [
         "cad",
         "fnd"
       ],
-      "toast": "Rebuilt for a researcher: research, all work and recognition moved up"
+      "toast": "Rebuilt for a researcher: research, all work and recognition moved up",
+      "pillarFirst": "research"
     },
     {
       "id": "educator",
       "name": "Educator",
       "order": [
         "hero",
-        "pillars",
+        "what",
         "try",
-        "open",
-        "work",
-        "research",
         "path",
         "recog"
       ],
       "up": [
-        "pillars",
-        "work"
+        "what",
+        "try"
       ],
       "emphasis": [
         "tch"
       ],
       "pillarFirst": "teaching",
-      "toast": "Rebuilt for an educator: the three pillars and the teaching flock moved up"
+      "toast": "Rebuilt for an educator: teaching and the teaching flock moved up",
+      "tab": "tch"
     },
     {
       "id": "engineer",
       "name": "Engineer",
       "order": [
         "hero",
-        "work",
         "try",
-        "open",
-        "research",
-        "pillars",
+        "what",
         "path",
         "recog"
       ],
       "up": [
-        "work"
+        "try"
       ],
       "emphasis": [
         "tool",
         "cad"
       ],
-      "toast": "Rebuilt for an engineer: all work moved up, with open tools and AI for CAD in front"
+      "toast": "Rebuilt for an engineer: the open tools first, with AI for CAD after them",
+      "tab": "tool"
     },
     {
       "id": "curious",
@@ -558,20 +474,18 @@
       "order": [
         "hero",
         "try",
-        "open",
-        "work",
-        "pillars",
-        "research",
+        "what",
         "path",
         "recog"
       ],
       "up": [
-        "work"
+        "try"
       ],
       "emphasis": [
         "side"
       ],
-      "toast": "Rebuilt for the curious: all work moved up, with the side quests in front"
+      "toast": "Rebuilt for the curious: the side quests first",
+      "tab": "side"
     }
   ],
   "clusterConfig": {
@@ -583,7 +497,7 @@
   },
   "pillars": {
     "eyebrow": "What I do",
-    "title": "Teaching, research and mentoring.",
+    "title": "Research, teaching and mentoring.",
     "lead": "Like a CAD part, my work starts from three reference planes.",
     "cards": [
       {
@@ -606,7 +520,13 @@
           "clusters": [
             "tch"
           ]
-        }
+        },
+        "materials": [
+          "rl-tutorial",
+          "ros2-depth",
+          "qnx-imu",
+          "pora"
+        ]
       },
       {
         "key": "research",
@@ -619,12 +539,30 @@
           "pos": "50% 50%"
         },
         "bullets": [
-          "At MIT Lincoln Laboratory, my machine learning for engineering design work grew from concept into a funded government program of record, now in use.",
-          "caddy and smlibquery: Claude designs the part, NVIDIA’s SMLib kernel checks it.",
-          "Behavior Search: 2,167 SimReady objects, searched by how they move.",
+          {
+            "text": "At MIT Lincoln Laboratory, my machine learning for engineering design work grew from concept into a funded government program of record, now in use.",
+            "repeats": "research-lab"
+          },
+          {
+            "text": "caddy and smlibquery: Claude designs the part, NVIDIA’s SMLib kernel checks it.",
+            "links": [
+              "caddy",
+              "smlibquery"
+            ]
+          },
+          {
+            "text": "Behavior Search: 2,167 SimReady objects, searched by how they move.",
+            "links": [
+              "behaviors"
+            ]
+          },
           {
             "text": "In progress: LineSim and mylab, letting agents run high-fidelity design simulations.",
-            "dot": "#FF7A45"
+            "dot": "#FF7A45",
+            "links": [
+              "linesim",
+              "mylab"
+            ]
           }
         ],
         "link": {
@@ -651,7 +589,13 @@
           "press": 0
         }
       }
-    ]
+    ],
+    "tabs": [
+      "research",
+      "teaching",
+      "mentoring"
+    ],
+    "_about": "What I do (js/home.js what(), Planes): one section with a tab per card, in the order of tabs. The research tab is researchSection.lab (the Lincoln Lab card) and this card's bullets, less any marked repeats; links names the projects a bullet's words link to. The teaching tab adds a small card for each project in materials. pillarFirst in a configuration picks the tab it opens on."
   },
   "researchSection": {
     "eyebrow": "Featured research",
@@ -707,7 +651,8 @@
         "alt": "Behavior Search: objects compared by how they move",
         "pos": "50% 30%"
       }
-    ]
+    ],
+    "_shown": "Featured research is not shown on the home page now: Try it here, the hero balloons and All projects cover its cards. lab is still shown, as the Research tab of What I do; eyebrow, title, lead, lead_card and cards are kept so it can come back."
   },
   "path": {
     "eyebrow": "Timeline · then and now",
@@ -743,7 +688,14 @@
         "color": "#B07A12",
         "rgb": "176,122,18",
         "after": "tool",
-        "ids": ["deckengine", "modelviz", "humanplease", "agent-whiteboard", "ide", "coco"]
+        "ids": [
+          "deckengine",
+          "modelviz",
+          "humanplease",
+          "agent-whiteboard",
+          "ide",
+          "coco"
+        ]
       },
       "also": {
         "label": "Also built",
@@ -751,9 +703,22 @@
         "color": "#77728A",
         "rgb": "119,114,138",
         "end": true,
-        "ids": ["borrowed-eyes", "zen-garden", "charterscope", "inbox-zero", "doodle-libs", "test-harness", "space-station", "doodles", "mini-avatars", "os-toolbox", "accessible-patterns"]
+        "ids": [
+          "borrowed-eyes",
+          "zen-garden",
+          "charterscope",
+          "inbox-zero",
+          "doodle-libs",
+          "test-harness",
+          "space-station",
+          "doodles",
+          "mini-avatars",
+          "os-toolbox",
+          "accessible-patterns"
+        ]
       }
-    }
+    },
+    "_shown": "All projects is not its own section now: its bar, tabs, grid, list and map sit in Try it here, under its heading (js/plot.js). eyebrow, title and lead are kept so it can come back; legend and groups are still used."
   },
   "recognition": {
     "eyebrow": "Publications, patents, awards and press",
@@ -1070,8 +1035,22 @@
     },
     {
       "key": "try",
-      "text": "These windows play my live sites: a video game, a beat studio, crochet tools and a search over 2,167 objects. Press Try it here to use one without leaving the page."
+      "text": "These windows play my live sites: a video game, a beat studio, crochet tools and a search over 2,167 objects. Press Try it here to use one without leaving the page. The tabs show every project I have made, by theme, from AI for CAD to crochet tools."
     },
+    {
+      "key": "what",
+      "text": "At Lincoln Lab I led machine learning for engineering design as PI, from a sketch-to-CAD pipeline the sponsor validated to Bring Your Own Simulation. I co-teach two classes in MIT NEET, and I mentor Air Force fellows at the DAF-MIT AI Accelerator."
+    },
+    {
+      "key": "path",
+      "text": "From Division I tennis and computer science at Miami, to the first AI hire in my group at Lincoln Lab. My work there is now a program of record, in use."
+    },
+    {
+      "key": "recog",
+      "text": "Two granted U.S. patents, an R&D 100 Award nomination, Lincoln Lab's Rookie of the Year, a peer-reviewed paper, and technical reports with the fellows I mentor."
+    }
+  ],
+  "tourOff": [
     {
       "key": "open",
       "text": "I share my code: caddy, smlibquery, Behavior Search and more are public on GitHub, and I write on LinkedIn."
@@ -1085,16 +1064,71 @@
       "text": "At Lincoln Lab I led machine learning for engineering design as PI, from a sketch-to-CAD pipeline the sponsor validated to Bring Your Own Simulation. On my own I built CADME, caddy, smlibquery and Behavior Search."
     },
     {
-      "key": "path",
-      "text": "From Division I tennis and computer science at Miami, to the first AI hire in my group at Lincoln Lab. My work there is now a program of record, in use."
+      "key": "work",
+      "text": "I build all the time: every project I have made, by theme, from AI for CAD to crochet tools."
+    }
+  ],
+  "featuresOff": [
+    {
+      "key": "open",
+      "icon": "shell",
+      "label": "Open source and writing",
+      "op": "Shell1",
+      "kids": [
+        {
+          "icon": "body",
+          "label": "Open source",
+          "target": "open-source"
+        },
+        {
+          "icon": "quote",
+          "label": "Writing on LinkedIn",
+          "target": "open-writing"
+        }
+      ]
+    },
+    {
+      "key": "research",
+      "icon": "extrude",
+      "label": "Research",
+      "op": "Extrude1",
+      "step": 3,
+      "kids": [
+        {
+          "icon": "body",
+          "label": "At Lincoln Lab",
+          "target": "research-lab"
+        },
+        {
+          "icon": "body",
+          "label": "CADME",
+          "meta": "personal",
+          "project": "cadme"
+        },
+        {
+          "icon": "body",
+          "label": "caddy",
+          "project": "caddy"
+        },
+        {
+          "icon": "body",
+          "label": "smlibquery",
+          "project": "smlibquery"
+        },
+        {
+          "icon": "body",
+          "label": "Behavior Search",
+          "project": "behaviors"
+        }
+      ]
     },
     {
       "key": "work",
-      "text": "I build all the time: every project I have made, by theme, from AI for CAD to crochet tools."
-    },
-    {
-      "key": "recog",
-      "text": "Two granted U.S. patents, an R&D 100 Award nomination, Lincoln Lab's Rookie of the Year, a peer-reviewed paper, and technical reports with the fellows I mentor."
+      "icon": "pattern",
+      "label": "All projects",
+      "op": "Pattern1",
+      "step": 5,
+      "clusters": true
     }
   ]
 }

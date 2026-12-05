@@ -87,7 +87,9 @@ export const shelf = (k) => D.site.clusters[k] || D.site.work.groups[k];
 export const feature = (key) => D.site.features.find((f) => f.key === key);
 
 // Which tree feature a project page hangs under.
-export const featureOf = (id) => (D.site.research.includes(id) ? 'research' : 'work');
+// (Featured research is no longer a section, so every project hangs under the section that holds All
+// projects: Try it here, the feature with "clusters".)
+export const featureOf = (id) => (feature('research') && D.site.research.includes(id) ? 'research' : ((D.site.features.find((f) => f.clusters) || {}).key || 'work'));
 
 // The fold is the stage: flat = idea (planned), half = in progress, folded = built.
 export function stageOf(p) {

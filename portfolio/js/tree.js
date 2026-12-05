@@ -148,8 +148,9 @@ export function closeDrawer(returnFocus) {
 
 function featureKids(f) {
   if (f.clusters) {
-    // the themes, then All work's curated groups (Productivity tools, Also built)
-    return D.shelfKeys.map((k) => ({ icon: 'dot:' + shelf(k).color, label: shelf(k).label, meta: String(D.members[k].length), act: 'cluster', arg: k, ckey: k }));
+    // All projects' tabs: the bento (Try it here), the themes, then the curated groups (Productivity tools, Also built)
+    const bento = document.getElementById('start-here') ? [{ icon: 'body', label: (D.site.show && D.site.show.tab) || 'Try it here', act: 'cluster', arg: 'start' }] : [];
+    return [...bento, ...D.shelfKeys.map((k) => ({ icon: 'dot:' + shelf(k).color, label: shelf(k).label, meta: String(D.members[k].length), act: 'cluster', arg: k, ckey: k }))];
   }
   if (f.groups) {
     const n = recogCounts();
@@ -206,12 +207,12 @@ function buildRows() {
     const fstate = !inProject && i === idx && !S.sub ? 'active' : 'built';
     const autoOpen = inProject ? f.key === pfKey : f.key === S.active;
     const open = kids.length > 0 && (filtering || ((autoOpen && !S.collapsed.has(f.key)) || S.expanded.has(f.key)));
-    rows.push({ depth: 1, icon: f.icon, label: f.label, op: f.op, up: up.has(f.key), flash: !inProject && f.key === flashKey, meta: f.key === 'work' ? String(D.projects.length) : '', state: fstate, caret: kids.length ? (open ? 'open' : 'closed') : null, key: f.key, act: 'section', arg: f.key, rid: 'f:' + f.key, feature: true });
+    rows.push({ depth: 1, icon: f.icon, label: f.label, op: f.op, up: up.has(f.key), flash: !inProject && f.key === flashKey, meta: f.clusters ? String(D.projects.length) : '', state: fstate, caret: kids.length ? (open ? 'open' : 'closed') : null, key: f.key, act: 'section', arg: f.key, rid: 'f:' + f.key, feature: true });
 
     if (open) {
       for (const k of kids) {
         const kstate = (S.sub && S.sub === k.label && !inProject) ? 'active' : 'built';
-        const hostsProject = inProject && ((k.pid && k.pid === S.project) || (k.ckey && f.key === 'work' && k.ckey === shelfOf(S.project) && pfKey === 'work'));
+        const hostsProject = inProject && ((k.pid && k.pid === S.project) || (k.ckey && f.clusters && k.ckey === shelfOf(S.project) && pfKey === f.key));
         if (hostsProject && k.pid) {
           rows.push({ depth: 2, icon: k.icon, label: k.label, meta: k.meta, caret: 'fixed', act: 'project', arg: k.pid, state: 'built', parent: f.label, rid: 'k:' + k.label });
           rows.push(...partRows(3, 'built'));
@@ -255,7 +256,7 @@ function filterRows(rows, q) {
     .sort((a, b) => (b.title.toLowerCase().startsWith(q) ? 1 : 0) - (a.title.toLowerCase().startsWith(q) ? 1 : 0)).slice(0, 8);
   if (ps.length) {
     if (out.length <= 1) out.length = 0;
-    out.push({ depth: 1, icon: 'pattern', label: 'Projects', meta: String(ps.length), caret: 'fixed', act: 'section', arg: 'work', rid: 'fp' });
+    out.push({ depth: 1, icon: 'pattern', label: 'Projects', meta: String(ps.length), caret: 'fixed', act: 'section', arg: (D.site.features.find((f) => f.clusters) || {}).key || 'try', rid: 'fp' });
     ps.forEach((p) => out.push({ depth: 2, icon: 'body', label: p.title, act: 'project', arg: p.id, parent: 'Projects', rid: 'fp:' + p.id }));
   }
   if (!out.length || (out.length <= 1 && !ps.length)) return null;

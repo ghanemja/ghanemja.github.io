@@ -289,8 +289,6 @@ a.rc:focus-visible { outline: 2.5px solid var(--i-accent); outline-offset: 1px; 
 .rc-meta .badge { margin: 0; vertical-align: 0; letter-spacing: 0; text-transform: none; padding: 2px 7px; font-size: 10.5px; }
 .rc-line { font: 500 15px/1.35 var(--sans); color: var(--i-ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .rc-go { font: 600 15px/1 var(--sans); color: var(--i-accent); }
-/* The Lincoln Lab card in Featured research (home.js labCard): its words, then the CV bullets; one column up to 1180px wide. */
-@media (max-width: 1180px) { .lab-card > .lc-body + .lc-body { padding-top: 0; } .lab-card .facts { margin-bottom: 0; } }
 #research-lab { scroll-margin-top: 96px; }
 @media (max-width: 999px) { #research-lab { scroll-margin-top: 72px; } }
 .press-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
@@ -406,11 +404,7 @@ html.motion #home .tile::before { border: 1.2px dashed var(--i-ink); }
 @keyframes ink-crease { 0%, 45% { opacity: .85; } 100% { opacity: 0; } }
 @keyframes ink-slide { from { opacity: 0; translate: 56px 0; } }
 @keyframes ink-up { from { opacity: 0; translate: 0 14px; } }
-html.motion #work:not(.built) .start .wc-li { opacity: 0; }
-#work.built:not(.done) .start .wc-li { animation: ink-unfold 760ms var(--i-ease) calc(240ms + var(--i, 0) * 90ms) both; }
-#work.built:not(.done) .start .wcard::after { content: ''; position: absolute; z-index: 3; left: 50%; top: 0; bottom: 0; border-left: 1.2px dashed var(--i-ink); pointer-events: none; animation: ink-crease 760ms ease-out calc(240ms + var(--i, 0) * 90ms) both; }
-#work.built:not(.done) .start-head { animation: ink-up 500ms var(--i-ease) 160ms both; }
-html.motion #work:not(.built) .start-head { opacity: 0; }
+/* (Start here's unfolding cards are gone: the bento of Try it here is All projects' first tab.) */
 html.motion .shelf:not(.shelf-in) .wc-li { opacity: 0; }
 .shelf.shelf-in:not(.shelf-done) .wc-li { animation: ink-slide 620ms var(--i-ease) calc(110ms + var(--i, 0) * 60ms) both; }
 
@@ -592,4 +586,114 @@ html.lw-open { overflow: hidden; }
     content: ''; position: absolute; left: -4px; right: -4px; top: 50%; height: 44px; translate: 0 -50%;
   }
   #home .sec :is(p, li) > a:not([class]) { padding-block: 11px; }
+}
+
+
+/* ---------- What I do (Planes): Research, Teaching and Mentoring, one tab at a time (js/home.js what()) ----------
+   The tabs look like Recognition's, each with its plane's colour in its little circle. The open panel
+   stands on its ink reference plane (layoutPlanes): Research is the Lincoln Lab card, then a dashed strip
+   with the Innovation and research bullets; Teaching and Mentoring are a card with the picture (or the
+   press band) on the left, then Teaching's course materials as small cards. */
+#what .wdtabs { margin-top: 30px; }
+#home .wdtab .rg-ic { color: var(--pc); }
+#home .wdtab .rg-ic svg { width: 14px; height: 14px; }
+#what .wd-board { margin-top: 44px; }
+#home .wd-panel[hidden] { display: none; }
+#what .wd-panel .iplane { top: -24px; height: calc(100% + 10px); }
+#what .wd-panel .iplane-label { top: -40px; }
+#home .wd-panel .plane-tag { color: var(--pc); }
+#home .wd-panel .bullets a { color: var(--i-ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--pc) 70%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+#home .wd-panel .bullets a:hover { text-decoration-color: var(--i-ink); }
+#home .wd-panel .bullets .dot:not([style*="FF7A45"]) { background: var(--pc) !important; }
+#home .wd-panel .bullets .dot[style*="FF7A45"] { background: #D9783F !important; }
+#home .wd-panel .more { display: inline-block; margin-top: 10px; }
+/* Research: the Lincoln Lab card, its words beside the CV bullets */
+#home .wd-lab { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0 34px; padding: 24px 30px 20px; scroll-margin-top: 150px; }
+#home .wd-lab .h3 { margin: 10px 0 0; font-size: 24px; }
+#home .wd-sum { margin: 10px 0 0; font: 400 15px/1.55 var(--sans); color: var(--i-soft); }
+#home .wd-lab .facts { margin: 14px 0 0; grid-template-columns: 52px minmax(0, 1fr); font-size: 13.5px; }
+#home .wd-lab .bullets { margin: 0; color: #3A3550; font-size: 14px; }
+#home .wd-more { position: relative; z-index: 1; margin-top: 16px; padding: 14px 22px 12px; border-radius: 16px; background: rgba(252, 247, 244, .78); border: 1.2px dashed rgba(30, 32, 51, .4); }
+#home .wd-more .bullets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 26px; margin: 4px 0 0; color: #3A3550; font-size: 13.5px; }
+#home .wd-more .bullets li:nth-child(-n+3) { border-top: 0; }
+#home .wd-more .more { margin-top: 4px; }
+/* Teaching and Mentoring: the picture (or the press band) beside the words */
+#home .wd-card { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.7fr); overflow: hidden; }
+#home .wd-card .pillar-media { height: 100%; min-height: 200px; border-bottom: 0; border-right: var(--i-line); }
+#home .wd-card .pillar-press { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 22px 24px; }
+#home .wd-card .pillar-press .pp-head { -webkit-line-clamp: 5; }
+#home .wd-card .pillar-body { padding: 20px 26px 18px; }
+#home .wd-card .h3 { margin-top: 8px; }
+#home .wd-card .bullets { font-size: 14px; }
+/* Teaching's course materials: small cards that open their pages */
+.wd-mats { position: relative; z-index: 1; list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.wd-mats > li { display: flex; min-width: 0; }
+#home .wd-mat { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 14px; background: var(--i-paper); border: var(--i-line); box-shadow: var(--i-shadow-sm); color: var(--i-ink); text-decoration: none; transition: translate .18s ease, box-shadow .18s ease; }
+#home .wd-mat:hover { translate: 0 -2px; box-shadow: var(--i-shadow); }
+#home .wd-mat:focus-visible { outline: 2.5px solid var(--i-accent); outline-offset: 2px; }
+.wd-mat-pic { display: block; aspect-ratio: 16 / 8; overflow: hidden; background: #EFE6EE; border-bottom: var(--i-line); }
+.wd-mat-pic img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.wd-tile { display: grid; place-items: center; height: 100%; padding: 6px; background: var(--tb); color: var(--tf); font: 400 17px/1.1 var(--serif); text-align: center; }
+.wd-mat-t { padding: 9px 12px 0; font: 600 14px/1.3 var(--sans); }
+.wd-mat-l { padding: 2px 12px 11px; font: 400 12.5px/1.4 var(--sans); color: var(--i-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* the build: the tabs rise, the open panel's plane draws, then its cards rise onto it */
+html.motion #what:not(.built) :is(.wdtabs, .wd-more, .wd-mats) { opacity: 0; }
+#what.built:not(.done) .wdtabs { animation: ink-up 500ms var(--i-ease) both; }
+html.motion #home #what.built:not(.done) .pillar { background: var(--i-paper); box-shadow: var(--i-shadow); transform: none; animation: ink-rise 650ms var(--i-ease) 420ms both; }
+html.motion #home #what.built:not(.done) .pillar > * { animation: none; }
+#what.built:not(.done) :is(.wd-more, .wd-mats) { animation: ink-up 600ms var(--i-ease) 620ms both; }
+@media (max-width: 1180px) {
+  #home .wd-lab { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  #home .wd-more .bullets { grid-template-columns: minmax(0, 1fr); }
+  #home .wd-more .bullets li:nth-child(n+2) { border-top: 1px solid rgba(30, 32, 51, .09); }
+  .wd-mats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 699px) {
+  #what .wdtabs { margin-top: 22px; }
+  #what .wd-board { margin-top: 34px; }
+  #what .wd-panel .iplane { left: -8px; width: calc(100% + 16px); }
+  #home .wd-lab { padding: 18px 18px 14px; }
+  #home .wd-lab .h3 { font-size: 21px; }
+  #home .wd-sum { font-size: 14.5px; }
+  #home .wd-lab .bullets, #home .wd-card .bullets, #home .wd-more .bullets { font-size: 13.5px; }
+  #home .wd-more { padding: 12px 16px 10px; }
+  #home .wd-card { grid-template-columns: minmax(0, 1fr); }
+  #home .wd-card .pillar-media { height: 120px; min-height: 0; border-right: 0; border-bottom: var(--i-line); }
+  #home .wd-card .pillar-press { height: auto; padding: 16px 18px; }
+  #home .wd-card .pillar-body { padding: 16px 18px 14px; }
+  .wd-mats { gap: 10px; margin-top: 12px; }
+  .wd-mat-t { padding: 8px 10px 0; font-size: 13.5px; }
+  .wd-mat-l { padding: 2px 10px 10px; font-size: 12px; }
+}
+
+/* ---------- Try it here, with All projects (js/showcase.js, js/plot.js) ----------
+   The heading, with Grid, List and Map beside it; the bar (the quick filters and the tabs, the bento
+   first) under it, then the open tab: the bento, a theme's grid, the list or the map. */
+#try .work-head { align-items: end; }
+#home .tr-codeall { color: var(--i-accent); font-weight: 600; text-decoration: none; }
+#home .tr-codeall:hover { text-decoration: underline; text-underline-offset: 3px; }
+#home #try .tr-start { margin-top: 26px; }
+#home .wtab-start svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+#home .wtab-start svg .fill { fill: currentColor; stroke: none; }
+@media (max-width: 699px) { #home #try .tr-start { margin-top: 18px; } }
+
+/* ---------- the footer: "Contact me" and, beside it, the Writing card (js/social.js writingHTML) ---------- */
+#home .night .foot-ask { display: flex; align-items: flex-start; gap: 22px 30px; flex-wrap: wrap; }
+#home .night .foot-ask .ask { flex: 0 1 auto; }
+#home .night .wr-card { flex: 0 1 330px; min-width: 0; margin-top: -10px; color: var(--i-ink); padding: 14px 16px 10px; }
+#home .night .wr-card .os-h { font-size: 19px; }
+#home .night .wr-card .os-ic { width: 28px; height: 28px; }
+#home .night .wr-card .wr-empty { margin: 4px 0 2px; padding: 12px; gap: 10px 12px; grid-template-columns: auto minmax(0, 1fr); }
+#home .night .wr-card .wr-empty .in-logo { width: 36px; height: 36px; }
+#home .night .wr-card .wr-title { font-size: 17px; }
+#home .night .wr-card .wr-blurb { font-size: 13px; }
+#home .night .wr-card .wr-empty .wr-go { grid-column: 1 / -1; justify-self: start; padding: 8px 13px; font-size: 12.5px; }
+#home .night .wr-card .wr-all { margin: 8px 0 2px; }
+#foot-writing { scroll-margin-top: 96px; }
+html.motion #notes:not(.built) .wr-card { opacity: 0; }
+#notes.built:not(.done) .wr-card { animation: ink-up 520ms var(--i-ease) 420ms both; }
+@media (max-width: 999px) { #foot-writing { scroll-margin-top: 112px; } }
+@media (max-width: 699px) {
+  #home .night .foot-ask { flex-direction: column; gap: 34px; }
+  #home .night .wr-card { flex: none; width: 100%; margin-top: 0; }
 }
