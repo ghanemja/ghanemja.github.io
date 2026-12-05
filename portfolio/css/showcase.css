@@ -62,6 +62,9 @@
 }
 .tr-try { border: 1.2px solid var(--i-ink, #1E2033); background: var(--i-ink, #1E2033); color: #FCF7F4; }
 .tr-try::before { content: ''; width: 0; height: 0; border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent currentColor; }
+.tr-try.tr-code { background: transparent; color: var(--i-ink, #1E2033); }
+.tr-try.tr-code::before { display: none; }
+.tr-try.tr-code:hover { background: var(--i-ink, #1E2033); color: #FCF7F4; }
 .tr-try:hover { background: #34365A; translate: 0 -1px; }
 .tr-page { border: 1.2px solid rgba(30, 32, 51, .55); background: rgba(252, 247, 244, .7); color: var(--i-ink, #1E2033); }
 .tr-page:hover { background: #fff; translate: 0 -1px; }

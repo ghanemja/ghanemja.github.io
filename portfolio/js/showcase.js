@@ -1,21 +1,34 @@
-// Try it here (Mirror1): the section right after the hero. Every project with a live window
-// (site.json live.ids) and a clip of its site (p.screen) is a mini screen in a bento grid, playing
-// while it is in view (js/screens.js). Each tile: the clip, the project's title, one line in its own
-// words, a "Try it here" button (the live window, js/live.js) and "Open the page". A click on the
-// clip opens the live window too. The order is site.json show.order (show.big are the larger tiles,
-// first). Layout and the Mirror1 build: css/showcase.css.
+// Try it here (Mirror1): the section right after the hero. Mini screens in a bento grid, playing while in
+// view (js/screens.js): a project with a live window (site.json live.ids) plays the clip of its site
+// (p.screen) and gets "Try it here"; a project without one (show.extra) plays its own demo video (its
+// media, or the first video in its gallery) and gets its code link instead. Each tile: the clip, the
+// project's title, one line in its own words, and "Open the page". The tiles are exactly site.json
+// show.order (show.big are the larger tiles, first). Layout and the Mirror1 build: css/showcase.css.
 import { D, proj } from './data.js';
 import { esc, plain } from './util.js';
 import { liveUrl, openLive } from './live.js';
 import { screenHTML, wireScreens } from './screens.js';
 
-// The projects: every live.ids project that has a clip, in show.order (larger tiles first), then
-// any live project the order does not name yet, so a new one appears on its own.
+// A project's demo video, as a screen: its own media if that is a video, else the first video in its gallery.
+function videoScreen(p) {
+  const v = (p.media && p.media.type === 'video') ? p.media : (p.gallery || []).find((g) => g.type === 'video');
+  return v && v.src ? { src: v.src, poster: v.poster, w: v.w, h: v.h, alt: v.alt } : null;
+}
+
+// The projects, in show.order: live ones with a site clip, and show.extra ones with a demo video.
 export function showProjects() {
   const S = D.site.show || {};
-  const ids = ((D.site.live && D.site.live.ids) || []).filter((id) => { const p = proj(id); return p && p.screen && liveUrl(p); });
-  const first = (S.order || []).filter((id) => ids.includes(id));
-  return [...first, ...ids.filter((id) => !first.includes(id))].map(proj);
+  const extra = new Set(S.extra || []);
+  const live = new Set(((D.site.live && D.site.live.ids) || []));
+  const pick = (id) => {
+    const p = proj(id);
+    if (!p) return null;
+    if (live.has(id) && p.screen && liveUrl(p)) return p;
+    if (extra.has(id)) { const sc = p.screen || videoScreen(p); return sc ? { ...p, screen: sc, demo: true } : null; }
+    return null;
+  };
+  const order = S.order || [...live];
+  return order.map(pick).filter(Boolean);
 }
 
 // One line in the project's own words: its hook in shelves.json, or the first sentence of its summary.
@@ -27,6 +40,12 @@ function lineOf(p) {
 
 const AREAS = 'abcdefghijklmnop';
 
+// A demo tile (no live window) offers its code instead of "Try it here".
+function codeLink(p) {
+  const l = (p.links || []).find((x) => /github\.com/.test(x.url));
+  return l ? `<a class="tr-try tr-code" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} <span aria-hidden="true">↗</span><span class="sr-only">: ${esc(p.title)} (opens in a new tab)</span></a>` : '';
+}
+
 function tile(p, i, big) {
   const V = D.site.show;
   return `
@@ -36,7 +55,7 @@ function tile(p, i, big) {
           <h3 class="tr-title">${esc(p.title)}</h3>
           <p class="tr-line">${esc(lineOf(p))}</p>
           <div class="tr-acts">
-            <button type="button" class="tr-try" data-try="${esc(p.id)}">${esc(V.try)}<span class="sr-only">: ${esc(p.title)}</span></button>
+            ${p.demo ? codeLink(p) : `<button type="button" class="tr-try" data-try="${esc(p.id)}">${esc(V.try)}<span class="sr-only">: ${esc(p.title)}</span></button>`}
             <a class="tr-page" href="#/p/${esc(p.id)}">${esc(V.page)}<span class="sr-only">: ${esc(p.title)}</span> <span aria-hidden="true">→</span></a>
           </div>
         </div>

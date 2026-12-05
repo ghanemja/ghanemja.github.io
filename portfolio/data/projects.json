@@ -702,7 +702,7 @@
       "pillars": ["communication"],
       "summary": "The NFCS Conference Best Poster Award in 2026, and talks at MIT Lincoln Laboratory's APETS and AMMDT, at HTSC and at JPMorgan DevUp.",
       "body": [
-        "I won the NFCS Conference Best Poster Award in 2026. At MIT Lincoln Laboratory I spoke at APETS on AI for Generative Engineering: Bring Your Own Simulation (2026), and at AMMDT on Novel Computer Vision Algorithms for Rapid CAD Modeling (2025, 2026). I also spoke at HTSC on AI for Physics Based Modeling and Simulation (2024, 2025, 2026), presented agentic orchestration for generative CAD and design workflows to government VIPs including the Navy CIO Chief of Staff (2026), and gave a selected talk in the AI/ML track at JPMorgan DevUp (2022)."
+        "I won the NFCS Conference Best Poster Award in 2026. At MIT Lincoln Laboratory I spoke at APETS on AI for Generative Engineering: Bring Your Own Simulation (2026), and at AMMDT on Novel Computer Vision Algorithms for Rapid CAD Modeling (2025, 2026). I also spoke at HTSC on AI for Physics Based Modeling and Simulation (2024, 2025, 2026), and gave a selected talk in the AI/ML track at JPMorgan DevUp (2022)."
       ],
       "media": { "type": "tile", "text": "best poster", "sub": "NFCS Conference, 2026", "color": "yolk", "lined": true},
       "links": []
@@ -1198,7 +1198,8 @@
     "Utilizing AI for Open-Source Intelligence, a DAF-MIT AI Accelerator technical report with J. Chen, 2023",
     "IEEE International Conference on AI and Data Analytics (ICAD), Steering Committee, 2026 to now",
     "IEEE Boston HPEC, Session Chair, 2025 and 2026",
-    "Reviewer, SAFE: Synthetic & Adversarial ForEnsics Workshop at CVPR, 2026"
+    "Reviewer, SAFE: Synthetic & Adversarial ForEnsics Workshop at CVPR, 2026",
+    "JPMorgan DeepRacer global finalist, top 10%"
   ],
   "offTheClock": {
     "kicker": "off the clock",
