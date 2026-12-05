@@ -36,7 +36,7 @@ const centred = (id) => id.startsWith('stop') || id.startsWith('tile');
 // #pillars, Featured research's Lincoln Lab card is in What I do's Research tab, Open source is the Has code
 // filter and Writing is in the footer, and All projects (#work) is in Try it here ("#work" shows every
 // project, as the hero crane's "All 64 projects" does). Returns the id to go to.
-const MOVED = { pillars: 'what', research: 'plane-research', 'open-writing': 'foot-writing' };
+const MOVED = { pillars: 'try', what: 'try', research: 'try', 'open-writing': 'foot-writing' };
 function place(id) {
   if (id === 'work') { showAll(); return 'work-bar'; }
   if (id === 'open' || id === 'open-source') { showQuick('code'); return 'work-bar'; }

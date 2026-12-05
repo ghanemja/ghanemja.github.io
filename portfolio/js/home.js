@@ -711,11 +711,11 @@ export function layoutPlanes() {
 }
 
 export function renderHome(root) {
-  root.innerHTML = hero() + showcaseHTML({ eyebrow, sketch, cloud, tools: workTools() }) + what() + path() + recognition() + footer();
-  wireTabs(document.getElementById('what-tabs'), { select: selectWhat, scrollTo: () => document.getElementById('what-tabs') });
+  // "Research, teaching and mentoring" (what()) is not rendered for now; its data stays in site.json (pillars).
+  root.innerHTML = hero() + showcaseHTML({ eyebrow, sketch, cloud, tools: workTools() }) + path() + recognition() + footer();
   wireTabs(document.getElementById('rec-tabs'), { select: selectRec, scrollTo: () => document.getElementById('rec-tabs') });
 }
 
 // Open source and writing, Featured research and All projects are no longer sections of their own (their
 // data stays in site.json: open, researchSection, work; featuresOff keeps their tree rows).
-export const SECTION_KEYS = ['hero', 'try', 'what', 'path', 'recog'];
+export const SECTION_KEYS = ['hero', 'try', 'path', 'recog'];

@@ -75,35 +75,6 @@
       "clusters": true
     },
     {
-      "key": "what",
-      "icon": "plane",
-      "label": "What I do",
-      "op": "Planes",
-      "step": 2,
-      "kids": [
-        {
-          "icon": "plane",
-          "label": "Research",
-          "target": "plane-research"
-        },
-        {
-          "icon": "body",
-          "label": "At Lincoln Lab",
-          "target": "research-lab"
-        },
-        {
-          "icon": "plane",
-          "label": "Teaching",
-          "target": "plane-teaching"
-        },
-        {
-          "icon": "plane",
-          "label": "Mentoring",
-          "target": "plane-mentoring"
-        }
-      ]
-    },
-    {
       "key": "path",
       "icon": "sweep",
       "label": "Timeline",
@@ -397,7 +368,6 @@
       "order": [
         "hero",
         "try",
-        "what",
         "path",
         "recog"
       ],
@@ -410,13 +380,11 @@
       "name": "Researcher",
       "order": [
         "hero",
-        "what",
         "try",
         "recog",
         "path"
       ],
       "up": [
-        "what",
         "try",
         "recog"
       ],
@@ -432,13 +400,11 @@
       "name": "Educator",
       "order": [
         "hero",
-        "what",
         "try",
         "path",
         "recog"
       ],
       "up": [
-        "what",
         "try"
       ],
       "emphasis": [
@@ -454,7 +420,6 @@
       "order": [
         "hero",
         "try",
-        "what",
         "path",
         "recog"
       ],
@@ -474,7 +439,6 @@
       "order": [
         "hero",
         "try",
-        "what",
         "path",
         "recog"
       ],
@@ -1038,10 +1002,6 @@
       "text": "These windows play my live sites: a video game, a beat studio, crochet tools and a search over 2,167 objects. Press Try it here to use one without leaving the page. The tabs show every project I have made, by theme, from AI for CAD to crochet tools."
     },
     {
-      "key": "what",
-      "text": "At Lincoln Lab I led machine learning for engineering design as PI, from a sketch-to-CAD pipeline the sponsor validated to Bring Your Own Simulation. I co-teach two classes in MIT NEET, and I mentor Air Force fellows at the DAF-MIT AI Accelerator."
-    },
-    {
       "key": "path",
       "text": "From Division I tennis and computer science at Miami, to the first AI hire in my group at Lincoln Lab. My work there is now a program of record, in use."
     },
@@ -1051,6 +1011,10 @@
     }
   ],
   "tourOff": [
+    {
+      "key": "what",
+      "text": "At Lincoln Lab I led machine learning for engineering design as PI, from a sketch-to-CAD pipeline the sponsor validated to Bring Your Own Simulation. I co-teach two classes in MIT NEET, and I mentor Air Force fellows at the DAF-MIT AI Accelerator."
+    },
     {
       "key": "open",
       "text": "I share my code: caddy, smlibquery, Behavior Search and more are public on GitHub, and I write on LinkedIn."
@@ -1069,6 +1033,35 @@
     }
   ],
   "featuresOff": [
+    {
+      "key": "what",
+      "icon": "plane",
+      "label": "What I do",
+      "op": "Planes",
+      "step": 2,
+      "kids": [
+        {
+          "icon": "plane",
+          "label": "Research",
+          "target": "plane-research"
+        },
+        {
+          "icon": "body",
+          "label": "At Lincoln Lab",
+          "target": "research-lab"
+        },
+        {
+          "icon": "plane",
+          "label": "Teaching",
+          "target": "plane-teaching"
+        },
+        {
+          "icon": "plane",
+          "label": "Mentoring",
+          "target": "plane-mentoring"
+        }
+      ]
+    },
     {
       "key": "open",
       "icon": "shell",
