@@ -12,8 +12,10 @@
 // past bumps them; a hobby balloon's string is slack until stretched, then tugs it and its letter
 // together. The plants in the soil sway and lean away from the pointer. Only transform changes per
 // frame. The loop pauses off screen and in a hidden tab; under prefers-reduced-motion it never runs.
-// Easter egg: click any balloon and it pops; a new one floats up into its place (popBalloon).
-import { D } from './data.js';
+// Easter egg: click a letter and it pops; a new one floats up into its place (popBalloon).
+// What's inside: click a hobby balloon (or the hex part) and its projects pop out of it, small paper
+// tags on ink strings around it, like a little mind map (site.json → hero.graph; openGraph below).
+import { D, proj } from './data.js';
 import { esc, reducedMotion } from './util.js';
 import { alphaAt, burst as popBurst } from './pop.js';
 
@@ -26,6 +28,7 @@ const S = Math.sin;
 const cl = (v, a, b) => Math.min(b, Math.max(a, v));
 const easeOut = (x) => 1 - Math.pow(1 - cl(x, 0, 1), 3);
 const phoneMQ = window.matchMedia('(max-width: 699px)');
+const sheetMQ = window.matchMedia('(max-width: 1279px)');   // the graph shows as a list under the scene
 const RISE = 40, RISE_MS = 900;          // entrance: balloons rise this many units into place
 
 const H = () => D.hero;
@@ -65,6 +68,43 @@ export function heroSceneHTML() {
       <svg class="ih-strings" id="ih-strings" focusable="false" aria-hidden="true"></svg>
       ${letters}${objs}
     </div>`;
+}
+
+// ---------- what's inside the balloons (site.json → hero.graph) ----------
+// Each set is a caption and a list of links (a project page, or a place on the page). On wide screens
+// (from 1280px) js places the tags around their balloon; narrower, the open set is a list under the
+// scene. All the sets are in the page from the start (hidden until opened), so the row of buttons
+// under the intro can point at them (aria-controls).
+const GR = () => D.site.hero.graph;
+const fillN = (t) => String(t || '').replace('{n}', String(D.projects.length));
+const setKey = (id) => { const s = GR().balloons[id]; return s && s.same ? s.same : id; };
+const setKeys = () => Object.keys(GR().balloons).filter((k) => !GR().balloons[k].same);
+const nodeHref = (n) => n.href || `#/p/${n.id}`;
+
+export function heroGraphHTML() {
+  const sets = setKeys().map((k) => {
+    const s = GR().balloons[k];
+    const items = s.nodes.filter((n) => n.href || proj(n.id)).map((n) => {
+      const more = n.why || n.more;
+      return `<li class="ih-gnode"><a class="ih-glink" href="${esc(nodeHref(n))}"><span class="ih-ghole" aria-hidden="true"></span>` +
+        `<span class="ih-gname">${esc(fillN(n.name))}</span> <span class="ih-gwhat">${esc(fillN(n.what))}</span>` +
+        `${more ? ` <span class="ih-gmore">${esc(more)}</span>` : ''}</a></li>`;
+    }).join('');
+    return `<div class="ih-gset" id="ih-g-${esc(k)}" data-for="${esc(k)}" role="group" aria-labelledby="ih-gc-${esc(k)}" hidden>` +
+      `<p class="ih-gcap"><span id="ih-gc-${esc(k)}">${esc(s.title)}</span>${s.tag ? ` <span class="ih-gtag" aria-hidden="true">${esc(s.tag)}</span>` : ''}</p>` +
+      `<ul class="ih-glist">${items}</ul></div>`;
+  }).join('');
+  return `<div class="ih-graph ih-rv" id="ih-graph" style="--d:450ms"><p class="ih-ghint" id="ih-ghint" aria-hidden="true" hidden>${esc(GR().hint)}</p>${sets}</div>`;
+}
+
+// The ink strings from a balloon to its tags (under the balloons, over the sky).
+export const heroGraphStringsHTML = () => '<svg class="ih-gstrings" id="ih-gstrings" focusable="false" aria-hidden="true"></svg>';
+
+// The same sets for the keyboard and screen readers (the scene itself is one image): a quiet row of
+// buttons under the intro.
+export function heroKeysHTML() {
+  const btns = setKeys().map((k) => `<button type="button" class="ih-key" data-g="${esc(k)}" aria-expanded="false" aria-controls="ih-g-${esc(k)}">${esc(GR().balloons[k].label)}</button>`);
+  return `<div class="ih-keys ih-rv" role="group" aria-label="${esc(GR().keysLabel)}" style="--d:600ms">${btns.join('<span class="ih-kdot" aria-hidden="true">·</span>')}</div>`;
 }
 
 // ---------- the garden inside the glass: ported from ink_mock3.py (soil_y, plant) ----------
@@ -242,6 +282,7 @@ function layout() {
     strings.innerHTML = '';
     paths = bodies.filter((b) => b.kind === 'O').map(() => { const p = document.createElementNS(NS, 'path'); strings.appendChild(p); return p; });
   }
+  placeGraph();
   paint(0, true);
 }
 
@@ -251,7 +292,7 @@ function step(dt) {
   for (let k = 0; k < sub; k++) {
     const tt = T - dt + (k + 1) * h;
     for (const b of bodies) {
-      const hotNow = b.el.classList.contains('hot') ? 1 : 0;
+      const hotNow = b.el.classList.contains('hot') || b === GS.hub ? 1 : 0;   // an open balloon holds still too
       b.hot += (hotNow - b.hot) * Math.min(1, h * 8);
       // depth: a slow wander through the glass; a hovered balloon comes to the front
       const zw = cl(S((tt * TAU) / b.zper + b.ph) + b.bias, -1, 1);
@@ -354,6 +395,7 @@ function paint(dt, instant) {
     } else q.a = 0;
     q.g.setAttribute('transform', `rotate(${q.a.toFixed(2)} ${q.x} ${f1(q.y)})`);
   });
+  paintGraph();
 }
 
 // ---------- pointer: mouse moves bump, a finger swiping or tapping through bumps ----------
@@ -389,18 +431,19 @@ function wirePointer() {
   stage.addEventListener('touchcancel', end, { passive: true });
 }
 
-// ---------- easter egg: click a balloon and it pops; a new one floats up into its place ----------
-// Every balloon pops: the letters and the hobby balloons (the machined hex part is the weight, not a
-// balloon, so it doesn't). A click on the hero is hit-tested against each balloon's real shape (its
-// image's alpha), so transparent corners never catch it, and nothing pops through the search box, the
-// chips, the picker or the "What I build, and why" panel and its links.
+// ---------- click a balloon: a letter pops; a hobby balloon pops and its projects pop out ----------
+// Every balloon pops. A letter just pops, and a new one floats up into its place. A hobby balloon pops
+// too, and what's inside it springs out around it (openGraph); a new one swells back in its place, so
+// the strings have something to hang from. The machined hex part is the weight, not a balloon: it
+// doesn't pop, but a ring of ink strokes flies off it and the tools come out. A click on the hero is
+// hit-tested against each balloon's real shape (its image's alpha), so transparent corners never catch
+// it, and nothing pops through the search box, the chips, the picker, the tags or the row of buttons.
 const REBORN = 260, REBORN_S = 1.7, POP_GAP = 420;
 function balloonAt(cx, cy) {
   if (!stage || !lay.ready) return null;
   const sr = stage.getBoundingClientRect();
   let best = null;
   for (const b of bodies) {
-    if (b.heavy) continue;
     const el = b.el, st = el && el.style;
     if (!st || b.pop != null) continue;
     const w = parseFloat(st.width), h = parseFloat(st.height);
@@ -415,19 +458,21 @@ function balloonAt(cx, cy) {
   }
   return best;
 }
-const NOT_HERE = 'input, button, a, label, select, textarea, .vchip, .ps-trigger, .ih-tools, .ih-search';
+const NOT_HERE = 'input, button, a, label, select, textarea, .vchip, .ps-trigger, .ih-search, .ih-graph, .ih-keys';
+let handled = null;                                         // the click a balloon took (so it doesn't also close)
 function wirePop() {
   sec.addEventListener('click', (e) => {
     const obj = e.target.closest('.ih-obj');
-    if (obj && obj.dataset.id === 'part') return;           // the weight, not a balloon
     if (!obj && e.target.closest(NOT_HERE)) return;
     const b = balloonAt(e.clientX, e.clientY);
     if (!b) return;
     if (b.layer === 'back' && e.target.closest('#into-form')) return;   // behind the glass: the glass is in the way
-    popBalloon(b, e.clientX, e.clientY);
+    handled = e;
+    if (b.kind === 'L') popBalloon(b, e.clientX, e.clientY);
+    else fromBalloon(b, e.clientX, e.clientY);
   });
-  // a pointer over a balloon's shape (not over the search) calms it and brings it forward, so it holds
-  // still to be pressed, and shows a pointer
+  // a pointer over a balloon's shape (not over the search) calms it, lifts it a little and brings it
+  // forward, so it holds still to be pressed, and shows a pointer
   const hover = (hb) => {
     for (const b of bodies) b.el.classList.toggle('hot', b === hb);
     const on = !!hb;
@@ -440,7 +485,8 @@ function wirePop() {
   }, { passive: true });
   sec.addEventListener('pointerleave', () => hover(null));
 }
-function popBalloon(b, cx, cy) {
+// regrow: the new balloon swells back in its place (an open graph hangs from it) instead of floating up
+function popBalloon(b, cx, cy, regrow = false) {
   b.pop = T; b.reborn = null;
   b.el.classList.remove('hot');
   b.el.classList.add('popped');
@@ -454,9 +500,10 @@ function popBalloon(b, cx, cy) {
     img.getAnimations().forEach((a) => a.cancel());
     b.pop = null;
     b.el.classList.remove('popped');
-    b.reborn = calm ? null : T;                            // the new balloon starts below and floats up
+    b.reborn = calm || regrow ? null : T;                  // the new balloon starts below and floats up
     b.vx = b.vy = 0;
-    img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: calm ? 300 : 380, easing: 'ease-out' });
+    if (regrow && !calm) img.animate([{ transform: 'scale(.25)', opacity: 0 }, { transform: 'scale(1.07)', opacity: 1, offset: 0.62 }, { transform: 'scale(1)', opacity: 1 }], { duration: 560, easing: 'cubic-bezier(.3, .7, .4, 1)' });
+    else img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: calm ? 300 : 380, easing: 'ease-out' });
     if (calm) paint(0, true);
   }, POP_GAP);
 }
@@ -466,10 +513,319 @@ function reborn(b) {
   if (k >= 1) { b.reborn = null; return 0; }
   return REBORN * (1 - easeOut(k));
 }
-// foil scraps, a ring of ink strokes and a small "pop!" (js/pop.js)
-function burst(cx, cy) {
+// foil scraps, a ring of ink strokes and a small "pop!" (js/pop.js); the hex part only rings
+function burst(cx, cy, kind = '') {
   const sr = stage.getBoundingClientRect();
-  popBurst(stage, cx - sr.left, cy - sr.top);
+  popBurst(stage, cx - sr.left, cy - sr.top, kind);
+}
+
+// ---------- what's inside: the little graph ----------
+// One set is open at a time (GS.key), hanging from one balloon (GS.hub). From 1280px its tags are
+// placed around that balloon (placeFloat), each on an ink string drawn every frame from the balloon's
+// live position to the tag's hole; narrower, the set is a list under the scene with one string down
+// to its notch, and the tools are the list when nothing else is open.
+const GS = { key: null, hub: null, sheet: null, ties: [], hintAt: 0 };
+let gEl = null, gStrings = null, keysEl = null;
+const setEl = (k) => document.getElementById(`ih-g-${k}`);
+const bodyOf = (id) => bodies.find((b) => b.kind === 'O' && b.def.id === id);
+const hubFor = (k) => bodyOf(k) || bodyOf(Object.keys(GR().balloons).find((id) => setKey(id) === k));
+const rm = () => reducedMotion();
+const sheetNow = () => sheetMQ.matches;
+
+// a hobby balloon (or the part) was clicked or chosen in the row of buttons
+function fromBalloon(b, cx, cy, opts = {}) {
+  const k = setKey(b.def.id);
+  if (!setEl(k)) { if (!b.heavy) popBalloon(b, cx, cy); return; }
+  if (GS.key === k) {
+    if (!(GS.sheet && k === 'part')) { closeGraph(opts); return; }
+  }
+  if (!rm()) {
+    if (b.heavy) { burst(cx, cy, 'part'); b.va += 9; b.vy -= 50; }
+    else if (b.pop == null) popBalloon(b, cx, cy, true);
+  }
+  hideHint();
+  openGraph(k, { hub: b, focus: opts.focus });
+}
+
+// the balloon's centre now, in the hero's px (its body moves; the strings follow it)
+function hubAt(b) {
+  const { s, ox, oy, bx, by } = lay;
+  return [stage.offsetLeft + ox + (b.mx + b.x - bx) * s, stage.offsetTop + oy + (b.my + (b.dy == null ? b.y : b.dy) - by) * s];
+}
+// the balloon's box at rest, in the hero's px
+function restBox(b) {
+  const { s, ox, oy, bx, by } = lay;
+  const l = stage.offsetLeft + ox + (b.box[0] - bx) * s, t = stage.offsetTop + oy + (b.box[1] - by) * s;
+  return { l, t, r: l + b.box[2] * s, b: t + b.box[3] * s };
+}
+// an element's box in the hero's px, from offsets (so a reveal's translate on the way in doesn't count)
+const heroRel = (el) => {
+  let l = 0, t = 0;
+  for (let e = el; e && e !== sec; e = e.offsetParent) { l += e.offsetLeft; t += e.offsetTop; }
+  return { l, t, r: l + el.offsetWidth, b: t + el.offsetHeight };
+};
+const grow = (a, p) => ({ l: a.l - p, t: a.t - p, r: a.r + p, b: a.b + p });
+const inset = (a, f) => { const dx = (a.r - a.l) * f, dy = (a.b - a.t) * f; return { l: a.l + dx, t: a.t + dy, r: a.r - dx, b: a.b - dy }; };
+const over = (a, c) => Math.max(0, Math.min(a.r, c.r) - Math.max(a.l, c.l)) * Math.max(0, Math.min(a.b, c.b) - Math.max(a.t, c.t));
+
+// Where a w x h box goes near a balloon: try rings of spots around it and keep the closest one that
+// stays inside the hero (clear of the tree, the top bar, the search bar, the intro, the balloon itself
+// and the tags already placed), covering as little of the other balloons and the letters as it can,
+// and, given dir, fanning out toward the open side.
+function spotFor(w, h, hubB, placed, { dir = null, vert = false } = {}) {
+  const hub = restBox(hubB), cx = (hub.l + hub.r) / 2, cy = (hub.t + hub.b) / 2;
+  const side = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--side')) || 0;
+  const W = { l: side + 14, t: 66, r: sec.clientWidth - 14, b: sec.clientHeight - 10 };
+  const words = [sec.querySelector('.ih-intro'), keysEl].filter(Boolean).map((e) => grow(heroRel(e), 10));   // the row of buttons may stick out of the intro
+  const hard = [grow(heroRel(bar), 10), grow(inset(hub, 0.06), 4), ...words, ...placed.map((p) => grow(p, 10))];
+  const soft = bodies.filter((b) => b !== hubB).map((b) => [inset(restBox(b), 0.14), b.kind === 'L' ? 0.6 : 0.25]);
+  const r0 = Math.min(hub.r - hub.l, hub.b - hub.t) * 0.35;
+  let best = null;
+  for (let a = 0; a < 360; a += 6) {
+    const th = (a * Math.PI) / 180, ux = Math.cos(th), uy = Math.sin(th);
+    let dev = 0;
+    if (dir != null) { dev = Math.abs(th - dir) % (Math.PI * 2); dev = Math.min(dev, Math.PI * 2 - dev); }
+    for (let d = r0; d < r0 + 440; d += 8) {
+      const x = cx + ux * d, y = cy + uy * d;
+      const box = { l: x - w / 2, t: y - h / 2, r: x + w / 2, b: y + h / 2 };
+      if (box.l < W.l || box.t < W.t || box.r > W.r || box.b > W.b) continue;
+      if (hard.some((o) => over(box, o) > 0)) continue;
+      let sc = d + soft.reduce((sum, [o, k]) => sum + over(box, o) * k, 0) + dev * 110;
+      if (vert) sc += Math.abs(ux) * 60;                    // the caption: above or below its balloon
+      if (!best || sc < best.sc) best = { sc, box, th };
+    }
+  }
+  return best;
+}
+// Lay the open set out for the current width.
+function placeGraph() {
+  if (!gEl || !lay.ready || !bar.offsetWidth) return;
+  const sheet = sheetNow();
+  if (sheet !== GS.sheet) {
+    GS.sheet = sheet;
+    for (const el of gEl.querySelectorAll('.ih-gcap, .ih-gnode')) { el.style.left = el.style.top = el.style.width = el.style.minHeight = ''; el.classList.remove('flip', 'left', 'hr'); }
+    if (sheet && !GS.key) openGraph('part', { quiet: true });
+  }
+  gStrings.setAttribute('width', sec.clientWidth);
+  gStrings.setAttribute('height', sec.scrollHeight);
+  gStrings.setAttribute('viewBox', `0 0 ${sec.clientWidth} ${sec.scrollHeight}`);
+  const k = GS.key, el = k && setEl(k);
+  if (!el) return;
+  if (!GS.hub) GS.hub = hubFor(k);
+  GS.ties.forEach((t) => t.path && t.path.remove());
+  GS.ties = [];
+  if (!GS.hub) return;
+  if (sheet) {
+    // the list under the scene: its notch sits under the balloon, a string runs down to it
+    const r = heroRel(el), hx = hubAt(GS.hub)[0];
+    const nx = cl(hx, r.l + 24, r.r - 24);
+    el.style.setProperty('--nx', `${(nx - r.l).toFixed(1)}px`);
+    GS.ties = [{ tie: [nx, r.t - 5], path: stringPath() }];
+    return;
+  }
+  const g0 = heroRel(gEl);
+  const cap = el.querySelector('.ih-gcap');
+  const nodes = [...el.querySelectorAll('.ih-gnode')];
+  const placed = [];
+  const put = (node, box) => { node.style.left = `${(box.l - g0.l).toFixed(1)}px`; node.style.top = `${(box.t - g0.t).toFixed(1)}px`; };
+  const spots = [];
+  // the tags of a set share one size, so any tag fits any spot (they are handed out in order below)
+  nodes.forEach((n) => { n.style.width = n.style.minHeight = ''; });
+  const aw = nodes.reduce((m, n) => Math.max(m, n.offsetWidth), 0) + 1, ah = nodes.reduce((m, n) => Math.max(m, n.offsetHeight), 0);   // + 1: offsetWidth rounds
+  nodes.forEach((n) => { n.style.width = `${aw}px`; n.style.minHeight = `${ah}px`; });
+  // fan out toward the open side: try twelve directions and keep the one where all the tags sit closest
+  let run = null;
+  for (let a = 0; a < 360; a += 30) {
+    const dir = (a * Math.PI) / 180, got = [], boxes = [];
+    let total = 0;
+    for (let i = 0; i < nodes.length; i++) {
+      const s = spotFor(aw, ah, GS.hub, boxes, { dir });
+      if (!s) { total += 1e5; continue; }
+      got.push(s); boxes.push(s.box); total += s.sc;
+    }
+    if (!run || total < run.total) run = { total, got, boxes };
+  }
+  spots.push(...run.got); placed.push(...run.boxes);
+  // the caption next to the balloon, then the tags in order around it (clockwise from the top), so
+  // their strings never cross
+  const cs = spotFor(cap.offsetWidth, cap.offsetHeight, GS.hub, placed, { vert: true });
+  if (cs) put(cap, cs.box);
+  const hb = restBox(GS.hub), hx = (hb.l + hb.r) / 2, hy = (hb.t + hb.b) / 2;
+  const ang = (s) => (Math.atan2((s.box.t + s.box.b) / 2 - hy, (s.box.l + s.box.r) / 2 - hx) + Math.PI * 2.5) % (Math.PI * 2);
+  spots.sort((a, b) => ang(a) - ang(b));
+  const W = sec.clientWidth, Hh = sec.clientHeight;
+  nodes.forEach((n, i) => {
+    const s = spots[i];
+    if (!s) { n.style.left = '-9999px'; return; }
+    const box = s.box;
+    put(n, box);
+    // the hole is punched at the end of the tag facing the balloon; the string ties on there
+    const right = hx > (box.l + box.r) / 2;
+    const tx = right ? box.r - 9 : box.l + 9, ty = (box.t + box.b) / 2;
+    n.classList.toggle('hr', right);
+    n.style.setProperty('--rot', `${(((i * 37) % 5) - 2) * 0.6}deg`);
+    // the line shown on hover or focus opens below the tag, or above it when it would run past the
+    // hero's bottom, and leftward near the right edge, so it is never cut off
+    const more = n.querySelector('.ih-gmore');
+    const mh = more ? more.offsetHeight : 0, mw = more ? more.offsetWidth : 0;
+    n.classList.toggle('flip', box.b + mh + 12 > Hh && box.t - mh - 12 > 60);
+    n.classList.toggle('left', box.l + mw > W - 14);
+    GS.ties.push({ tie: [tx, ty], path: stringPath(), box, el: n });
+  });
+}
+
+function stringPath() {
+  const p = document.createElementNS(NS, 'path');
+  p.setAttribute('pathLength', '1');
+  gStrings.appendChild(p);
+  return p;
+}
+
+// every frame: each string from the balloon's live centre to its tag, with a little sag and the wind
+function paintGraph() {
+  if (!GS.key || !GS.hub || !GS.ties.length) return;
+  const [hx, hy] = hubAt(GS.hub);
+  const wx = running ? wind(T, hx, hy)[0] : 6;
+  for (const t of GS.ties) {
+    const [tx, ty] = t.tie, len = Math.hypot(tx - hx, ty - hy);
+    t.path.setAttribute('d', `M${f1(hx)} ${f1(hy)} Q${f1((hx + tx) / 2 + wx * 0.25)} ${f1((hy + ty) / 2 + len * 0.07)} ${f1(tx)} ${f1(ty)}`);
+  }
+}
+
+// Open a set: it springs out of its balloon, tags staggered, strings drawing out with them.
+function openGraph(k, { hub = null, quiet = false, focus = false } = {}) {
+  const el = setEl(k);
+  if (!el) return;
+  if (GS.key && GS.key !== k) foldGraph(GS.sheet);
+  clearTimeout(el.foldT);                                   // it was folding away: it stays
+  (el.foldTies || []).forEach((t) => t.path.remove()); el.foldTies = null;
+  el.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+  GS.key = k;
+  GS.hub = hub || hubFor(k);
+  el.hidden = false;
+  syncKeys();
+  placeGraph();
+  paintGraph();
+  if (!quiet && !rm()) springIn(el);
+  if (focus) { const a = el.querySelector('.ih-glink'); if (a) requestAnimationFrame(() => a.focus({ preventScroll: !GS.sheet })); }
+}
+
+function springIn(el) {
+  const [hx, hy] = hubAt(GS.hub);
+  if (GS.sheet) {
+    el.querySelectorAll('.ih-gcap, .ih-gnode').forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: i * 45, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'backwards' }));
+  } else {
+    const cap = el.querySelector('.ih-gcap');
+    cap.animate([{ opacity: 0, transform: 'translateY(6px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 120, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'backwards' });
+    GS.ties.forEach((t, i) => {
+      const dx = hx - (t.box.l + t.box.r) / 2, dy = hy - (t.box.t + t.box.b) / 2;
+      t.el.animate([{ opacity: 0, transform: `translate(${f1(dx)}px, ${f1(dy)}px) scale(.2)` }, { opacity: 1, offset: 0.35 }, { opacity: 1, transform: 'none' }],
+        { duration: 640, delay: 30 + i * 65, easing: 'cubic-bezier(.3, 1.45, .55, 1)', fill: 'backwards' });
+    });
+  }
+  GS.ties.forEach((t, i) => t.path.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 460, delay: 30 + i * 65, easing: 'cubic-bezier(.2, .7, .3, 1)', fill: 'backwards' }));
+}
+
+// Fold the open set back into its balloon.
+function foldGraph(instant = false) {
+  const k = GS.key, el = k && setEl(k);
+  if (!el) return;
+  const ties = GS.ties, hub = GS.hub;
+  GS.key = null; GS.hub = null; GS.ties = [];
+  syncKeys();
+  const done = () => { el.hidden = true; el.getAnimations({ subtree: true }).forEach((a) => a.cancel()); ties.forEach((t) => t.path.remove()); };
+  if (instant || rm() || !hub || GS.sheet) { done(); return; }
+  const [hx, hy] = hubAt(hub);
+  const n = ties.length;
+  ties.forEach((t, i) => {
+    const dx = hx - (t.box.l + t.box.r) / 2, dy = hy - (t.box.t + t.box.b) / 2, delay = (n - 1 - i) * 35;
+    t.el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translate(${f1(dx)}px, ${f1(dy)}px) scale(.2)` }], { duration: 300, delay, easing: 'cubic-bezier(.5, 0, .75, .4)', fill: 'forwards' });
+    t.path.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: 1 }], { duration: 280, delay, easing: 'ease-in', fill: 'forwards' });
+  });
+  el.querySelector('.ih-gcap').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
+  el.foldTies = ties;
+  el.foldT = setTimeout(done, 320 + n * 35);
+}
+
+// Close: from 1280px the set folds away; narrower, the list goes back to the tools.
+function closeGraph({ focusKey = false } = {}) {
+  const k = GS.key;
+  if (!k) return;
+  const back = focusKey && setEl(k).contains(document.activeElement) ? keysEl.querySelector(`[data-g="${k}"]`) : null;
+  if (GS.sheet) { if (k !== 'part') openGraph('part'); }
+  else foldGraph();
+  if (back) back.focus();
+}
+
+function syncKeys() {
+  if (keysEl) keysEl.querySelectorAll('.ih-key').forEach((b) => b.setAttribute('aria-expanded', String(b.dataset.g === GS.key)));
+}
+
+// "Pop a balloon to see what's inside": once, the first time the hero is seen, and it fades.
+function showHint() {
+  const h = document.getElementById('ih-ghint');
+  try { if (localStorage.getItem('ih-hint')) return; localStorage.setItem('ih-hint', '1'); } catch (e) { /* private mode: show it anyway */ }
+  if (!h || !GR().hint) return;
+  h.hidden = false;
+  if (!GS.sheet) {
+    // next to whichever balloon has room closest by, clear of the open tags and their caption
+    const cap = GS.key && setEl(GS.key).querySelector('.ih-gcap');
+    const taken = [...GS.ties.map((t) => t.box).filter(Boolean), ...(cap ? [heroRel(cap)] : [])];
+    let s = null;
+    for (const b of bodies) {
+      if (b.kind !== 'O' || b === GS.hub) continue;
+      const t = spotFor(h.offsetWidth, h.offsetHeight, b, taken);
+      if (t && (!s || t.sc < s.sc)) s = t;
+    }
+    if (!s || s.sc > 240) { h.hidden = true; return; }
+    const g0 = heroRel(gEl);
+    h.style.left = `${(s.box.l - g0.l).toFixed(1)}px`; h.style.top = `${(s.box.t - g0.t).toFixed(1)}px`;
+  }
+  requestAnimationFrame(() => h.classList.add('on'));
+  GS.hintAt = setTimeout(hideHint, 6500);
+}
+function hideHint() {
+  const h = document.getElementById('ih-ghint');
+  clearTimeout(GS.hintAt);
+  if (!h || h.hidden) return;
+  h.classList.remove('on');
+  setTimeout(() => { h.hidden = true; }, rm() ? 0 : 700);
+}
+
+function wireGraph() {
+  gEl = document.getElementById('ih-graph');
+  gStrings = document.getElementById('ih-gstrings');
+  keysEl = sec.querySelector('.ih-keys');
+  if (!gEl || !gStrings) return;
+  // a project or a place on the page that isn't there is left out
+  gEl.querySelectorAll('.ih-glink[href^="#"]:not([href^="#/"])').forEach((a) => { if (!document.getElementById(a.getAttribute('href').slice(1))) a.closest('li').remove(); });
+  if (keysEl) keysEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.ih-key');
+    if (!btn) return;
+    const k = btn.dataset.g, b = hubFor(k), kb = e.detail === 0;      // a key press, not a click: the focus moves in
+    if (!b) { if (GS.key === k) closeGraph(); else openGraph(k, { focus: kb }); return; }
+    const [x, y] = hubAt(b), sr = sec.getBoundingClientRect();
+    fromBalloon(b, sr.left + x, sr.top + y, { focus: kb && GS.key !== k, focusKey: kb });
+  });
+  // a click anywhere else folds it away (from 1280px; narrower, the list stays)
+  document.addEventListener('click', (e) => {
+    if (!GS.key || GS.sheet || e === handled) return;
+    if (e.target.closest('.ih-gset, .ih-keys, #into-form, .ih-ghint')) return;
+    foldGraph();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !GS.key || (GS.sheet && GS.key === 'part')) return;
+    if (document.querySelector('dialog[open]') || !bar.offsetWidth) return;   // a dialog's own Esc, or a project page
+    closeGraph({ focusKey: true });
+  });
+  sheetMQ.addEventListener('change', layout);
+  // the tools are out from the start: narrower as the list (placeGraph), wider they pop out of the
+  // part once the balloons have risen
+  if (sheetNow()) openGraph('part', { quiet: true });
+  setTimeout(() => {
+    if (!GS.key && !sheetNow() && lay.ready) openGraph('part');
+    setTimeout(showHint, rm() ? 0 : 900);
+  }, rm() ? 0 : 1500);
 }
 
 // ---------- loop ----------
@@ -481,9 +837,12 @@ export function initHeroInk() {
   bar = document.getElementById('into-form');
   gardenBox = document.getElementById('ih-garden');
   strings = document.getElementById('ih-strings');
+  gEl = document.getElementById('ih-graph');
+  gStrings = document.getElementById('ih-gstrings');
   layout();
   wirePointer();
   wirePop();
+  wireGraph();
   const ro = new ResizeObserver(() => layout());
   ro.observe(stage); ro.observe(bar);
   phoneMQ.addEventListener('change', layout);
