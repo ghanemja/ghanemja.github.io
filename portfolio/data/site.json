@@ -292,8 +292,7 @@
     "eyebrow": "Janelle Ghanem · AI for CAD",
     "alt": "The name Janelle as seven foil letter balloons and seven foil shape balloons (a tennis racket and ball, piano keys, my horse painting, yarn with a crochet hook, a small robot, a paper crane), all tied to one knot weighted by a machined hex part.",
     "graph": {
-      "_about": "What pops out of each balloon in the hero (js/hero-ink.js), keyed by the balloon's id in hero-ink.json. Click a balloon (or the hex part) and its nodes spring out around it on ink strings; on phones they show as a list under the scene. label names it in the row of buttons under the intro, title is its caption. Each node is a project (id: opens #/p/<id>; a hidden or unknown id is left out) or a place on the page (href), with its name, a few words (what) and a line shown on hover or focus (why or more). {n} in a name is the number of projects shown. A balloon with same opens that balloon's graph.",
-      "hint": "Pop a balloon to see what's inside",
+      "_about": "What pops out of each balloon in the hero (js/hero-ink.js), keyed by the balloon's id in hero-ink.json, in the order they spring out on load (and the order of the list on narrower screens and of the row of buttons). From 1280px every balloon's projects are out at once, small paper tags on ink strings around it; clicking a balloon pops it and folds its tags in or springs them out again. Narrower, they are one list under the scene, a group per balloon. label names it in the row of buttons under the intro, title is its caption. Each node is a project (id: opens #/p/<id>; a hidden or unknown id is left out) or a place on the page (href), with its name, a few words (what) and a line shown on hover or focus (why or more). {n} in a name is the number of projects shown. A balloon with same opens that balloon's graph.",
       "keysLabel": "What's inside the balloons",
       "balloons": {
         "part": {
@@ -339,24 +338,6 @@
             }
           ]
         },
-        "obj-yarn": {
-          "label": "Crochet",
-          "title": "Crochet",
-          "nodes": [
-            {
-              "id": "yarnflow",
-              "name": "YarnFlow",
-              "what": "crochet patterns in 3D",
-              "more": "See a crochet pattern built in 3D"
-            },
-            {
-              "id": "hookpath",
-              "name": "Hookpath",
-              "what": "crochet hook motion planning",
-              "more": "Plan a crochet hook's motion in 3D, shot by shot, without opening Blender"
-            }
-          ]
-        },
         "obj-canvas": {
           "label": "Art and games",
           "title": "Art and games",
@@ -381,15 +362,21 @@
             }
           ]
         },
-        "obj-piano": {
-          "label": "Music",
-          "title": "Music",
+        "obj-yarn": {
+          "label": "Crochet",
+          "title": "Crochet",
           "nodes": [
             {
-              "id": "equalizer",
-              "name": "equalizer",
-              "what": "beats made from math",
-              "more": "A beat-making studio where every drum, bass line and melody is an equation"
+              "id": "yarnflow",
+              "name": "YarnFlow",
+              "what": "crochet patterns in 3D",
+              "more": "See a crochet pattern built in 3D"
+            },
+            {
+              "id": "hookpath",
+              "name": "Hookpath",
+              "what": "crochet hook motion planning",
+              "more": "Plan a crochet hook's motion in 3D, shot by shot, without opening Blender"
             }
           ]
         },
@@ -414,6 +401,18 @@
               "name": "ROS 2 depth camera tutorial",
               "what": "teaching material · RealSense D435",
               "more": "Two ROS 2 nodes stream a RealSense camera's RGB and IR feeds to a browser."
+            }
+          ]
+        },
+        "obj-piano": {
+          "label": "Music",
+          "title": "Music",
+          "nodes": [
+            {
+              "id": "equalizer",
+              "name": "equalizer",
+              "what": "beats made from math",
+              "more": "A beat-making studio where every drum, bass line and melody is an equation"
             }
           ]
         },
