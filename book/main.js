@@ -7,7 +7,7 @@ import { book, length, phase } from './timeline.js'
  */
 
 const N = ENTRIES.length
-const SCREENS_PER_UNIT = 1.9
+const SCREENS_PER_UNIT = 2.4
 ENTRIES.forEach((e, i) => (e.order = i + 1))
 
 const $ = (s, el = document) => el.querySelector(s)
@@ -262,7 +262,7 @@ function setCard(key) {
 
 function goToSpread(i) {
   const total = track.offsetHeight - window.innerHeight
-  const s = 1 + i + 0.64
+  const s = 1 + i + 0.62
   const y = track.getBoundingClientRect().top + window.scrollY + (s / length(N)) * total
   window.scrollTo({ top: y, behavior: Math.abs(y - window.scrollY) > window.innerHeight * 6 ? 'auto' : 'smooth' })
 }
@@ -274,9 +274,24 @@ function startBook() {
     const a = document.createElement('span')
     a.id = `spread-${i + 1}`
     a.className = 'anchor'
-    a.style.top = `${((1 + i + 0.64) / length(N)) * 100 * ((length(N) * SCREENS_PER_UNIT) / (length(N) * SCREENS_PER_UNIT + 1))}%`
+    a.style.top = `${((1 + i + 0.62) / length(N)) * 100 * ((length(N) * SCREENS_PER_UNIT) / (length(N) * SCREENS_PER_UNIT + 1))}%`
     track.appendChild(a)
   })
+
+  // snap points: the scroll settles on the open, flat book and on the standing model
+  const snaps = []
+  for (let i = 0; i < N; i++) for (const t of [0.02, 0.62]) {
+    const el = document.createElement('span')
+    el.className = 'snap'
+    track.appendChild(el)
+    snaps.push([1 + i + t, el])
+  }
+  const placeSnaps = () => {
+    const total = track.offsetHeight - window.innerHeight
+    for (const [sv, el] of snaps) el.style.top = `${(sv / length(N)) * total}px`
+  }
+  placeSnaps()
+  window.addEventListener('resize', placeSnaps)
 
   let ctl = null
   const stats = `${PAPERS.length} PAPERS  ·  ${PATENTS.length} US PATENTS`

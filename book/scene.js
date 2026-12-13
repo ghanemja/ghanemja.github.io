@@ -29,9 +29,8 @@ const GradeShader = {
       c = mix(c, c * c * (3.0 - 2.0 * c), 0.35);
       // vignette
       vec2 q = vUv - 0.5; q.x *= uAspect;
-      c *= mix(1.0, 0.45, smoothstep(0.35, 1.05, length(q)));
+      c *= mix(1.0, 0.62, smoothstep(0.55, 1.15, length(q)));
       // grain
-      c += (hash(vUv * 1000.0 + uTime) - 0.5) * 0.035;
       gl_FragColor = vec4(c, 1.0);
     }`,
 }
@@ -1021,7 +1020,7 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
   let tier = forced ?? (low ? 0 : 2)
 
   const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, powerPreference: 'high-performance', alpha: false })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, tier ? 1.75 : 1.5))
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 0.62
   renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -1172,15 +1171,13 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
   let grade = null
   if (tier >= 2 && location.search.indexOf('post=0') < 0) {
     try {
-      composer = new EffectComposer(renderer)
+      composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { samples: 4, type: THREE.HalfFloatType }))
       composer.addPass(new RenderPass(scene, camera))
       const ao = new GTAOPass(scene, camera, 2, 2)
       ao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.4, thickness: 1.2, scale: 1.1 })
       ao.blendIntensity = 0.85
       composer.addPass(ao)
-      bokeh = new BokehPass(scene, camera, { focus: 10, aperture: 0.0016, maxblur: 0.006 })
-      composer.addPass(bokeh)
-      composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.55, 1.25))
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.22, 0.35, 1.6))
       composer.addPass(new OutputPass())
       grade = new ShaderPass(GradeShader)
       composer.addPass(grade)
@@ -1250,8 +1247,6 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
       pos.lerp(b, e)
       tgt.lerp(a, e)
     }
-    pos.x += pointer.x * 0.35
-    pos.y += pointer.y * 0.2
     // ?inspect=x,y,z,tx,ty,tz on localhost pins the camera, for close-up checks
     if (inspect) {
       pos.set(inspect[0], inspect[1], inspect[2])
@@ -1323,7 +1318,6 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
         rim.position.set(shown.at.x + 3, shown.at.y + 2.5, shown.at.z - 5)
         rim.target.position.copy(shown.at)
       }
-      if (bokeh) bokeh.uniforms.aperture.value = 0.0012 + 0.0028 * f
     }
     if (shown) {
       const pop = popOut((rise - 0.08) / 0.42)
@@ -1394,8 +1388,7 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
     slow = dt > 0.05 ? slow + 1 : Math.max(0, slow - 1)
     if (slow > 90 && forced === null) {
       slow = 0
-      const pr = renderer.getPixelRatio()
-      if (pr > 1) renderer.setPixelRatio(Math.max(1, pr - 0.25))
+      if (composer) composer = null
       else if (renderer.shadowMap.enabled) {
         renderer.shadowMap.enabled = false
         key.castShadow = false
