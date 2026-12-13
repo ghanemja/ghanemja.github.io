@@ -429,7 +429,7 @@ export function pageEdge() {
  * figure; the grain is a stack of growth rings bent by low-frequency noise,
  * with pores dragged along it.
  */
-export function oak(px = 2048) {
+export function oak(px = 2048, { planks = 6, base: tones, joints = true, period: per = [7, 9] } = {}) {
   const w = px
   const h = px
   const [c, g] = canvas(w, h)
@@ -439,9 +439,8 @@ export function oak(px = 2048) {
   const d = img.data
   const himg = hg.createImageData(w, h)
   const hd = himg.data
-  const planks = 6
   const ph = h / planks
-  const base = [
+  const base = tones || [
     [122, 84, 56],
     [108, 73, 47],
     [131, 92, 62],
@@ -451,7 +450,7 @@ export function oak(px = 2048) {
   ]
   for (let p = 0; p < planks; p++) {
     const ripple = [r() * 6.28, r() * 6.28, r() * 6.28, r() * 6.28]
-    const period = 7 + r() * 9
+    const period = per[0] + r() * per[1]
     const warp = [r() * 6.28, r() * 6.28, 0.02 + r() * 0.03, 0.05 + r() * 0.05]
     const cb = base[p]
     const joint = r() * w
@@ -481,7 +480,7 @@ export function oak(px = 2048) {
         hd[i + 3] = 255
       }
     }
-    for (let yy = 0; yy < ph; yy++) {
+    for (let yy = 0; joints && yy < ph; yy++) {
       const y = Math.floor(p * ph + yy)
       for (let dx = -1; dx <= 1; dx++) {
         const x = Math.floor(joint + dx + w) % w
@@ -506,10 +505,10 @@ export function oak(px = 2048) {
   }
   for (let p = 0; p <= planks; p++) {
     const y = Math.round(p * ph)
-    g.fillStyle = 'rgba(24,14,6,0.7)'
-    g.fillRect(0, y - 1, w, 2)
-    hg.fillStyle = '#000'
-    hg.fillRect(0, y - 2, w, 4)
+    g.fillStyle = joints ? 'rgba(24,14,6,0.7)' : 'rgba(24,14,6,0.18)'
+    g.fillRect(0, y - 1, w, joints ? 2 : 1)
+    hg.fillStyle = joints ? '#000' : 'rgba(0,0,0,0.35)'
+    hg.fillRect(0, y - (joints ? 2 : 1), w, joints ? 4 : 2)
   }
   const map = tex(c, { aniso: 16 })
   map.wrapS = map.wrapT = THREE.RepeatWrapping

@@ -28,7 +28,8 @@ no build step.
   and a short label for each, kept clear of the card and of each other.
 - `book/data.js` — every entry (title, authors, dates, links, BibTeX, the words on
   both pages) plus experience, education and honours, with the sources they came from.
-- `book/scene.js` — the desk, the book, the page turn, the ink lifting off the
+- `book/scene.js` — the desk (walnut top with its front edge, leather blotter, mug, glasses,
+  notebooks, rule, pencil, brass lamp), the book, the page turn, the ink lifting off the
   figure, the pop-up and the camera. `book/timeline.js` maps scroll to the book.
 - `book/paper.js` — everything printed: paper, pages, cover, oak, the steel rule.
 - `book/models.js` — the six models, each meant to say something about the work
@@ -37,7 +38,10 @@ no build step.
   `window.__book.clock.t = 12` jumps every animation to that moment, for checking
   them frame by frame.
 - `book/figures/` — the figures, cropped from the patents and papers.
-- `?quality=low|medium|high` pins the rendering tier; phones start low.
+- `?quality=low|medium|high` pins the rendering tier; phones start low. On the high tier a
+  post chain adds ambient occlusion, depth of field on the model and a little bloom
+  (`?post=0` turns it off). Metal parts get a brushed finish. Readers can drag to turn a
+  model once it stands up; it also drifts slowly on its own.
 
 **Adding an entry:** add it to `ENTRIES` in `book/data.js`, put its figure in
 `book/figures/`, and give it a model in `book/models.js` (or reuse one). The

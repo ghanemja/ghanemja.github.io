@@ -142,6 +142,10 @@ layer.setAttribute('aria-hidden', 'true')
 layer.innerHTML = '<svg></svg>'
 document.body.appendChild(layer)
 const svg = layer.firstChild
+const hint = document.createElement('div')
+hint.className = 'drag-hint'
+hint.textContent = 'Drag to turn it'
+layer.appendChild(hint)
 let calloutFor = -1
 let items = []
 
@@ -175,6 +179,7 @@ function placeCallouts(i, pts) {
     return { it, p, ok: on && p && p.visible && p.x > 0 && p.x < W && p.y > 60 && p.y < H }
   })
   const live = vis.filter((v) => v.ok)
+  hint.classList.toggle('on', live.length > 0)
   if (!live.length) {
     items.forEach((it) => it.el.classList.remove('on'))
     svg.querySelectorAll('*').forEach((n) => (n.style.opacity = 0))

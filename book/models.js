@@ -1064,7 +1064,11 @@ function graph({ fw, fh }) {
   const steps = STEPS.map(stepTex)
   const stepMat = std('#ffffff', 0.6, 0, { map: steps[0] })
   const e = std('#1e1b2e', 0.6)
-  const stepCard = decor(add(g, new THREE.Mesh(BOX(0.51 * s, 0.09 * s, 0.004 * s), [e, e, e, e, stepMat, stepMat]), [X(0.5), 0.05 * s, Z(1.06)], [-0.6, 0, 0]))
+  // the camera frames the graph at its embedded height, not as it lies on the page
+  const frameMark = add(g, BOX(0.01, 0.01, 0.01), std('#ffffff'), [0, 0.5 * s, 0])
+  frameMark.visible = false
+  frameMark.userData.noEdges = true
+  const stepCard = decor(add(g, new THREE.Mesh(BOX(0.42 * s, 0.075 * s, 0.004 * s), [e, e, e, e, stepMat, stepMat]), [X(0.5), 0.05 * s, Z(1.06)], [-0.6, 0, 0]))
 
   const sm = THREE.MathUtils.smoothstep
   const P = new THREE.Vector3()
