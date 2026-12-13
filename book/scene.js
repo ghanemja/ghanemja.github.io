@@ -22,14 +22,14 @@ const GradeShader = {
       vec3 c = texture2D(tDiffuse, vUv).rgb;
       float l = dot(c, vec3(0.299,0.587,0.114));
       // split tone: teal-violet in the shadows, amber in the highlights
-      vec3 shadow = vec3(0.86, 0.92, 1.12);
-      vec3 high = vec3(1.08, 0.98, 0.84);
+      vec3 shadow = vec3(0.97, 0.98, 1.03);
+      vec3 high = vec3(1.03, 1.0, 0.95);
       c *= mix(shadow, high, smoothstep(0.08, 0.75, l));
       // a gentle S-curve for contrast
       c = mix(c, c * c * (3.0 - 2.0 * c), 0.35);
       // vignette
       vec2 q = vUv - 0.5; q.x *= uAspect;
-      c *= mix(1.0, 0.62, smoothstep(0.55, 1.15, length(q)));
+      c *= mix(1.0, 0.88, smoothstep(0.7, 1.3, length(q)));
       // grain
       gl_FragColor = vec4(c, 1.0);
     }`,
@@ -440,8 +440,8 @@ function makeDesk(px) {
   const apron = new THREE.Mesh(new THREE.BoxGeometry(W - 1.6, 1.2, 0.2), new THREE.MeshStandardMaterial({ color: '#2e1c12', roughness: 0.6 }))
   apron.position.set(0.5, DESK_Y - 1.1, zF - 0.6)
   root.add(apron)
-  // the floor, far below and in shadow
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: '#17110d', roughness: 0.9 }))
+  // the floor, far below
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: '#b9a58c', roughness: 0.9 }))
   floor.rotation.x = -Math.PI / 2
   floor.position.y = -9
   floor.userData.shadow = 'receive'
@@ -795,7 +795,7 @@ function makeDesk(px) {
   shade.position.set(2.2, 4.6, 2.4)
   shade.rotation.set(0.75, 0, -0.55)
   lamp.add(shade)
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 14), new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: new THREE.Color('#ffd89a'), emissiveIntensity: 9 }))
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 14), new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: new THREE.Color('#ffd89a'), emissiveIntensity: 2.2 }))
   bulb.position.set(2.35, 4.4, 2.6)
   bulb.userData.shadow = 'none'
   lamp.add(bulb)
@@ -823,6 +823,7 @@ function makeDesk(px) {
   beam.position.copy(bulbW)
   beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), aimW.clone().sub(bulbW).normalize())
   beam.userData.shadow = 'none'
+  beam.visible = false
   root.add(beam)
   const DUST = 260
   const dustPos = new Float32Array(DUST * 3)
@@ -844,6 +845,7 @@ function makeDesk(px) {
   const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: 0.05, map: mote, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, color: '#ffdca8', fog: false }))
   dust.userData.shadow = 'none'
   dust.frustumCulled = false
+  dust.visible = false
   root.add(dust)
   const axis = aimW.clone().sub(bulbW)
   const side1 = new THREE.Vector3().crossVectors(axis, new THREE.Vector3(0, 1, 0)).normalize()
@@ -1029,9 +1031,9 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
 
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color('#0d0907')
+  scene.background = new THREE.Color('#ece3d4')
   // a little haze in the room, so far things fall back into the dark
-  scene.fog = new THREE.FogExp2('#120c09', 0.022)
+  scene.fog = new THREE.FogExp2('#ece3d4', 0.006)
   scene.environment = studio(renderer, tier ? 256 : 128)
   // a photographed room for the metal, glass and clear coats to reflect (Poly Haven, CC0)
   new THREE.TextureLoader().load('book/textures/studio.jpg', (eq) => {
@@ -1042,10 +1044,10 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
     pm.dispose()
     eq.dispose()
   })
-  const hemi = new THREE.HemisphereLight('#7383a8', '#2a1b11', 0.32)
+  const hemi = new THREE.HemisphereLight('#fff6e8', '#8a6a50', 1.1)
   scene.add(hemi)
   // the brass desk lamp is the light in the room: warm, from the back left
-  const key = new THREE.SpotLight('#ffcf8f', 4.6, 0, 0.66, 0.95, 0)
+  const key = new THREE.SpotLight('#fff1dc', 3.4, 0, 0.9, 0.9, 0)
   key.position.set(-3.45, 4.4, -2.3)
   key.target.position.set(0.6, 0, 0.6)
   key.castShadow = tier >= 1
@@ -1067,7 +1069,7 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
   const rim = new THREE.DirectionalLight('#bcd2ff', 0)
   scene.add(rim, rim.target)
   // moonlight from a window behind: cool, to outline whatever stands up
-  const fill = new THREE.DirectionalLight('#8ea6ff', 0.9)
+  const fill = new THREE.DirectionalLight('#dfe8ff', 1.1)
   fill.position.set(7, 8, -9)
   scene.add(fill)
 
@@ -1273,7 +1275,7 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
     last = now
     clock.t += dt
     // the page follows the wheel, softly
-    book.s += (book.target - book.s) * (1 - Math.exp(-dt * 4.5))
+    book.s += (book.target - book.s) * (1 - Math.exp(-dt * 2.2))
     const ph = phase(book.s, count)
     const showing = ph.flip >= 0 ? ph.k + 1 : ph.k
     const rise = ph.flip >= 0 ? 0 : ph.rise
@@ -1307,9 +1309,9 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
 
     {
       const f = shown ? smooth(zoom) : 0
-      key.intensity = 4.6 * (1 - 0.45 * f)
-      hemi.intensity = 0.32 * (1 - 0.4 * f)
-      fill.intensity = 0.9 * (1 - 0.2 * f)
+      key.intensity = 3.4 * (1 - 0.3 * f)
+      hemi.intensity = 1.1 * (1 - 0.25 * f)
+      fill.intensity = 1.1 * (1 - 0.15 * f)
       focusLight.intensity = 1.8 * f
       rim.intensity = 1.4 * f
       if (shown) {

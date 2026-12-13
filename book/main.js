@@ -7,7 +7,7 @@ import { book, length, phase } from './timeline.js'
  */
 
 const N = ENTRIES.length
-const SCREENS_PER_UNIT = 2.4
+const SCREENS_PER_UNIT = 3.2
 ENTRIES.forEach((e, i) => (e.order = i + 1))
 
 const $ = (s, el = document) => el.querySelector(s)
@@ -122,7 +122,7 @@ function coverCard() {
     <span class="rule"></span>
     <h1>Publications<br>&amp; <em>Patents</em></h1>
     <p class="lede">${PAPERS.length} papers and ${PATENTS.length} issued US patents, each opened to the figure it was published with, and the thing that figure shows standing up off the page.</p>
-    <div class="hint"><span>Scroll to open the book</span><a href="#record">or skip to the full record</a></div>`
+    <div class="hint"><span>Scroll slowly to open the book</span></div>`
 }
 
 function spreadCard(e) {
@@ -130,7 +130,7 @@ function spreadCard(e) {
   return `<div class="tags"><span class="kicker">${pad(e.order)} / ${pad(N)}</span><span class="tag ${e.kind}">${esc(e.kindLabel)}</span>${e.inventorsNote ? `<span class="tag me">${esc(e.inventorsNote)}</span>` : ''}</div>
     <h2>${esc(e.kind === 'patent' ? e.title.charAt(0).toUpperCase() + e.title.slice(1) : e.title)}</h2>
     <p class="by">${authors(e.authors)} <span class="meta">· ${esc(meta)}</span></p>
-    <div class="links">${e.links.map((l, j) => `<a class="${j ? 'ghost' : 'solid'}" href="${l.href}" target="_blank" rel="noopener">${esc(l.label)}${j ? '' : arrow}</a>`).join('')}<a class="ghost" href="#${e.id}">Details</a></div>`
+    <div class="links">${e.links.map((l, j) => `<a class="${j ? 'ghost' : 'solid'}" href="${l.href}" target="_blank" rel="noopener">${esc(l.label)}${j ? '' : arrow}</a>`).join('')}</div>`
 }
 
 /* --------------------------------------------------- callouts on the model */
@@ -278,20 +278,6 @@ function startBook() {
     track.appendChild(a)
   })
 
-  // snap points: the scroll settles on the open, flat book and on the standing model
-  const snaps = []
-  for (let i = 0; i < N; i++) for (const t of [0.02, 0.62]) {
-    const el = document.createElement('span')
-    el.className = 'snap'
-    track.appendChild(el)
-    snaps.push([1 + i + t, el])
-  }
-  const placeSnaps = () => {
-    const total = track.offsetHeight - window.innerHeight
-    for (const [sv, el] of snaps) el.style.top = `${(sv / length(N)) * total}px`
-  }
-  placeSnaps()
-  window.addEventListener('resize', placeSnaps)
 
   let ctl = null
   const stats = `${PAPERS.length} PAPERS  ·  ${PATENTS.length} US PATENTS`
@@ -353,8 +339,7 @@ function startBook() {
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
 if (!location.hash) window.scrollTo(0, 0)
 
-renderRecord()
-$('#yr').textContent = new Date().getFullYear()
+if ($('#pubList')) renderRecord()
 if (webgl && track) startBook()
 else {
   if (track) track.hidden = true

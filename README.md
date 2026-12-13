@@ -4,10 +4,10 @@ The home page is **Publications & Patents**: my papers and patents as a hardback
 lying open on an oak desk. Scrolling opens the cover and turns one spread per
 entry. The left page says what the work is and what it did; the right page is
 the figure as it was published; and the thing that figure shows stands up off
-the page, first as white paper outlined in ink, then in colour. Below the book
-is the full record on paper: papers, patents, experience, education and honours,
-with BibTeX for each entry (or all of them in one file) and a print stylesheet,
-so **Print as a CV** gives a clean copy.
+the page, first as white paper outlined in ink, then in colour. The page is the
+book and nothing else: no menu and no list below it. Each spread gets a long
+stretch of scroll and the book eases after the scroll gently, so the opening
+is slow and there is no snapping.
 
 It is a port of the patent book I made for [ProcessChamp](https://processchamp.com/flip)
 (React Three Fiber) to plain three.js, so this site keeps to its importmap and
@@ -22,7 +22,7 @@ no build step.
 | 05 | *CADME-1k: A Multimodal Dataset for CAD Understanding*, 2026 | Fig. 2 | MotorBase_NEMA23 replaying its feature tree (sketch, extrude, mate) inside a ring of the dataset's twelve modalities |
 | 06 | *Traceability Review and Acquisition Compliance Engine*, 2026 | Fig. 1 | Government and contractor documents threaded through retrieval; the 72 verdicts fill in with Table IV's counts, and a person's stamp comes down |
 
-- `index.html` — the page: the book's track, the reading card (title, authors, links), the record.
+- `index.html` — the page: the book's track, the reading card (title, authors, links).
 - Callouts: each entry's `callouts` in `book/data.js` name points the model exposes as `anchors`
   in `book/models.js`; `scene.js` projects them every frame and `main.js` draws a dot, a leader
   and a short label for each, kept clear of the card and of each other.
@@ -43,13 +43,13 @@ no build step.
 - `?quality=low|medium|high` pins the rendering tier; phones start low. On the high tier a
   post chain adds ambient occlusion, depth of field on the model and a little bloom
   (`?post=0` turns it off), then a colour grade (warm highlights, cool shadows, vignette, grain).
-  The room is a night study: the brass lamp is the key light, with a visible beam and dust in it,
-  cool moonlight from behind as a rim, and a little haze. Metal parts get a brushed finish. Readers can drag to turn a
+  The room is a bright daytime study: warm window light as the key, a soft cool fill and a
+  light sky bounce, cream walls and very little haze; the brass lamp is off. Metal parts get a brushed finish. Readers can drag to turn a
   model once it stands up; it also drifts slowly on its own.
 
 **Adding an entry:** add it to `ENTRIES` in `book/data.js`, put its figure in
 `book/figures/`, and give it a model in `book/models.js` (or reuse one). The
-cover, the counts and the record update themselves.
+cover and the counts update themselves.
 
 ## The street
 

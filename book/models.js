@@ -1551,7 +1551,7 @@ export const MODELS = {
   ald: { build: ald, rot: -0.35, fit: 1 },
   conv: { build: conv, onFigure: true },
   graph: { build: graph, onFigure: true },
-  crack: { build: crack, rot: 0.45, fit: 0.85 },
+  crack: { build: crack, rot: 0, fit: 0.85 },
   cad: { build: cad, rot: 0.5, fit: 0.95, maxHeight: 1.6 },
   trace: { build: trace, rot: 0, fit: 1 },
 }
