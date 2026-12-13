@@ -38,6 +38,8 @@ no build step.
   `window.__book.clock.t = 12` jumps every animation to that moment, for checking
   them frame by frame.
 - `book/figures/` — the figures, cropped from the patents and papers.
+- `book/textures/` — photo-scanned American walnut veneer and brown leather, and the
+  `brown_photostudio_02` HDRI for reflections, all from Poly Haven (CC0).
 - `?quality=low|medium|high` pins the rendering tier; phones start low. On the high tier a
   post chain adds ambient occlusion, depth of field on the model and a little bloom
   (`?post=0` turns it off). Metal parts get a brushed finish. Readers can drag to turn a
@@ -76,4 +78,5 @@ The code is [MIT](LICENSE). Third-party pieces keep their own terms:
 - `models/human/` is baked from [MakeHuman](https://github.com/makehumancommunity/makehuman)'s base human, whose assets are **CC0 1.0**.
 - `fonts/` (Caveat, Patrick Hand, Bricolage Grotesque, Figtree and DM Mono for the street and the plain list) are under the SIL Open Font License. The book page loads Newsreader, Inter and IBM Plex Mono from Google Fonts (also OFL).
 - three.js (loaded from a CDN) is MIT.
+- `book/textures/` are CC0 (Poly Haven).
 - `artworks/`, `screenshots/` and `book/figures/` are not covered by the MIT license: the figures are reproduced from the papers and patents they belong to.

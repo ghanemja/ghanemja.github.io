@@ -9,6 +9,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js'
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js'
 
 /** brushed-metal grain: fine streaks for the roughness and bump of every metal part */
 let brushed = null
@@ -323,19 +324,9 @@ function leather(px = 1024) {
   c.width = w
   c.height = h
   const g = c.getContext('2d')
-  g.fillStyle = '#23392f'
-  g.fillRect(0, 0, w, h)
-  // the grain of the hide: fine mottling
-  let seed = 3
-  const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
-  for (let i = 0; i < 9000; i++) {
-    const x = r() * w
-    const y = r() * h
-    g.fillStyle = r() > 0.5 ? `rgba(255,255,255,${0.012 + r() * 0.02})` : `rgba(0,0,0,${0.03 + r() * 0.05})`
-    g.fillRect(x, y, 1 + r() * 3, 1 + r() * 2)
-  }
+  g.clearRect(0, 0, w, h)
   const band = w * 0.045
-  g.fillStyle = 'rgba(10,18,14,0.55)'
+  g.fillStyle = 'rgba(25,14,8,0.45)'
   g.fillRect(0, 0, w, band)
   g.fillRect(0, h - band, w, band)
   g.fillRect(0, 0, band, h)
@@ -347,12 +338,6 @@ function leather(px = 1024) {
   const sx = band * 0.55
   g.strokeRect(sx, sx, w - sx * 2, h - sx * 2)
   g.setLineDash([])
-  // wear: a lighter, softer patch where the book usually sits
-  const wear = g.createRadialGradient(w / 2, h / 2, h * 0.1, w / 2, h / 2, h * 0.7)
-  wear.addColorStop(0, 'rgba(120,140,110,0.10)')
-  wear.addColorStop(1, 'rgba(0,0,0,0)')
-  g.fillStyle = wear
-  g.fillRect(0, 0, w, h)
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
   t.anisotropy = 8
@@ -387,6 +372,33 @@ function makeDesk(px) {
   wood.map.repeat.set(1, 1)
   wood.normal.repeat.set(1, 1)
   const woodMat = new THREE.MeshPhysicalMaterial({ map: wood.map, normalMap: wood.normal, normalScale: new THREE.Vector2(0.25, 0.25), roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.32, metalness: 0, envMapIntensity: 0.8 })
+  // swap in the photo-scanned walnut veneer once it has loaded (Poly Haven, CC0)
+  const tl = new THREE.TextureLoader()
+  const veneer = (file, srgb, rep) => {
+    const t = tl.load(file)
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace
+    t.wrapS = t.wrapT = THREE.RepeatWrapping
+    t.repeat.set(...rep)
+    t.center.set(0.5, 0.5)
+    t.rotation = Math.PI / 2 // grain along the desk
+    t.anisotropy = 16
+    return t
+  }
+  const wrep = [1.4, 2.4]
+  Promise.all(['walnut_diff', 'walnut_nor', 'walnut_rough'].map((f, i) => new Promise((ok) => {
+    const t = veneer(`book/textures/${f}.jpg`, i === 0, wrep)
+    t.image ? ok(t) : (t.onUpdate = null, setTimeout(() => ok(t), 0))
+  }))).then(([map, nor, rough]) => {
+    woodMat.map = map
+    woodMat.normalMap = nor
+    woodMat.normalScale.set(0.6, 0.6)
+    woodMat.roughnessMap = rough
+    woodMat.roughness = 1
+    woodMat.clearcoat = 0.6
+    woodMat.clearcoatRoughness = 0.18
+    woodMat.color.set('#ffffff')
+    woodMat.needsUpdate = true
+  })
   const top = new THREE.Mesh(new THREE.PlaneGeometry(W, D), woodMat)
   top.rotation.x = -Math.PI / 2
   top.position.set(0.5, DESK_Y, z0 + D / 2)
@@ -412,13 +424,34 @@ function makeDesk(px) {
   root.add(floor)
 
   // the blotter under the book
+  // real leather (Poly Haven, CC0), with the stitched border laid over it
+  const lrep = (t, srgb) => {
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace
+    t.wrapS = t.wrapT = THREE.RepeatWrapping
+    t.repeat.set(2.2, 1.5)
+    t.anisotropy = 8
+    return t
+  }
+  const leatherTop = new THREE.MeshStandardMaterial({
+    map: lrep(tl.load('book/textures/leather_diff.jpg'), true),
+    normalMap: lrep(tl.load('book/textures/leather_nor.jpg')),
+    roughnessMap: lrep(tl.load('book/textures/leather_rough.jpg')),
+    color: '#8a6a5a',
+    roughness: 1,
+    envMapIntensity: 0.6,
+  })
+  const stitch = new THREE.Mesh(new THREE.PlaneGeometry(7.7, 5.3), new THREE.MeshStandardMaterial({ map: leather(), transparent: true, roughness: 0.7, depthWrite: false }))
+  stitch.rotation.x = -Math.PI / 2
+  stitch.position.set(0, -0.0015, 0.05)
+  stitch.userData.shadow = 'receive'
+  root.add(stitch)
   const mat = new THREE.Mesh(new THREE.BoxGeometry(7.7, 0.028, 5.3), [
-    new THREE.MeshStandardMaterial({ color: '#16241d', roughness: 0.7 }),
-    new THREE.MeshStandardMaterial({ color: '#16241d', roughness: 0.7 }),
-    new THREE.MeshStandardMaterial({ map: leather(), roughness: 0.62, envMapIntensity: 0.5 }),
-    new THREE.MeshStandardMaterial({ color: '#16241d', roughness: 0.7 }),
-    new THREE.MeshStandardMaterial({ color: '#16241d', roughness: 0.7 }),
-    new THREE.MeshStandardMaterial({ color: '#16241d', roughness: 0.7 }),
+    new THREE.MeshStandardMaterial({ color: '#3a2418', roughness: 0.7 }),
+    new THREE.MeshStandardMaterial({ color: '#3a2418', roughness: 0.7 }),
+    leatherTop,
+    new THREE.MeshStandardMaterial({ color: '#3a2418', roughness: 0.7 }),
+    new THREE.MeshStandardMaterial({ color: '#3a2418', roughness: 0.7 }),
+    new THREE.MeshStandardMaterial({ color: '#3a2418', roughness: 0.7 }),
   ])
   mat.position.set(0, DESK_Y + 0.014 - 0.0, 0.05)
   mat.position.y = -0.016
@@ -896,7 +929,9 @@ function buildPopUp(entry, page, k, planes) {
 export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts } = {}) {
   const q = new URLSearchParams(location.search).get('quality')
   const forced = q === 'high' ? 2 : q === 'medium' ? 1 : q === 'low' ? 0 : null
-  const low = window.innerWidth < 900 || window.matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.hardwareConcurrency ?? 8) <= 4
+  // quality follows the device, not the window: a narrow window on a laptop still gets the full render
+  const phone = window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820
+  const low = phone || window.matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.hardwareConcurrency ?? 8) <= 2
   let tier = forced ?? (low ? 0 : 2)
 
   const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, powerPreference: 'high-performance', alpha: false })
@@ -911,6 +946,18 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
   const scene = new THREE.Scene()
   scene.background = new THREE.Color('#1e1712')
   scene.environment = studio(renderer, tier ? 256 : 128)
+  // a photographed room for the metal, glass and clear coats to reflect (Poly Haven, CC0)
+  new RGBELoader().setDataType(THREE.FloatType).load('book/textures/studio.hdr', (hdr) => {
+    hdr.mapping = THREE.EquirectangularReflectionMapping
+    // the studio is lit for photography; dim it to a desk lamp's evening
+    const px = hdr.image.data
+    for (let i = 0; i < px.length; i++) if (i % 4 !== 3) px[i] *= 0.32
+    hdr.needsUpdate = true
+    const pm = new THREE.PMREMGenerator(renderer)
+    scene.environment = pm.fromEquirectangular(hdr).texture
+    pm.dispose()
+    hdr.dispose()
+  })
   const hemi = new THREE.HemisphereLight('#f4efe6', '#5b4834', 0.45)
   scene.add(hemi)
   const key = new THREE.SpotLight('#fff1dc', 2.7, 0, 0.56, 0.85, 0)
@@ -997,6 +1044,7 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
   const b = new THREE.Vector3()
   const V = (x, y, z) => new THREE.Vector3(x, y, z)
   const pointer = { x: 0, y: 0 }
+  const insets = { top: 70, bottom: 0, left: 0, right: 0 }
   const iq = new URLSearchParams(location.search).get('inspect')
   const inspect = iq && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? iq.split(',').map(Number) : null
   window.addEventListener('pointermove', (e) => {
@@ -1044,7 +1092,7 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
       composer.addPass(ao)
       bokeh = new BokehPass(scene, camera, { focus: 10, aperture: 0.0016, maxblur: 0.006 })
       composer.addPass(bokeh)
-      composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.32, 0.5, 0.92))
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.28, 0.4, 1.6))
       composer.addPass(new OutputPass())
     } catch (err) {
       console.warn('post chain off', err)
@@ -1065,32 +1113,45 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
     // a long lens, like a product shot; the frame is shifted (not the camera
     // turned) so the book clears the card: right of it on a wide screen,
     // above it on a phone
-    const fov = narrow ? 40 : aspect < 1.45 ? 32 : 28
-    const ox = narrow ? 0 : -0.15 * width * (1 - ph.open)
-    const oy = narrow ? 0.2 * height : 0.075 * height * ph.open
+    const fov = narrow ? 36 : aspect < 1.45 ? 32 : 28
+    // the free part of the screen, between the bar at the top and the card
+    const availW = Math.max(200, width - insets.left - insets.right)
+    const availH = Math.max(200, height - insets.top - insets.bottom)
+    const cx = insets.left + availW / 2
+    const cy = insets.top + availH / 2
+    const ox = width / 2 - cx
+    const oy = height / 2 - cy
     const v = camera.view
-    if (camera.fov !== fov || !v || v.offsetX !== ox || v.offsetY !== oy || v.fullWidth !== width || v.fullHeight !== height) {
+    if (camera.fov !== fov || !v || Math.abs(v.offsetX - ox) > 0.5 || Math.abs(v.offsetY - oy) > 0.5 || v.fullWidth !== width || v.fullHeight !== height) {
       camera.fov = fov
       camera.setViewOffset(width, height, ox, oy, width, height)
       camera.updateProjectionMatrix()
     }
+    const vh = THREE.MathUtils.degToRad(fov) / 2
+    const tanV = Math.tan(vh) * (availH / height)
+    const tanH = Math.tan(vh) * (width / height) * (availW / width)
+    // how far back to stand so a thing of half-width rw and half-depth rv fits the free space
+    const fit = (rw, rv) => Math.max(rw / tanH, rv / tanV)
     const r = ph.rise
     const e = r * r * (3 - 2 * r)
-    const coverPos = narrow ? V(2.2, 10.6, 10.0) : V(4.1, 8.2, 9.0)
-    const coverTgt = narrow ? V(1.6, 0, 0.9) : V(1.4, 0, 0.3)
-    const readPos = narrow ? V(1.6, 12.6, 10.2) : V(0.5, 10.4, 8.8)
-    const readTgt = narrow ? V(1.5, 0, 1.0) : V(0.1, 0, 0.45)
+    // closed: the book from the front corner; open: the spread from above the reader's chair
+    const coverTgt = V(1.55, 0, 0.1)
+    const readTgt = V(0.05, 0, 0.1)
+    const coverDir = V(2.3, 6.3, 7.2).normalize()
+    const readDir = V(0.35, 9.8, 7.8).normalize()
+    const coverPos = coverDir.multiplyScalar(fit(2.5, 2.5) * 1.06).add(coverTgt)
+    const readPos = readDir.multiplyScalar(fit(3.55, 2.45) * 1.04).add(readTgt)
     pos.lerpVectors(coverPos, readPos, ph.open)
     tgt.lerpVectors(coverTgt, readTgt, ph.open)
     if (model && e > 0) {
       const h = model.height
       // back far enough to take in the footprint and the height, at about 30 degrees
       const span = Math.max(model.footprint[0], model.footprint[1] * 0.85, h * 1.6)
-      const d = (narrow ? 2.3 : 1.6) * span + 0.8
+      const d = fit(span * 0.62, Math.max(h * 0.75, span * 0.42)) * 1.08
       a.set(model.at.x, model.at.y + h * 0.42, model.at.z + 0.12)
       // the camera's offset from the model, turned by the reader's drag and a slow drift
       const yaw = orbit.yaw + Math.sin(clock.t * 0.22) * 0.16
-      const off = new THREE.Vector3(d * 0.2, d * 0.36, d * 0.9)
+      const off = new THREE.Vector3(0.2, 0.38, 0.9).normalize().multiplyScalar(d)
       const flat = Math.hypot(off.x, off.z)
       const elev = Math.atan2(off.y, flat) + orbit.pitch
       const dist = off.length()
@@ -1253,6 +1314,9 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
   if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__book = { renderer, scene, camera, book, pages, clock }
 
   return {
+    setInsets(v) {
+      Object.assign(insets, v)
+    },
     setActive(v) {
       active = v
       last = performance.now()

@@ -304,6 +304,20 @@ function startBook() {
     book.target = p * length(N)
     const ph = phase(book.target, N)
     setCard(ph.caption)
+    // tell the camera how much of the screen the card takes, so it frames around it
+    if (ctl) {
+      const W = window.innerWidth
+      const H = window.innerHeight
+      const r = cardEl.getBoundingClientRect()
+      const on = reader.classList.contains('on') && r.height > 0
+      const atBottom = reader.classList.contains('spread') || W < 900
+      ctl.setInsets({
+        top: 72,
+        bottom: on && atBottom ? Math.max(0, H - r.top + 8) : 12,
+        left: on && !atBottom ? r.right + 8 : 0,
+        right: 0,
+      })
+    }
   }
   requestAnimationFrame(read)
 
@@ -312,6 +326,10 @@ function startBook() {
     if (i >= 0 && i < N) setTimeout(() => goToSpread(i), 50)
   }
 }
+
+// always open on the closed book, not wherever the last visit was scrolled to
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+if (!location.hash) window.scrollTo(0, 0)
 
 renderRecord()
 $('#yr').textContent = new Date().getFullYear()

@@ -195,6 +195,10 @@
     .when { display: flex; align-items: baseline; gap: 10px; }
     .when small { margin: 0; }
   }
+  @media (max-width: 900px) {
+    #reader { align-items: flex-end; padding: 0 12px 14px; }
+    #card { max-width: none; }
+  }
   @media (max-width: 720px) {
     .brand span { display: none; }
     .top { padding: 10px 12px; gap: 6px; }
@@ -315,6 +319,6 @@
   "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="./book/main.js?v=11"></script>
+<script type="module" src="./book/main.js?v=12"></script>
 </body>
 </html>
