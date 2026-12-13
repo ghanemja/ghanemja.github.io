@@ -136,6 +136,14 @@
   #card h1 em, #card h2 em { font-style: italic; color: #9a6c14; }
   #card .lede { color: var(--ink-2); font-size: 16px; max-width: 30rem; margin-top: 20px; }
   #card .hint { color: var(--ink-3); }
+  /* the swipe cue: a finger-track with a dot sliding down it, and a chevron below */
+  #card .swipe { margin-top: 26px; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 28px; color: var(--ink-2); }
+  #card .swipe .track { position: relative; width: 22px; height: 40px; border: 1.6px solid currentColor; border-radius: 12px; opacity: .75; }
+  #card .swipe .track i { position: absolute; left: 50%; top: 7px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: currentColor; animation: swipe-dot 2.2s cubic-bezier(.45,0,.3,1) infinite; }
+  #card .swipe .chev { width: 9px; height: 9px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg); opacity: .6; animation: swipe-chev 2.2s ease-in-out infinite; }
+  @keyframes swipe-dot { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 70% { transform: translateY(18px); opacity: 1; } 100% { transform: translateY(22px); opacity: 0; } }
+  @keyframes swipe-chev { 0%, 100% { transform: translateY(0) rotate(45deg); opacity: .25; } 55% { transform: translateY(5px) rotate(45deg); opacity: .8; } }
+  @media (prefers-reduced-motion: reduce) { #card .swipe .track i, #card .swipe .chev { animation: none; } }
   #card h2 { color: var(--ink); font-weight: 400; text-shadow: 0 1px 18px rgba(250,245,236,.8); }
   #card .by { color: var(--ink-2) !important; }
   #card .by strong { color: var(--ink) !important; }
@@ -280,6 +288,6 @@
   "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="./book/main.js?v=19"></script>
+<script type="module" src="./book/main.js?v=20"></script>
 </body>
 </html>

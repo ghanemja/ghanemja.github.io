@@ -122,7 +122,7 @@ function coverCard() {
     <span class="rule"></span>
     <h1>Publications<br>&amp; <em>Patents</em></h1>
     <p class="lede">From chip fabrication to aircraft cracks to investing.</p>
-    <div class="hint"><span>Scroll slowly to open the book</span></div>`
+    <div class="swipe" role="img" aria-label="Scroll down to open the book"><span class="track"><i></i></span><span class="chev"></span></div>`
 }
 
 function spreadCard(e) {
