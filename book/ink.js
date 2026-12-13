@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { paperTooth } from './paper.js'
 
 /**
  * The 2D-to-3D transition. Two shared uniforms:
@@ -35,7 +36,7 @@ export function inkify(m) {
 
 /** Page paper whose printed figure (inside `rect`: centre u, v and half-size) can lift. */
 export function fadingPaper(map, rect) {
-  const m = new THREE.MeshStandardMaterial({ map, roughness: 0.88, metalness: 0, envMapIntensity: 0.6 })
+  const m = new THREE.MeshStandardMaterial({ map, roughness: 0.88, metalness: 0, envMapIntensity: 0.6, normalMap: paperTooth(), normalScale: new THREE.Vector2(0.45, 0.45) })
   const uRect = { value: new THREE.Vector4(...rect) }
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uFade = FADE

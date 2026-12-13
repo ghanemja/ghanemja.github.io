@@ -237,10 +237,11 @@ export const ENTRIES = [
     model: 'cad',
     callouts: [
       ['plate', 'The top view, extruded into the plate'],
-      ['holes', 'Four bolt holes, cut where the view draws them'],
-      ['bore', 'Then the centre bore'],
+      ['drill', 'Holes and bore cut where the view draws them'],
+      ['view', 'The front view, popped up off the page'],
+      ['motor', 'The NEMA 23 stepper mates, then explodes'],
     ],
-    modelNote: 'MotorBase_NEMA23 grows out of its own top view in the order a part is built: the sketch lights, the plate extrudes, and the four holes and the centre bore are cut where the drawing has them.',
+    modelNote: 'MotorBase_NEMA23 is built on its own drawing: the sketch lights, the plate extrudes, a drill cuts the holes and bore where the view has them, the front view pops up off the page, and the stepper mates and opens into an exploded view.',
     abstract:
       'CADME-1k represents the CAD creation process visually, geometrically, symbolically and textually: 1,000 engineering assemblies across 12 modalities, so AI systems can move from recognising what an object looks like toward understanding how it is constructed and how it can be modified. The paper details one supported task, constraint extraction.',
     bibtex: `@techreport{goldstein2026cadme,
@@ -285,7 +286,7 @@ export const ENTRIES = [
       ['matrix', '72 verdicts, each cited to the source'],
       ['stamp', 'A person makes the call'],
     ],
-    modelNote: 'Each box of Fig. 1 rises off the page with its own label on top. Documents travel the arrows into retrieval and the two passes, the 72 verdicts fill in with Table IV’s counts, and a person stamps the result.',
+    modelNote: 'Fig. 1, running: pages fly off the document stacks into the parsers and come out as requirements and passages, retrieval pairs them and ties them with a thread, the matrix’s 72 bars rise to Table IV’s verdicts, and a person stamps the result.',
     abstract:
       'A decision support tool that treats Government documents as ground truth, enumerates every requirement, evaluates each contractor submission against each requirement with a quotation and exact character location for every finding, and flags content outside the contractual scope. On a synthetic program, all 256 citations were verified, runs replayed byte for byte, and no deficiency was reported as satisfied.',
     bibtex: `@techreport{gurule2026trace,

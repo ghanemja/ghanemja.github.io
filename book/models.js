@@ -1187,10 +1187,10 @@ function ald({ fw, fh }) {
   const dk = dark()
   const st = steel()
   const copper = std('#b87333', 0.32, 1)
-  const H = 16 // wire height, in drawing points
+  const H = 26 // wire height, in drawing points
 
   // the rails
-  for (const x of [90, 1010]) add(g, BOX(14 * k, 40 * k, 360 * k), std('#59566a', 0.5, 0.4), Q(x, 290, 20))
+  for (const x of [90, 1010]) add(g, BOX(14 * k, 60 * k, 360 * k), std('#59566a', 0.5, 0.4), Q(x, 290, 30))
 
   // the rungs: copper wire with a live core that lights when the rung conducts
   const rungMat = [glow(CORAL), glow(CORAL)]
@@ -1205,41 +1205,41 @@ function ald({ fw, fh }) {
     wire([[262, y], [440, y]], m)
     wire([[472, y], [784, y]], m)
     wire([[852, y], [1010, y]], m)
-    for (const x of [230, 262, 440, 472]) add(g, BOX(7 * k, 34 * k, 60 * k), st, Q(x, y, 17))
+    for (const x of [230, 262, 440, 472]) add(g, BOX(7 * k, 52 * k, 60 * k), st, Q(x, y, 26))
   }
   rung(190, rungMat[0])
   rung(440, rungMat[1])
   // the seal-in branch round START
   wire([[160, 190], [160, 290], [230, 290]], rungMat[0])
   wire([[262, 290], [330, 290], [330, 190]], rungMat[0])
-  for (const x of [230, 262]) add(g, BOX(7 * k, 34 * k, 60 * k), st, Q(x, 290, 17))
+  for (const x of [230, 262]) add(g, BOX(7 * k, 52 * k, 60 * k), st, Q(x, 290, 26))
   // STOP is normally closed: the bar across it
   add(g, rod(Q(444, 214, H), Q(468, 166, H), 3 * k), copper)
   // the coils: a ring wall standing on each drawn coil
   const coilMat = [glow(CORAL), glow(CORAL)]
   const coils = [190, 440].map((y, i) => {
-    const c = add(g, new THREE.CylinderGeometry(34 * k, 34 * k, 30 * k, 40, 1, true), coilMat[i], Q(818, y, 15))
+    const c = add(g, new THREE.CylinderGeometry(34 * k, 34 * k, 50 * k, 40, 1, true), coilMat[i], Q(818, y, 25))
     c.material.side = THREE.DoubleSide
     return c
   })
 
   // the converter, raised with its label on top
-  add(g, slab(XZ, 330, 680, 770, 744, 46 * k, { r: 4 * k }), [cap, cream])
+  add(g, slab(XZ, 330, 680, 770, 744, 74 * k, { r: 4 * k }), [cap, cream])
   arrow3(g, Q(550, 590, 10), Q(550, 668, 10), 3 * k, dk)
   arrow3(g, Q(550, 744, 10), Q(550, 792, 10), 3 * k, dk)
   // the Verilog it becomes, a raised card with the code on top and the running line lit
-  add(g, slab(XZ, 150, 802, 950, 948, 18 * k), [cap, cream])
+  add(g, slab(XZ, 150, 802, 950, 948, 30 * k), [cap, cream])
   const lineMat = glow(GOLD, 1)
-  const lineBar = decor(add(g, BOX(8 * k, 3 * k, 26 * k), lineMat, Q(170, 852, 19.5)))
+  const lineBar = decor(add(g, BOX(8 * k, 3 * k, 26 * k), lineMat, Q(170, 852, 31.5)))
 
   // the FPGA board: a board, its chip, its pins and four LEDs
-  add(g, slab(XZ, 150, 1040, 450, 1190, 9 * k, { r: 6 * k }), [std('#2f6b4a', 0.55), std('#24563b', 0.6)])
-  const chip = add(g, slab(XZ, 245, 1075, 355, 1155, 16 * k, { lift: 9 * k, r: 3 * k }), std('#24212e', 0.4, 0.2))
+  add(g, slab(XZ, 150, 1040, 450, 1190, 14 * k, { r: 6 * k }), [std('#2f6b4a', 0.55), std('#24563b', 0.6)])
+  const chip = add(g, slab(XZ, 245, 1075, 355, 1155, 22 * k, { lift: 14 * k, r: 3 * k }), std('#24212e', 0.4, 0.2))
   for (const y of [1090, 1115, 1140]) {
-    add(g, BOX(20 * k, 3 * k, 6 * k), std(GOLD, 0.3, 1), Q(235, y, 11))
-    add(g, BOX(20 * k, 3 * k, 6 * k), std(GOLD, 0.3, 1), Q(365, y, 11))
+    add(g, BOX(20 * k, 3 * k, 6 * k), std(GOLD, 0.3, 1), Q(235, y, 17))
+    add(g, BOX(20 * k, 3 * k, 6 * k), std(GOLD, 0.3, 1), Q(365, y, 17))
   }
-  const leds = [0, 1, 2, 3].map((i) => add(g, SPH(6 * k, 12), glow(i === 3 ? '#6fd08e' : CORAL), Q(180 + i * 22, 1058, 12)))
+  const leds = [0, 1, 2, 3].map((i) => add(g, SPH(6 * k, 12), glow(i === 3 ? '#6fd08e' : CORAL), Q(180 + i * 22, 1058, 18)))
 
   // the dashed link from board to reactor, with the signal travelling it
   add(g, dashes(Q(450, 1115, 8), Q(640, 1115, 8), 2.6 * k, 12 * k, 8 * k), dk)
@@ -1247,7 +1247,7 @@ function ald({ fw, fh }) {
   const pulses = [0, 1, 2].map(() => decor(add(g, SPH(6 * k, 12), glow(GOLD, 1.4))))
 
   // the reactor, risen from its outline, with a viewport where the drawing has its circle
-  const RH = 120
+  const RH = 190
   add(g, slab(XZ, 670, 1035, 950, 1195, RH * k, { r: 70 * k, holes: [[810, 1115, 34 * k]] }), [cap, st])
   const glass = std('#cfe3ee', 0.05, 0, { transparent: true, opacity: 0.22, depthWrite: false })
   decor(add(g, CYL(34 * k, 34 * k, 2 * k, 40), glass, Q(810, 1115, RH + 1)))
@@ -1271,10 +1271,10 @@ function ald({ fw, fh }) {
   const capsA = []
   const pipes = []
   ;[[700, CORAL], [920, '#3d6fb6']].forEach(([x, c]) => {
-    add(g, CYL(4 * k, 4 * k, 150 * k, 10), st, Q(x, 975, 75))
-    add(g, BOX(32 * k, 26 * k, 25 * k), std('#d9dde2', 0.35, 0.8), Q(x, 982, 160))
-    capsA.push(add(g, CYL(10 * k, 10 * k, 8 * k, 20), glow(c), Q(x, 982, 177)))
-    const pts = [Q(x, 994, 155), Q(x, 1015, 150), Q(x + (810 - x) * 0.4, 1060, RH + 22), Q(x + (810 - x) * 0.55, 1070, RH + 4)].map((p) => new THREE.Vector3(...p))
+    add(g, CYL(4 * k, 4 * k, 230 * k, 10), st, Q(x, 975, 115))
+    add(g, BOX(32 * k, 26 * k, 25 * k), std('#d9dde2', 0.35, 0.8), Q(x, 982, 240))
+    capsA.push(add(g, CYL(10 * k, 10 * k, 8 * k, 20), glow(c), Q(x, 982, 257)))
+    const pts = [Q(x, 994, 235), Q(x, 1015, 228), Q(x + (810 - x) * 0.4, 1060, RH + 22), Q(x + (810 - x) * 0.55, 1070, RH + 4)].map((p) => new THREE.Vector3(...p))
     const curve = new THREE.CatmullRomCurve3(pts)
     pipes.push(curve)
     add(g, new THREE.TubeGeometry(curve, 30, 4.5 * k, 8, false), st)
@@ -1340,11 +1340,15 @@ function ald({ fw, fh }) {
 }
 
 /* ------------------------------------------------------------------
- * CADME-1k Fig. 2 — MotorBase_NEMA23 growing out of its own top view,
- * replaying the order a part is built in: the sketch lights on the
- * drawn square, the plate extrudes from it, then the four holes and the
- * centre bore are cut where the view draws them. Plate thickness comes
- * from the front view. Coordinates are the figure's (1024 × 737 points).
+ * CADME-1k Fig. 2 — MotorBase_NEMA23 built on its own drawing, step by
+ * step, the way the dataset records a part: the sketch lights on the
+ * drawn top view, the plate extrudes, a drill cuts the four holes and
+ * the bore where the view has them (chips flying), the front view pops
+ * up off the page like a pop-up card with projection lines to the part,
+ * a NEMA 23 stepper comes down the bore's axis and mates, and the
+ * assembly opens into an exploded view and closes again.
+ * Coordinates are the figure's (1024 × 737 points); the stepper is a
+ * standard 57 mm frame at the drawing's scale.
  * ------------------------------------------------------------------ */
 function cad({ fw, fh }) {
   const g = new THREE.Group()
@@ -1355,71 +1359,160 @@ function cad({ fw, fh }) {
     const [X, Z] = XZ(x, y)
     return [X, h * k, Z]
   }
+  const S = THREE.MathUtils.smoothstep
   const cap = figCap(SRC, fw, fh)
   const alu = std('#c3c8cf', 0.42, 0.55)
-  const T = 34
-  const HOLES = [[176.6, 110.2, 11], [348.7, 110.2, 11], [176.6, 282.6, 11], [348.7, 282.6, 11]]
-  const C = [263, 196, 76]
+  const T = 52
+  const CUTS = [[176.6, 110.2, 11], [348.7, 110.2, 11], [348.7, 282.6, 11], [176.6, 282.6, 11], [263, 196, 76]]
   const rect = [116, 49, 410, 344]
   const plate = new THREE.Group()
   g.add(plate)
-  const solid = add(plate, slab(XZ, ...rect, T * k), [cap, alu])
-  const holes4 = add(plate, slab(XZ, ...rect, T * k, { holes: HOLES.map(([x, y, r]) => [x, y, r * k]) }), [cap, alu])
-  const cut = add(plate, slab(XZ, ...rect, T * k, { holes: [...HOLES, C].map(([x, y, r]) => [x, y, r * k]) }), [cap, alu])
+  // one plate per stage of the cutting, so each hole appears as the drill leaves it
+  const stages = [0, 1, 2, 3, 4, 5].map((n) => add(plate, slab(XZ, ...rect, T * k, { holes: CUTS.slice(0, n).map(([x, y, r]) => [x, y, r * k]) }), [cap, alu]))
 
-  // the sketch: the top view's lines lit on the page before the extrude
+  // the sketch
   const sketchMat = glow(GOLD, 0)
   const sk = new THREE.Group()
   g.add(sk)
-  for (const [a, b] of [[[116, 49], [410, 49]], [[410, 49], [410, 344]], [[410, 344], [116, 344]], [[116, 344], [116, 49]]]) decor(add(sk, rod(Q(...a, 1.5), Q(...b, 1.5), 1.8 * k), sketchMat))
-  // the cutter rings that mark each hole as it is cut
-  const cutMat = glow(CORAL, 0)
-  const rings = [...HOLES, C].map(([x, y, r]) => decor(add(g, new THREE.TorusGeometry(r * k, 2 * k, 6, 48), cutMat, Q(x, y, T + 1.5), [Math.PI / 2, 0, 0])))
-  // the bore's axis
-  const axisMat = glow(CORAL, 0.8)
-  const axis = decor(add(g, dashes(Q(C[0], C[1], 0), Q(C[0], C[1], 260), 1.8 * k, 14 * k, 10 * k), axisMat))
-  // frame the whole drawing, not just the plate: an unseen sheet over all three views
+  for (const [a, b] of [[[116, 49], [410, 49]], [[410, 49], [410, 344]], [[410, 344], [116, 344]], [[116, 344], [116, 49]]]) decor(add(sk, rod(Q(...a, 1.5), Q(...b, 1.5), 2 * k), sketchMat))
+  CUTS.forEach(([x, y, r]) => decor(add(sk, new THREE.TorusGeometry(r * k, 1.6 * k, 6, 48), sketchMat, Q(x, y, 1.5), [Math.PI / 2, 0, 0])))
+
+  // the drill: spindle, chuck and a fluted bit that spins as it plunges
+  const flutes = canvasTex(64, 256, (x, w, h) => {
+    x.fillStyle = '#d7dbe0'
+    x.fillRect(0, 0, w, h)
+    x.strokeStyle = '#6b7079'
+    x.lineWidth = 9
+    for (let i = -4; i < 12; i++) {
+      x.beginPath()
+      x.moveTo(0, i * 32)
+      x.lineTo(w, i * 32 + 48)
+      x.stroke()
+    }
+  })
+  flutes.wrapS = flutes.wrapT = THREE.RepeatWrapping
+  const drill = new THREE.Group()
+  g.add(drill)
+  const bit = add(drill, CYL(1, 1, 1, 24), std('#ffffff', 0.25, 0.9, { map: flutes }))
+  add(drill, CYL(20 * k, 24 * k, 40 * k, 24), std('#2b2733', 0.4, 0.5), [0, 0, 0]).name = 'chuck'
+  const chuck = drill.children[1]
+  add(drill, rbox(70 * k, 90 * k, 70 * k, 10 * k), std(CORAL, 0.45, 0.1), [0, 0, 0]).name = 'head'
+  const head = drill.children[2]
+  // chips: little curls of aluminium thrown out of the cut
+  const chipMat = std('#e6e9ec', 0.25, 1)
+  const chips = Array.from({ length: 14 }, (_, i) => {
+    const m = decor(add(g, new THREE.TorusGeometry(4 * k, 1.2 * k, 4, 8, Math.PI * 1.3), chipMat))
+    m.userData.a = (i / 14) * Math.PI * 2
+    m.userData.v = 0.6 + ((i * 37) % 10) / 12
+    return m
+  })
+
+  // the front view, popped up off the page and hinged at its lower edge, with projection lines to the part
+  const hinge = new THREE.Group()
+  const [hx, , hz] = Q(750, 238)
+  hinge.position.set(hx, 0, hz)
+  g.add(hinge)
+  const cardGeo = slab(XZ, 520, 150, 990, 238, 3 * k)
+  cardGeo.translate(-hx, 0, -hz)
+  add(hinge, cardGeo, [cap, std('#f4f1ea', 0.7)])
+  const rayMat = glow(GOLD, 0)
+  const rays = new THREE.Group()
+  g.add(rays)
+  for (const y of [0, T]) decor(add(rays, dashes(Q(410, 238, y), Q(538, 238, y), 1.4 * k, 10 * k, 7 * k), rayMat))
+
+  // the stepper: a 57 mm frame, boss and shaft down into the bore
+  const B = 208
+  const L = 200
+  const motor = new THREE.Group()
+  g.add(motor)
+  const body = std('#2b2733', 0.45, 0.35)
+  const endcap = std('#9aa0a8', 0.3, 1)
+  add(motor, rbox(B * k, B * k, (L - 44) * k, 14 * k), body, [0, (L / 2) * k, 0], [Math.PI / 2, 0, 0])
+  add(motor, rbox(B * k, B * k, 22 * k, 14 * k), endcap, [0, 11 * k, 0], [Math.PI / 2, 0, 0])
+  add(motor, rbox(B * k, B * k, 22 * k, 14 * k), endcap, [0, (L - 11) * k, 0], [Math.PI / 2, 0, 0])
+  add(motor, CYL(68 * k, 68 * k, 8 * k, 40), endcap, [0, -4 * k, 0])
+  add(motor, CYL(11.6 * k, 11.6 * k, 40 * k, 20), std('#e6e9ec', 0.2, 1), [0, -20 * k, 0])
+  const label = decor(add(motor, card(130 * k, 34 * k, 2 * k, textTex(['NEMA 23'], { w: 300, h: 80, bg: '#e4b84f', font: '600 36px "IBM Plex Mono", monospace' })), [0, (L * 0.55) * k, (B / 2 + 1.5) * k]))
+  const axisMat = glow(CORAL, 0.9)
+  const axis = decor(add(g, dashes(Q(263, 196, 0), Q(263, 196, 560), 1.8 * k, 14 * k, 10 * k), axisMat))
+
+  // frame the drawing's top band, where the views are
   const sheet = add(g, BOX(fw * 0.9, 0.001, fh * 0.52), std('#ffffff'), [0, 0, (0.29 - 0.5) * fh])
   sheet.visible = false
   sheet.userData.noEdges = true
 
+  const [cx, , cz] = Q(263, 196)
   return {
     group: g,
-    anchors: { plate: pin(g, Q(405, 340, T)), holes: pin(g, Q(348.7, 282.6, T)), bore: pin(g, Q(C[0], C[1] - C[2], T)) },
+    anchors: { plate: pin(g, Q(405, 340, T)), drill: head, view: pin(hinge, [0, 0, -40 * k]), motor: label },
     update(t, rise, paper) {
       const kk = 1 - paper
-      const c = (t / 10) % 1
-      const S = THREE.MathUtils.smoothstep
-      // sketch, extrude, cut four holes, cut the bore, hold, then sink back to the sketch
-      const ex = S(c, 0.1, 0.3) * (1 - S(c, 0.92, 1))
-      const h4 = c > 0.42 && c < 0.92
-      const bore = c > 0.58 && c < 0.92
+      const c = (t / 16) % 1
+      const ex = S(c, 0.06, 0.18) * (1 - S(c, 0.94, 1))
       plate.scale.y = Math.max(0.02, ex)
       plate.visible = ex > 0.01
-      solid.visible = !h4
-      holes4.visible = h4 && !bore
-      cut.visible = bore
-      sketchMat.emissiveIntensity = (1 - ex) * 1.5 * kk
+      sketchMat.emissiveIntensity = (1 - ex) * 1.6 * kk
       sk.visible = ex < 0.98 && kk > 0.2
-      const pulse = (a, b) => Math.max(0, 1 - Math.abs((c - a) / b))
-      rings.forEach((r, i) => {
-        const f = i < 4 ? pulse(0.42, 0.05) : pulse(0.58, 0.05)
-        r.visible = kk > 0.2 && f > 0.01
-        r.scale.setScalar(1 + (1 - f) * 0.3)
-      })
-      cutMat.emissiveIntensity = 1.6 * kk
-      axis.visible = kk > 0.2 && bore
-      axisMat.emissiveIntensity = 0.9 * kk
+
+      // drilling: five plunges between 0.2 and 0.45
+      const d = (c - 0.2) / 0.25
+      const n = c < 0.2 ? 0 : c > 0.45 ? 5 : Math.min(5, Math.floor(d * 5))
+      const cutting = c >= 0.2 && c <= 0.45 && kk > 0.2
+      const local = (d * 5) % 1
+      const done = c > 0.94 ? 0 : n + (cutting && local > 0.62 ? 1 : 0)
+      stages.forEach((m, i) => (m.visible = i === Math.min(5, done)))
+      drill.visible = cutting
+      if (cutting) {
+        const [x, y, r] = CUTS[Math.min(4, n)]
+        const plunge = Math.sin(Math.min(1, local / 0.9) * Math.PI)
+        const tipY = (T + 40 - plunge * (T + 30)) * k
+        const [px, , pz] = Q(x, y)
+        drill.position.set(px, 0, pz)
+        bit.scale.set(r * 0.92 * k, 90 * k, r * 0.92 * k)
+        bit.position.y = tipY + 45 * k
+        bit.rotation.y = t * 40
+        flutes.offset.y = -t * 6
+        chuck.position.y = tipY + 110 * k
+        head.position.y = tipY + 175 * k
+        chips.forEach((m) => {
+          const f = (local * 3 + m.userData.v) % 1
+          const a = m.userData.a + n
+          const rr = (r + 6 + f * 60 * m.userData.v) * k
+          m.position.set(px + Math.cos(a) * rr, (T + 6 + Math.sin(f * Math.PI) * 50 * m.userData.v) * k, pz + Math.sin(a) * rr)
+          m.rotation.set(t * 9 + a, t * 7, 0)
+          m.visible = plunge > 0.5
+        })
+      } else chips.forEach((m) => (m.visible = false))
+
+      // the front view pops up, with projection lines while it stands
+      const up = S(c, 0.47, 0.55) * (1 - S(c, 0.9, 0.95))
+      hinge.rotation.x = up * Math.PI / 2
+      rays.visible = up > 0.95 && kk > 0.2
+      rayMat.emissiveIntensity = 1.2 * kk
+
+      // the stepper comes down the axis and mates, then explodes and closes
+      const mate = S(c, 0.56, 0.68)
+      const apart = S(c, 0.72, 0.78) * (1 - S(c, 0.82, 0.88))
+      const away = S(c, 0.9, 0.95)
+      motor.visible = c > 0.55 && c < 0.96
+      motor.position.set(cx, (T + (1 - mate) * 420 + apart * 150 + away * 420) * k, cz)
+      axis.visible = kk > 0.2 && c > 0.55 && c < 0.7
+      axisMat.emissiveIntensity = kk
     },
   }
 }
 
 /* ------------------------------------------------------------------
- * TRACE Fig. 1 — every box of the architecture rises off the page with
- * its own label on top, coloured as drawn: the Government's documents in
- * blue, the contractor's in orange, retrieval and the two passes in
- * green. Documents travel the arrows, the cited matrix fills with the
- * 72 verdicts in Table IV's proportions, and a person stamps it.
+ * TRACE Fig. 1, running. Every box rises off the page with its own
+ * label on top, coloured as drawn. The Government's documents and the
+ * contractor's stand on their boxes as paper stacks; pages peel off and
+ * fly into the parsers, which hand on requirement chips (blue) and
+ * citation-ready passages (orange). Retrieval is a gyroscope of three
+ * rings, one per method it fuses (TF-IDF, keywords, embeddings): a
+ * requirement and a passage meet there and leave tied together by a
+ * thread, through the forward and reverse passes into the cited matrix,
+ * whose 72 cells rise as bars in Table IV's proportions. Last, a
+ * person's stamp comes down on it.
  * Box positions are measured off the figure (fractions of its size).
  * ------------------------------------------------------------------ */
 function trace({ fw, fh }) {
@@ -1430,65 +1523,105 @@ function trace({ fw, fh }) {
     const [X, Z] = XZ(u, v)
     return [X, h * fw, Z]
   }
+  const S = THREE.MathUtils.smoothstep
   const cap = figCap(SRC, fw, fh)
   const side = { blue: std('#9fb6d1', 0.6), orange: std('#e2b796', 0.6), green: std('#a9cba3', 0.6), gray: std('#c9c9c9', 0.6) }
   const boxes = {
-    gov: [0.024, 0.064, 0.206, 0.288, 0.05, 'blue'],
-    parseG: [0.243, 0.064, 0.426, 0.288, 0.04, 'blue'],
-    con: [0.022, 0.625, 0.206, 0.853, 0.05, 'orange'],
-    parseC: [0.243, 0.625, 0.427, 0.853, 0.04, 'orange'],
-    hub: [0.464, 0.346, 0.647, 0.567, 0.07, 'green'],
-    fwd: [0.676, 0.064, 0.842, 0.288, 0.045, 'green'],
-    rev: [0.677, 0.625, 0.842, 0.849, 0.045, 'green'],
-    matrix: [0.863, 0.308, 0.981, 0.606, 0.06, 'gray'],
+    gov: [0.024, 0.064, 0.206, 0.288, 0.06, 'blue'],
+    parseG: [0.243, 0.064, 0.426, 0.288, 0.05, 'blue'],
+    con: [0.022, 0.625, 0.206, 0.853, 0.06, 'orange'],
+    parseC: [0.243, 0.625, 0.427, 0.853, 0.05, 'orange'],
+    hub: [0.464, 0.346, 0.647, 0.567, 0.075, 'green'],
+    fwd: [0.676, 0.064, 0.842, 0.288, 0.055, 'green'],
+    rev: [0.677, 0.625, 0.842, 0.849, 0.055, 'green'],
+    matrix: [0.863, 0.308, 0.981, 0.606, 0.07, 'gray'],
   }
-  const mesh = {}
-  for (const [id, [u0, v0, u1, v1, h, c]] of Object.entries(boxes)) mesh[id] = add(g, slab(XZ, u0, v0, u1, v1, h * fw, { r: 0.008 * fw }), [cap, side[c]])
+  for (const [u0, v0, u1, v1, h, c] of Object.values(boxes)) add(g, slab(XZ, u0, v0, u1, v1, h * fw, { r: 0.008 * fw }), [cap, side[c]])
   const top = (id, du = 0.5, dv = 0.5, extra = 0) => {
     const [u0, v0, u1, v1, h] = boxes[id]
-    return Q(u0 + (u1 - u0) * du, v0 + (v1 - v0) * dv, h + extra)
+    return new THREE.Vector3(...Q(u0 + (u1 - u0) * du, v0 + (v1 - v0) * dv, h + extra))
   }
-
-  // the arrows, lifted off the page between the boxes
   const ink = dark()
-  const A = 0.022
-  const links = [
-    [[0.206, 0.176], [0.243, 0.176]],
-    [[0.206, 0.739], [0.243, 0.739]],
-    [[0.426, 0.25], [0.5, 0.346]],
-    [[0.427, 0.68], [0.5, 0.567]],
-    [[0.61, 0.346], [0.69, 0.288]],
-    [[0.61, 0.567], [0.69, 0.625]],
-    [[0.842, 0.2], [0.895, 0.308]],
-    [[0.842, 0.74], [0.895, 0.606]],
-  ]
-  for (const [a, b] of links) arrow3(g, Q(...a, A), Q(...b, A), 0.0025 * fw, ink)
+  const A = 0.03
+  for (const [a, b] of [
+    [[0.206, 0.176], [0.243, 0.176]], [[0.206, 0.739], [0.243, 0.739]],
+    [[0.426, 0.25], [0.5, 0.346]], [[0.427, 0.68], [0.5, 0.567]],
+    [[0.61, 0.346], [0.69, 0.288]], [[0.61, 0.567], [0.69, 0.625]],
+    [[0.842, 0.2], [0.895, 0.308]], [[0.842, 0.74], [0.895, 0.606]],
+  ]) arrow3(g, Q(...a, A), Q(...b, A), 0.0025 * fw, ink)
 
-  // documents travelling the arrows, hopping over each box on the way
-  const route = (ids) => {
-    const pts = []
-    ids.forEach((id) => {
-      pts.push(new THREE.Vector3(...top(id, 0.5, 0.5, 0.05)))
+  // paper: a sheet with a coloured head and lines of text
+  const sheetTex = (accent) =>
+    canvasTex(96, 128, (x, w, h) => {
+      x.fillStyle = '#fbf9f4'
+      x.fillRect(0, 0, w, h)
+      x.fillStyle = accent
+      x.fillRect(0, 0, w, 14)
+      x.fillStyle = '#b9b4c4'
+      for (let i = 0; i < 9; i++) x.fillRect(10, 26 + i * 11, 60 + ((i * 23) % 20), 4)
     })
-    return new THREE.CatmullRomCurve3(pts, false, 'centripetal')
+  const SW = 0.05 * fw
+  const SD = 0.066 * fw
+  const sheetMat = { blue: std('#ffffff', 0.7, 0, { map: sheetTex('#3d6fb6'), side: THREE.DoubleSide }), orange: std('#ffffff', 0.7, 0, { map: sheetTex('#e8604c'), side: THREE.DoubleSide }) }
+  const sheetGeo = new THREE.PlaneGeometry(SW, SD).rotateX(-Math.PI / 2)
+  // the stacks on the source boxes
+  ;[['gov', 'blue'], ['con', 'orange']].forEach(([id, c]) => {
+    for (let i = 0; i < 6; i++) {
+      const p = top(id, 0.32 + (i % 3) * 0.18, 0.55, 0.002 + i * 0.0035)
+      const m = decor(add(g, new THREE.Mesh(sheetGeo, sheetMat[c]), p.toArray(), [0, ((i * 47) % 9 - 4) * 0.05, 0]))
+      m.userData.noEdges = true
+    }
+  })
+  // chips: what the parsers hand on
+  const chipTex = (t, bg) => textTex([t], { w: 160, h: 64, bg, fg: '#fff', font: '600 30px "IBM Plex Mono", monospace' })
+  const reqTex = ['REQ-003', 'REQ-011', 'REQ-017', 'REQ-024'].map((t) => chipTex(t, '#3d6fb6'))
+  const pasTex = ['¶ A001', '¶ A003', '¶ A005', '¶ A003'].map((t) => chipTex(t, '#d0533c'))
+  const chipGeo = BOX(0.045 * fw, 0.012 * fw, 0.018 * fw)
+  const edgeM = std('#fbf9f4', 0.6)
+  const mkChip = (tex) => {
+    const face = std('#ffffff', 0.5, 0, { map: tex })
+    return decor(add(g, new THREE.Mesh(chipGeo, [edgeM, edgeM, face, edgeM, edgeM, edgeM])))
   }
-  const routes = [route(['gov', 'parseG', 'hub', 'fwd', 'matrix']), route(['con', 'parseC', 'hub', 'rev', 'matrix'])]
-  const docs = routes.map((r, i) =>
-    [0, 1, 2].map((j) => {
-      const d = decor(add(g, BOX(0.03 * fw, 0.003 * fw, 0.04 * fw), [CREAM, CREAM, i ? '#e8a27c' : '#7fa2cf', CREAM, CREAM, CREAM].map((c) => std(c, 0.6))))
-      d.userData.off = j / 3
-      return d
-    }),
-  )
+  const threadMat = glow(CORAL, 0.8)
 
-  // the cited matrix: 72 verdicts (24 requirements × 3 deliverables) on the box's lower half
-  const verdicts = [[std('#6fbf8e', 0.5), 7], [std('#e4b84f', 0.5), 46], [std('#b9b4c4', 0.5), 14], [std('#d0533c', 0.5), 5]]
+  // each traveller: a page that flies into its parser, becomes a chip, meets its partner at the hub and goes on to the matrix
+  const N = 4
+  const travellers = []
+  for (let i = 0; i < N; i++) {
+    for (const [src, parse, pass, c, texs] of [['gov', 'parseG', 'fwd', 'blue', reqTex], ['con', 'parseC', 'rev', 'orange', pasTex]]) {
+      const page = decor(add(g, new THREE.Mesh(sheetGeo, sheetMat[c])))
+      const chip = mkChip(texs[i])
+      travellers.push({ i, src, parse, pass, page, chip, other: c === 'orange' })
+    }
+  }
+  const threads = Array.from({ length: N }, () => decor(add(g, CYL(0.0016 * fw, 0.0016 * fw, 1, 6), threadMat)))
+  const arc = (a, b, f, lift, out) => {
+    out.lerpVectors(a, b, f)
+    out.y += Math.sin(f * Math.PI) * lift
+    return out
+  }
+
+  // retrieval: a gyroscope of three rings over the hub, one per fused method
+  const gyro = new THREE.Group()
+  gyro.position.copy(top('hub', 0.5, 0.5, 0.1))
+  g.add(gyro)
+  const ringCols = ['#2f8a5f', '#6fbf8e', '#e4b84f']
+  const rings = ringCols.map((c, i) => add(gyro, new THREE.TorusGeometry((0.062 - i * 0.012) * fw, 0.0038 * fw, 10, 64), std(c, 0.35, 0.4, { emissive: new THREE.Color(c), emissiveIntensity: 0.3 })))
+  const core = add(gyro, SPH(0.014 * fw, 24), glow(GOLD, 1.2))
+  add(g, CYL(0.003 * fw, 0.003 * fw, 0.1 * fw, 8), std('#9c98a8', 0.5), top('hub', 0.5, 0.5, 0.05).toArray())
+  const ringLabels = ['TF-IDF', 'KEYWORDS', 'EMBEDDINGS'].map((t, i) => {
+    const l = decor(add(gyro, card(0.07 * fw, 0.018 * fw, 0.001 * fw, textTex([t], { w: 220, h: 56, bg: ringCols[i], fg: '#fff', font: '600 26px "IBM Plex Mono", monospace' })), [0, 0, 0]))
+    return l
+  })
+
+  // the cited matrix: 72 bars, 6 × 12, rising to Table IV's verdicts
+  const verdicts = [[std('#6fbf8e', 0.5), 7, 1.0], [std('#e4b84f', 0.5), 46, 0.75], [std('#b9b4c4', 0.5), 14, 0.45], [std('#d0533c', 0.5), 5, 0.9]]
   verdicts.forEach(([m]) => inkify(m))
   const pending = std('#efe8da', 0.6)
   const cells = []
   let seed = 7
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  for (const [m, n] of verdicts) for (let i = 0; i < n; i++) cells.push(m)
+  for (const [m, n, h] of verdicts) for (let i = 0; i < n; i++) cells.push([m, h])
   for (let i = cells.length - 1; i > 0; i--) {
     const j = Math.floor(rnd() * (i + 1))
     ;[cells[i], cells[j]] = [cells[j], cells[i]]
@@ -1498,46 +1631,107 @@ function trace({ fw, fh }) {
   const rows = 12
   const tw = ((mu1 - mu0) * fw * 0.86) / cols
   const td = ((mv1 - mv0) * fh * 0.5) / rows
-  const tiles = cells.map((m, i) => {
+  const barGeo = BOX(tw * 0.8, 0.03 * fw, td * 0.78).translate(0, 0.015 * fw, 0)
+  const bars = cells.map(([m, h], i) => {
     const cu = mu0 + (mu1 - mu0) * (0.07 + ((i % cols) + 0.5) * (0.86 / cols))
     const cv = mv0 + (mv1 - mv0) * (0.45 + (Math.floor(i / cols) + 0.5) * (0.5 / rows))
-    const tile = add(g, BOX(tw * 0.86, 0.005 * fw, td * 0.8), pending, Q(cu, cv, mh + 0.0025))
-    tile.userData.verdict = m
-    return tile
+    const b = add(g, barGeo, pending, Q(cu, cv, mh))
+    b.userData.verdict = m
+    b.userData.h = h
+    return b
   })
 
-  // the reviewer's stamp, which comes down once every cell has a verdict
+  // the reviewer's stamp, and the ink it leaves
   const stamp = new THREE.Group()
   g.add(stamp)
-  const S = fw * 0.11
-  add(stamp, CYL(0.035 * S, 0.05 * S, 0.2 * S, 20), std('#7a3b2e', 0.5, 0.1), [0, 0.18 * S, 0])
-  add(stamp, SPH(0.07 * S, 20), std('#7a3b2e', 0.5, 0.1), [0, 0.3 * S, 0])
-  add(stamp, BOX(0.34 * S, 0.06 * S, 0.16 * S), std('#2b2733', 0.5, 0.2), [0, 0.05 * S, 0])
-  const stampAt = top('matrix', 0.5, 0.3)
+  const SS = fw * 0.16
+  add(stamp, CYL(0.035 * SS, 0.05 * SS, 0.2 * SS, 20), std('#7a3b2e', 0.5, 0.1), [0, 0.18 * SS, 0])
+  add(stamp, SPH(0.07 * SS, 20), std('#7a3b2e', 0.5, 0.1), [0, 0.3 * SS, 0])
+  add(stamp, BOX(0.34 * SS, 0.06 * SS, 0.16 * SS), std('#2b2733', 0.5, 0.2), [0, 0.05 * SS, 0])
+  const stampAt = top('matrix', 0.5, 0.24)
+  const inkMark = decor(add(g, card(0.34 * SS, 0.16 * SS, 0.0005 * fw, textTex(['HUMAN DECIDES'], { w: 340, h: 160, bg: '#fbf9f4', fg: '#c8492a', border: '#c8492a', font: '600 40px Newsreader, serif' })), [stampAt.x, stampAt.y + 0.001 * fw, stampAt.z], [-Math.PI / 2, 0, -0.1]))
 
+  const v = new THREE.Vector3()
+  const w = new THREE.Vector3()
+  const up = new THREE.Vector3(0, 1, 0)
   return {
     group: g,
-    anchors: { gov: pin(g, top('gov', 0.2, 0.2)), con: pin(g, top('con', 0.2, 0.8)), hub: pin(g, top('hub', 0.5, 0.15)), matrix: tiles[40], stamp },
+    anchors: { gov: pin(g, top('gov', 0.2, 0.2).toArray()), con: pin(g, top('con', 0.2, 0.8).toArray()), hub: core, matrix: bars[40], stamp },
     update(t, rise, paper) {
       const k = 1 - paper
-      docs.forEach((list, i) =>
-        list.forEach((d) => {
-          const f = (t * 0.09 + d.userData.off) % 1
-          routes[i].getPoint(f, d.position)
-          d.position.y += Math.sin(f * Math.PI * 8) ** 2 * 0.03 * fw
-          d.visible = k > 0.25
-        }),
-      )
-      const c = (t / 14) % 1
-      const shown = Math.floor(THREE.MathUtils.clamp((c - 0.05) / 0.65, 0, 1) * tiles.length)
-      tiles.forEach((tile, i) => {
-        const want = k > 0.5 && i < shown ? tile.userData.verdict : pending
-        if (tile.material !== want) tile.material = want
+      const live = k > 0.3
+      // the gyroscope spins, each ring on its own axis
+      rings[0].rotation.set(t * 0.9, 0, 0)
+      rings[1].rotation.set(0, t * 1.3, Math.PI / 2)
+      rings[2].rotation.set(t * 0.7, t * 0.5, 0)
+      ringLabels.forEach((l, i) => {
+        const a = (i / 3) * Math.PI * 2 + t * 0.3
+        l.position.set(Math.cos(a) * 0.085 * fw, 0.05 * fw, Math.sin(a) * 0.085 * fw)
+        l.rotation.set(0, Math.PI / 2 - a, 0)
+        l.visible = live
       })
-      const down = THREE.MathUtils.smoothstep(c, 0.72, 0.76) * (1 - THREE.MathUtils.smoothstep(c, 0.8, 0.86))
-      const away = 1 - THREE.MathUtils.smoothstep(c, 0.6, 0.7) + THREE.MathUtils.smoothstep(c, 0.86, 0.98)
-      stamp.position.set(stampAt[0], stampAt[1] + (1 - down) * 0.06 * fw + away * 0.08 * fw, stampAt[2])
-      stamp.visible = k > 0.2
+      core.material.emissiveIntensity = (0.8 + 0.6 * Math.max(0, Math.sin(t * 4))) * k
+
+      // travellers, 9 s a trip, staggered
+      const P = 9
+      const hub = top('hub', 0.5, 0.5, 0.02)
+      travellers.forEach((tr) => {
+        const f = ((t / P + tr.i / N) % 1)
+        const a = top(tr.src, 0.5, 0.55, 0.03)
+        const b = top(tr.parse, 0.5, 0.5, 0.012)
+        const pass = top(tr.pass, 0.5, 0.5, 0.012)
+        const end = top('matrix', 0.5, 0.25, 0.02)
+        tr.page.visible = live && f < 0.25
+        tr.chip.visible = live && f >= 0.25 && f < 0.96
+        if (f < 0.25) {
+          const s = f / 0.25
+          arc(a, b, s, 0.09 * fw, tr.page.position)
+          tr.page.rotation.set(Math.sin(s * Math.PI) * 0.8, s * Math.PI * 1.5, Math.sin(s * Math.PI * 2) * 0.3)
+        } else {
+          let p
+          if (f < 0.32) p = b.clone()
+          else if (f < 0.5) p = arc(b, hub.clone().add(new THREE.Vector3(0, 0, tr.other ? 0.012 * fw : -0.012 * fw)), (f - 0.32) / 0.18, 0.05 * fw, v).clone()
+          else if (f < 0.58) p = hub.clone().add(new THREE.Vector3(0, Math.sin(((f - 0.5) / 0.08) * Math.PI) * 0.03 * fw, tr.other ? 0.012 * fw : -0.012 * fw))
+          else if (f < 0.75) p = arc(hub, pass, (f - 0.58) / 0.17, 0.05 * fw, v).clone()
+          else p = arc(pass, end, (f - 0.75) / 0.21, 0.06 * fw, v).clone()
+          tr.chip.position.copy(p)
+          tr.chip.rotation.set(0, f < 0.32 ? (f - 0.25) * 60 : 0, 0)
+          tr.chip.scale.setScalar(f < 0.32 ? S(f, 0.25, 0.3) : 1)
+        }
+      })
+      // a thread ties each requirement to its passage once they have met
+      for (let i = 0; i < N; i++) {
+        const A2 = travellers[i * 2].chip
+        const B2 = travellers[i * 2 + 1].chip
+        const th = threads[i]
+        const f = ((t / P + i / N) % 1)
+        th.visible = live && f > 0.53 && f < 0.96
+        if (!th.visible) continue
+        v.copy(A2.position)
+        w.copy(B2.position)
+        const len = v.distanceTo(w)
+        th.position.lerpVectors(v, w, 0.5)
+        th.scale.set(1, Math.max(len, 1e-4), 1)
+        th.quaternion.setFromUnitVectors(up, w.clone().sub(v).normalize())
+      }
+
+      // the matrix fills: a bar rises to its verdict, one after another
+      const c = (t / 18) % 1
+      const shown = THREE.MathUtils.clamp((c - 0.05) / 0.62, 0, 1) * bars.length
+      bars.forEach((bar, i) => {
+        const grow = THREE.MathUtils.clamp(shown - i, 0, 1)
+        const on = live && grow > 0
+        const want = on ? bar.userData.verdict : pending
+        if (bar.material !== want) bar.material = want
+        bar.scale.y = on ? 0.15 + grow * bar.userData.h : 0.15
+      })
+      // the stamp: hover, thump down at 0.75, lift away, the ink stays until the next round
+      const down = S(c, 0.72, 0.75) * (1 - S(c, 0.79, 0.85))
+      const away = 1 - S(c, 0.6, 0.7) + S(c, 0.86, 0.98)
+      stamp.position.set(stampAt.x, stampAt.y + (1 - down) * 0.07 * fw + away * 0.1 * fw, stampAt.z)
+      stamp.rotation.set(0, -0.1, down > 0.95 ? Math.sin(t * 60) * 0.01 : 0)
+      stamp.visible = live
+      inkMark.visible = live && c > 0.75 && c < 0.98
     },
   }
 }
@@ -1550,7 +1744,7 @@ export const MODELS = {
   ald: { build: ald, onFigure: true },
   conv: { build: conv, onFigure: true },
   graph: { build: graph, onFigure: true },
-  crack: { build: crack, rot: 0, fit: 0.85 },
+  crack: { build: crack, rot: -0.5, fit: 0.85 },
   cad: { build: cad, onFigure: true },
   trace: { build: trace, onFigure: true },
 }

@@ -65,6 +65,58 @@ function heightToNormal(src, strength = 2) {
   return c
 }
 
+/** The tooth of uncoated stock as a tiling normal map: fine grain, felt marks and a few fibres. */
+let toothTex = null
+export function paperTooth() {
+  if (toothTex) return toothTex
+  const n = 512
+  const [c, g] = canvas(n, n)
+  const r = rng(77)
+  const img = g.createImageData(n, n)
+  // fine grain: white noise softened by a few octaves of value noise
+  const oct = [8, 32, 128].map((cells) => {
+    const v = new Float32Array(cells * cells).map(() => r())
+    return { cells, v }
+  })
+  const sample = ({ cells, v }, x, y) => {
+    const fx = (x / n) * cells
+    const fy = (y / n) * cells
+    const x0 = Math.floor(fx) % cells
+    const y0 = Math.floor(fy) % cells
+    const x1 = (x0 + 1) % cells
+    const y1 = (y0 + 1) % cells
+    const tx = fx - Math.floor(fx)
+    const ty = fy - Math.floor(fy)
+    const a = v[y0 * cells + x0] * (1 - tx) + v[y0 * cells + x1] * tx
+    const b = v[y1 * cells + x0] * (1 - tx) + v[y1 * cells + x1] * tx
+    return a * (1 - ty) + b * ty
+  }
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const h = 0.2 * sample(oct[0], x, y) + 0.3 * sample(oct[1], x, y) + 0.3 * sample(oct[2], x, y) + 0.2 * r()
+      const i = (y * n + x) * 4
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = h * 255
+      img.data[i + 3] = 255
+    }
+  g.putImageData(img, 0, 0)
+  g.lineWidth = 1.2
+  for (let i = 0; i < 260; i++) {
+    const x = r() * n
+    const y = r() * n
+    const a = r() * Math.PI
+    const l = 6 + r() * 18
+    g.strokeStyle = `rgba(255,255,255,${0.25 + r() * 0.3})`
+    g.beginPath()
+    g.moveTo(x, y)
+    g.quadraticCurveTo(x + Math.cos(a + 0.7) * l * 0.5, y + Math.sin(a + 0.7) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l)
+    g.stroke()
+  }
+  toothTex = tex(heightToNormal(c, 2.2), { srgb: false, aniso: 8 })
+  toothTex.wrapS = toothTex.wrapT = THREE.RepeatWrapping
+  toothTex.repeat.set(5, 6.5)
+  return toothTex
+}
+
 /** Uncoated stock: a warm white, a little cloud in it and a few fibres. */
 function paper(g, w, h, seed = 1, gutter = 'left') {
   const r = rng(seed)
@@ -82,12 +134,12 @@ function paper(g, w, h, seed = 1, gutter = 'left') {
     g.fillRect(x - rad, y - rad, rad * 2, rad * 2)
   }
   g.lineWidth = Math.max(1, w / 1400)
-  for (let i = 0; i < 900; i++) {
+  for (let i = 0; i < 2400; i++) {
     const x = r() * w
     const y = r() * h
     const a = r() * Math.PI
     const l = (0.004 + r() * 0.01) * w
-    g.strokeStyle = `rgba(90,80,64,${0.03 + r() * 0.05})`
+    g.strokeStyle = `rgba(90,80,64,${0.04 + r() * 0.08})`
     g.beginPath()
     g.moveTo(x, y)
     g.quadraticCurveTo(x + Math.cos(a + 0.6) * l * 0.5, y + Math.sin(a + 0.6) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l)
@@ -385,9 +437,9 @@ export function cover(px = 1024, stats = '') {
     x.fillText('J A N E L L E   G H A N E M', w / 2, 260 * s)
     x.fillRect(w / 2 - 170 * s, 300 * s, 340 * s, 2 * s)
     x.font = `600 ${86 * s}px ${DISPLAY}`
-    x.fillText('Publications', w / 2, 460 * s)
+    x.fillText('Patents &', w / 2, 460 * s)
     x.font = `600 ${86 * s}px ${DISPLAY}`
-    x.fillText('& Patents', w / 2, 556 * s)
+    x.fillText('Publications', w / 2, 556 * s)
     x.font = `500 ${19 * s}px ${MONO}`
     x.fillText(stats, w / 2, 650 * s)
     x.lineWidth = 3 * s

@@ -1,6 +1,6 @@
 # ghanemja.github.io — Janelle Ghanem
 
-The home page is **Publications & Patents**: my papers and patents as a hardback
+The home page is **Selected Patents & Publications**: a selection of my patents and papers as a hardback
 lying open on an oak desk. Scrolling opens the cover and turns one spread per
 entry. The left page says what the work is and what it did; the right page is
 the figure as it was published; and the thing that figure shows stands up off
@@ -19,8 +19,8 @@ no build step.
 | 02 | US 12,743,068 B1, AI-powered semantic-preserving conversion for HDLs (sole inventor) | FIG. 1 | device, cloud, servers, PLC and robot, each on its own part of the drawing; code cards leave the device as ladder logic and come out of the servers as Verilog |
 | 03 | US 12,646,010 B2, leveraging a knowledge graph (JPMorgan Chase) | FIGURE 1 | the claimed method, illustrated in five captioned steps on the patent's own graph: venture firms as pen-and-wash pop-up cut-outs of bank fronts and start-ups as shopfronts, with coins flowing along each investment; they lift into an embedding, Peer Group 160 clusters, VC 124 lands beside 144 and a new investment is predicted, then everything settles back with it drawn in |
 | 04 | *Neural Networks for Stress Intensity Factor Vertex Prediction*, 2026 | Fig. 2 | the corner-cracked hole under cyclic load, its crack growing, wired to a small network that predicts K at the A and C vertices |
-| 05 | *CADME-1k: A Multimodal Dataset for CAD Understanding*, 2026 | Fig. 2 | MotorBase_NEMA23 growing out of its top view: the sketch lights, the plate extrudes, then the four holes and the centre bore are cut |
-| 06 | *Traceability Review and Acquisition Compliance Engine*, 2026 | Fig. 1 | every box of the architecture rises with its own label on top; documents travel the arrows, the 72 verdicts fill in with Table IV's counts, and a person's stamp comes down |
+| 05 | *CADME-1k: A Multimodal Dataset for CAD Understanding*, 2026 | Fig. 2 | MotorBase_NEMA23 built on its drawing: the sketch lights, the plate extrudes, a drill cuts the holes and bore, the front view pops up off the page, and a NEMA 23 stepper mates and opens into an exploded view |
+| 06 | *Traceability Review and Acquisition Compliance Engine*, 2026 | Fig. 1 | the architecture running: pages fly off the document stacks into the parsers and come out as requirement and passage chips, a three-ring retrieval gyroscope pairs them, the matrix's 72 bars rise to Table IV's verdicts, and a person's stamp comes down |
 
 - `index.html` — the page: the book's track, the reading card (title, authors, links).
 - Callouts: each entry's `callouts` in `book/data.js` name points the model exposes as `anchors`

@@ -120,9 +120,9 @@ const trackUsable = () => webgl && track && !track.hidden
 function coverCard() {
   return `<p class="kicker">${esc(PERSON.name)}</p>
     <span class="rule"></span>
-    <h1>Publications<br>&amp; <em>Patents</em></h1>
-    <p class="lede">From chip fabrication to aircraft cracks to investing.</p>
-    <div class="swipe" role="img" aria-label="Scroll down to open the book"><span class="track"><i></i></span><span class="chev"></span></div>`
+    <h1>Selected Patents<br>&amp; <em>Publications</em></h1>
+    <p class="lede">From robotics to fintech.</p>
+    `
 }
 
 function spreadCard(e) {
@@ -145,6 +145,14 @@ const scrollHint = document.createElement('div')
 scrollHint.className = 'drag-hint scroll-hint'
 scrollHint.textContent = 'Scroll to raise the model ↓'
 document.body.appendChild(scrollHint)
+
+// on the cover, a bold arrow down the right-hand side says to scroll
+const downHint = document.createElement('div')
+downHint.className = 'down-hint'
+downHint.setAttribute('role', 'img')
+downHint.setAttribute('aria-label', 'Scroll down to open the book')
+downHint.innerHTML = '<span class="dh-label">Scroll</span><span class="dh-shaft"><i></i></span><span class="dh-head"></span>'
+document.body.appendChild(downHint)
 const hint = document.createElement('div')
 hint.className = 'drag-hint'
 hint.textContent = 'Drag to turn it'
@@ -280,7 +288,7 @@ function startBook() {
 
 
   let ctl = null
-  const stats = `${PAPERS.length} PAPERS  ·  ${PATENTS.length} US PATENTS`
+  const stats = `A SELECTION  ·  ${PAPERS.length} PAPERS  ·  ${PATENTS.length} US PATENTS`
   import('./scene.js')
     .then(({ createBook }) => {
       ctl = createBook($('#bookCanvas'), ENTRIES, { stats, onReady: () => stage.classList.add('ready'), onCallouts: (i, pts) => placeCallouts(i, pts) })
@@ -312,6 +320,7 @@ function startBook() {
     // on an open, flat spread, say how to raise its model
     const flat = ph.open > 0.98 && ph.flip < 0 && ph.rise < 0.04 && ph.t < 0.3
     scrollHint.classList.toggle('on', flat && visible)
+    downHint.classList.toggle('on', visible && book.target < 0.04)
     // tell the camera how much of the screen the card takes, so it frames around it
     if (ctl) {
       const W = window.innerWidth

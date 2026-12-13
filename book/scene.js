@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { B, DIP, T, book, leftThickness, phase, rightThickness } from './timeline.js'
-import { CLOTH, FONTS, PAGE_H as H, PAGE_W as W, cover as coverTex, drawingPage, endpaper, oak, pageEdge, ruleScale, textPage } from './paper.js'
+import { CLOTH, FONTS, PAGE_H as H, PAGE_W as W, cover as coverTex, drawingPage, endpaper, oak, pageEdge, paperTooth, ruleScale, textPage } from './paper.js'
 import { FADE, INK, LINE, edgesOf, fadingPaper, inkify } from './ink.js'
 import { MODELS } from './models.js'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
@@ -170,7 +170,7 @@ function mirrored(t) {
   return m
 }
 
-const paperMat = (map) => new THREE.MeshStandardMaterial({ map, roughness: 0.88, metalness: 0, color: '#ffffff', envMapIntensity: 0.6 })
+const paperMat = (map) => new THREE.MeshStandardMaterial({ map, roughness: 0.88, metalness: 0, color: '#ffffff', envMapIntensity: 0.6, normalMap: paperTooth(), normalScale: new THREE.Vector2(0.45, 0.45) })
 
 /* ------------------------------------------------------------------ book */
 
