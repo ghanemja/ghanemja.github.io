@@ -64,12 +64,12 @@ export const ENTRIES = [
     shows: 'A ladder rung, the Verilog it becomes and the FPGA board that ran the reactor. This drawing was made for this site from the paper’s method; the paper’s own figures are at the DOI.',
     model: 'ald',
     callouts: [
-      ['valve', 'Precursor valve, fired by a ladder rung'],
-      ['film', 'Film grows one atomic layer per cycle'],
+      ['rung', 'The rung conducts and VALVE_A energises'],
       ['board', 'FPGA running the converted ladder logic'],
-      ['chamber', 'Cold-walled ALD chamber'],
+      ['valve', 'Precursor valve, fired from the board'],
+      ['film', 'Film grows one atomic layer per cycle'],
     ],
-    modelNote: 'The reactor, cut open: each ladder rung on the FPGA fires its valve, the two precursors take turns, and the film on the wafer grows one atomic layer per cycle.',
+    modelNote: 'The drawing, grown: the ladder rises as wire with its contacts and coils, the converter and its Verilog lift off the page, and the FPGA board fires the reactor’s valves so the film on the wafer grows one atomic layer per cycle.',
     abstract:
       'An industrial cold-walled ALD system controlled by either a traditional PLC or an FPGA prototyping board. Ladder-diagram control for the PLC is converted to Verilog HDL and programmed onto an FPGA that runs the real machine, with finer timing control, more I/O and lower power than the PLC.',
     bibtex: `@article{jamieson2022fpga,
@@ -236,12 +236,11 @@ export const ENTRIES = [
     shows: 'The three-view engineering blueprint for MotorBase_NEMA23 (rev. A): top, front and right projections, with the dimensions removed so a model has to infer them.',
     model: 'cad',
     callouts: [
-      ['plate', 'Sketch → extrude → mate, replayed'],
-      ['modality', 'One of 12 modalities per assembly'],
-      ['axis', 'Concentric mate constraint'],
-      ['motor', 'NEMA 23 stepper, the mating part'],
+      ['plate', 'The top view, extruded into the plate'],
+      ['holes', 'Four bolt holes, cut where the view draws them'],
+      ['bore', 'Then the centre bore'],
     ],
-    modelNote: 'MotorBase_NEMA23 replays its feature tree (sketch, extrude, mate) inside a ring of the twelve modalities the dataset keeps for every assembly.',
+    modelNote: 'MotorBase_NEMA23 grows out of its own top view in the order a part is built: the sketch lights, the plate extrudes, and the four holes and the centre bore are cut where the drawing has them.',
     abstract:
       'CADME-1k represents the CAD creation process visually, geometrically, symbolically and textually: 1,000 engineering assemblies across 12 modalities, so AI systems can move from recognising what an object looks like toward understanding how it is constructed and how it can be modified. The paper details one supported task, constraint extraction.',
     bibtex: `@techreport{goldstein2026cadme,
@@ -286,7 +285,7 @@ export const ENTRIES = [
       ['matrix', '72 verdicts, each cited to the source'],
       ['stamp', 'A person makes the call'],
     ],
-    modelNote: 'Requirements are threaded from the Government’s documents to the passages that answer them, the 72 verdicts fill in with Table IV’s counts, and a person stamps the result.',
+    modelNote: 'Each box of Fig. 1 rises off the page with its own label on top. Documents travel the arrows into retrieval and the two passes, the 72 verdicts fill in with Table IV’s counts, and a person stamps the result.',
     abstract:
       'A decision support tool that treats Government documents as ground truth, enumerates every requirement, evaluates each contractor submission against each requirement with a quotation and exact character location for every finding, and flags content outside the contractual scope. On a synthetic program, all 256 citations were verified, runs replayed byte for byte, and no deficiency was reported as satisfied.',
     bibtex: `@techreport{gurule2026trace,

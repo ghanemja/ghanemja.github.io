@@ -15,12 +15,12 @@ no build step.
 
 | Spread | Entry | Figure | What stands up |
 | --- | --- | --- | --- |
-| 01 | *A Methodology for an FPGA Implementation of a PLC to Control an ALD System*, IJRC 2022 | the method, drawn for this site (the publisher blocks automated downloads) | the ALD reactor cut open: ladder rungs on the FPGA fire the valves, precursors A and B take turns, and the film on the wafer grows a layer per cycle |
+| 01 | *A Methodology for an FPGA Implementation of a PLC to Control an ALD System*, IJRC 2022 | the method, drawn for this site (the publisher blocks automated downloads) | the drawing grown: the ladder rises as wire with its contacts and coils, the converter and Verilog box lift off the page, the FPGA board fires the reactor's valves and the film on the wafer grows a layer per cycle |
 | 02 | US 12,743,068 B1, AI-powered semantic-preserving conversion for HDLs (sole inventor) | FIG. 1 | device, cloud, servers, PLC and robot, each on its own part of the drawing; code cards leave the device as ladder logic and come out of the servers as Verilog |
 | 03 | US 12,646,010 B2, leveraging a knowledge graph (JPMorgan Chase) | FIGURE 1 | the claimed method, illustrated in five captioned steps on the patent's own graph: venture firms as pen-and-wash pop-up cut-outs of bank fronts and start-ups as shopfronts, with coins flowing along each investment; they lift into an embedding, Peer Group 160 clusters, VC 124 lands beside 144 and a new investment is predicted, then everything settles back with it drawn in |
 | 04 | *Neural Networks for Stress Intensity Factor Vertex Prediction*, 2026 | Fig. 2 | the corner-cracked hole under cyclic load, its crack growing, wired to a small network that predicts K at the A and C vertices |
-| 05 | *CADME-1k: A Multimodal Dataset for CAD Understanding*, 2026 | Fig. 2 | MotorBase_NEMA23 replaying its feature tree (sketch, extrude, mate) inside a ring of the dataset's twelve modalities |
-| 06 | *Traceability Review and Acquisition Compliance Engine*, 2026 | Fig. 1 | Government and contractor documents threaded through retrieval; the 72 verdicts fill in with Table IV's counts, and a person's stamp comes down |
+| 05 | *CADME-1k: A Multimodal Dataset for CAD Understanding*, 2026 | Fig. 2 | MotorBase_NEMA23 growing out of its top view: the sketch lights, the plate extrudes, then the four holes and the centre bore are cut |
+| 06 | *Traceability Review and Acquisition Compliance Engine*, 2026 | Fig. 1 | every box of the architecture rises with its own label on top; documents travel the arrows, the 72 verdicts fill in with Table IV's counts, and a person's stamp comes down |
 
 - `index.html` — the page: the book's track, the reading card (title, authors, links).
 - Callouts: each entry's `callouts` in `book/data.js` name points the model exposes as `anchors`
@@ -34,7 +34,9 @@ no build step.
 - `book/paper.js` — everything printed: paper, pages, cover, oak, the steel rule.
 - `book/models.js` — the six models, each meant to say something about the work
   rather than just show the object. `onFigure` models are laid out in the figure's
-  own coordinates, so each part stands on the line that drew it. On localhost,
+  own coordinates, so each part stands on the line that drew it; all but the crack
+  model are. Raised boxes carry the figure itself on their tops (`figCap`), so the
+  drawing's own printing rises with them. On localhost,
   `window.__book.clock.t = 12` jumps every animation to that moment, for checking
   them frame by frame.
 - `book/figures/` — the figures, cropped from the patents and papers.

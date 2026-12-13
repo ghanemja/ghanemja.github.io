@@ -118,10 +118,10 @@ try {
 const trackUsable = () => webgl && track && !track.hidden
 
 function coverCard() {
-  return `<p class="kicker">${esc(PERSON.name)} · MIT Lincoln Laboratory</p>
+  return `<p class="kicker">${esc(PERSON.name)}</p>
     <span class="rule"></span>
     <h1>Publications<br>&amp; <em>Patents</em></h1>
-    <p class="lede">From atomic-layer chip fabrication and factory controllers to investing, aircraft fatigue cracks and 3D CAD.</p>
+    <p class="lede">From chip fabrication to aircraft cracks to investing.</p>
     <div class="hint"><span>Scroll slowly to open the book</span></div>`
 }
 
