@@ -451,26 +451,133 @@ function makeDesk(px) {
   )
   root.add(pencil)
 
-  // a coffee mug, back right, still warm
+  // a stoneware mug of coffee on a cork coaster, back right, still steaming
   const mug = new THREE.Group()
   mug.position.set(5.0, DESK_Y, -2.0)
-  const prof = []
-  const R = 0.55
-  const H = 1.4
-  prof.push(new THREE.Vector2(0, 0), new THREE.Vector2(R * 0.92, 0), new THREE.Vector2(R, 0.06), new THREE.Vector2(R, H - 0.03), new THREE.Vector2(R - 0.02, H), new THREE.Vector2(R - 0.06, H), new THREE.Vector2(R - 0.07, H - 0.05), new THREE.Vector2(R - 0.07, 0.12), new THREE.Vector2(0, 0.12))
-  const glaze = new THREE.MeshPhysicalMaterial({ color: '#ece4d4', roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.15 })
-  mug.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 48), glaze))
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.004, R + 0.004, 0.16, 48, 1, true), new THREE.MeshPhysicalMaterial({ color: '#c8492a', roughness: 0.35, clearcoat: 0.6 }))
-  band.position.y = H * 0.62
-  mug.add(band)
-  const coffee = new THREE.Mesh(new THREE.CircleGeometry(R - 0.07, 40), new THREE.MeshPhysicalMaterial({ color: '#2a170c', roughness: 0.15, clearcoat: 1 }))
-  coffee.rotation.x = -Math.PI / 2
-  coffee.position.y = H - 0.18
-  mug.add(coffee)
-  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.075, 16, 32, Math.PI * 1.2), glaze)
-  handle.position.set(R + 0.06, H * 0.52, 0)
-  handle.rotation.z = -Math.PI * 0.6
+  const ctex = (w, h, draw) => {
+    const c = document.createElement('canvas')
+    c.width = w
+    c.height = h
+    draw(c.getContext('2d'), w, h)
+    const t = new THREE.CanvasTexture(c)
+    t.colorSpace = THREE.SRGBColorSpace
+    t.anisotropy = 8
+    return t
+  }
+  let ps = 5
+  const pr = () => ((ps = (ps * 16807) % 2147483647) / 2147483647)
+  const cork = ctex(512, 512, (g, w, h) => {
+    g.fillStyle = '#b48a5a'
+    g.fillRect(0, 0, w, h)
+    for (let i = 0; i < 7000; i++) {
+      const v = pr()
+      g.fillStyle = v > 0.6 ? `rgba(90,58,30,${0.25 + pr() * 0.4})` : `rgba(230,200,150,${0.15 + pr() * 0.3})`
+      g.beginPath()
+      g.arc(pr() * w, pr() * h, 0.6 + pr() * 2.4, 0, Math.PI * 2)
+      g.fill()
+    }
+  })
+  const coaster = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.06, 64), [
+    new THREE.MeshStandardMaterial({ color: '#9c7448', roughness: 0.95 }),
+    new THREE.MeshStandardMaterial({ map: cork, roughness: 0.95 }),
+    new THREE.MeshStandardMaterial({ color: '#9c7448', roughness: 0.95 }),
+  ])
+  coaster.position.y = 0.03
+  mug.add(coaster)
+  // speckled stoneware: a warm white glaze with iron flecks, darker at the foot
+  const speck = ctex(1024, 512, (g, w, h) => {
+    const grd = g.createLinearGradient(0, 0, 0, h)
+    grd.addColorStop(0, '#efe9dd')
+    grd.addColorStop(0.82, '#e7dfcf')
+    grd.addColorStop(0.9, '#b9a184')
+    grd.addColorStop(1, '#9d8366')
+    g.fillStyle = grd
+    g.fillRect(0, 0, w, h)
+    for (let i = 0; i < 2600; i++) {
+      g.fillStyle = `rgba(80,55,35,${0.25 + pr() * 0.5})`
+      g.beginPath()
+      g.arc(pr() * w, pr() * h * 0.86, 0.5 + pr() * 1.6, 0, Math.PI * 2)
+      g.fill()
+    }
+  })
+  speck.wrapS = THREE.RepeatWrapping
+  const R = 0.56
+  const Hm = 1.36
+  const y0 = 0.06
+  const prof = [
+    [0, 0],
+    [R * 0.78, 0],
+    [R * 0.84, 0.02],
+    [R * 0.86, 0.06],
+    [R * 0.95, 0.12],
+    [R, 0.26],
+    [R * 1.01, Hm * 0.6],
+    [R, Hm - 0.04],
+    [R - 0.015, Hm],
+    [R - 0.05, Hm],
+    [R - 0.065, Hm - 0.03],
+    [R - 0.07, Hm * 0.6],
+    [R - 0.1, 0.22],
+    [0, 0.18],
+  ].map(([r, y]) => new THREE.Vector2(r, y))
+  const glaze = new THREE.MeshPhysicalMaterial({ map: speck, roughness: 0.35, clearcoat: 0.9, clearcoatRoughness: 0.12, sheen: 0 })
+  const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 72), glaze)
+  body.position.y = y0
+  mug.add(body)
+  // the handle: one bent loop of clay, thicker where it joins
+  const hc = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(R - 0.02, y0 + Hm * 0.82, 0),
+    new THREE.Vector3(R + 0.28, y0 + Hm * 0.86, 0),
+    new THREE.Vector3(R + 0.42, y0 + Hm * 0.6, 0),
+    new THREE.Vector3(R + 0.3, y0 + Hm * 0.3, 0),
+    new THREE.Vector3(R - 0.02, y0 + Hm * 0.26, 0),
+  ])
+  const handle = new THREE.Mesh(new THREE.TubeGeometry(hc, 48, 0.07, 14, false), new THREE.MeshPhysicalMaterial({ color: '#ece5d8', roughness: 0.35, clearcoat: 0.9, clearcoatRoughness: 0.12 }))
+  handle.scale.z = 0.75
   mug.add(handle)
+  // coffee with a ring of crema and a few bubbles
+  const crema = ctex(512, 512, (g, w, h) => {
+    const grd = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2)
+    grd.addColorStop(0, '#3b200f')
+    grd.addColorStop(0.55, '#5a3218')
+    grd.addColorStop(0.85, '#a8723f')
+    grd.addColorStop(1, '#c79a63')
+    g.fillStyle = grd
+    g.fillRect(0, 0, w, h)
+    for (let i = 0; i < 260; i++) {
+      const a = pr() * Math.PI * 2
+      const r = (0.62 + pr() * 0.36) * (w / 2)
+      g.strokeStyle = `rgba(230,200,160,${0.2 + pr() * 0.3})`
+      g.lineWidth = 1
+      g.beginPath()
+      g.arc(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r, 1 + pr() * 3, 0, Math.PI * 2)
+      g.stroke()
+    }
+  })
+  const coffee = new THREE.Mesh(new THREE.CircleGeometry(R - 0.068, 64), new THREE.MeshPhysicalMaterial({ map: crema, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 }))
+  coffee.rotation.x = -Math.PI / 2
+  coffee.position.y = y0 + Hm - 0.16
+  mug.add(coffee)
+  // steam: soft wisps that rise, sway and thin out
+  const wisp = ctex(128, 256, (g, w, h) => {
+    for (let i = 0; i < 40; i++) {
+      const y = h - (i / 40) * h
+      const x = w / 2 + Math.sin(i * 0.5) * 18 * (i / 40)
+      const r = 10 + (i / 40) * 28
+      const grd = g.createRadialGradient(x, y, 0, x, y, r)
+      grd.addColorStop(0, `rgba(255,255,255,${0.09 * (1 - i / 45)})`)
+      grd.addColorStop(1, 'rgba(255,255,255,0)')
+      g.fillStyle = grd
+      g.fillRect(x - r, y - r, r * 2, r * 2)
+    }
+  })
+  const steam = [0, 1, 2].map((i) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.5), new THREE.MeshBasicMaterial({ map: wisp, transparent: true, depthWrite: false, opacity: 0, blending: THREE.AdditiveBlending }))
+    m.userData.shadow = 'none'
+    m.userData.phase = i / 3
+    mug.add(m)
+    return m
+  })
   mug.rotation.y = -0.5
   root.add(mug)
 
@@ -505,28 +612,113 @@ function makeDesk(px) {
   }
   root.add(specs)
 
-  // two notebooks, back left, one on the other
+  // a stack of hardbacks, back left: cloth boards, rounded spines, gold titles
   const books = new THREE.Group()
   books.position.set(-5.6, DESK_Y, -2.0)
-  books.rotation.y = 0.18
-  const pages = new THREE.MeshStandardMaterial({ color: '#efe8d8', roughness: 0.9 })
+  books.rotation.y = 0.16
+  const edge = pageEdge()
+  const clothTex = (col, title, sub) => {
+    const c = document.createElement('canvas')
+    c.width = 512
+    c.height = 680
+    const g = c.getContext('2d')
+    g.fillStyle = col
+    g.fillRect(0, 0, 512, 680)
+    let cs = 7
+    const cr = () => ((cs = (cs * 16807) % 2147483647) / 2147483647)
+    for (let y = 0; y < 680; y += 2) {
+      g.fillStyle = `rgba(255,255,255,${0.02 + cr() * 0.03})`
+      g.fillRect(0, y, 512, 1)
+    }
+    for (let x = 0; x < 512; x += 2) {
+      g.fillStyle = `rgba(0,0,0,${0.03 + cr() * 0.05})`
+      g.fillRect(x, 0, 1, 680)
+    }
+    // wear at the corners
+    for (const [x, y] of [[0, 0], [512, 0], [0, 680], [512, 680]]) {
+      const grd = g.createRadialGradient(x, y, 0, x, y, 120)
+      grd.addColorStop(0, 'rgba(255,240,220,0.18)')
+      grd.addColorStop(1, 'rgba(255,240,220,0)')
+      g.fillStyle = grd
+      g.fillRect(0, 0, 512, 680)
+    }
+    g.strokeStyle = 'rgba(214,180,100,0.85)'
+    g.lineWidth = 3
+    g.strokeRect(36, 36, 440, 608)
+    g.fillStyle = 'rgba(222,190,110,0.95)'
+    g.textAlign = 'center'
+    g.font = '600 40px Georgia, serif'
+    g.fillText(title, 256, 300)
+    g.font = '400 22px Georgia, serif'
+    g.fillText(sub, 256, 350)
+    const t = new THREE.CanvasTexture(c)
+    t.colorSpace = THREE.SRGBColorSpace
+    t.anisotropy = 8
+    return t
+  }
+  const hardback = (w, d, t, col, title, sub) => {
+    const b = new THREE.Group()
+    const c = 0.03
+    const cloth = new THREE.MeshStandardMaterial({ color: col, roughness: 0.82 })
+    const face = new THREE.MeshStandardMaterial({ map: clothTex(col, title, sub), roughness: 0.78 })
+    const board = (y, top) => {
+      const sh = new THREE.Shape()
+      const r = 0.05
+      sh.moveTo(-w / 2, -d / 2)
+      sh.lineTo(w / 2 - r, -d / 2)
+      sh.quadraticCurveTo(w / 2, -d / 2, w / 2, -d / 2 + r)
+      sh.lineTo(w / 2, d / 2 - r)
+      sh.quadraticCurveTo(w / 2, d / 2, w / 2 - r, d / 2)
+      sh.lineTo(-w / 2, d / 2)
+      sh.lineTo(-w / 2, -d / 2)
+      const g = new THREE.ExtrudeGeometry(sh, { depth: c, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 })
+      g.rotateX(-Math.PI / 2)
+      // planar uv for the top face, so the title lands on the cover
+      const pos = g.attributes.position
+      const uv = g.attributes.uv
+      for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) + w / 2) / w, 1 - (pos.getZ(i) + d / 2) / d)
+      const m = new THREE.Mesh(g, top ? face : cloth)
+      m.position.y = y
+      return m
+    }
+    b.add(board(0, false))
+    b.add(board(t - c, true))
+    const pages = new THREE.Mesh(new THREE.BoxGeometry(w - 0.1, t - c * 2, d - 0.12), [
+      new THREE.MeshStandardMaterial({ map: edge, roughness: 0.92 }),
+      new THREE.MeshStandardMaterial({ color: '#e9e1cf', roughness: 0.9 }),
+      new THREE.MeshStandardMaterial({ color: '#efe8d8', roughness: 0.9 }),
+      new THREE.MeshStandardMaterial({ color: '#efe8d8', roughness: 0.9 }),
+      new THREE.MeshStandardMaterial({ map: edge, roughness: 0.92 }),
+      new THREE.MeshStandardMaterial({ map: edge, roughness: 0.92 }),
+    ])
+    pages.position.set(0.02, t / 2, 0)
+    b.add(pages)
+    const spine = new THREE.Mesh(new THREE.CylinderGeometry(t / 2, t / 2, d + 0.004, 32), cloth)
+    spine.rotation.x = Math.PI / 2
+    spine.scale.set(0.42, 1, 1)
+    spine.position.set(-w / 2 + 0.01, t / 2, 0)
+    b.add(spine)
+    // gilt bands across the spine
+    for (const z of [-d * 0.38, d * 0.38]) {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(t / 2 + 0.002, 0.008, 6, 24, Math.PI), new THREE.MeshStandardMaterial({ color: '#c9a45a', roughness: 0.3, metalness: 1 }))
+      band.rotation.set(0, Math.PI / 2, Math.PI / 2)
+      band.scale.set(1, 0.42, 1)
+      band.position.set(-w / 2 + 0.01, t / 2, z)
+      b.add(band)
+    }
+    return b
+  }
   ;[
-    ['#2b2733', 2.5, 3.4, 0.16, 0],
-    ['#c8492a', 2.3, 3.2, 0.14, -0.12],
-  ].forEach(([col, w, d, t, ry], i) => {
-    const cover = new THREE.MeshStandardMaterial({ color: col, roughness: 0.75 })
-    const y0 = i * 0.2
-    const nb = new THREE.Group()
-    nb.position.y = y0
-    nb.rotation.y = ry
-    nb.add(at3(new THREE.Mesh(new THREE.BoxGeometry(w, 0.02, d), cover), 0, 0.01, 0))
-    nb.add(at3(new THREE.Mesh(new THREE.BoxGeometry(w - 0.06, t - 0.04, d - 0.06), pages), 0.03, t / 2, 0))
-    nb.add(at3(new THREE.Mesh(new THREE.BoxGeometry(w, 0.02, d), cover), 0, t - 0.01, 0))
-    const elastic = new THREE.Mesh(new THREE.BoxGeometry(0.06, t + 0.03, d + 0.02), new THREE.MeshStandardMaterial({ color: '#141218', roughness: 0.6 }))
-    elastic.position.set(w * 0.38, t / 2, 0)
-    nb.add(elastic)
-    books.add(nb)
-  })
+    [2.6, 3.5, 0.42, '#5a1f1f', 'Reconfigurable', 'COMPUTING', 0],
+    [2.4, 3.3, 0.36, '#1f3a2e', 'Fracture', 'MECHANICS', -0.1],
+    [2.2, 3.0, 0.3, '#22304f', 'Machine', 'LEARNING', 0.08],
+  ].reduce((y, [w, d, t, col, a, b, ry]) => {
+    const hb = hardback(w, d, t, col, a, b)
+    hb.position.y = y
+    hb.rotation.y = ry
+    books.add(hb)
+    return y + t + 0.004
+  }, 0)
   root.add(books)
 
   // a brass desk lamp at the back left, its shade turned toward the book
@@ -551,6 +743,18 @@ function makeDesk(px) {
   bulb.userData.shadow = 'none'
   lamp.add(bulb)
   root.add(lamp)
+  const sv = new THREE.Vector3()
+  root.userData.tick = (t, camera) => {
+    for (const m of steam) {
+      const f = (t * 0.12 + m.userData.phase) % 1
+      m.position.set(Math.sin(t * 0.7 + m.userData.phase * 6) * 0.08, y0 + Hm + 0.55 + f * 0.9, 0)
+      m.scale.set(1 + f * 0.8, 1 + f * 0.5, 1)
+      m.material.opacity = Math.sin(Math.PI * f) * 0.85
+      // the wisps face the camera
+      m.getWorldPosition(sv)
+      m.lookAt(camera.position.x, sv.y, camera.position.z)
+    }
+  }
   return root
 }
 
@@ -793,6 +997,8 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
   const b = new THREE.Vector3()
   const V = (x, y, z) => new THREE.Vector3(x, y, z)
   const pointer = { x: 0, y: 0 }
+  const iq = new URLSearchParams(location.search).get('inspect')
+  const inspect = iq && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? iq.split(',').map(Number) : null
   window.addEventListener('pointermove', (e) => {
     pointer.x = (e.clientX / window.innerWidth) * 2 - 1
     pointer.y = -(e.clientY / window.innerHeight) * 2 + 1
@@ -895,6 +1101,11 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
     }
     pos.x += pointer.x * 0.35
     pos.y += pointer.y * 0.2
+    // ?inspect=x,y,z,tx,ty,tz on localhost pins the camera, for close-up checks
+    if (inspect) {
+      pos.set(inspect[0], inspect[1], inspect[2])
+      tgt.set(inspect[3], inspect[4], inspect[5])
+    }
     const k = 1 - Math.exp(-Math.min(dt, 0.1) * 6)
     camera.position.lerp(pos, k)
     look.lerp(tgt, k)
@@ -920,6 +1131,7 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
     const ph = phase(book.s, count)
     const showing = ph.flip >= 0 ? ph.k + 1 : ph.k
     const rise = ph.flip >= 0 ? 0 : ph.rise
+    const zoom = ph.flip >= 0 ? 0 : ph.zoom
 
     // print ahead
     if (pages.ready) {
@@ -948,7 +1160,7 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
     }
 
     {
-      const f = shown ? smooth(rise) : 0
+      const f = shown ? smooth(zoom) : 0
       key.intensity = 2.7 * (1 - 0.6 * f)
       hemi.intensity = 0.45 * (1 - 0.55 * f)
       fill.intensity = 0.3 * (1 - 0.5 * f)
@@ -964,7 +1176,8 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
     }
     if (shown) {
       const pop = popOut((rise - 0.08) / 0.42)
-      const paper = 1 - smooth((rise - 0.5) / 0.42)
+      // white paper and ink while it stands up on the page; colour as the camera comes in
+      const paper = 1 - smooth((zoom - 0.35) / 0.55)
       shown.outer.visible = rise > 0.08
       shown.outer.position.copy(shown.at)
       shown.outer.position.y += 0.002
@@ -995,7 +1208,8 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
     } else lift.visible = false
 
     theBook.update()
-    rig(dt, { ...ph, rise }, shown && rise > 0 ? shown : null)
+    desk.userData.tick?.(clock.t, camera)
+    rig(dt, { ...ph, rise: zoom }, shown && zoom > 0 ? shown : null)
     if (composer) {
       if (bokeh) bokeh.uniforms.focus.value = camera.position.distanceTo(look)
       composer.render()
@@ -1005,7 +1219,7 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
     if (onCallouts) {
       const out = []
       const anchors = shown?.made.anchors
-      const live = shown && rise > 0.6 && INK.value < 0.35
+      const live = shown && zoom > 0.8 && INK.value < 0.35
       if (anchors && live) {
         for (const [key, obj] of Object.entries(anchors)) {
           let vis = true

@@ -7,7 +7,7 @@ import { book, length, phase } from './timeline.js'
  */
 
 const N = ENTRIES.length
-const SCREENS_PER_UNIT = 1.35
+const SCREENS_PER_UNIT = 1.9
 ENTRIES.forEach((e, i) => (e.order = i + 1))
 
 const $ = (s, el = document) => el.querySelector(s)
@@ -258,7 +258,7 @@ function setCard(key) {
 
 function goToSpread(i) {
   const total = track.offsetHeight - window.innerHeight
-  const s = 1 + i + 0.48
+  const s = 1 + i + 0.56
   const y = track.getBoundingClientRect().top + window.scrollY + (s / length(N)) * total
   window.scrollTo({ top: y, behavior: Math.abs(y - window.scrollY) > window.innerHeight * 6 ? 'auto' : 'smooth' })
 }
@@ -270,7 +270,7 @@ function startBook() {
     const a = document.createElement('span')
     a.id = `spread-${i + 1}`
     a.className = 'anchor'
-    a.style.top = `${((1 + i + 0.48) / length(N)) * 100 * ((length(N) * SCREENS_PER_UNIT) / (length(N) * SCREENS_PER_UNIT + 1))}%`
+    a.style.top = `${((1 + i + 0.56) / length(N)) * 100 * ((length(N) * SCREENS_PER_UNIT) / (length(N) * SCREENS_PER_UNIT + 1))}%`
     track.appendChild(a)
   })
 
