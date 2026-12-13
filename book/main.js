@@ -335,9 +335,21 @@ function startBook() {
   }
 }
 
-// always open on the closed book, not wherever the last visit was scrolled to
+// always open on the closed book, not wherever the last visit was scrolled to.
+// The browser (or the page hosting this one) can restore an old scroll position
+// after load, so hold the page at the top until the reader scrolls themselves.
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
-if (!location.hash) window.scrollTo(0, 0)
+if (!/^#spread-\d+$/.test(location.hash)) {
+  let held = true
+  const release = () => { held = false }
+  for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.addEventListener(ev, release, { once: true, passive: true })
+  const hold = () => { if (held && window.scrollY !== 0) window.scrollTo(0, 0) }
+  hold()
+  window.addEventListener('scroll', hold, { passive: true })
+  window.addEventListener('load', hold)
+  window.addEventListener('pageshow', hold)
+  setTimeout(() => { held = false; window.removeEventListener('scroll', hold) }, 20000)
+}
 
 if ($('#pubList')) renderRecord()
 if (webgl && track) startBook()
