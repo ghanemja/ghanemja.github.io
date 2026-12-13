@@ -129,8 +129,7 @@ function spreadCard(e) {
   const meta = e.kind === 'patent' ? `${e.number} · issued ${fmtDate(e.date)}` : `${e.venue} · ${fmtDate(e.date)}`
   return `<div class="tags"><span class="kicker">${pad(e.order)} / ${pad(N)}</span><span class="tag ${e.kind}">${esc(e.kindLabel)}</span>${e.inventorsNote ? `<span class="tag me">${esc(e.inventorsNote)}</span>` : ''}</div>
     <h2>${esc(e.kind === 'patent' ? e.title.charAt(0).toUpperCase() + e.title.slice(1) : e.title)}</h2>
-    <p class="by">${authors(e.authors)}</p>
-    <p class="meta">${esc(meta)}</p>
+    <p class="by">${authors(e.authors)} <span class="meta">· ${esc(meta)}</span></p>
     <div class="links">${e.links.map((l, j) => `<a class="${j ? 'ghost' : 'solid'}" href="${l.href}" target="_blank" rel="noopener">${esc(l.label)}${j ? '' : arrow}</a>`).join('')}<a class="ghost" href="#${e.id}">Details</a></div>`
 }
 
@@ -176,7 +175,8 @@ function placeCallouts(i, pts) {
   const on = reader.classList.contains('on')
   const vis = items.map((it) => {
     const p = pts.find((q) => q.key === it.key)
-    return { it, p, ok: on && p && p.visible && p.x > 0 && p.x < W && p.y > 60 && p.y < H }
+    const below = on && p && p.y > cardBox.top - 6 && p.x > cardBox.left && p.x < cardBox.right
+    return { it, p, ok: on && p && p.visible && !below && p.x > 0 && p.x < W && p.y > 60 && p.y < H }
   })
   const live = vis.filter((v) => v.ok)
   hint.classList.toggle('on', live.length > 0)
@@ -205,6 +205,11 @@ function placeCallouts(i, pts) {
   for (const list of Object.values(sides)) {
     list.sort((a, b) => a.ly - b.ly)
     for (let k = 1; k < list.length; k++) list[k].ly = Math.max(list[k].ly, list[k - 1].ly + list[k - 1].h + 8)
+    const floor = (on ? cardBox.top : H) - 10
+    for (let k = list.length - 1; k >= 0; k--) {
+      const lim = k === list.length - 1 ? floor : list[k + 1].ly - 8
+      if (list[k].ly + list[k].h > lim) list[k].ly = lim - list[k].h
+    }
     const top = phone ? 64 : 72
     if (list.length && list[0].ly < top) {
       const shift = top - list[0].ly
@@ -239,6 +244,7 @@ function setCard(key) {
     return
   }
   const html = key === 'cover' ? coverCard() : spreadCard(ENTRIES[key])
+  reader.classList.toggle('spread', key !== 'cover')
   cardEl.classList.remove('in')
   // let the old words go before the new ones come in
   requestAnimationFrame(() => {

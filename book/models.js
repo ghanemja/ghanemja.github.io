@@ -136,7 +136,7 @@ function card(w, h, d, tex, edge = '#f4f1ea') {
   return new THREE.Mesh(BOX(w, h, d), [e, e, e, e, face, face])
 }
 
-function textTex(lines, { w = 256, h = 96, bg = '#fbf9f4', fg = '#1e1b2e', font = '800 34px "Bricolage Grotesque", sans-serif', sub = '500 18px "DM Mono", monospace', border } = {}) {
+function textTex(lines, { w = 256, h = 96, bg = '#fbf9f4', fg = '#1e1b2e', font = '600 34px Newsreader, serif', sub = '500 18px "IBM Plex Mono", monospace', border } = {}) {
   return canvasTex(w, h, (x) => {
     x.fillStyle = bg
     x.fillRect(0, 0, w, h)
@@ -265,7 +265,7 @@ function ald() {
     x.moveTo(470, 40)
     x.lineTo(470, 300)
     x.stroke()
-    x.font = '500 22px "DM Mono", monospace'
+    x.font = '500 22px "IBM Plex Mono", monospace'
     STEPS.forEach((s, i) => {
       const y = 70 + i * 62
       x.beginPath()
@@ -285,7 +285,7 @@ function ald() {
       x.stroke()
       x.fillText(s, 300, y + 40)
     })
-    x.font = '500 18px "DM Mono", monospace'
+    x.font = '500 18px "IBM Plex Mono", monospace'
     x.fillText('LD → VERILOG', 30, 320)
   })
   const bx = 0.6
@@ -380,14 +380,14 @@ function codeCard(kind) {
       x.beginPath()
       x.arc(111, 44, 14, 0, Math.PI * 2)
       x.stroke()
-      x.font = '700 22px "DM Mono", monospace'
+      x.font = '700 22px "IBM Plex Mono", monospace'
       x.fillText('LADDER', 34, 100)
     } else {
       x.fillStyle = '#8ee0c3'
-      x.font = '700 26px "DM Mono", monospace'
+      x.font = '700 26px "IBM Plex Mono", monospace'
       x.fillText('q <= a&~b;', 8, 46)
       x.fillStyle = '#e4b84f'
-      x.font = '700 22px "DM Mono", monospace'
+      x.font = '700 22px "IBM Plex Mono", monospace'
       x.fillText('VERILOG', 34, 92)
     }
   })
@@ -406,7 +406,7 @@ function conv({ fw, fh }) {
     x.fillStyle = '#1e1b2e'
     x.fillRect(0, 0, w, h)
     x.fillStyle = '#e8604c'
-    x.font = '500 13px "DM Mono", monospace'
+    x.font = '500 13px "IBM Plex Mono", monospace'
     x.fillText('LADDER', 14, 22)
     x.fillStyle = '#8ee0c3'
     x.fillText('VERILOG', 170, 22)
@@ -430,7 +430,7 @@ function conv({ fw, fh }) {
     }
     x.fillStyle = '#e4b84f'
     x.fillRect(150, 30, 2, 160)
-    x.font = '500 12px "DM Mono", monospace'
+    x.font = '500 12px "IBM Plex Mono", monospace'
     ;['always @(posedge', '  clk) begin', ' pump <= (start', '   | pump)&~stop;', ' valve <= pump;', 'end', '// tested ✓'].forEach((l, i) => {
       x.fillStyle = i === 6 ? '#e4b84f' : '#f4f1ea'
       x.fillText(l, 160, 50 + i * 21)
@@ -463,7 +463,7 @@ function conv({ fw, fh }) {
   add(g, mergeGeometries(slots), cream)
   const blink = add(g, mergeGeometries(slotLeds), std('#8ee0c3', 0.4, 0, { emissive: new THREE.Color('#8ee0c3'), emissiveIntensity: 0 }))
   blink.userData.noEdges = true
-  const tag = add(g, card(0.11 * s, 0.035 * s, 0.003 * s, textTex(['LD → HDL', 'AI CONVERTER'], { w: 256, h: 82, bg: '#1e1b2e', fg: '#e4b84f', font: '800 30px "Bricolage Grotesque", sans-serif', sub: '500 15px "DM Mono", monospace' })), [sx, 0.265 * s, sz])
+  const tag = add(g, card(0.11 * s, 0.035 * s, 0.003 * s, textTex(['LD → HDL', 'AI CONVERTER'], { w: 256, h: 82, bg: '#1e1b2e', fg: '#e4b84f', font: '600 30px Newsreader, serif', sub: '500 15px "IBM Plex Mono", monospace' })), [sx, 0.265 * s, sz])
   tag.userData.noEdges = true
 
   // 16: the network, a cloud on a stalk the way a pop-up book holds one up
@@ -638,7 +638,7 @@ const inside = (p, poly) => {
   return c
 }
 
-function labelSprite(text, { bg = '#fbf9f4', fg = '#1e1b2e', w = 128, h = 64, font = '500 34px "DM Mono", monospace', border = '#1e1b2e' } = {}) {
+function labelSprite(text, { bg = '#fbf9f4', fg = '#1e1b2e', w = 128, h = 64, font = '500 34px "IBM Plex Mono", monospace', border = '#1e1b2e' } = {}) {
   const tex = canvasTex(w, h, (x) => {
     x.fillStyle = bg
     x.beginPath()
@@ -675,16 +675,16 @@ function stepTex([n, title, sub]) {
     x.arc(58, 60, 34, 0, Math.PI * 2)
     x.fill()
     x.fillStyle = '#1e1b2e'
-    x.font = '800 42px "Bricolage Grotesque", sans-serif'
+    x.font = '600 42px Newsreader, serif'
     x.textAlign = 'center'
     x.textBaseline = 'middle'
     x.fillText(n, 58, 62)
     x.textAlign = 'left'
     x.fillStyle = '#fbf9f4'
-    x.font = '800 38px "Bricolage Grotesque", sans-serif'
+    x.font = '600 38px Newsreader, serif'
     x.fillText(title, 112, 46)
     x.fillStyle = '#c9c4d6'
-    x.font = '500 19px "DM Mono", monospace'
+    x.font = '500 19px "IBM Plex Mono", monospace'
     x.fillText(sub, 112, 88)
   })
 }
@@ -812,7 +812,7 @@ function bankArt(id, tone) {
     wash(x, '#efe6d2', () => x.rect(24, 122, 272, 28))
     inkPath(x, () => x.rect(24, 122, 272, 28))
     x.fillStyle = INKH
-    x.font = '800 22px "Bricolage Grotesque", sans-serif'
+    x.font = '600 22px Newsreader, serif'
     x.textAlign = 'center'
     x.textBaseline = 'middle'
     x.fillText(`VC ${id}`, 160, 137)
@@ -839,7 +839,7 @@ function bankArt(id, tone) {
     x.fill()
     inkPath(x, () => x.arc(160, 94, 15, 0, Math.PI * 2), 2.2)
     x.fillStyle = INKH
-    x.font = '800 18px "Bricolage Grotesque", sans-serif'
+    x.font = '600 18px Newsreader, serif'
     x.fillText('$', 160, 95)
   })
 }
@@ -871,7 +871,7 @@ function shopArt(id, tone, seed) {
       x.rect(64, 46, 128, 22)
     }, 2.5)
     x.fillStyle = INKH
-    x.font = '500 18px "DM Mono", monospace'
+    x.font = '500 18px "IBM Plex Mono", monospace'
     x.textAlign = 'center'
     x.textBaseline = 'middle'
     x.fillText(String(id), 128, 58)
@@ -1040,7 +1040,7 @@ function graph({ fw, fh }) {
   const box = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(fw * 0.86, 0.2 * s, fh * 0.8)), new THREE.LineBasicMaterial({ color: '#59566a', transparent: true, opacity: 0, depthWrite: false }))
   box.position.set(0, 0.21 * s, 0)
   g.add(box)
-  const boxTag = labelSprite('embedding space', { w: 360, h: 64, bg: '#fbf9f4', font: '500 30px "DM Mono", monospace' })
+  const boxTag = labelSprite('embedding space', { w: 360, h: 64, bg: '#fbf9f4', font: '500 30px "IBM Plex Mono", monospace' })
   boxTag.scale.set(0.034 * s * boxTag.userData.aspect, 0.034 * s, 1)
   boxTag.position.set(-fw * 0.3, 0.33 * s, -fh * 0.4)
   g.add(boxTag)
@@ -1048,7 +1048,7 @@ function graph({ fw, fh }) {
   // the peer group's neighbourhood
   const hullC = E(peers[0]).clone().set(X(peerC[0]), H(peerC[2]), Z(peerC[1]))
   const hull = decor(add(g, new THREE.TorusGeometry(0.17 * s, 0.0022 * s, 8, 96), std(GOLD, 0.4, 0.3, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0.4, transparent: true, opacity: 0 }), [hullC.x, hullC.y - 0.01 * s, hullC.z], [Math.PI / 2, 0, 0], [1, 0.75, 1]))
-  const hullTag = labelSprite('Peer Group 160', { w: 330, h: 70, bg: GOLD, font: '800 34px "Bricolage Grotesque", sans-serif' })
+  const hullTag = labelSprite('Peer Group 160', { w: 330, h: 70, bg: GOLD, font: '600 34px Newsreader, serif' })
   hullTag.scale.set(0.04 * s * hullTag.userData.aspect, 0.04 * s, 1)
   hullTag.position.copy(hullC).add(new THREE.Vector3(0.12 * s, 0.12 * s, 0))
   g.add(hullTag)
@@ -1056,7 +1056,7 @@ function graph({ fw, fh }) {
   // the distance that predicts the edge
   const distMat = std(CORAL, 0.4, 0, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0, transparent: true, opacity: 0.9 })
   const dist = { m: decor(add(g, unit, distMat)), r: 0.0025 * s }
-  const distTag = labelSprite('close → edge predicted', { w: 460, h: 70, bg: CORAL, fg: '#fff', border: CORAL, font: '500 30px "DM Mono", monospace' })
+  const distTag = labelSprite('close → edge predicted', { w: 460, h: 70, bg: CORAL, fg: '#fff', border: CORAL, font: '500 30px "IBM Plex Mono", monospace' })
   distTag.scale.set(0.034 * s * distTag.userData.aspect, 0.034 * s, 1)
   g.add(distTag)
 
@@ -1197,8 +1197,8 @@ function crack() {
   const wires = []
   for (let li = 0; li < layers.length - 1; li++) for (const p of nodes[li]) for (const q of nodes[li + 1]) wires.push(rod(p.toArray(), q.toArray(), 0.0045, 4))
   add(net, mergeGeometries(wires), std('#9c98a8', 0.6)).userData.noEdges = true
-  ;['a/t', 'a/c', 'R/t', 'W/R'].forEach((l, i) => add(net, card(0.2, 0.085, 0.006, textTex([l], { w: 200, h: 86, font: '500 42px "DM Mono", monospace' })), [nodes[0][i].x - 0.2, nodes[0][i].y, 0]).userData.noEdges = true)
-  ;['K at C', 'K at A'].forEach((l, i) => add(net, card(0.24, 0.085, 0.006, textTex([l], { w: 240, h: 86, bg: '#1e1b2e', fg: '#e4b84f', font: '800 38px "Bricolage Grotesque", sans-serif' })), [nodes[3][i].x + 0.22, nodes[3][i].y, 0]).userData.noEdges = true)
+  ;['a/t', 'a/c', 'R/t', 'W/R'].forEach((l, i) => add(net, card(0.2, 0.085, 0.006, textTex([l], { w: 200, h: 86, font: '500 42px "IBM Plex Mono", monospace' })), [nodes[0][i].x - 0.2, nodes[0][i].y, 0]).userData.noEdges = true)
+  ;['K at C', 'K at A'].forEach((l, i) => add(net, card(0.24, 0.085, 0.006, textTex([l], { w: 240, h: 86, bg: '#1e1b2e', fg: '#e4b84f', font: '600 38px Newsreader, serif' })), [nodes[3][i].x + 0.22, nodes[3][i].y, 0]).userData.noEdges = true)
   // dashed leads from the outputs down to the vertices they predict
   const leadMat = std(GOLD, 0.4, 0, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0 })
   const leads = [0, 1].map(() => decor(add(g, new THREE.BufferGeometry(), leadMat)))
@@ -1279,10 +1279,10 @@ function modalityTex(name, dim, i) {
     x.fillStyle = col
     x.fillRect(0, 0, w, 40)
     x.fillStyle = '#fff'
-    x.font = '500 17px "DM Mono", monospace'
+    x.font = '500 17px "IBM Plex Mono", monospace'
     x.fillText(label, 14, 27)
     x.fillStyle = '#1e1b2e'
-    x.font = '800 32px "Bricolage Grotesque", sans-serif'
+    x.font = '600 32px Newsreader, serif'
     x.fillText(name, 14, 84)
     // a little picture of each
     x.strokeStyle = col
@@ -1293,16 +1293,16 @@ function modalityTex(name, dim, i) {
     const pics = [
       () => { x.strokeRect(ox + 20, oy + 30, 60, 50); x.beginPath(); x.moveTo(ox + 20, oy + 30); x.lineTo(ox + 45, oy + 8); x.lineTo(ox + 105, oy + 8); x.lineTo(ox + 80, oy + 30); x.moveTo(ox + 105, oy + 8); x.lineTo(ox + 105, oy + 58); x.lineTo(ox + 80, oy + 80); x.stroke() },
       () => { x.strokeRect(ox, oy + 10, 70, 70); x.beginPath(); x.arc(ox + 35, oy + 45, 18, 0, 7); x.stroke(); x.strokeRect(ox + 90, oy + 38, 120, 16); x.strokeRect(ox + 230, oy + 10, 16, 70) },
-      () => { x.font = '500 20px "DM Mono", monospace'; x.fillText('def build(p):', ox, oy + 28); x.fillText('  extrude(sk, p.t)', ox, oy + 56); x.fillText('  cut(holes)', ox, oy + 84) },
-      () => { x.beginPath(); x.arc(ox + 20, oy + 15, 8, 0, 7); x.moveTo(ox + 20, oy + 23); x.lineTo(ox + 20, oy + 80); for (const y of [40, 62, 80]) { x.moveTo(ox + 20, oy + y); x.lineTo(ox + 50, oy + y) } x.stroke(); x.font = '500 18px "DM Mono", monospace'; ['Sketch1', 'Extrude1', 'Cut-Holes'].forEach((t, j) => x.fillText(t, ox + 58, oy + 46 + j * 20)) },
-      () => { x.font = '500 21px "DM Mono", monospace'; x.fillText('bore  = 38.10', ox, oy + 30); x.fillText('holes = 5.50', ox, oy + 58); x.fillText('pitch = 47.14', ox, oy + 86) },
-      () => { x.font = '500 21px "DM Mono", monospace'; x.fillText('bore/L  = 0.33', ox, oy + 30); x.fillText('hole/L  = 0.05', ox, oy + 58); x.fillText('pitch/L = 0.41', ox, oy + 86) },
+      () => { x.font = '500 20px "IBM Plex Mono", monospace'; x.fillText('def build(p):', ox, oy + 28); x.fillText('  extrude(sk, p.t)', ox, oy + 56); x.fillText('  cut(holes)', ox, oy + 84) },
+      () => { x.beginPath(); x.arc(ox + 20, oy + 15, 8, 0, 7); x.moveTo(ox + 20, oy + 23); x.lineTo(ox + 20, oy + 80); for (const y of [40, 62, 80]) { x.moveTo(ox + 20, oy + y); x.lineTo(ox + 50, oy + y) } x.stroke(); x.font = '500 18px "IBM Plex Mono", monospace'; ['Sketch1', 'Extrude1', 'Cut-Holes'].forEach((t, j) => x.fillText(t, ox + 58, oy + 46 + j * 20)) },
+      () => { x.font = '500 21px "IBM Plex Mono", monospace'; x.fillText('bore  = 38.10', ox, oy + 30); x.fillText('holes = 5.50', ox, oy + 58); x.fillText('pitch = 47.14', ox, oy + 86) },
+      () => { x.font = '500 21px "IBM Plex Mono", monospace'; x.fillText('bore/L  = 0.33', ox, oy + 30); x.fillText('hole/L  = 0.05', ox, oy + 58); x.fillText('pitch/L = 0.41', ox, oy + 86) },
       () => { const P = [[30, 20], [100, 15], [160, 50], [70, 75], [200, 85]]; x.beginPath(); [[0, 1], [1, 2], [0, 3], [3, 2], [2, 4]].forEach(([a, b]) => { x.moveTo(ox + P[a][0], oy + P[a][1]); x.lineTo(ox + P[b][0], oy + P[b][1]) }); x.stroke(); P.forEach(([px, py]) => { x.beginPath(); x.arc(ox + px, oy + py, 8, 0, 7); x.fill() }) },
-      () => { x.strokeRect(ox + 10, oy + 20, 60, 50); x.strokeRect(ox + 150, oy + 20, 60, 50); x.beginPath(); x.moveTo(ox + 70, oy + 45); x.lineTo(ox + 150, oy + 45); x.stroke(); x.font = '500 16px "DM Mono", monospace'; x.fillText('concentric', ox + 70, oy + 38) },
-      () => { x.font = '500 19px "DM Mono", monospace'; ['1  MotorBase', '1  NEMA23 motor', '4  M5 screw'].forEach((t, j) => x.fillText(t, ox, oy + 28 + j * 28)) },
+      () => { x.strokeRect(ox + 10, oy + 20, 60, 50); x.strokeRect(ox + 150, oy + 20, 60, 50); x.beginPath(); x.moveTo(ox + 70, oy + 45); x.lineTo(ox + 150, oy + 45); x.stroke(); x.font = '500 16px "IBM Plex Mono", monospace'; x.fillText('concentric', ox + 70, oy + 38) },
+      () => { x.font = '500 19px "IBM Plex Mono", monospace'; ['1  MotorBase', '1  NEMA23 motor', '4  M5 screw'].forEach((t, j) => x.fillText(t, ox, oy + 28 + j * 28)) },
       () => { x.strokeRect(ox + 90, oy + 4, 60, 14); x.strokeRect(ox + 95, oy + 40, 50, 40); for (const dx of [70, 170]) { x.beginPath(); x.moveTo(ox + dx, oy + 6); x.lineTo(ox + dx, oy + 30); x.stroke() } x.beginPath(); x.moveTo(ox + 120, oy + 20); x.lineTo(ox + 120, oy + 38); x.stroke() },
       () => { [['#3d6fb6', 0], ['#e8604c', 1], ['#2f8a5f', 2]].forEach(([c, j]) => { x.fillStyle = c; x.fillRect(ox + j * 70, oy + 20, 64, 50) }) },
-      () => { x.font = '500 18px "DM Mono", monospace'; x.fillStyle = '#1e1b2e'; x.fillText('"A base plate that', ox, oy + 30); x.fillText(' locates a NEMA 23', ox, oy + 56); x.fillText(' stepper…"', ox, oy + 82) },
+      () => { x.font = '500 18px "IBM Plex Mono", monospace'; x.fillStyle = '#1e1b2e'; x.fillText('"A base plate that', ox, oy + 30); x.fillText(' locates a NEMA 23', ox, oy + 56); x.fillText(' stepper…"', ox, oy + 82) },
     ]
     pics[i]()
   })
@@ -1434,9 +1434,9 @@ function sheetTex(title, sub, accent, marks) {
     x.fillStyle = accent
     x.fillRect(0, 0, w, 10)
     x.fillStyle = '#1e1b2e'
-    x.font = '800 30px "Bricolage Grotesque", sans-serif'
+    x.font = '600 30px Newsreader, serif'
     x.fillText(title, 18, 52)
-    x.font = '500 13px "DM Mono", monospace'
+    x.font = '500 13px "IBM Plex Mono", monospace'
     x.fillStyle = '#6a6680'
     x.fillText(sub, 18, 74)
     for (let i = 0; i < 14; i++) {
@@ -1467,8 +1467,8 @@ function trace() {
     })
   place(gov, -1.15, 1, '#3d6fb6', [[1, 5, 9], [2, 7], [4, 11]])
   place(con, 1.15, -1, '#e8604c', [[3, 8], [1, 6, 12], [5, 10]])
-  decor(add(g, card(0.5, 0.09, 0.01, textTex(['GROUND TRUTH'], { w: 300, h: 54, bg: '#3d6fb6', fg: '#fff', font: '500 24px "DM Mono", monospace' })), [-0.95, 0.03, 0.42], [-Math.PI / 2 + 0.2, 0.35, 0]))
-  decor(add(g, card(0.5, 0.09, 0.01, textTex(['UNDER REVIEW'], { w: 300, h: 54, bg: '#e8604c', fg: '#fff', font: '500 24px "DM Mono", monospace' })), [0.95, 0.03, 0.42], [-Math.PI / 2 + 0.2, -0.35, 0]))
+  decor(add(g, card(0.5, 0.09, 0.01, textTex(['GROUND TRUTH'], { w: 300, h: 54, bg: '#3d6fb6', fg: '#fff', font: '500 24px "IBM Plex Mono", monospace' })), [-0.95, 0.03, 0.42], [-Math.PI / 2 + 0.2, 0.35, 0]))
+  decor(add(g, card(0.5, 0.09, 0.01, textTex(['UNDER REVIEW'], { w: 300, h: 54, bg: '#e8604c', fg: '#fff', font: '500 24px "IBM Plex Mono", monospace' })), [0.95, 0.03, 0.42], [-Math.PI / 2 + 0.2, -0.35, 0]))
 
   const hub = new THREE.Group()
   hub.position.set(0, 0.52, 0)
@@ -1514,7 +1514,7 @@ function trace() {
   add(stamp, CYL(0.035, 0.05, 0.2, 20), std('#7a3b2e', 0.5, 0.1), [0, 0.18, 0])
   add(stamp, SPH(0.07, 20), std('#7a3b2e', 0.5, 0.1), [0, 0.3, 0])
   add(stamp, BOX(0.34, 0.06, 0.16), std('#2b2733', 0.5, 0.2), [0, 0.05, 0])
-  const ink = decor(add(g, card(0.34, 0.16, 0.002, textTex(['HUMAN DECIDES'], { w: 340, h: 160, bg: '#fbf9f4', fg: '#c8492a', border: '#c8492a', font: '800 44px "Bricolage Grotesque", sans-serif' })), [0.56, 0.042, 0.86], [-Math.PI / 2, 0, -0.12]))
+  const ink = decor(add(g, card(0.34, 0.16, 0.002, textTex(['HUMAN DECIDES'], { w: 340, h: 160, bg: '#fbf9f4', fg: '#c8492a', border: '#c8492a', font: '600 44px Newsreader, serif' })), [0.56, 0.042, 0.86], [-Math.PI / 2, 0, -0.12]))
 
   return {
     group: g,

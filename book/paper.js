@@ -12,11 +12,11 @@ export const PAGE_H = 4.0 // a US letter sheet, 8.5 x 11
 const PAPER = '#f4f1ea'
 const INK = '#1e1b2e'
 const ACCENT = '#c8492a'
-const DISPLAY = '"Bricolage Grotesque", Figtree, sans-serif'
-const SANS = 'Figtree, sans-serif'
-const MONO = '"DM Mono", ui-monospace, monospace'
+const DISPLAY = 'Newsreader, Georgia, serif'
+const SANS = 'Inter, sans-serif'
+const MONO = '"IBM Plex Mono", ui-monospace, monospace'
 
-export const FONTS = [`800 40px ${DISPLAY}`, `700 40px ${DISPLAY}`, `400 20px ${SANS}`, `700 20px ${SANS}`, `italic 400 20px ${SANS}`, `500 16px ${MONO}`]
+export const FONTS = [`600 40px ${DISPLAY}`, `500 40px ${DISPLAY}`, `400 20px ${SANS}`, `700 20px ${SANS}`, `italic 400 20px ${SANS}`, `500 16px ${MONO}`]
 
 export const canvas = (w, h = w) => {
   const c = document.createElement('canvas')
@@ -239,19 +239,19 @@ export function textPage(entry, n, total, px = 1024) {
 
   g.fillStyle = INK
   if (entry.kind === 'patent') {
-    g.font = `800 ${60 * s}px ${DISPLAY}`
+    g.font = `600 ${60 * s}px ${DISPLAY}`
     g.fillText(entry.number, L, y)
     y += 58 * s
-    g.font = `700 ${31 * s}px ${DISPLAY}`
+    g.font = `600 ${31 * s}px ${DISPLAY}`
     for (const line of wrap(g, entry.title, col)) {
       g.fillText(line, L, y)
       y += 39 * s
     }
   } else {
-    g.font = `800 ${44 * s}px ${DISPLAY}`
+    g.font = `600 ${44 * s}px ${DISPLAY}`
     const lines = wrap(g, entry.title, col)
     const size = lines.length > 3 ? 36 : 44
-    g.font = `800 ${size * s}px ${DISPLAY}`
+    g.font = `600 ${size * s}px ${DISPLAY}`
     for (const line of wrap(g, entry.title, col)) {
       g.fillText(line, L, y)
       y += size * 1.12 * s
@@ -384,9 +384,9 @@ export function cover(px = 1024, stats = '') {
     x.font = `500 ${22 * s}px ${MONO}`
     x.fillText('J A N E L L E   G H A N E M', w / 2, 260 * s)
     x.fillRect(w / 2 - 170 * s, 300 * s, 340 * s, 2 * s)
-    x.font = `800 ${86 * s}px ${DISPLAY}`
+    x.font = `600 ${86 * s}px ${DISPLAY}`
     x.fillText('Publications', w / 2, 460 * s)
-    x.font = `800 ${86 * s}px ${DISPLAY}`
+    x.font = `600 ${86 * s}px ${DISPLAY}`
     x.fillText('& Patents', w / 2, 556 * s)
     x.font = `500 ${19 * s}px ${MONO}`
     x.fillText(stats, w / 2, 650 * s)

@@ -707,7 +707,8 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
   const scene = new THREE.Scene()
   scene.background = new THREE.Color('#1e1712')
   scene.environment = studio(renderer, tier ? 256 : 128)
-  scene.add(new THREE.HemisphereLight('#f4efe6', '#5b4834', 0.45))
+  const hemi = new THREE.HemisphereLight('#f4efe6', '#5b4834', 0.45)
+  scene.add(hemi)
   const key = new THREE.SpotLight('#fff1dc', 2.7, 0, 0.56, 0.85, 0)
   key.position.set(-4.6, 10.5, 2.6)
   key.target.position.set(0.9, 0, 0.2)
@@ -718,6 +719,17 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
   key.shadow.camera.near = 4
   key.shadow.camera.far = 22
   scene.add(key, key.target)
+  // when a model stands up the room dims and a warm spot finds it
+  const focusLight = new THREE.SpotLight('#ffe7c4', 0, 0, 0.42, 0.75, 0)
+  focusLight.castShadow = tier >= 1
+  focusLight.shadow.mapSize.set(1024, 1024)
+  focusLight.shadow.bias = -0.0002
+  focusLight.shadow.normalBias = 0.01
+  focusLight.shadow.camera.near = 1
+  focusLight.shadow.camera.far = 20
+  scene.add(focusLight, focusLight.target)
+  const rim = new THREE.DirectionalLight('#bcd2ff', 0)
+  scene.add(rim, rim.target)
   const fill = new THREE.DirectionalLight('#e6e9ee', 0.3)
   fill.position.set(8, 6, -6)
   scene.add(fill)
@@ -848,8 +860,8 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
     // turned) so the book clears the card: right of it on a wide screen,
     // above it on a phone
     const fov = narrow ? 40 : aspect < 1.45 ? 32 : 28
-    const ox = narrow ? 0 : -0.15 * width
-    const oy = narrow ? 0.2 * height : 0
+    const ox = narrow ? 0 : -0.15 * width * (1 - ph.open)
+    const oy = narrow ? 0.2 * height : 0.075 * height * ph.open
     const v = camera.view
     if (camera.fov !== fov || !v || v.offsetX !== ox || v.offsetY !== oy || v.fullWidth !== width || v.fullHeight !== height) {
       camera.fov = fov
@@ -868,11 +880,11 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
       const h = model.height
       // back far enough to take in the footprint and the height, at about 30 degrees
       const span = Math.max(model.footprint[0], model.footprint[1] * 0.85, h * 1.6)
-      const d = (narrow ? 2.35 : 1.75) * span + 0.9
-      a.set(model.at.x, model.at.y + h * 0.34, model.at.z + 0.12)
+      const d = (narrow ? 2.3 : 1.6) * span + 0.8
+      a.set(model.at.x, model.at.y + h * 0.42, model.at.z + 0.12)
       // the camera's offset from the model, turned by the reader's drag and a slow drift
       const yaw = orbit.yaw + Math.sin(clock.t * 0.22) * 0.16
-      const off = new THREE.Vector3(d * 0.16, d * 0.5, d * 0.85)
+      const off = new THREE.Vector3(d * 0.2, d * 0.36, d * 0.9)
       const flat = Math.hypot(off.x, off.z)
       const elev = Math.atan2(off.y, flat) + orbit.pitch
       const dist = off.length()
@@ -935,6 +947,21 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
       tune()
     }
 
+    {
+      const f = shown ? smooth(rise) : 0
+      key.intensity = 2.7 * (1 - 0.6 * f)
+      hemi.intensity = 0.45 * (1 - 0.55 * f)
+      fill.intensity = 0.3 * (1 - 0.5 * f)
+      focusLight.intensity = 3.4 * f
+      rim.intensity = 0.9 * f
+      if (shown) {
+        focusLight.position.set(shown.at.x - 2.2, shown.at.y + 6.5, shown.at.z + 3.6)
+        focusLight.target.position.copy(shown.at)
+        rim.position.set(shown.at.x + 3, shown.at.y + 2.5, shown.at.z - 5)
+        rim.target.position.copy(shown.at)
+      }
+      if (bokeh) bokeh.uniforms.aperture.value = 0.0012 + 0.0028 * f
+    }
     if (shown) {
       const pop = popOut((rise - 0.08) / 0.42)
       const paper = 1 - smooth((rise - 0.5) / 0.42)
