@@ -9,7 +9,6 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js'
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import { RGBELoader } from 'three/addons/loaders/RGBELoader.js'
 
 /** brushed-metal grain: fine streaks for the roughness and bump of every metal part */
 let brushed = null
@@ -947,16 +946,13 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
   scene.background = new THREE.Color('#1e1712')
   scene.environment = studio(renderer, tier ? 256 : 128)
   // a photographed room for the metal, glass and clear coats to reflect (Poly Haven, CC0)
-  new RGBELoader().setDataType(THREE.FloatType).load('book/textures/studio.hdr', (hdr) => {
-    hdr.mapping = THREE.EquirectangularReflectionMapping
-    // the studio is lit for photography; dim it to a desk lamp's evening
-    const px = hdr.image.data
-    for (let i = 0; i < px.length; i++) if (i % 4 !== 3) px[i] *= 0.32
-    hdr.needsUpdate = true
+  new THREE.TextureLoader().load('book/textures/studio.jpg', (eq) => {
+    eq.mapping = THREE.EquirectangularReflectionMapping
+    eq.colorSpace = THREE.SRGBColorSpace
     const pm = new THREE.PMREMGenerator(renderer)
-    scene.environment = pm.fromEquirectangular(hdr).texture
+    scene.environment = pm.fromEquirectangular(eq).texture
     pm.dispose()
-    hdr.dispose()
+    eq.dispose()
   })
   const hemi = new THREE.HemisphereLight('#f4efe6', '#5b4834', 0.45)
   scene.add(hemi)

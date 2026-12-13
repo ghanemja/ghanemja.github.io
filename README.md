@@ -39,7 +39,7 @@ no build step.
   them frame by frame.
 - `book/figures/` — the figures, cropped from the patents and papers.
 - `book/textures/` — photo-scanned American walnut veneer and brown leather, and the
-  `brown_photostudio_02` HDRI for reflections, all from Poly Haven (CC0).
+  `brown_photostudio_02` HDRI (dimmed and saved as an equirectangular JPEG) for reflections, all from Poly Haven (CC0).
 - `?quality=low|medium|high` pins the rendering tier; phones start low. On the high tier a
   post chain adds ambient occlusion, depth of field on the model and a little bloom
   (`?post=0` turns it off). Metal parts get a brushed finish. Readers can drag to turn a
