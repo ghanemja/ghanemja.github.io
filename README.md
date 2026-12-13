@@ -42,7 +42,9 @@ no build step.
   `brown_photostudio_02` HDRI (dimmed and saved as an equirectangular JPEG) for reflections, all from Poly Haven (CC0).
 - `?quality=low|medium|high` pins the rendering tier; phones start low. On the high tier a
   post chain adds ambient occlusion, depth of field on the model and a little bloom
-  (`?post=0` turns it off). Metal parts get a brushed finish. Readers can drag to turn a
+  (`?post=0` turns it off), then a colour grade (warm highlights, cool shadows, vignette, grain).
+  The room is a night study: the brass lamp is the key light, with a visible beam and dust in it,
+  cool moonlight from behind as a rim, and a little haze. Metal parts get a brushed finish. Readers can drag to turn a
   model once it stands up; it also drifts slowly on its own.
 
 **Adding an entry:** add it to `ENTRIES` in `book/data.js`, put its figure in

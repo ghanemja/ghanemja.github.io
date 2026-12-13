@@ -9,6 +9,32 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js'
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
+
+/** the grade: warm highlights, cool shadows, a vignette and a little film grain */
+const GradeShader = {
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uAspect: { value: 1.6 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float uTime; uniform float uAspect; varying vec2 vUv;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+    void main(){
+      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      float l = dot(c, vec3(0.299,0.587,0.114));
+      // split tone: teal-violet in the shadows, amber in the highlights
+      vec3 shadow = vec3(0.86, 0.92, 1.12);
+      vec3 high = vec3(1.08, 0.98, 0.84);
+      c *= mix(shadow, high, smoothstep(0.08, 0.75, l));
+      // a gentle S-curve for contrast
+      c = mix(c, c * c * (3.0 - 2.0 * c), 0.35);
+      // vignette
+      vec2 q = vUv - 0.5; q.x *= uAspect;
+      c *= mix(1.0, 0.45, smoothstep(0.35, 1.05, length(q)));
+      // grain
+      c += (hash(vUv * 1000.0 + uTime) - 0.5) * 0.035;
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+}
 
 /** brushed-metal grain: fine streaks for the roughness and bump of every metal part */
 let brushed = null
@@ -770,13 +796,74 @@ function makeDesk(px) {
   shade.position.set(2.2, 4.6, 2.4)
   shade.rotation.set(0.75, 0, -0.55)
   lamp.add(shade)
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 14), new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: new THREE.Color('#ffd89a'), emissiveIntensity: 3 }))
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 14), new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: new THREE.Color('#ffd89a'), emissiveIntensity: 9 }))
   bulb.position.set(2.35, 4.4, 2.6)
   bulb.userData.shadow = 'none'
   lamp.add(bulb)
   root.add(lamp)
+  // the lamp's beam: a faint cone of lit air, and dust drifting in it
+  const beamTex = (() => {
+    const c = document.createElement('canvas')
+    c.width = 4
+    c.height = 128
+    const g = c.getContext('2d')
+    const gr = g.createLinearGradient(0, 0, 0, 128)
+    gr.addColorStop(0, 'rgba(255,220,160,0.0)')
+    gr.addColorStop(0.08, 'rgba(255,220,160,0.9)')
+    gr.addColorStop(1, 'rgba(255,220,160,0.0)')
+    g.fillStyle = gr
+    g.fillRect(0, 0, 4, 128)
+    return new THREE.CanvasTexture(c)
+  })()
+  const bulbW = new THREE.Vector3(-5.8 + 2.35, DESK_Y + 4.4, -4.9 + 2.6)
+  const aimW = new THREE.Vector3(0.4, 0, 0.5)
+  const beamLen = bulbW.distanceTo(aimW)
+  const beamGeo = new THREE.CylinderGeometry(0.25, 3.6, beamLen, 48, 1, true)
+  beamGeo.translate(0, -beamLen / 2, 0)
+  const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ map: beamTex, transparent: true, opacity: 0.055, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }))
+  beam.position.copy(bulbW)
+  beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), aimW.clone().sub(bulbW).normalize())
+  beam.userData.shadow = 'none'
+  root.add(beam)
+  const DUST = 260
+  const dustPos = new Float32Array(DUST * 3)
+  const dustSeed = []
+  for (let i = 0; i < DUST; i++) dustSeed.push([Math.random(), Math.random() * Math.PI * 2, Math.random(), Math.random()])
+  const dustGeo = new THREE.BufferGeometry()
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3))
+  const mote = (() => {
+    const c = document.createElement('canvas')
+    c.width = c.height = 32
+    const g = c.getContext('2d')
+    const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16)
+    gr.addColorStop(0, 'rgba(255,235,200,1)')
+    gr.addColorStop(1, 'rgba(255,235,200,0)')
+    g.fillStyle = gr
+    g.fillRect(0, 0, 32, 32)
+    return new THREE.CanvasTexture(c)
+  })()
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: 0.05, map: mote, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, color: '#ffdca8', fog: false }))
+  dust.userData.shadow = 'none'
+  dust.frustumCulled = false
+  root.add(dust)
+  const axis = aimW.clone().sub(bulbW)
+  const side1 = new THREE.Vector3().crossVectors(axis, new THREE.Vector3(0, 1, 0)).normalize()
+  const side2 = new THREE.Vector3().crossVectors(axis, side1).normalize()
   const sv = new THREE.Vector3()
   root.userData.tick = (t, camera) => {
+    for (let i = 0; i < DUST; i++) {
+      const [u, a, r, sp] = dustSeed[i]
+      const along = (u + t * 0.004 * (0.5 + sp)) % 1
+      const rad = (0.25 + along * 3.2) * Math.sqrt(r)
+      const ang = a + t * 0.05 * (sp - 0.5)
+      sv.copy(bulbW).addScaledVector(axis, 0.15 + along * 0.8)
+      sv.addScaledVector(side1, Math.cos(ang) * rad).addScaledVector(side2, Math.sin(ang) * rad * 0.6)
+      sv.y += Math.sin(t * 0.3 + i) * 0.05
+      dustPos[i * 3] = sv.x
+      dustPos[i * 3 + 1] = sv.y
+      dustPos[i * 3 + 2] = sv.z
+    }
+    dustGeo.attributes.position.needsUpdate = true
     for (const m of steam) {
       const f = (t * 0.12 + m.userData.phase) % 1
       m.position.set(Math.sin(t * 0.7 + m.userData.phase * 6) * 0.08, y0 + Hm + 0.55 + f * 0.9, 0)
@@ -943,7 +1030,9 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
 
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color('#1e1712')
+  scene.background = new THREE.Color('#0d0907')
+  // a little haze in the room, so far things fall back into the dark
+  scene.fog = new THREE.FogExp2('#120c09', 0.022)
   scene.environment = studio(renderer, tier ? 256 : 128)
   // a photographed room for the metal, glass and clear coats to reflect (Poly Haven, CC0)
   new THREE.TextureLoader().load('book/textures/studio.jpg', (eq) => {
@@ -954,11 +1043,12 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
     pm.dispose()
     eq.dispose()
   })
-  const hemi = new THREE.HemisphereLight('#f4efe6', '#5b4834', 0.45)
+  const hemi = new THREE.HemisphereLight('#7383a8', '#2a1b11', 0.32)
   scene.add(hemi)
-  const key = new THREE.SpotLight('#fff1dc', 2.7, 0, 0.56, 0.85, 0)
-  key.position.set(-4.6, 10.5, 2.6)
-  key.target.position.set(0.9, 0, 0.2)
+  // the brass desk lamp is the light in the room: warm, from the back left
+  const key = new THREE.SpotLight('#ffcf8f', 4.6, 0, 0.66, 0.95, 0)
+  key.position.set(-3.45, 4.4, -2.3)
+  key.target.position.set(0.6, 0, 0.6)
   key.castShadow = tier >= 1
   key.shadow.mapSize.set(tier >= 2 ? 2048 : 1024, tier >= 2 ? 2048 : 1024)
   key.shadow.bias = -0.00012
@@ -977,8 +1067,9 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
   scene.add(focusLight, focusLight.target)
   const rim = new THREE.DirectionalLight('#bcd2ff', 0)
   scene.add(rim, rim.target)
-  const fill = new THREE.DirectionalLight('#e6e9ee', 0.3)
-  fill.position.set(8, 6, -6)
+  // moonlight from a window behind: cool, to outline whatever stands up
+  const fill = new THREE.DirectionalLight('#8ea6ff', 0.9)
+  fill.position.set(7, 8, -9)
   scene.add(fill)
 
   const camera = new THREE.PerspectiveCamera(28, 1, 0.3, 80)
@@ -1078,6 +1169,7 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
   // lens's depth of field on whatever the camera is looking at, a little bloom
   let composer = null
   let bokeh = null
+  let grade = null
   if (tier >= 2 && location.search.indexOf('post=0') < 0) {
     try {
       composer = new EffectComposer(renderer)
@@ -1088,8 +1180,10 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
       composer.addPass(ao)
       bokeh = new BokehPass(scene, camera, { focus: 10, aperture: 0.0016, maxblur: 0.006 })
       composer.addPass(bokeh)
-      composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.28, 0.4, 1.6))
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.55, 1.25))
       composer.addPass(new OutputPass())
+      grade = new ShaderPass(GradeShader)
+      composer.addPass(grade)
     } catch (err) {
       console.warn('post chain off', err)
       composer = null
@@ -1218,11 +1312,11 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
 
     {
       const f = shown ? smooth(zoom) : 0
-      key.intensity = 2.7 * (1 - 0.6 * f)
-      hemi.intensity = 0.45 * (1 - 0.55 * f)
-      fill.intensity = 0.3 * (1 - 0.5 * f)
-      focusLight.intensity = 3.4 * f
-      rim.intensity = 0.9 * f
+      key.intensity = 4.6 * (1 - 0.45 * f)
+      hemi.intensity = 0.32 * (1 - 0.4 * f)
+      fill.intensity = 0.9 * (1 - 0.2 * f)
+      focusLight.intensity = 1.8 * f
+      rim.intensity = 1.4 * f
       if (shown) {
         focusLight.position.set(shown.at.x - 2.2, shown.at.y + 6.5, shown.at.z + 3.6)
         focusLight.target.position.copy(shown.at)
@@ -1269,6 +1363,10 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
     rig(dt, { ...ph, rise: zoom }, shown && zoom > 0 ? shown : null)
     if (composer) {
       if (bokeh) bokeh.uniforms.focus.value = camera.position.distanceTo(look)
+      if (grade) {
+        grade.uniforms.uTime.value = clock.t
+        grade.uniforms.uAspect.value = width / height
+      }
       composer.render()
     } else renderer.render(scene, camera)
 

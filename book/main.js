@@ -118,10 +118,10 @@ try {
 const trackUsable = () => webgl && track && !track.hidden
 
 function coverCard() {
-  return `<p class="kicker">Publications &amp; patents</p>
-    <h1>${esc(PERSON.name)}</h1>
+  return `<p class="kicker">${esc(PERSON.name)} · MIT Lincoln Laboratory</p>
+    <span class="rule"></span>
+    <h1>Publications<br>&amp; <em>Patents</em></h1>
     <p class="lede">${PAPERS.length} papers and ${PATENTS.length} issued US patents, each opened to the figure it was published with, and the thing that figure shows standing up off the page.</p>
-    <p class="role">${esc(PERSON.role)}</p>
     <div class="hint"><span>Scroll to open the book</span><a href="#record">or skip to the full record</a></div>`
 }
 
