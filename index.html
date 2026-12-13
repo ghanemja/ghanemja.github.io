@@ -135,6 +135,8 @@
   .co.on { opacity: 1; }
   .drag-hint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-10%); padding: 7px 14px; border-radius: 999px; background: rgba(251,249,244,.88); color: var(--ink-2); font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; opacity: 0; transition: opacity .4s; }
   .drag-hint.on { opacity: 1; }
+  .scroll-hint { position: fixed; z-index: 25; left: 50%; transform: translateX(-50%); bottom: auto; top: 84px; background: rgba(30,27,46,.86); color: #fbf9f4; pointer-events: none; }
+  @media (max-width: 720px) { .scroll-hint { display: block; } }
   @media (max-width: 720px) { .drag-hint { display: none; } }
   .co b { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #e4b84f; color: #1e1b2e; font: 500 11px/1 var(--mono); }
   @media (max-width: 720px) { .co { max-width: 132px; font-size: 10.5px; line-height: 1.25; padding: 4px 7px 4px 4px; gap: 5px; background: rgba(30,27,46,.85); } .co b { width: 14px; height: 14px; font-size: 8.5px; } }
@@ -319,6 +321,6 @@
   "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="./book/main.js?v=12"></script>
+<script type="module" src="./book/main.js?v=13"></script>
 </body>
 </html>

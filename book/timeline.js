@@ -14,11 +14,12 @@ const ease = (x) => {
   return k * k * (3 - 2 * k)
 }
 
-export const RISE = [0.03, 0.26]
-// the camera moves in only once the paper model is standing
-export const ZOOM = [0.3, 0.5]
-export const SINK = [0.66, 0.79]
-export const FLIP = [0.81, 1.0]
+// each spread: lie flat a moment, then the model rises with the reader's scroll,
+// then the camera moves in, then it all folds away and the page turns
+export const RISE = [0.1, 0.36]
+export const ZOOM = [0.4, 0.58]
+export const SINK = [0.72, 0.84]
+export const FLIP = [0.86, 1.0]
 
 export function phase(s, n) {
   if (s < 1) return { open: ease((s - 0.2) / 0.7), k: 0, t: 0, rise: 0, zoom: 0, flip: -1, caption: s < 0.55 ? 'cover' : null }
@@ -29,7 +30,7 @@ export function phase(s, n) {
   const down = last ? 0 : ease((t - SINK[0]) / (SINK[1] - SINK[0]))
   const flip = !last && t > FLIP[0] ? clamp01((t - FLIP[0]) / (FLIP[1] - FLIP[0])) : -1
   const zoom = ease((t - ZOOM[0]) / (ZOOM[1] - ZOOM[0]))
-  return { open: 1, k, t, rise: up * (1 - down), zoom: zoom * (1 - down), flip, caption: t > 0.06 && (last || t < 0.74) ? k : null }
+  return { open: 1, k, t, rise: up * (1 - down), zoom: zoom * (1 - down), flip, caption: t > 0.04 && (last || t < 0.8) ? k : null }
 }
 
 /** total scroll length, in units of s */

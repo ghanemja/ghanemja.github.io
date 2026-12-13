@@ -141,6 +141,10 @@ layer.setAttribute('aria-hidden', 'true')
 layer.innerHTML = '<svg></svg>'
 document.body.appendChild(layer)
 const svg = layer.firstChild
+const scrollHint = document.createElement('div')
+scrollHint.className = 'drag-hint scroll-hint'
+scrollHint.textContent = 'Scroll to raise the model ↓'
+document.body.appendChild(scrollHint)
 const hint = document.createElement('div')
 hint.className = 'drag-hint'
 hint.textContent = 'Drag to turn it'
@@ -258,7 +262,7 @@ function setCard(key) {
 
 function goToSpread(i) {
   const total = track.offsetHeight - window.innerHeight
-  const s = 1 + i + 0.56
+  const s = 1 + i + 0.64
   const y = track.getBoundingClientRect().top + window.scrollY + (s / length(N)) * total
   window.scrollTo({ top: y, behavior: Math.abs(y - window.scrollY) > window.innerHeight * 6 ? 'auto' : 'smooth' })
 }
@@ -270,7 +274,7 @@ function startBook() {
     const a = document.createElement('span')
     a.id = `spread-${i + 1}`
     a.className = 'anchor'
-    a.style.top = `${((1 + i + 0.56) / length(N)) * 100 * ((length(N) * SCREENS_PER_UNIT) / (length(N) * SCREENS_PER_UNIT + 1))}%`
+    a.style.top = `${((1 + i + 0.64) / length(N)) * 100 * ((length(N) * SCREENS_PER_UNIT) / (length(N) * SCREENS_PER_UNIT + 1))}%`
     track.appendChild(a)
   })
 
@@ -304,6 +308,9 @@ function startBook() {
     book.target = p * length(N)
     const ph = phase(book.target, N)
     setCard(ph.caption)
+    // on an open, flat spread, say how to raise its model
+    const flat = ph.open > 0.98 && ph.flip < 0 && ph.rise < 0.04 && ph.t < 0.3
+    scrollHint.classList.toggle('on', flat && visible)
     // tell the camera how much of the screen the card takes, so it frames around it
     if (ctl) {
       const W = window.innerWidth
