@@ -121,7 +121,7 @@ function coverCard() {
   return `<p class="kicker">${esc(PERSON.name)} · MIT Lincoln Laboratory</p>
     <span class="rule"></span>
     <h1>Publications<br>&amp; <em>Patents</em></h1>
-    <p class="lede">${PAPERS.length} papers and ${PATENTS.length} issued US patents, each opened to the figure it was published with, and the thing that figure shows standing up off the page.</p>
+    <p class="lede">From atomic-layer chip fabrication and factory controllers to investing, aircraft fatigue cracks and 3D CAD.</p>
     <div class="hint"><span>Scroll slowly to open the book</span></div>`
 }
 
