@@ -65,11 +65,11 @@ export const ENTRIES = [
     model: 'ald',
     callouts: [
       ['rung', 'The rung conducts and VALVE_A energises'],
+      ['conv', 'Ladder symbols in, Verilog out'],
       ['board', 'FPGA running the converted ladder logic'],
-      ['valve', 'Precursor valve, fired from the board'],
       ['film', 'Film grows one atomic layer per cycle'],
     ],
-    modelNote: 'The drawing, grown: the ladder rises as wire with its contacts and coils, the converter and its Verilog lift off the page, and the FPGA board fires the reactor’s valves so the film on the wafer grows one atomic layer per cycle.',
+    modelNote: 'The paper’s method in four steps, as pop-ups on the drawing: power runs the ladder’s copper rungs; its symbols fly into a converter whose gears turn and come out as Verilog lines; the code goes onto the FPGA as a bitstream and the chip lights; and the board runs a cut-open reactor, valves A and B taking turns while the film on the wafer grows one atomic layer per cycle.',
     abstract:
       'An industrial cold-walled ALD system controlled by either a traditional PLC or an FPGA prototyping board. Ladder-diagram control for the PLC is converted to Verilog HDL and programmed onto an FPGA that runs the real machine, with finer timing control, more I/O and lower power than the PLC.',
     bibtex: `@article{jamieson2022fpga,
@@ -196,8 +196,9 @@ export const ENTRIES = [
       ['crack', 'Corner crack, growing with each load cycle'],
       ['vertex', 'Vertex A: K predicted here'],
       ['net', 'Neural surrogate replaces interpolation'],
+      ['data', 'Finite-element dataset, cleaned by RANSAC'],
     ],
-    modelNote: 'The section from Fig. 2 under cyclic load, its crack growing. Above it, the surrogate: four geometry ratios in, the stress intensity at vertices A and C out.',
+    modelNote: 'The section from Fig. 2, told in four steps: load cycles grow the corner crack; an iterative RANSAC filter knocks the outliers out of the finite-element dataset; AFGROW’s interpolation table tips over and the network takes its place, the four geometry ratios flying in and the stress intensity at vertices A and C coming out.',
     abstract:
       'Fatigue life prediction tools like AFGROW interpolate between expensive stress intensity factor solutions. A neural network surrogate for the finite-width corner-cracked hole outperforms that interpolation in low-data regimes, cutting MAPE from 2.77% to 1.60% with R² above 0.99, while denser synthetic grids favour traditional interpolation, so adoption should follow an analysis of data density.',
     bibtex: `@techreport{hokaj2026sif,
@@ -241,7 +242,7 @@ export const ENTRIES = [
       ['view', 'The front view, popped up off the page'],
       ['motor', 'The NEMA 23 stepper mates, then explodes'],
     ],
-    modelNote: 'MotorBase_NEMA23 is built on its own drawing: the sketch lights, the plate extrudes, a drill cuts the holes and bore where the view has them, the front view pops up off the page, and the stepper mates and opens into an exploded view.',
+    modelNote: 'MotorBase_NEMA23, built on its own drawing in five steps: the sketch lights, the plate extrudes and a drill cuts the holes and bore where the view has them, the front and right views stand up off the page, the NEMA 23 stepper mates and opens into an exploded view, and the part’s modalities fan up as cards: visual, geometric, symbolic and textual.',
     abstract:
       'CADME-1k represents the CAD creation process visually, geometrically, symbolically and textually: 1,000 engineering assemblies across 12 modalities, so AI systems can move from recognising what an object looks like toward understanding how it is constructed and how it can be modified. The paper details one supported task, constraint extraction.',
     bibtex: `@techreport{goldstein2026cadme,
@@ -282,11 +283,11 @@ export const ENTRIES = [
     callouts: [
       ['gov', 'Government documents: ground truth'],
       ['con', 'Contractor deliverables under review'],
-      ['hub', 'Retrieval: TF-IDF, keywords, embeddings'],
+      ['hub', 'Retrieval: keywords and embeddings'],
       ['matrix', '72 verdicts, each cited to the source'],
       ['stamp', 'A person makes the call'],
     ],
-    modelNote: 'Fig. 1, running: pages fly off the document stacks into the parsers and come out as requirements and passages, retrieval pairs them and ties them with a thread, the matrix’s 72 bars rise to Table IV’s verdicts, and a person stamps the result.',
+    modelNote: 'Fig. 1 as pop-ups in five steps: a government building and a contractor’s office send their pages to two parser machines, which turn them into requirements and passages; retrieval by keywords and embeddings pairs them under a two-ring gyroscope; a pair of scales checks each pairing forward and back; and on the reviewer’s clipboard the matrix’s 72 bars rise to Table IV’s verdicts before a person stamps it.',
     abstract:
       'A decision support tool that treats Government documents as ground truth, enumerates every requirement, evaluates each contractor submission against each requirement with a quotation and exact character location for every finding, and flags content outside the contractual scope. On a synthetic program, all 256 citations were verified, runs replayed byte for byte, and no deficiency was reported as satisfied.',
     bibtex: `@techreport{gurule2026trace,

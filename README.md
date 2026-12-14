@@ -15,12 +15,12 @@ no build step.
 
 | Spread | Entry | Figure | What stands up |
 | --- | --- | --- | --- |
-| 01 | *A Methodology for an FPGA Implementation of a PLC to Control an ALD System*, IJRC 2022 | the method, drawn for this site (the publisher blocks automated downloads) | the drawing grown: the ladder rises as wire with its contacts and coils, the converter and Verilog box lift off the page, the FPGA board fires the reactor's valves and the film on the wafer grows a layer per cycle |
+| 01 | *A Methodology for an FPGA Implementation of a PLC to Control an ALD System*, IJRC 2022 | the method, drawn for this site (the publisher blocks automated downloads) | four captioned steps as pen-and-wash pop-ups: power runs the copper ladder; its symbols fly into a converter whose gears turn and come out as Verilog lines; a bitstream lights the FPGA; the board runs a cut-open reactor, valves A and B alternating while the film grows a layer per cycle |
 | 02 | US 12,743,068 B1, AI-powered semantic-preserving conversion for HDLs (sole inventor) | FIG. 1 | device, cloud, servers, PLC and robot, each on its own part of the drawing; code cards leave the device as ladder logic and come out of the servers as Verilog |
 | 03 | US 12,646,010 B2, leveraging a knowledge graph (JPMorgan Chase) | FIGURE 1 | the claimed method, illustrated in five captioned steps on the patent's own graph: venture firms as pen-and-wash pop-up cut-outs of bank fronts and start-ups as shopfronts, with coins flowing along each investment; they lift into an embedding, Peer Group 160 clusters, VC 124 lands beside 144 and a new investment is predicted, then everything settles back with it drawn in |
-| 04 | *Neural Networks for Stress Intensity Factor Vertex Prediction*, 2026 | Fig. 2 | the corner-cracked hole under cyclic load, its crack growing, wired to a small network that predicts K at the A and C vertices |
-| 05 | *CADME-1k: A Multimodal Dataset for CAD Understanding*, 2026 | Fig. 2 | MotorBase_NEMA23 built on its drawing: the sketch lights, the plate extrudes, a drill cuts the holes and bore, the front view pops up off the page, and a NEMA 23 stepper mates and opens into an exploded view |
-| 06 | *Traceability Review and Acquisition Compliance Engine*, 2026 | Fig. 1 | the architecture running: pages fly off the document stacks into the parsers and come out as requirement and passage chips, a three-ring retrieval gyroscope pairs them, the matrix's 72 bars rise to Table IV's verdicts, and a person's stamp comes down |
+| 04 | *Neural Networks for Stress Intensity Factor Vertex Prediction*, 2026 | Fig. 2 | four captioned steps: load cycles grow the corner crack; RANSAC knocks the outliers off a pop-up plot of the FE dataset; AFGROW's interpolation table tips over and the network takes its place, the four ratios flying in and K flying out to vertices A and C |
+| 05 | *CADME-1k: A Multimodal Dataset for CAD Understanding*, 2026 | Fig. 2 | five captioned steps on the drawing: the sketch lights, the plate extrudes and a drill cuts the holes and bore, the front and right views stand up, a NEMA 23 stepper mates and explodes, and cards for the visual, geometric, symbolic and textual modalities fan up |
+| 06 | *Traceability Review and Acquisition Compliance Engine*, 2026 | Fig. 1 | five captioned steps as pen-and-wash pop-ups on the figure's boxes: a government building and a contractor's office send pages to two parser machines; requirement and passage chips meet at a retrieval desk under a two-ring gyroscope (keywords, embeddings); scales check them forward and back; the matrix's 72 bars rise on the reviewer's clipboard and a person's stamp comes down |
 
 - `index.html` — the page: the book's track, the reading card (title, authors, links).
 - Callouts: each entry's `callouts` in `book/data.js` name points the model exposes as `anchors`
@@ -36,9 +36,15 @@ no build step.
   rather than just show the object. `onFigure` models are laid out in the figure's
   own coordinates, so each part stands on the line that drew it; all but the crack
   model are. Raised boxes carry the figure itself on their tops (`figCap`), so the
-  drawing's own printing rises with them. On localhost,
+  drawing's own printing rises with them. Pop-ups are pen-and-wash canvas art on
+  die-cut cards (`popCard`), and `stepper` adds the captioned step card under a model.
+  A model's `view` and `dz` in `MODELS` tune how close the camera comes and where it
+  aims. On localhost,
   `window.__book.clock.t = 12` jumps every animation to that moment, for checking
   them frame by frame.
+- Cache busting: every relative import in `book/` and the script tag in `index.html`
+  carry the same `?v=NN`. Bump them all together on every release; a mismatch loads a
+  module twice.
 - `book/figures/` — the figures, cropped from the patents and papers.
 - `book/textures/` — photo-scanned American walnut veneer and brown leather, and the
   `brown_photostudio_02` HDRI (dimmed and saved as an equirectangular JPEG) for reflections, all from Poly Haven (CC0).

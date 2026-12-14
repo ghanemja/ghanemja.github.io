@@ -128,7 +128,7 @@
 
 
   /* editorial: dark ink straight on a bright scene, over a soft cream wash, no boxes */
-  #stage::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to top, rgba(250,245,236,.9) 0%, rgba(250,245,236,.45) 26%, rgba(250,245,236,0) 50%), linear-gradient(to right, rgba(250,245,236,.7) 0%, rgba(250,245,236,0) 45%); }
+  #stage::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to top, rgba(250,245,236,.5) 0%, rgba(250,245,236,.14) 16%, rgba(250,245,236,0) 32%), linear-gradient(to right, rgba(250,245,236,.7) 0%, rgba(250,245,236,0) 45%); }
   #card { background: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border: 0 !important; box-shadow: none !important; color: var(--ink); }
   #card .kicker { color: #8a6418; letter-spacing: .28em; font-size: 12px; }
   #card .rule { display: block; width: 44px; height: 1px; background: #a67c2a; margin: 18px 0 6px; opacity: .8; }
@@ -138,6 +138,7 @@
   #card h1 em, #card h2 em { font-style: italic; color: #9a6c14; }
   #card .lede { color: var(--ink-2); font-size: 16px; max-width: 30rem; margin-top: 20px; }
   #card .hint { color: var(--ink-3); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* the cover's scroll cue: a bold arrow running down the right-hand side */
   .down-hint { position: fixed; z-index: 25; right: clamp(16px, 4vw, 64px); bottom: 5vh; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 14px 20px; border-radius: 999px; background: rgba(251,249,244,.92); box-shadow: 0 12px 30px -12px rgba(10,6,3,.45); color: var(--ink); pointer-events: none; opacity: 0; transition: opacity .5s; }
   .down-hint.on { opacity: 1; }
@@ -275,6 +276,7 @@
 <body>
 
   <main id="top">
+    <h1 class="sr-only">Janelle Ghanem — Selected Patents &amp; Publications, from robotics to fintech</h1>
     <section id="book" aria-label="The book: each paper and patent opened to its figure">
       <div id="stage">
         <canvas id="bookCanvas" aria-hidden="true"></canvas>
@@ -292,6 +294,6 @@
   "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="./book/main.js?v=25"></script>
+<script type="module" src="./book/main.js?v=28"></script>
 </body>
 </html>

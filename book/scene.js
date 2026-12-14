@@ -1,8 +1,8 @@
 import * as THREE from 'three'
-import { B, DIP, T, book, leftThickness, phase, rightThickness } from './timeline.js'
-import { CLOTH, FONTS, PAGE_H as H, PAGE_W as W, cover as coverTex, drawingPage, endpaper, oak, pageEdge, paperTooth, ruleScale, textPage } from './paper.js'
-import { FADE, INK, LINE, edgesOf, fadingPaper, inkify } from './ink.js'
-import { MODELS } from './models.js'
+import { B, DIP, T, book, leftThickness, phase, rightThickness } from './timeline.js?v=28'
+import { CLOTH, FONTS, PAGE_H as H, PAGE_W as W, cover as coverTex, drawingPage, endpaper, oak, pageEdge, paperTooth, ruleScale, textPage } from './paper.js?v=28'
+import { FADE, INK, LINE, edgesOf, fadingPaper, inkify } from './ink.js?v=28'
+import { MODELS } from './models.js?v=28'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js'
@@ -1008,7 +1008,7 @@ function buildPopUp(entry, page, k, planes) {
     if (!m.userData.noEdges) m.add(new THREE.LineSegments(edgesOf(m.geometry), LINE))
   })
 
-  return { outer, turn, made, at, scale, rot, height, footprint }
+  return { outer, turn, made, at, scale, rot, height, footprint, view: spec.view ?? 1, dz: spec.dz ?? 0 }
 }
 
 /* ------------------------------------------------------------------ scene */
@@ -1236,8 +1236,8 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
       const h = model.height
       // back far enough to take in the footprint and the height, at about 30 degrees
       const span = Math.max(model.footprint[0], model.footprint[1] * 0.85, h * 1.6)
-      const d = fit(span * 0.62, Math.max(h * 0.75, span * 0.42)) * 1.08
-      a.set(model.at.x, model.at.y + h * 0.42, model.at.z + 0.12)
+      const d = fit(span * 0.62, Math.max(h * 0.75, span * 0.42)) * 1.08 * (model.view || 1)
+      a.set(model.at.x, model.at.y + h * 0.42, model.at.z + 0.12 + (model.dz || 0))
       // the camera's offset from the model, turned by the reader's drag and a slow drift
       const yaw = orbit.yaw + Math.sin(clock.t * 0.22) * 0.16
       const off = new THREE.Vector3(0.2, 0.38, 0.9).normalize().multiplyScalar(d)

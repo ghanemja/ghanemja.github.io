@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { ME, fmtDate } from './data.js'
+import { ME, fmtDate } from './data.js?v=28'
 
 /**
  * Everything printed in the book is drawn here, onto canvases: the paper,
@@ -421,33 +421,36 @@ export function cover(px = 1024, stats = '') {
   const s = w / 1024
   const stamp = (draw) => {
     g.save()
-    g.fillStyle = '#e2bf6a'
-    g.strokeStyle = '#e2bf6a'
+    g.fillStyle = '#f0cf7e'
+    g.strokeStyle = '#f0cf7e'
     draw(g)
     g.restore()
     gr.save()
-    gr.fillStyle = 'rgb(0,60,255)'
-    gr.strokeStyle = 'rgb(0,60,255)'
+    gr.fillStyle = 'rgb(0,80,150)'
+    gr.strokeStyle = 'rgb(0,80,150)'
     draw(gr)
     gr.restore()
   }
   stamp((x) => {
     x.textAlign = 'center'
-    x.font = `500 ${22 * s}px ${MONO}`
-    x.fillText('J A N E L L E   G H A N E M', w / 2, 260 * s)
-    x.fillRect(w / 2 - 170 * s, 300 * s, 340 * s, 2 * s)
-    x.font = `600 ${86 * s}px ${DISPLAY}`
-    x.fillText('Patents &', w / 2, 460 * s)
-    x.font = `600 ${86 * s}px ${DISPLAY}`
-    x.fillText('Publications', w / 2, 556 * s)
-    x.font = `500 ${19 * s}px ${MONO}`
-    x.fillText(stats, w / 2, 650 * s)
+    x.font = `600 ${30 * s}px ${MONO}`
+    x.fillText('J A N E L L E   G H A N E M', w / 2, 250 * s)
+    x.fillRect(w / 2 - 200 * s, 292 * s, 400 * s, 2.5 * s)
+    x.font = `italic 500 ${66 * s}px ${DISPLAY}`
+    x.fillText('Selected', w / 2, 420 * s)
+    x.font = `600 ${104 * s}px ${DISPLAY}`
+    x.fillText('Patents &', w / 2, 530 * s)
+    x.fillText('Publications', w / 2, 636 * s)
+    x.fillRect(w / 2 - 60 * s, 700 * s, 120 * s, 2.5 * s)
+    x.font = `italic 500 ${44 * s}px ${DISPLAY}`
+    x.fillText('From robotics to fintech', w / 2, 790 * s)
     x.lineWidth = 3 * s
     x.strokeRect(70 * s, 70 * s, w - 140 * s, h - 140 * s)
     x.lineWidth = 1.2 * s
     x.strokeRect(86 * s, 86 * s, w - 172 * s, h - 172 * s)
-    x.font = `500 ${18 * s}px ${MONO}`
-    x.fillText('2022 — 2026', w / 2, h - 150 * s)
+    x.font = `600 ${22 * s}px ${MONO}`
+    x.fillText(stats, w / 2, h - 210 * s)
+    x.fillText('2022 — 2026', w / 2, h - 160 * s)
   })
   const map = tex(c)
   const pbr = tex(cr, { srgb: false })

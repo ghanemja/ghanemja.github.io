@@ -1,5 +1,5 @@
-import { EDUCATION, ENTRIES, EXPERIENCE, HONORS, ME, PAPERS, PATENTS, PERSON, fmtDate } from './data.js'
-import { book, length, phase } from './timeline.js'
+import { EDUCATION, ENTRIES, EXPERIENCE, HONORS, ME, PAPERS, PATENTS, PERSON, fmtDate } from './data.js?v=28'
+import { book, length, phase } from './timeline.js?v=28'
 
 /**
  * The page around the book: the reading card beside it, which follows the
@@ -288,8 +288,8 @@ function startBook() {
 
 
   let ctl = null
-  const stats = `A SELECTION  ·  ${PAPERS.length} PAPERS  ·  ${PATENTS.length} US PATENTS`
-  import('./scene.js')
+  const stats = `${PAPERS.length} PAPERS  ·  ${PATENTS.length} US PATENTS`
+  import('./scene.js?v=28')
     .then(({ createBook }) => {
       ctl = createBook($('#bookCanvas'), ENTRIES, { stats, onReady: () => stage.classList.add('ready'), onCallouts: (i, pts) => placeCallouts(i, pts) })
     })
@@ -316,7 +316,7 @@ function startBook() {
     const p = total > 0 ? Math.min(1, Math.max(0, -track.getBoundingClientRect().top / total)) : 0
     book.target = p * length(N)
     const ph = phase(book.target, N)
-    setCard(ph.caption)
+    setCard(ph.caption === 'cover' ? null : ph.caption)
     // on an open, flat spread, say how to raise its model
     const flat = ph.open > 0.98 && ph.flip < 0 && ph.rise < 0.04 && ph.t < 0.3
     scrollHint.classList.toggle('on', flat && visible)
