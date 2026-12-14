@@ -1,8 +1,8 @@
 import * as THREE from 'three'
-import { B, DIP, T, book, leftThickness, phase, rightThickness } from './timeline.js?v=32'
-import { CLOTH, FONTS, PAGE_H as H, PAGE_W as W, cover as coverTex, drawingPage, endpaper, oak, pageEdge, paperTooth, ruleScale, textPage } from './paper.js?v=32'
-import { FADE, INK, LINE, edgesOf, fadingPaper, inkify } from './ink.js?v=32'
-import { MODELS } from './models.js?v=32'
+import { B, DIP, T, book, leftThickness, phase, rightThickness } from './timeline.js?v=33'
+import { CLOTH, FONTS, PAGE_H as H, PAGE_W as W, cover as coverTex, drawingPage, endpaper, oak, pageEdge, paperTooth, ruleScale, textPage } from './paper.js?v=33'
+import { FADE, INK, LINE, edgesOf, fadingPaper, inkify } from './ink.js?v=33'
+import { MODELS } from './models.js?v=33'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js'
@@ -966,7 +966,7 @@ function buildPopUp(entry, page, k, planes) {
   made.group.updateWorldMatrix(true, true)
   box3.makeEmpty()
   made.group.traverse((c) => {
-    if (!c.isMesh || c.userData.shadow === 'none' || c.userData.noFit) return
+    if (!c.isMesh || c.userData.shadow === 'none' || c.userData.noFit || c.userData.noCentre) return
     if (!c.geometry.boundingBox) c.geometry.computeBoundingBox()
     box3.union(part.copy(c.geometry.boundingBox).applyMatrix4(c.matrixWorld))
   })
@@ -979,6 +979,8 @@ function buildPopUp(entry, page, k, planes) {
     const wz = s * size.x + c * size.z
     const area = [W * 0.8, H * 0.56]
     scale = Math.min(area[0] / wx, area[1] / wz, (spec.maxHeight ?? 1.6) / Math.max(size.y, 1e-3)) * (spec.fit ?? 1)
+    // or sized from the figure: `place: [width, centreX, frontY]` as fractions of the figure, so the part is as wide as its drawing and stands on it
+    if (spec.place) scale = (spec.place[0] * fw) / size.x
     inner.position.set(-(box3.min.x + box3.max.x) / 2, 0, -(box3.min.z + box3.max.z) / 2)
   }
   const height = box3.max.y * scale
@@ -1008,7 +1010,11 @@ function buildPopUp(entry, page, k, planes) {
     if (!m.userData.noEdges) m.add(new THREE.LineSegments(edgesOf(m.geometry), LINE))
   })
 
-  return { outer, turn, made, at, scale, rot, height, footprint, view: spec.view ?? 1, dz: spec.dz ?? 0 }
+  // shift: move a fitted model onto the part of the figure it stands for (fractions of the figure)
+  const shift = spec.place
+    ? [(spec.place[1] - 0.5) * fw, (spec.place[2] - 0.5) * fh - ((box3.max.z - box3.min.z) / 2) * scale]
+    : [(spec.shift?.[0] ?? 0) * fw, (spec.shift?.[1] ?? 0) * fh]
+  return { outer, turn, made, at, scale, rot, height, footprint, shift, view: spec.view ?? 1, dz: spec.dz ?? 0 }
 }
 
 /* ------------------------------------------------------------------ scene */
@@ -1343,6 +1349,8 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
       shown.outer.visible = rise > 0.08
       shown.outer.position.copy(shown.at)
       shown.outer.position.y += 0.002
+      shown.outer.position.x += shown.shift[0]
+      shown.outer.position.z += shown.shift[1]
       shown.turn.rotation.y = shown.rot
       shown.turn.scale.set(shown.scale, shown.scale * Math.max(0.03, pop), shown.scale)
       INK.value = paper

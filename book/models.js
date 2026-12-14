@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { LINE, inkify } from './ink.js?v=32'
+import { LINE, inkify } from './ink.js?v=33'
 
 /**
  * What stands up off each figure. Every model is built from the figure it
@@ -1448,9 +1448,9 @@ function crack() {
 
   // the dataset: points on the fitted surface, with outliers off it
   const data = new THREE.Group()
-  data.position.set(-1.75, 0.08, -0.4)
-  data.rotation.y = 0.5
-  data.scale.setScalar(1.35)
+  data.position.set(1.4, 0.08, -0.3)
+  data.rotation.y = 0.15
+  data.scale.setScalar(0.85)
   g.add(data)
   const surf = (u, v) => 0.08 + 0.42 * Math.pow(Math.max(0, u), 1.5) + 0.06 * Math.sin(v * 3)
   const sg = new THREE.PlaneGeometry(0.8, 0.6, 24, 18)
@@ -1490,7 +1490,7 @@ function crack() {
 
   // the network: four ratios in, two hidden layers, the two vertex K values out
   const net = new THREE.Group()
-  net.position.set(0, 1.6, 0.05)
+  net.position.set(0, 1.2, -0.2)
   g.add(net)
   const layers = [4, 6, 6, 2]
   const nodeMat = layers.map(() => std('#f4efe6', 0.15, 0.1, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0 }))
@@ -1539,6 +1539,8 @@ function crack() {
   let last = -1
   const S = THREE.MathUtils.smoothstep
 
+  // the model is centred and sized on the plate alone, so the plate can be set on its drawing
+  g.traverse((o) => { if (o.isMesh && o !== plateMesh) o.userData.noCentre = true })
   return {
     group: g,
     anchors: { crack: vC, vertex: vA, net: pin(net, [0, 0.38, 0]), load: loadLamp, data: dataPin },
@@ -1583,7 +1585,7 @@ function crack() {
 
       // the surrogate: pulses run through the layers and down to the vertices
       const on = st === 2
-      net.scale.setScalar(0.92 + 0.08 * (on ? S(cy, 11, 11.6) : 0))
+      net.scale.setScalar(0.72 * (0.92 + 0.08 * (on ? S(cy, 11, 11.6) : 0)))
       const sweep = ((cy - 11) * 0.8) % 1
       nodeMat.forEach((m, li) => (m.emissiveIntensity = on ? Math.max(0, 1 - Math.abs(sweep * 3.6 - li) * 1.4) * 1.2 * k : 0.05))
       pulses.forEach((pl, i) => {
@@ -3044,7 +3046,7 @@ export const MODELS = {
   ald: { build: ald, onFigure: true, view: 1.0, dz: 0 },
   conv: { build: conv, onFigure: true, view: 0.95, dz: 0 },
   graph: { build: graph, onFigure: true },
-  crack: { build: crack, rot: 0.45, fit: 0.95, view: 0.95, dz: 0.1 },
+  crack: { build: crack, rot: 0, place: [845 / 1200, 514.5 / 1200, 387 / 521], view: 1.75, dz: -0.2 },
   cad: { build: cad, onFigure: true, view: 0.9, dz: 0 },
   trace: { build: trace, onFigure: true, view: 0.8, dz: 0.12 },
 }
