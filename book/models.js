@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { LINE, inkify } from './ink.js?v=35'
+import { LINE, inkify } from './ink.js?v=36'
 
 /**
  * What stands up off each figure. Every model is built from the figure it

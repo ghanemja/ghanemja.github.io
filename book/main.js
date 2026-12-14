@@ -1,5 +1,5 @@
-import { EDUCATION, ENTRIES, EXPERIENCE, HONORS, ME, PAPERS, PATENTS, PERSON, fmtDate } from './data.js?v=35'
-import { book, length, phase } from './timeline.js?v=35'
+import { EDUCATION, ENTRIES, EXPERIENCE, HONORS, ME, PAPERS, PATENTS, PERSON, fmtDate } from './data.js?v=36'
+import { book, length, phase, HOLD } from './timeline.js?v=36'
 
 /**
  * The page around the book: the reading card beside it, which follows the
@@ -7,7 +7,7 @@ import { book, length, phase } from './timeline.js?v=35'
  */
 
 const N = ENTRIES.length
-const SCREENS_PER_UNIT = 3.2
+const SCREENS_PER_UNIT = 2.1
 ENTRIES.forEach((e, i) => (e.order = i + 1))
 
 const $ = (s, el = document) => el.querySelector(s)
@@ -302,7 +302,7 @@ function setCard(key) {
 
 function goToSpread(i) {
   const total = track.offsetHeight - window.innerHeight
-  const s = 1 + i + 0.62
+  const s = 1 + i + HOLD
   const y = track.getBoundingClientRect().top + window.scrollY + (s / length(N)) * total
   window.scrollTo({ top: y, behavior: Math.abs(y - window.scrollY) > window.innerHeight * 6 ? 'auto' : 'smooth' })
 }
@@ -314,14 +314,14 @@ function startBook() {
     const a = document.createElement('span')
     a.id = `spread-${i + 1}`
     a.className = 'anchor'
-    a.style.top = `${((1 + i + 0.62) / length(N)) * 100 * ((length(N) * SCREENS_PER_UNIT) / (length(N) * SCREENS_PER_UNIT + 1))}%`
+    a.style.top = `${((1 + i + HOLD) / length(N)) * 100 * ((length(N) * SCREENS_PER_UNIT) / (length(N) * SCREENS_PER_UNIT + 1))}%`
     track.appendChild(a)
   })
 
 
   let ctl = null
   const stats = `${PAPERS.length} PAPERS  ·  ${PATENTS.length} US PATENTS`
-  import('./scene.js?v=35')
+  import('./scene.js?v=36')
     .then(({ createBook }) => {
       ctl = createBook($('#bookCanvas'), ENTRIES, { stats, onReady: () => stage.classList.add('ready'), onCallouts: (i, pts, rects) => placeCallouts(i, pts, rects) })
     })

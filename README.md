@@ -5,9 +5,10 @@ lying open on an oak desk. Scrolling opens the cover and turns one spread per
 entry. The left page says what the work is and what it did; the right page is
 the figure as it was published; and the thing that figure shows stands up off
 the page, first as white paper outlined in ink, then in colour. The page is the
-book and nothing else: no menu and no list below it. Each spread gets a long
-stretch of scroll and the book eases after the scroll gently, so the opening
-is slow and there is no snapping.
+book and nothing else: no menu and no list below it. Each spread takes about
+two screens of scroll: the model rises, holds briefly, folds away and the page
+turns, so something is always moving. The book eases after the scroll, so there
+is no snapping.
 
 It is a port of the patent book I made for [ProcessChamp](https://processchamp.com/flip)
 (React Three Fiber) to plain three.js, so this site keeps to its importmap and

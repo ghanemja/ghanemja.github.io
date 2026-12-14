@@ -1,8 +1,8 @@
 import * as THREE from 'three'
-import { B, DIP, T, book, leftThickness, phase, rightThickness } from './timeline.js?v=35'
-import { CLOTH, FONTS, PAGE_H as H, PAGE_W as W, cover as coverTex, drawingPage, endpaper, oak, pageEdge, paperTooth, ruleScale, textPage } from './paper.js?v=35'
-import { FADE, INK, LINE, edgesOf, fadingPaper, inkify } from './ink.js?v=35'
-import { MODELS } from './models.js?v=35'
+import { B, DIP, T, book, leftThickness, phase, rightThickness } from './timeline.js?v=36'
+import { CLOTH, FONTS, PAGE_H as H, PAGE_W as W, cover as coverTex, drawingPage, endpaper, oak, pageEdge, paperTooth, ruleScale, textPage } from './paper.js?v=36'
+import { FADE, INK, LINE, edgesOf, fadingPaper, inkify } from './ink.js?v=36'
+import { MODELS } from './models.js?v=36'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js'
@@ -1281,7 +1281,7 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
     last = now
     clock.t += dt
     // the page follows the wheel, softly
-    book.s += (book.target - book.s) * (1 - Math.exp(-dt * 2.2))
+    book.s += (book.target - book.s) * (1 - Math.exp(-dt * 3.4))
     const ph = phase(book.s, count)
     const showing = ph.flip >= 0 ? ph.k + 1 : ph.k
     const rise = ph.flip >= 0 ? 0 : ph.rise
