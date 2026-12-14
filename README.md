@@ -23,6 +23,7 @@ no build step.
 | 06 | *Traceability Review and Acquisition Compliance Engine*, 2026 | Fig. 1 | five steps as pen-and-wash pop-ups on the figure's boxes: a government building and a contractor's office send pages to two parser machines; requirement and passage chips meet at a retrieval desk under a two-ring gyroscope (keywords, embeddings); scales check them forward and back; the matrix's 72 bars rise on the reviewer's clipboard and a person's stamp comes down |
 
 - `index.html` — the page: the book's track, the reading card (title, authors, links).
+- After spread 06 the model folds away and a closing card links to Instagram ([@janelle.builds](https://www.instagram.com/janelle.builds/)) and [LinkedIn](https://www.linkedin.com/in/janelle-ghanem/) to follow along (`endCard` in `book/main.js`; the `'end'` caption in `book/timeline.js`).
 - Callouts: each entry's `callouts` in `book/data.js` name points the model exposes as `anchors`
   in `book/models.js`; `scene.js` projects them every frame and `main.js` draws a dot, a leader
   and a short label for each, kept clear of the card and of each other.
@@ -39,7 +40,7 @@ no build step.
   drawing's own printing rises with them. Spreads 03 and 06 are pen-and-wash canvas art on
   die-cut cards (`popCard`); spreads 01, 02, 04 and 05 are realistic 3D models
   (brushed metal, emissive screens and LEDs, a stress-field shader on the crack, an
-  inverse-kinematics robot arm). Each model runs as a timed loop. Callout labels keep off the model: `scene.js` passes the model's on-screen rectangle and `placeCallouts` puts labels above it, or beside it when they don't fit. Models next to the
+  inverse-kinematics robot arm). Each model runs as a timed loop. Callout labels keep off the model: `scene.js` passes the on-screen rectangle of each part of the model and `placeCallouts` searches for a spot for each label that covers none of them (nor the card, nor another label), near its anchor where it can. Models next to the
   open spread are built ahead while the reader rests, so scrolling doesn't stall.
   A model's `view` and `dz` in `MODELS` tune how close the camera comes and where it
   aims. A fitted model can instead be set on its drawing with

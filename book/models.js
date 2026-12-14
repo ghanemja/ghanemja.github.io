@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { LINE, inkify } from './ink.js?v=33'
+import { LINE, inkify } from './ink.js?v=35'
 
 /**
  * What stands up off each figure. Every model is built from the figure it
@@ -15,6 +15,7 @@ import { LINE, inkify } from './ink.js?v=33'
  * embedding to find its peer group and predict an edge, and so on.
  */
 
+const frac = (x) => x - Math.floor(x) // a phase in [0, 1), even for a time before zero
 const CORAL = '#e8604c'
 const GOLD = '#e4b84f'
 const INKC = '#2b2733'
@@ -747,7 +748,7 @@ function conv({ fw, fh }) {
       // code moving through the system
       let converting = 0
       cards.forEach((m, i) => {
-        const f = (t * 0.07 + i / cards.length) % 1
+        const f = frac(t * 0.07 + i / cards.length)
         pointAt(f, m.position)
         m.rotation.y = Math.sin(t * 2 + i) * 0.2
         m.visible = k > 0.2 && f > 0.02 && f < 0.98
@@ -762,7 +763,7 @@ function conv({ fw, fh }) {
       })
       pulses.forEach((row, ci) =>
         row.forEach((m, j) => {
-          const f = (t * 0.35 + j / row.length + ci * 0.13) % 1
+          const f = frac(t * 0.35 + j / row.length + ci * 0.13)
           cables[ci].getPointAt(f, v)
           m.position.set(v.x, v.y + 0.001 * s, v.z)
           m.visible = k > 0.2
@@ -1288,7 +1289,7 @@ function graph({ fw, fh }) {
       // money moving: a coin along every investment, firm to start-up
       coins.forEach((m, i) => {
         const [a, b] = i < EDGES.length ? EDGES[i] : PRED
-        const f = (t * 0.25 + m.userData.phase) % 1
+        const f = frac(t * 0.25 + m.userData.phase)
         m.position.lerpVectors(nodes[a].c, nodes[b].c, f)
         m.position.y += Math.sin(Math.PI * f) * 0.012 * s
         m.rotation.set(Math.PI / 2, 0, t * 4 + i)

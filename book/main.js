@@ -1,5 +1,5 @@
-import { EDUCATION, ENTRIES, EXPERIENCE, HONORS, ME, PAPERS, PATENTS, PERSON, fmtDate } from './data.js?v=33'
-import { book, length, phase } from './timeline.js?v=33'
+import { EDUCATION, ENTRIES, EXPERIENCE, HONORS, ME, PAPERS, PATENTS, PERSON, fmtDate } from './data.js?v=35'
+import { book, length, phase } from './timeline.js?v=35'
 
 /**
  * The page around the book: the reading card beside it, which follows the
@@ -125,6 +125,14 @@ function coverCard() {
     `
 }
 
+function endCard() {
+  return `<p class="kicker">See more</p>
+    <span class="rule"></span>
+    <h1>Follow <em>along</em></h1>
+    <p class="lede">To see more, and to follow along with more of my work.</p>
+    <div class="links"><a class="solid" href="https://www.instagram.com/janelle.builds/" target="_blank" rel="noopener">@janelle.builds on Instagram${arrow}</a><a class="ghost" href="https://www.linkedin.com/in/janelle-ghanem/" target="_blank" rel="noopener">LinkedIn</a></div>`
+}
+
 function spreadCard(e) {
   const meta = e.kind === 'patent' ? `${e.number} · issued ${fmtDate(e.date)}` : `${e.venue} · ${fmtDate(e.date)}`
   return `<div class="tags"><span class="kicker">${pad(e.order)} / ${pad(N)}</span><span class="tag ${e.kind}">${esc(e.kindLabel)}</span>${e.inventorsNote ? `<span class="tag me">${esc(e.inventorsNote)}</span>` : ''}</div>
@@ -178,7 +186,7 @@ function buildCallouts(i) {
   })
 }
 
-function placeCallouts(i, pts, rect) {
+function placeCallouts(i, pts, rects) {
   if (i !== calloutFor) buildCallouts(i)
   const W = window.innerWidth
   const H = window.innerHeight
@@ -197,55 +205,70 @@ function placeCallouts(i, pts, rect) {
     svg.querySelectorAll('*').forEach((n) => (n.style.opacity = 0))
     return
   }
+  // each label takes the free spot nearest its point: off every part of the model, off the
+  // other labels and off the reading card; where nothing is free, the spot that covers least
+  const obst = rects || []
+  const top = phone ? 64 : 72
+  const floor = (on && phone ? cardBox.top : H) - 10
+  const card = on && !phone ? cardBox : null
+  const placed = []
+  const hit = (a, x, y, w, h, m = 0) => Math.max(0, Math.min(x + w + m, a.r) - Math.max(x - m, a.l)) * Math.max(0, Math.min(y + h + m, a.b) - Math.max(y - m, a.t))
+  const cost = (x, y, w, h) => {
+    let c = 0
+    for (const r of obst) c += hit(r, x, y, w, h, 6)
+    for (const q of placed) c += hit(q, x, y, w, h, 8) * 1e4
+    if (card) c += hit({ l: card.left, t: card.top, r: card.right, b: card.bottom }, x, y, w, h, 12) * 1e4
+    return c
+  }
   const cx = live.reduce((a, v) => a + v.p.x, 0) / live.length
-  // labels go out to the side the point is on, then are spread so they never overlap
-  const sides = { l: [], r: [] }
+  live.sort((a, b) => a.p.y - b.p.y)
   for (const v of live) {
     const w = v.it.el.offsetWidth || 180
     const h = v.it.el.offsetHeight || 30
-    const right = v.p.x >= cx
-    const dx = phone ? 28 : 64
-    let lx = right ? v.p.x + dx : v.p.x - dx - w
-    lx = Math.max(12, Math.min(W - w - 12, lx))
-    if (!phone && on && lx < cardBox.right + 12 && v.p.y > cardBox.top - 20 && v.p.y < cardBox.bottom + 20) lx = Math.max(lx, cardBox.right + 16)
-    v.lx = lx
-    v.ly = v.p.y - (phone ? 46 : 58)
     v.w = w
     v.h = h
-    sides[right ? 'r' : 'l'].push(v)
-  }
-  const top = phone ? 64 : 72
-  for (const [side, list] of Object.entries(sides)) {
-    // keep labels off the model: above it if they fit there, else out to its side
-    let floor = (on ? cardBox.top : H) - 10
-    const need = list.reduce((a, v) => a + v.h + 8, 0)
-    if (rect && rect.t - 12 - top >= need) floor = Math.min(floor, rect.t - 12)
-    else if (rect)
-      for (const v of list) {
-        const lx = side === 'r' ? rect.r + 16 : rect.l - v.w - 16
-        if (lx >= 12 && lx + v.w <= W - 12) v.lx = lx
-      }
-    list.sort((a, b) => a.ly - b.ly)
-    for (let k = 1; k < list.length; k++) list[k].ly = Math.max(list[k].ly, list[k - 1].ly + list[k - 1].h + 8)
-    for (let k = list.length - 1; k >= 0; k--) {
-      const lim = k === list.length - 1 ? floor : list[k + 1].ly - 8
-      if (list[k].ly + list[k].h > lim) list[k].ly = lim - list[k].h
+    const right = v.p.x >= cx
+    const dx = phone ? 28 : 64
+    const clampX = (x) => Math.max(12, Math.min(W - w - 12, x))
+    const xs = [
+      [clampX(right ? v.p.x + dx : v.p.x - dx - w), 0],
+      [right ? W - w - 12 : 12, 20],
+      [clampX(right ? v.p.x - dx - w : v.p.x + dx), 120],
+      [right ? 12 : W - w - 12, 140],
+    ]
+    let best = null
+    const score = (x, y, pen) => {
+      const ox = x + w / 2 - v.p.x
+      const oy = y + h / 2 - v.p.y
+      return cost(x, y, w, h) * 4 + Math.hypot(ox, oy) * 0.5 + pen
     }
-    if (list.length && list[0].ly < top) {
-      const shift = top - list[0].ly
-      list.forEach((v) => (v.ly += shift))
+    // keep last frame's spot while it is still clear, so labels don't hop
+    if (v.it.spot) {
+      const [x, y] = v.it.spot
+      if (y >= top && y + h <= floor && cost(x, y, w, h) < 1) best = { x, y, s: -1 }
     }
+    if (!best)
+      for (const [x, pen] of xs)
+        for (let y = top; y + h <= floor; y += 8) {
+          const s = score(x, y, pen)
+          if (!best || s < best.s) best = { x, y, s }
+        }
+    if (!best) best = { x: xs[0][0], y: top }
+    v.lx = best.x
+    v.ly = best.y
+    v.it.spot = [best.x, best.y]
+    placed.push({ l: best.x, t: best.y, r: best.x + w, b: best.y + h })
   }
   for (const v of vis) {
     const { it } = v
     if (!v.ok) {
       it.el.classList.remove('on')
+      it.spot = null
       it.line.style.opacity = it.dot.style.opacity = 0
       continue
     }
     it.el.classList.add('on')
     it.el.style.transform = `translate(${v.lx}px, ${v.ly}px)`
-    const ax = v.lx + (v.p.x > v.lx + v.w / 2 ? v.w : 0)
     const ay = v.ly + v.h / 2
     const ex = v.lx + v.w / 2 > v.p.x ? v.lx : v.lx + v.w
     it.line.setAttribute('d', `M${v.p.x},${v.p.y} L${ex},${ay}`)
@@ -263,8 +286,9 @@ function setCard(key) {
     reader.classList.remove('on')
     return
   }
-  const html = key === 'cover' ? coverCard() : spreadCard(ENTRIES[key])
-  reader.classList.toggle('spread', key !== 'cover')
+  const html = key === 'cover' ? coverCard() : key === 'end' ? endCard() : spreadCard(ENTRIES[key])
+  reader.classList.toggle('spread', typeof key === 'number')
+  reader.classList.toggle('end', key === 'end')
   cardEl.classList.remove('in')
   // let the old words go before the new ones come in
   requestAnimationFrame(() => {
@@ -297,9 +321,9 @@ function startBook() {
 
   let ctl = null
   const stats = `${PAPERS.length} PAPERS  ·  ${PATENTS.length} US PATENTS`
-  import('./scene.js?v=33')
+  import('./scene.js?v=35')
     .then(({ createBook }) => {
-      ctl = createBook($('#bookCanvas'), ENTRIES, { stats, onReady: () => stage.classList.add('ready'), onCallouts: (i, pts, rect) => placeCallouts(i, pts, rect) })
+      ctl = createBook($('#bookCanvas'), ENTRIES, { stats, onReady: () => stage.classList.add('ready'), onCallouts: (i, pts, rects) => placeCallouts(i, pts, rects) })
     })
     .catch((err) => {
       console.error(err)
@@ -334,7 +358,7 @@ function startBook() {
       const W = window.innerWidth
       const H = window.innerHeight
       const r = cardEl.getBoundingClientRect()
-      const on = reader.classList.contains('on') && r.height > 0
+      const on = reader.classList.contains('on') && !reader.classList.contains('end') && r.height > 0
       const atBottom = reader.classList.contains('spread') || W < 900
       ctl.setInsets({
         top: 72,

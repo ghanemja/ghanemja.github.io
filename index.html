@@ -260,6 +260,13 @@
     #card .links a.ghost:not(:first-child):last-child { display: none; }
     .stats b { font-size: 24px; }
   }
+  /* past the last spread: a closing card in the middle of the page */
+  #reader.end { justify-content: center; align-items: center; padding: 0 16px; }
+  #reader.end #card { text-align: center; width: auto; max-width: 32rem; padding: 30px 34px 32px; background: rgba(251,249,244,.94) !important; border: 1px solid rgba(30,27,46,.12) !important; border-radius: 6px; box-shadow: 0 24px 60px -24px rgba(10,6,3,.6) !important; }
+  #reader.end #card h1 { font-size: clamp(2.1rem, 3.4vw, 2.9rem); white-space: nowrap; }
+  #reader.end #card .rule { margin-left: auto; margin-right: auto; }
+  #reader.end #card .links { justify-content: center; }
+  #reader.end #card .links a.ghost:not(:first-child):last-child { display: inline-flex; }
   @media print {
     .top, #book, #reader, .links, .elsewhere, .loading { display: none !important; }
     body { background: #fff; font-size: 11pt; }
@@ -294,6 +301,6 @@
   "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="./book/main.js?v=33"></script>
+<script type="module" src="./book/main.js?v=35"></script>
 </body>
 </html>
