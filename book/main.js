@@ -1,5 +1,5 @@
-import { EDUCATION, ENTRIES, EXPERIENCE, HONORS, ME, PAPERS, PATENTS, PERSON, fmtDate } from './data.js?v=28'
-import { book, length, phase } from './timeline.js?v=28'
+import { EDUCATION, ENTRIES, EXPERIENCE, HONORS, ME, PAPERS, PATENTS, PERSON, fmtDate } from './data.js?v=29'
+import { book, length, phase } from './timeline.js?v=29'
 
 /**
  * The page around the book: the reading card beside it, which follows the
@@ -289,7 +289,7 @@ function startBook() {
 
   let ctl = null
   const stats = `${PAPERS.length} PAPERS  ·  ${PATENTS.length} US PATENTS`
-  import('./scene.js?v=28')
+  import('./scene.js?v=29')
     .then(({ createBook }) => {
       ctl = createBook($('#bookCanvas'), ENTRIES, { stats, onReady: () => stage.classList.add('ready'), onCallouts: (i, pts) => placeCallouts(i, pts) })
     })

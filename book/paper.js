@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { ME, fmtDate } from './data.js?v=28'
+import { ME, fmtDate } from './data.js?v=29'
 
 /**
  * Everything printed in the book is drawn here, onto canvases: the paper,

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { LINE, inkify } from './ink.js?v=28'
+import { LINE, inkify } from './ink.js?v=29'
 
 /**
  * What stands up off each figure. Every model is built from the figure it
@@ -952,7 +952,7 @@ function graph({ fw, fh }) {
         stepMat.map = steps[step]
         stepMat.needsUpdate = true
       }
-      stepCard.visible = k > 0.5
+      stepCard.visible = false
     },
   }
 }
@@ -1329,23 +1329,11 @@ function token(parent, tex, w, h) {
   return decor(add(parent, new THREE.PlaneGeometry(w, h), m))
 }
 /** the step card under the figure, as on the knowledge-graph spread */
-function stepper(g, steps, fw, fh, z = 1.04) {
-  const texs = steps.map(stepTex)
-  // lit from within, so the card reads the same whatever the lamp does
-  const mat = std('#1a1824', 0.9, 0, { map: texs[0], emissive: new THREE.Color('#ffffff'), emissiveMap: texs[0], emissiveIntensity: 0.88 })
-  const e = std('#1e1b2e', 0.6)
-  const cardM = decor(add(g, new THREE.Mesh(BOX(0.6 * fw, 0.106 * fw, 0.004 * fw), [e, e, e, e, mat, mat]), [0, 0.06 * fw, (z - 0.5) * fh], [-0.6, 0, 0]))
-  let shown = 0
-  const set = (i, visible) => {
-    if (i !== shown) {
-      shown = i
-      mat.map = texs[i]
-      mat.emissiveMap = texs[i]
-      mat.needsUpdate = true
-    }
-    cardM.visible = visible
-  }
-  set.mesh = cardM
+function stepper() {
+  // the captions were dark slabs that crowded the models; the stages still keep
+  // time with each other, so the step index is tracked but nothing is drawn
+  const set = () => {}
+  set.mesh = new THREE.Object3D()
   return set
 }
 const arcTo = (out, a, b, f, lift) => {

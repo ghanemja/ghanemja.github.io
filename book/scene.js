@@ -1,8 +1,8 @@
 import * as THREE from 'three'
-import { B, DIP, T, book, leftThickness, phase, rightThickness } from './timeline.js?v=28'
-import { CLOTH, FONTS, PAGE_H as H, PAGE_W as W, cover as coverTex, drawingPage, endpaper, oak, pageEdge, paperTooth, ruleScale, textPage } from './paper.js?v=28'
-import { FADE, INK, LINE, edgesOf, fadingPaper, inkify } from './ink.js?v=28'
-import { MODELS } from './models.js?v=28'
+import { B, DIP, T, book, leftThickness, phase, rightThickness } from './timeline.js?v=29'
+import { CLOTH, FONTS, PAGE_H as H, PAGE_W as W, cover as coverTex, drawingPage, endpaper, oak, pageEdge, paperTooth, ruleScale, textPage } from './paper.js?v=29'
+import { FADE, INK, LINE, edgesOf, fadingPaper, inkify } from './ink.js?v=29'
+import { MODELS } from './models.js?v=29'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js'
@@ -1283,7 +1283,9 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
 
     // print ahead
     if (pages.ready) {
-      for (const i of [showing, showing + 1, showing - 1, showing + 2]) {
+      // the page in view prints at once; the ones ahead wait until the reader rests
+      const resting = Math.abs(book.target - book.s) < 0.01
+      for (const i of resting ? [showing, showing + 1, showing - 1, showing + 2] : [showing, showing + 1]) {
         if (i >= 0 && i < count && !pages.has(i) && images[i]) {
           pages.get(i)
           break
@@ -1305,6 +1307,19 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
       current = showing
       orbit.yaw = orbit.pitch = 0
       tune()
+    } else if (pages.ready && Math.abs(book.target - book.s) < 0.01) {
+      // while the reader rests on a spread, build the neighbouring models and
+      // compile their shaders, so turning the page never stalls on building one
+      for (const i of [showing + 1, showing - 1]) {
+        if (i < 0 || i >= count || popups.has(i) || !pages.has(i)) continue
+        const p = buildPopUp(entries[i], pages.get(i), i, planes)
+        popups.set(i, p)
+        p.outer.visible = true
+        scene.add(p.outer)
+        try { renderer.compile(scene, camera) } catch (e) {}
+        scene.remove(p.outer)
+        break
+      }
     }
 
     {
