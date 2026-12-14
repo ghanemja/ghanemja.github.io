@@ -1,5 +1,5 @@
-import { EDUCATION, ENTRIES, EXPERIENCE, HONORS, ME, PAPERS, PATENTS, PERSON, fmtDate } from './data.js?v=30'
-import { book, length, phase } from './timeline.js?v=30'
+import { EDUCATION, ENTRIES, EXPERIENCE, HONORS, ME, PAPERS, PATENTS, PERSON, fmtDate } from './data.js?v=31'
+import { book, length, phase } from './timeline.js?v=31'
 
 /**
  * The page around the book: the reading card beside it, which follows the
@@ -178,7 +178,7 @@ function buildCallouts(i) {
   })
 }
 
-function placeCallouts(i, pts) {
+function placeCallouts(i, pts, rect) {
   if (i !== calloutFor) buildCallouts(i)
   const W = window.innerWidth
   const H = window.innerHeight
@@ -214,15 +214,23 @@ function placeCallouts(i, pts) {
     v.h = h
     sides[right ? 'r' : 'l'].push(v)
   }
-  for (const list of Object.values(sides)) {
+  const top = phone ? 64 : 72
+  for (const [side, list] of Object.entries(sides)) {
+    // keep labels off the model: above it if they fit there, else out to its side
+    let floor = (on ? cardBox.top : H) - 10
+    const need = list.reduce((a, v) => a + v.h + 8, 0)
+    if (rect && rect.t - 12 - top >= need) floor = Math.min(floor, rect.t - 12)
+    else if (rect)
+      for (const v of list) {
+        const lx = side === 'r' ? rect.r + 16 : rect.l - v.w - 16
+        if (lx >= 12 && lx + v.w <= W - 12) v.lx = lx
+      }
     list.sort((a, b) => a.ly - b.ly)
     for (let k = 1; k < list.length; k++) list[k].ly = Math.max(list[k].ly, list[k - 1].ly + list[k - 1].h + 8)
-    const floor = (on ? cardBox.top : H) - 10
     for (let k = list.length - 1; k >= 0; k--) {
       const lim = k === list.length - 1 ? floor : list[k + 1].ly - 8
       if (list[k].ly + list[k].h > lim) list[k].ly = lim - list[k].h
     }
-    const top = phone ? 64 : 72
     if (list.length && list[0].ly < top) {
       const shift = top - list[0].ly
       list.forEach((v) => (v.ly += shift))
@@ -289,9 +297,9 @@ function startBook() {
 
   let ctl = null
   const stats = `${PAPERS.length} PAPERS  ·  ${PATENTS.length} US PATENTS`
-  import('./scene.js?v=30')
+  import('./scene.js?v=31')
     .then(({ createBook }) => {
-      ctl = createBook($('#bookCanvas'), ENTRIES, { stats, onReady: () => stage.classList.add('ready'), onCallouts: (i, pts) => placeCallouts(i, pts) })
+      ctl = createBook($('#bookCanvas'), ENTRIES, { stats, onReady: () => stage.classList.add('ready'), onCallouts: (i, pts, rect) => placeCallouts(i, pts, rect) })
     })
     .catch((err) => {
       console.error(err)

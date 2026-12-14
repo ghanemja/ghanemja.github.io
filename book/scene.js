@@ -1,8 +1,8 @@
 import * as THREE from 'three'
-import { B, DIP, T, book, leftThickness, phase, rightThickness } from './timeline.js?v=30'
-import { CLOTH, FONTS, PAGE_H as H, PAGE_W as W, cover as coverTex, drawingPage, endpaper, oak, pageEdge, paperTooth, ruleScale, textPage } from './paper.js?v=30'
-import { FADE, INK, LINE, edgesOf, fadingPaper, inkify } from './ink.js?v=30'
-import { MODELS } from './models.js?v=30'
+import { B, DIP, T, book, leftThickness, phase, rightThickness } from './timeline.js?v=31'
+import { CLOTH, FONTS, PAGE_H as H, PAGE_W as W, cover as coverTex, drawingPage, endpaper, oak, pageEdge, paperTooth, ruleScale, textPage } from './paper.js?v=31'
+import { FADE, INK, LINE, edgesOf, fadingPaper, inkify } from './ink.js?v=31'
+import { MODELS } from './models.js?v=31'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js'
@@ -1381,6 +1381,25 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
       composer.render()
     } else renderer.render(scene, camera)
 
+    // the screen rectangle the model covers, from the corners of each part's box, so labels can keep off it
+    function screenRect(group) {
+      const r = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity }
+      group.traverseVisible((o) => {
+        if (!o.isMesh || o.userData.noFit || o.material?.transparent) return
+        const gb = o.geometry.boundingBox || (o.geometry.computeBoundingBox(), o.geometry.boundingBox)
+        for (let c = 0; c < 8; c++) {
+          tmpV.set(c & 1 ? gb.max.x : gb.min.x, c & 2 ? gb.max.y : gb.min.y, c & 4 ? gb.max.z : gb.min.z).applyMatrix4(o.matrixWorld).project(camera)
+          if (tmpV.z > 1) continue
+          const x = (tmpV.x * 0.5 + 0.5) * width
+          const y = (-tmpV.y * 0.5 + 0.5) * height
+          if (x < r.l) r.l = x
+          if (x > r.r) r.r = x
+          if (y < r.t) r.t = y
+          if (y > r.b) r.b = y
+        }
+      })
+      return r.l < r.r ? r : null
+    }
     // where the model's labelled parts are on screen, for the callouts
     if (onCallouts) {
       const out = []
@@ -1394,7 +1413,7 @@ export function createBook(canvasEl, entries, { stats = '', onReady, onCallouts 
           out.push({ key, x: (tmpV.x * 0.5 + 0.5) * width, y: (-tmpV.y * 0.5 + 0.5) * height, visible: vis && tmpV.z < 1 })
         }
       }
-      onCallouts(current, out)
+      onCallouts(current, out, anchors && live ? screenRect(shown.made.group) : null)
     }
 
     if (!readySent && pages.ready && pages.has(0)) {

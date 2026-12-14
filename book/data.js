@@ -237,12 +237,10 @@ export const ENTRIES = [
     shows: 'The three-view engineering blueprint for MotorBase_NEMA23 (rev. A): top, front and right projections, with the dimensions removed so a model has to infer them.',
     model: 'cad',
     callouts: [
-      ['plate', 'The top view, extruded into the plate'],
-      ['drill', 'Holes and bore cut where the view draws them'],
-      ['view', 'The front view, popped up off the page'],
-      ['motor', 'The NEMA 23 stepper mates, then explodes'],
+      ['part', 'One assembly: MotorBase_NEMA23'],
+      ['mods', 'Its 12 modalities, in four groups'],
     ],
-    modelNote: 'MotorBase_NEMA23, made in 3D on its own drawing: the plate extrudes in aluminium and a drill cuts the holes and bore where the view has them, the front and right views stand up off the page, and the NEMA 23 stepper mates and opens into an exploded view of flange, stator and rear cap.',
+    modelNote: 'One assembly, twelve modalities. MotorBase_NEMA23 is sketched, extruded and drilled on its own drawing, and its NEMA 23 stepper mates. Then the dataset’s 12 modalities light one by one, as cards in Table I’s four groups (geometry and documentation, design process, assembly, semantic), and the part shows each: its triangle mesh, the drawing’s views standing up, the script that rebuilds it, the feature tree, parameters and unitless parameters, the constraint graph, the mate graph, the bill of materials, the exploded view, the part segmented by colour, and a description in words.',
     abstract:
       'CADME-1k represents the CAD creation process visually, geometrically, symbolically and textually: 1,000 engineering assemblies across 12 modalities, so AI systems can move from recognising what an object looks like toward understanding how it is constructed and how it can be modified. The paper details one supported task, constraint extraction.',
     bibtex: `@techreport{goldstein2026cadme,

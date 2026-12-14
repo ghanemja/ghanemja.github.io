@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { LINE, inkify } from './ink.js?v=30'
+import { LINE, inkify } from './ink.js?v=31'
 
 /**
  * What stands up off each figure. Every model is built from the figure it
@@ -1844,7 +1844,7 @@ function ald({ fw, fh }) {
       add(g, rod(Q(...pts[i], H + 3.2), Q(...pts[i + 1], H + 3.2), 1.4 * k), m).userData.noEdges = true
     }
   }
-  const contact = (x, y) => add(g, rbox(8 * k, 52 * k, 60 * k, 2 * k), st, Q(x, y, 26))
+  const contact = (x, y) => add(g, rbox(8 * k, 52 * k, 60 * k, 2 * k), std('#dfe2e6', 0.35, 0.5), Q(x, y, 26))
   const rung = (y, m) => {
     wire([[90, y], [230, y]], m)
     wire([[262, y], [440, y]], m)
@@ -1867,7 +1867,7 @@ function ald({ fw, fh }) {
 
   // (2) the converter: a rack unit with a lit face, and the screen the Verilog appears on
   const conv = new THREE.Group()
-  conv.position.set(...Q(550, 712))
+  conv.position.set(...Q(690, 712))
   g.add(conv)
   const rack = std('#2c2a35', 0.35, 0.6)
   add(conv, rbox(440 * k, 64 * k, 64 * k, 6 * k), std('#b9bec5', 0.3, 1), [0, 34 * k, 0])
@@ -1878,9 +1878,9 @@ function ald({ fw, fh }) {
   const chute = pin(conv, [0, 40 * k, 34 * k])
 
   const scr = new THREE.Group()
-  scr.position.set(...Q(470, 960))
+  scr.position.set(...Q(330, 900))
   scr.rotation.x = -1.1
-  scr.scale.setScalar(0.85)
+  scr.scale.setScalar(0.72)
   g.add(scr)
   const screens = [0, 1, 2, 3].map(screenTex)
   const scrMat = std('#000000', 0.3, 0, { map: screens[0], emissive: new THREE.Color('#ffffff'), emissiveMap: screens[0], emissiveIntensity: 0.9 })
@@ -1916,62 +1916,114 @@ function ald({ fw, fh }) {
   const leds = [0, 1, 2, 3].map((i) => add(board, SPH(5 * k, 12), glow(i === 3 ? '#6fd08e' : CORAL), [(-110 + i * 16) * k, 18 * k, -55 * k]))
   const chipPin = pin(board, [0, 30 * k, 0])
 
-  // (4) the reactor, cut open toward the reader, with its gas lines and valves
+  // (4) the reactor, cut open toward the reader like a section drawing, with its gas lines and valves
   const re = new THREE.Group()
-  re.position.set(...Q(810, 1115))
+  re.position.set(...Q(840, 1105))
   g.add(re)
-  const R = 120 * k
-  const RH = 120 * k
-  const wall = std('#cdd2d8', 0.25, 1, { side: THREE.DoubleSide })
+  const R = 104 * k
+  const RH = 92 * k
+  const base = 14 * k
+  const body = std('#e3e6ea', 0.32, 0.55, { side: THREE.DoubleSide })
+  const inner = std('#c9cdd3', 0.4, 0.5, { side: THREE.DoubleSide })
+  const trim = std('#d7dbe0', 0.26, 0.7)
   const cut = [Math.PI / 3, (Math.PI * 4) / 3]
-  add(re, new THREE.CylinderGeometry(R, R, RH, 64, 1, true, ...cut), wall, [0, RH / 2 + 18 * k, 0])
-  add(re, new THREE.CylinderGeometry(R * 0.9, R * 0.9, RH, 64, 1, true, ...cut), std('#8a9098', 0.4, 0.9, { side: THREE.DoubleSide }), [0, RH / 2 + 18 * k, 0])
-  for (const a of [Math.PI / 3, -Math.PI / 3]) add(re, BOX(R * 0.1, RH, 2 * k), ss, [Math.sin(a) * R * 0.95, RH / 2 + 18 * k, Math.cos(a) * R * 0.95], [0, a + Math.PI / 2, 0])
-  add(re, new THREE.CylinderGeometry(R * 1.12, R * 1.12, 18 * k, 64, 1, false, ...cut), std('#b9bec5', 0.3, 1), [0, 9 * k, 0])
-  add(re, new THREE.CylinderGeometry(R * 1.12, R * 1.12, 14 * k, 64, 1, false, ...cut), std('#b9bec5', 0.3, 1), [0, RH + 25 * k, 0])
-  add(re, new THREE.SphereGeometry(R, 48, 16, Math.PI / 2 + Math.PI / 3, cut[1], 0, Math.PI / 2), wall, [0, RH + 32 * k, 0], [0, 0, 0], [1, 0.32, 1])
-  for (let i = 0; i < 12; i++) {
-    const a = cut[0] + (i / 11) * cut[1]
-    for (const y of [9, RH / k + 25]) add(re, new THREE.CylinderGeometry(5 * k, 5 * k, 8 * k, 6), std('#3a3f47', 0.4, 0.8), [Math.sin(a) * R * 1.05, (y + 10) * k, Math.cos(a) * R * 1.05])
+  // the section faces, hatched the way the drawing would cut them
+  const hatch = canvasTex(64, 256, (x, w, h) => {
+    x.fillStyle = '#eef0f2'
+    x.fillRect(0, 0, w, h)
+    x.strokeStyle = '#9aa1ab'
+    x.lineWidth = 2
+    for (let i = -h; i < h; i += 12) {
+      x.beginPath()
+      x.moveTo(0, i)
+      x.lineTo(w, i + w)
+      x.stroke()
+    }
+  })
+  const secMat = std('#ffffff', 0.7, 0, { map: hatch })
+  const T = R * 0.1
+  add(re, new THREE.CylinderGeometry(R, R, RH, 72, 1, true, ...cut), body, [0, base + RH / 2, 0])
+  add(re, new THREE.CylinderGeometry(R - T, R - T, RH, 72, 1, true, ...cut), inner, [0, base + RH / 2, 0])
+  for (const a of cut.map((c, i) => (i ? cut[0] + c : c))) {
+    const f = add(re, new THREE.PlaneGeometry(T, RH), secMat, [Math.sin(a) * (R - T / 2), base + RH / 2, Math.cos(a) * (R - T / 2)], [0, a + Math.PI / 2, 0])
+    f.material.side = THREE.DoubleSide
+    f.userData.noEdges = true
   }
-  // inside: showerhead, heated chuck, wafer and the film
-  add(re, new THREE.CylinderGeometry(R * 0.72, R * 0.72, 6 * k, 48, 1, false, ...cut), std('#c4c9cf', 0.3, 1), [0, RH + 5 * k, 0])
-  const heatMat = std('#5a2a1a', 0.5, 0.3, { emissive: new THREE.Color('#ff6a2a'), emissiveIntensity: 0.6 })
-  add(re, CYL(R * 0.6, R * 0.64, 22 * k, 48), heatMat, [0, 38 * k, 0])
-  add(re, CYL(R * 0.5, R * 0.5, 2.5 * k, 48), std('#4b4f7a', 0.15, 0.6), [0, 50.5 * k, 0])
+  // base plate, top flange and a flat lid, all cut on the same plane
+  add(re, new THREE.CylinderGeometry(R * 1.14, R * 1.18, base, 72, 1, false, ...cut), trim, [0, base / 2, 0])
+  add(re, new THREE.CylinderGeometry(R * 1.12, R * 1.12, 10 * k, 72, 1, false, ...cut), trim, [0, base + RH + 5 * k, 0])
+  add(re, new THREE.CylinderGeometry(R * 1.12, R * 1.12, 8 * k, 72, 1, false, ...cut), body, [0, base + RH + 14 * k, 0])
+  for (let i = 0; i < 14; i++) {
+    const a = cut[0] + ((i + 0.5) / 14) * cut[1]
+    for (const y of [base + 3 * k, base + RH + 20 * k]) add(re, CYL(3.6 * k, 3.6 * k, 5 * k, 6), std('#aeb4bc', 0.3, 0.8), [Math.sin(a) * R * 1.06, y, Math.cos(a) * R * 1.06])
+  }
+  // the gas inlet on the lid and a quartz viewport on the side
+  add(re, CYL(16 * k, 18 * k, 14 * k, 32), trim, [0, base + RH + 25 * k, 0])
+  add(re, CYL(7 * k, 7 * k, 14 * k, 20), trim, [0, base + RH + 39 * k, 0])
+  const port = Math.PI * 1.15
+  add(re, CYL(20 * k, 20 * k, 14 * k, 32), trim, [Math.sin(port) * R, base + RH * 0.55, Math.cos(port) * R], [Math.PI / 2, port, 0])
+  add(re, CYL(14 * k, 14 * k, 15 * k, 32), std('#bfe6f2', 0.05, 0, { transparent: true, opacity: 0.55, emissive: new THREE.Color('#ffb07a'), emissiveIntensity: 0.25 }), [Math.sin(port) * R, base + RH * 0.55, Math.cos(port) * R], [Math.PI / 2, port, 0]).userData.noEdges = true
+  // inside: the showerhead, the heated chuck, the wafer and the film
+  const showerY = base + RH - 8 * k
+  add(re, new THREE.CylinderGeometry(R * 0.74, R * 0.74, 4 * k, 48, 1, false, ...cut), std('#d9dde2', 0.3, 0.6), [0, showerY, 0])
+  const holes = []
+  for (let r = 1; r <= 4; r++)
+    for (let i = 0; i < r * 7; i++) {
+      const a = (i / (r * 7)) * Math.PI * 2
+      if (((a - cut[0]) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) > cut[1]) continue
+      holes.push(at(CYL(1.6 * k, 1.6 * k, 1 * k, 6), Math.sin(a) * r * R * 0.17, showerY - 2.2 * k, Math.cos(a) * r * R * 0.17))
+    }
+  add(re, mergeGeometries(holes), std('#6d737c', 0.5, 0.3)).userData.noEdges = true
+  const chuckY = base + 18 * k
+  add(re, CYL(R * 0.3, R * 0.36, chuckY - base, 40), trim, [0, base + (chuckY - base) / 2, 0])
+  add(re, CYL(R * 0.62, R * 0.62, 10 * k, 64), std('#d2d6db', 0.3, 0.7), [0, chuckY + 5 * k, 0])
+  const heatMat = std('#ffb07a', 0.4, 0, { emissive: new THREE.Color('#ff7a3a'), emissiveIntensity: 0.6 })
+  add(re, new THREE.TorusGeometry(R * 0.62, 1.6 * k, 8, 72), heatMat, [0, chuckY + 2 * k, 0], [Math.PI / 2, 0, 0]).userData.noEdges = true
+  const waferY = chuckY + 10.8 * k
+  add(re, CYL(R * 0.5, R * 0.5, 1.4 * k, 64), std('#8d92a8', 0.12, 0.85), [0, waferY, 0])
   const LAYERS = 10
   const film = Array.from({ length: LAYERS }, (_, i) => {
-    const col = i % 2 ? '#3d6fb6' : CORAL
-    const m = add(re, CYL(R * 0.48, R * 0.48, 1.6 * k, 48), std(col, 0.2, 0.3, { emissive: new THREE.Color(col), emissiveIntensity: 0.35, transparent: true, opacity: 0.9 }), [0, (52.5 + i * 1.7) * k, 0])
-    m.userData.noEdges = true
-    return m
+    const col = i % 2 ? '#7fb0e8' : '#f0a08f'
+    const f = add(re, CYL(R * 0.49, R * 0.49, 1.1 * k, 64), std(col, 0.25, 0.1, { emissive: new THREE.Color(col), emissiveIntensity: 0.25, transparent: true, opacity: 0.85 }), [0, waferY + (1.2 + i * 1.15) * k, 0])
+    f.userData.noEdges = true
+    return f
   })
-  const puffMat = [glow(CORAL, 1.2), glow('#5b8fe0', 1.2)]
+  const puffMat = [glow(CORAL, 1.1), glow('#5b8fe0', 1.1)]
   const puffs = Array.from({ length: 28 }, (_, i) => {
-    const m = decor(add(re, SPH(3.6 * k, 8), puffMat[0]))
-    m.userData.ang = (i * 2.399) % (Math.PI * 2)
-    m.userData.r = (0.15 + ((i * 37) % 10) / 13) * R * 0.6
-    m.userData.d = (i % 7) / 7
-    return m
+    const pm = decor(add(re, SPH(2.6 * k, 8), puffMat[0]))
+    pm.userData.ang = (i * 2.399) % (Math.PI * 2)
+    pm.userData.r = (0.15 + ((i * 37) % 10) / 13) * R * 0.6
+    pm.userData.d = (i % 7) / 7
+    return pm
   })
-  // gas lines from the precursor bottles through the valves into the lid
-  const valveMat = [std('#3a3f47', 0.4, 0.8, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0 }), std('#3a3f47', 0.4, 0.8, { emissive: new THREE.Color('#3d6fb6'), emissiveIntensity: 0 })]
-  const lines = [[700, 985, -1], [920, 985, 1]]
+  // two precursor cylinders, each through a diaphragm valve into the lid
+  const valveMat = [std(CORAL, 0.35, 0.1, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0 }), std('#5b8fe0', 0.35, 0.1, { emissive: new THREE.Color('#5b8fe0'), emissiveIntensity: 0 })]
+  const lineMat = std('#d5d9de', 0.25, 0.8)
+  const lidTop = base + RH + 39 * k
+  const lines = [[712, 1010, -1], [968, 1010, 1]]
   lines.forEach(([vx, vy, side], i) => {
-    const lid = V(810 + side * 45, 1115, RH / k + 40)
-    const valve = V(vx, vy, 150)
-    const bottle = V(1045, vy - 20 + i * 150, 0)
-    const pts = [bottle.clone().setY(150 * k), valve, lid.clone().setY(150 * k), lid]
-    add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.05), 64, 4 * k, 10, false), ss)
-    add(g, rbox(34 * k, 30 * k, 34 * k, 4 * k), valveMat[i], valve.toArray())
-    add(g, CYL(5 * k, 5 * k, 26 * k, 12), ss, [valve.x, valve.y + 26 * k, valve.z])
-    add(g, rbox(46 * k, 6 * k, 10 * k, 2 * k), std(i ? '#3d6fb6' : CORAL, 0.4, 0.2), [valve.x + 14 * k, valve.y + 40 * k, valve.z])
-    add(g, CYL(26 * k, 26 * k, 130 * k, 32), std(i ? '#cfd8e6' : '#e9d3cc', 0.3, 0.7), [bottle.x, 65 * k, bottle.z])
-    add(g, new THREE.SphereGeometry(26 * k, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), std(i ? '#cfd8e6' : '#e9d3cc', 0.3, 0.7), [bottle.x, 130 * k, bottle.z])
-    add(g, CYL(9 * k, 9 * k, 22 * k, 16), std(i ? '#3d6fb6' : CORAL, 0.4, 0.3), [bottle.x, 150 * k, bottle.z])
+    const inlet = new THREE.Vector3(re.position.x, lidTop, re.position.z)
+    const valve = V(vx, vy, 95)
+    const bottle = V(i ? 1052 : 585, i ? 1070 : 1080, 0)
+    const top = 190 * k
+    const pts = [new THREE.Vector3(bottle.x, top + 8 * k, bottle.z), new THREE.Vector3(bottle.x, top + 30 * k, bottle.z), valve, new THREE.Vector3(inlet.x + side * 20 * k, valve.y, inlet.z), new THREE.Vector3(inlet.x, lidTop + 20 * k, inlet.z), inlet]
+    add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 80, 2.6 * k, 10, false), lineMat)
+    // the valve: a steel body with the coloured pneumatic actuator on top
+    add(g, CYL(9 * k, 9 * k, 22 * k, 24), trim, valve.toArray(), [0, 0, Math.PI / 2])
+    add(g, CYL(8 * k, 9 * k, 10 * k, 24), trim, [valve.x, valve.y + 10 * k, valve.z])
+    add(g, CYL(11 * k, 11 * k, 18 * k, 28), valveMat[i], [valve.x, valve.y + 24 * k, valve.z])
+    add(g, CYL(11.4 * k, 11.4 * k, 2 * k, 28), trim, [valve.x, valve.y + 33 * k, valve.z])
+    // the cylinder: painted body, coloured shoulder, steel valve and handwheel
+    const paint = std('#eceae4', 0.45, 0.15)
+    add(g, CYL(24 * k, 24 * k, top - 40 * k, 40), paint, [bottle.x, (top - 40 * k) / 2, bottle.z])
+    add(g, new THREE.SphereGeometry(24 * k, 40, 14, 0, Math.PI * 2, 0, Math.PI / 2), std(i ? '#5b8fe0' : CORAL, 0.4, 0.1), [bottle.x, top - 40 * k, bottle.z], [0, 0, 0], [1, 0.9, 1])
+    add(g, CYL(24.4 * k, 24.4 * k, 10 * k, 40), std(i ? '#5b8fe0' : CORAL, 0.4, 0.1), [bottle.x, top - 45 * k, bottle.z])
+    add(g, CYL(6 * k, 7 * k, 22 * k, 16), trim, [bottle.x, top - 8 * k, bottle.z])
+    add(g, new THREE.TorusGeometry(9 * k, 1.8 * k, 8, 24), std('#3a3844', 0.5, 0.3), [bottle.x, top + 4 * k, bottle.z], [Math.PI / 2, 0, 0])
+    add(g, card(40 * k, 14 * k, 1 * k, textTex([i ? 'PRECURSOR B' : 'PRECURSOR A'], { w: 300, h: 100, bg: '#fbf9f4', fg: '#1e1b2e', font: '600 38px "IBM Plex Mono", monospace' })), [bottle.x, 70 * k, bottle.z + 24.6 * k]).userData.noEdges = true
   })
   // the signal cable from the board to the valves, with pulses on it
-  const cablePts = [V(450, 1115, 12), V(560, 1115, 40), V(640, 1040, 110), V(700, 985, 150)]
+  const cablePts = [V(450, 1115, 12), V(580, 1110, 30), V(670, 1060, 70), V(712, 1010, 95)]
   const cable = new THREE.CatmullRomCurve3(cablePts)
   add(g, new THREE.TubeGeometry(cable, 48, 3.2 * k, 8, false), std('#26242e', 0.6, 0.1))
   const pulses = [0, 1, 2].map(() => decor(add(g, SPH(6 * k, 12), glow(GOLD, 2))))
@@ -2053,7 +2105,7 @@ function ald({ fw, fh }) {
         m.visible = live && active && f > 0 && f < 1
         if (!m.visible) return
         m.material = puffMat[which]
-        const y = RH + 2 * k - f * (RH - 54 * k)
+        const y = showerY - 3 * k - f * (showerY - 3 * k - waferY - 12 * k)
         m.position.set(Math.sin(m.userData.ang + f) * m.userData.r, y, Math.cos(m.userData.ang + f) * m.userData.r)
       })
       const layers = step === 3 ? Math.min(LAYERS, Math.floor((c - 11) / 1.6) + 1) : 0
@@ -2222,31 +2274,257 @@ function cad({ fw, fh }) {
   const axis = decor(add(g, dashes(Q(263, 196, 0), Q(263, 196, 560), 1.8 * k, 14 * k, 10 * k), axisMat))
 
   // frame the drawing's top band, where the views are
-  const sheet = add(g, BOX(fw * 0.92, 0.001, fh * 0.62), std('#ffffff'), [0, 0, (0.33 - 0.5) * fh])
+  const sheet = add(g, BOX(fw * 0.94, 0.001, fh * 0.94), std('#ffffff'), [0, 0, 0])
   sheet.visible = false
   sheet.userData.noEdges = true
 
+  // CADME-1k's twelve modalities, grouped as in its Table I, standing as cards in the drawing's empty quarter
+  const GROUPS = [
+    ['Geometry & Documentation', '#4f78ad', ['3D Geometry', 'Eng. Drawing', 'Param. Script']],
+    ['Design Process', '#3b8660', ['Feature Tree', 'Param. Values', 'Unitless Params', 'Const. Graph']],
+    ['Assembly', '#b98a2c', ['Mate Graph', 'BOM', 'Exploded View']],
+    ['Semantic', '#7a63a6', ['Part Seg.', 'Nat. Language']],
+  ]
+  const ink = '#1e1b2e'
+  const icon = (x, name, col) => {
+    x.strokeStyle = ink
+    x.fillStyle = ink
+    x.lineWidth = 3
+    x.lineJoin = x.lineCap = 'round'
+    const cx = 128
+    const cy = 92
+    const L = (pts) => { x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.stroke() }
+    const O = (a, b, r, fill) => { x.beginPath(); x.arc(a, b, r, 0, Math.PI * 2); fill ? x.fill() : x.stroke() }
+    if (name === '3D Geometry') {
+      L([[cx - 30, cy - 10], [cx, cy - 26], [cx + 30, cy - 10], [cx, cy + 6], [cx - 30, cy - 10], [cx - 30, cy + 22], [cx, cy + 38], [cx + 30, cy + 22], [cx + 30, cy - 10]])
+      L([[cx, cy + 6], [cx, cy + 38]]); L([[cx - 30, cy + 6], [cx, cy + 22], [cx + 30, cy + 6]])
+    } else if (name === 'Eng. Drawing') {
+      x.strokeRect(cx - 44, cy - 28, 88, 62); x.strokeRect(cx - 36, cy - 20, 30, 26); x.strokeRect(cx + 4, cy - 12, 32, 10); x.strokeRect(cx - 36, cy + 14, 30, 10); O(cx - 21, cy - 7, 7)
+    } else if (name === 'Param. Script') {
+      x.font = '700 30px "IBM Plex Mono", monospace'; x.textAlign = 'center'; x.fillText('.py', cx, cy + 4)
+      L([[cx - 40, cy + 20], [cx + 30, cy + 20]]); L([[cx - 40, cy + 32], [cx + 10, cy + 32]])
+    } else if (name === 'Feature Tree') {
+      O(cx, cy - 24, 7, true); O(cx - 26, cy + 6, 7, true); O(cx + 26, cy + 6, 7, true); O(cx + 26, cy + 34, 7, true)
+      L([[cx, cy - 24], [cx - 26, cy + 6]]); L([[cx, cy - 24], [cx + 26, cy + 6]]); L([[cx + 26, cy + 6], [cx + 26, cy + 34]])
+    } else if (name === 'Param. Values') {
+      L([[cx - 40, cy + 10], [cx + 40, cy + 10]]); L([[cx - 40, cy], [cx - 40, cy + 20]]); L([[cx + 40, cy], [cx + 40, cy + 20]])
+      L([[cx - 32, cy + 4], [cx - 40, cy + 10], [cx - 32, cy + 16]]); L([[cx + 32, cy + 4], [cx + 40, cy + 10], [cx + 32, cy + 16]])
+      x.font = 'italic 600 26px Newsreader, serif'; x.textAlign = 'center'; x.fillText('L, r, θ', cx, cy - 12)
+    } else if (name === 'Unitless Params') {
+      x.font = 'italic 600 30px Newsreader, serif'; x.textAlign = 'center'; x.fillText('L', cx, cy - 8); x.fillText('D', cx, cy + 34); L([[cx - 26, cy + 4], [cx + 26, cy + 4]])
+    } else if (name === 'Const. Graph') {
+      const P = [[cx - 34, cy - 20], [cx + 30, cy - 24], [cx + 36, cy + 26], [cx - 28, cy + 30], [cx, cy + 2]]
+      ;[[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [2, 4]].forEach(([a, b]) => L([P[a], P[b]]))
+      P.forEach(([a, b]) => O(a, b, 6, true))
+    } else if (name === 'Mate Graph') {
+      x.strokeRect(cx - 46, cy - 12, 30, 30); x.strokeRect(cx + 16, cy - 12, 30, 30); L([[cx - 16, cy + 3], [cx + 16, cy + 3]]); O(cx, cy + 3, 7)
+    } else if (name === 'BOM') {
+      x.strokeRect(cx - 40, cy - 26, 80, 60); for (const yy of [-10, 6, 20]) L([[cx - 40, cy + yy], [cx + 40, cy + yy]]); L([[cx - 16, cy - 26], [cx - 16, cy + 34]])
+    } else if (name === 'Exploded View') {
+      for (const [yy, w] of [[-26, 50], [0, 60], [26, 50]]) x.strokeRect(cx - w / 2, cy + yy - 6, w, 12)
+      L([[cx + 44, cy - 30], [cx + 44, cy + 30]]); L([[cx + 38, cy - 24], [cx + 44, cy - 30], [cx + 50, cy - 24]]); L([[cx + 38, cy + 24], [cx + 44, cy + 30], [cx + 50, cy + 24]])
+    } else if (name === 'Part Seg.') {
+      x.fillStyle = '#e8604c'; x.fillRect(cx - 40, cy - 24, 38, 54); x.fillStyle = '#5b8fe0'; x.fillRect(cx - 2, cy - 24, 42, 26); x.fillStyle = '#e4b84f'; x.fillRect(cx - 2, cy + 2, 42, 28)
+      x.strokeRect(cx - 40, cy - 24, 80, 54)
+    } else if (name === 'Nat. Language') {
+      x.beginPath(); x.moveTo(cx - 44, cy - 28); x.lineTo(cx + 44, cy - 28); x.lineTo(cx + 44, cy + 18); x.lineTo(cx - 10, cy + 18); x.lineTo(cx - 26, cy + 34); x.lineTo(cx - 24, cy + 18); x.lineTo(cx - 44, cy + 18); x.closePath(); x.stroke()
+      L([[cx - 32, cy - 14], [cx + 32, cy - 14]]); L([[cx - 32, cy + 2], [cx + 16, cy + 2]])
+    }
+  }
+  const modTex = (group, col, name) =>
+    canvasTex(256, 180, (x, w, h) => {
+      x.fillStyle = '#fbf9f4'
+      x.fillRect(0, 0, w, h)
+      x.fillStyle = col
+      x.fillRect(0, 0, w, 30)
+      x.fillStyle = '#ffffff'
+      x.font = '600 15px "IBM Plex Mono", monospace'
+      x.textAlign = 'center'
+      x.fillText(group.toUpperCase(), w / 2, 21)
+      icon(x, name, col)
+      x.fillStyle = ink
+      x.textAlign = 'center'
+      x.font = '600 24px Inter, sans-serif'
+      x.fillText(name, w / 2, h - 16)
+      x.strokeStyle = col
+      x.lineWidth = 6
+      x.strokeRect(3, 3, w - 6, h - 6)
+    })
+  const MODS = []
+  const groupPins = []
+  const CW = 100
+  const CH = 70
+  const tiles = new THREE.Group()
+  g.add(tiles)
+  GROUPS.forEach(([gname, col, names], r) => {
+    names.forEach((name, i) => {
+      const tex = modTex(gname, col, name)
+      const face = std('#ffffff', 0.55, 0, { map: tex, emissive: new THREE.Color('#ffffff'), emissiveMap: tex, emissiveIntensity: 0 })
+      const edge = std(col, 0.5, 0.1)
+      const holder = new THREE.Group()
+      holder.position.set(...Q(588 + i * 114, 402 + r * 100))
+      tiles.add(holder)
+      const m = add(holder, BOX(CW * k, CH * k, 3 * k), [edge, edge, edge, edge, face, edge], [0, (CH / 2 + 1) * k, 0])
+      m.userData.noEdges = true
+      holder.rotation.x = -1.36
+      MODS.push({ name, holder, face, col })
+      if (i === 0) groupPins.push(pin(holder, [-CW / 2 * k, (CH + 4) * k, 0]))
+    })
+  })
+  // a beam from the lit card to the part
+  const beamMats = MODS.map((md) => glow(md.col, 1.2))
+  const beams = MODS.map((md, i) => {
+    const p = md.holder.position
+    const b = decor(add(g, dashes([p.x, p.y + (26 + CH * 0.8) * k, p.z - CH * 0.55 * k], Q(380, 250, T + 30), 1.6 * k, 10 * k, 7 * k), beamMats[i]))
+    b.visible = false
+    return b
+  })
+  // the detail panel: what the lit modality holds for this part
+  const panelTex = (draw) =>
+    canvasTex(512, 320, (x, w, h) => {
+      x.fillStyle = '#fbf9f4'
+      x.fillRect(0, 0, w, h)
+      x.lineJoin = x.lineCap = 'round'
+      draw(x, w, h)
+    })
+  const hdr = (x, t, col) => {
+    x.fillStyle = col
+    x.fillRect(0, 0, 512, 40)
+    x.fillStyle = '#fff'
+    x.font = '600 20px "IBM Plex Mono", monospace'
+    x.textAlign = 'left'
+    x.fillText(t, 18, 27)
+    x.textAlign = 'left'
+  }
+  const mono = (x, lines, y0, col = ink, size = 20) => {
+    x.font = `500 ${size}px "IBM Plex Mono", monospace`
+    lines.forEach((l, i) => {
+      x.fillStyle = Array.isArray(l) ? l[1] : col
+      x.fillText(Array.isArray(l) ? l[0] : l, 24, y0 + i * (size + 12))
+    })
+  }
+  const drawPlate = (x, ox, oy, s) => {
+    x.strokeStyle = ink
+    x.lineWidth = 3
+    x.strokeRect(ox, oy, s, s)
+    for (const [u, v] of [[0.2, 0.2], [0.8, 0.2], [0.8, 0.8], [0.2, 0.8]]) { x.beginPath(); x.arc(ox + u * s, oy + v * s, s * 0.04, 0, Math.PI * 2); x.stroke() }
+    x.beginPath(); x.arc(ox + s / 2, oy + s / 2, s * 0.24, 0, Math.PI * 2); x.stroke()
+  }
+  const PANELS = {
+    'Param. Script': panelTex((x) => {
+      hdr(x, 'MotorBase_NEMA23.py · rebuilds the tree', '#4f78ad')
+      mono(x, [['sk   = sketch(plane="top")', ink], ['body = extrude(sk, thickness)', ink], ['for c in corner_holes:', ink], ['    body = hole(body, c)', ink], ['body = bore(body, centre)', ink], ['# run it again: same part', '#3b8660']], 82)
+    }),
+    'Feature Tree': panelTex((x) => {
+      hdr(x, 'feature tree · ordered operations', '#3b8660')
+      const rows = [['Sketch', 0], ['Extrude', 1], ['Hole × 4', 2], ['Bore', 2]]
+      x.font = '600 24px "IBM Plex Mono", monospace'
+      rows.forEach(([t, d], i) => {
+        const X = 40 + d * 60
+        const Y = 92 + i * 56
+        x.fillStyle = '#3b8660'
+        x.beginPath(); x.arc(X, Y - 8, 9, 0, Math.PI * 2); x.fill()
+        x.fillStyle = ink
+        x.fillText(t, X + 22, Y)
+        if (i) { x.strokeStyle = '#3b8660'; x.lineWidth = 3; x.beginPath(); x.moveTo(40 + Math.min(d, 1) * 60, Y - 64 + (d > 1 && i > 2 ? -56 : 0)); x.lineTo(40 + Math.min(d, 1) * 60, Y - 8); x.lineTo(X - 9, Y - 8); x.stroke() }
+      })
+    }),
+    'Param. Values': panelTex((x) => {
+      hdr(x, 'parameters · the values that size it', '#3b8660')
+      drawPlate(x, 40, 70, 210)
+      x.font = '500 22px "IBM Plex Mono", monospace'
+      ;['width', 'depth', 'thickness', 'hole radius', 'bore radius'].forEach((t, i) => { x.fillStyle = ink; x.fillText(t, 290, 100 + i * 40) })
+      x.font = '500 16px "IBM Plex Mono", monospace'; x.fillStyle = '#3b8660'; x.fillText('change one, the tree rebuilds', 24, 306)
+    }),
+    'Unitless Params': panelTex((x) => {
+      hdr(x, 'unitless · each length over the diagonal', '#3b8660')
+      drawPlate(x, 40, 70, 210)
+      x.strokeStyle = '#3b8660'; x.lineWidth = 3; x.setLineDash([10, 8]); x.beginPath(); x.moveTo(40, 280); x.lineTo(250, 70); x.stroke(); x.setLineDash([])
+      x.font = 'italic 600 30px Newsreader, serif'; x.fillStyle = '#3b8660'; x.fillText('D', 150, 168)
+      x.font = '500 22px "IBM Plex Mono", monospace'
+      ;['width / D', 'depth / D', 'thickness / D', 'radius / D'].forEach((t, i) => { x.fillStyle = ink; x.fillText(t, 290, 110 + i * 44) })
+    }),
+    'Const. Graph': panelTex((x) => {
+      hdr(x, 'sketch constraints · relations, not sizes', '#3b8660')
+      drawPlate(x, 40, 70, 210)
+      x.font = '700 26px Inter, sans-serif'; x.fillStyle = '#3b8660'
+      x.fillText('⊥', 30, 70); x.fillText('∥', 140, 64); x.fillText('◎', 134, 186)
+      x.font = '500 21px "IBM Plex Mono", monospace'; x.fillStyle = ink
+      ;['coincident', 'concentric', 'parallel', 'perpendicular', 'tangent', 'distance · angle'].forEach((t, i) => x.fillText(t, 290, 92 + i * 36))
+    }),
+    'Mate Graph': panelTex((x) => {
+      hdr(x, 'assembly graph · parts joined by mates', '#b98a2c')
+      x.strokeStyle = ink; x.lineWidth = 3
+      x.strokeRect(40, 120, 170, 80); x.strokeRect(300, 120, 170, 80)
+      x.strokeStyle = '#b98a2c'; x.lineWidth = 5; x.beginPath(); x.moveTo(210, 160); x.lineTo(300, 160); x.stroke()
+      x.fillStyle = '#b98a2c'; x.beginPath(); x.arc(255, 160, 10, 0, Math.PI * 2); x.fill()
+      x.fillStyle = ink; x.font = '600 20px "IBM Plex Mono", monospace'; x.textAlign = 'center'
+      x.fillText('MotorBase', 125, 156); x.fillText('plate', 125, 182); x.fillText('NEMA 23', 385, 156); x.fillText('stepper', 385, 182)
+      x.fillStyle = '#b98a2c'; x.fillText('mate', 255, 132)
+      x.fillStyle = ink; x.font = '500 18px "IBM Plex Mono", monospace'; x.fillText('one of 14 mate kinds in the schema', 256, 264)
+    }),
+    BOM: panelTex((x) => {
+      hdr(x, 'bill of materials', '#b98a2c')
+      x.strokeStyle = ink; x.lineWidth = 2
+      for (const y of [70, 118, 166, 214]) { x.beginPath(); x.moveTo(30, y); x.lineTo(482, y); x.stroke() }
+      x.beginPath(); x.moveTo(400, 70); x.lineTo(400, 214); x.stroke()
+      x.font = '600 21px "IBM Plex Mono", monospace'; x.fillStyle = '#b98a2c'; x.fillText('PART', 44, 102); x.fillText('QTY', 418, 102)
+      x.fillStyle = ink; x.font = '500 21px "IBM Plex Mono", monospace'
+      x.fillText('MotorBase plate', 44, 150); x.fillText('1', 418, 150); x.fillText('NEMA 23 stepper', 44, 198); x.fillText('1', 418, 198)
+    }),
+    'Nat. Language': panelTex((x) => {
+      hdr(x, 'natural-language annotation', '#7a63a6')
+      x.fillStyle = ink; x.font = 'italic 500 30px Newsreader, serif'
+      ;['“A square base plate for a NEMA 23', 'stepper: a centre bore for the motor’s', 'boss and four corner holes for its', 'mounting screws.”'].forEach((l, i) => x.fillText(l, 30, 100 + i * 44))
+      x.font = '500 16px "IBM Plex Mono", monospace'; x.fillStyle = '#7a63a6'; x.fillText('illustrative wording', 30, 296)
+    }),
+  }
+  const panelFace = std('#ffffff', 0.55, 0, { emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.15 })
+  const panelEdge = std('#efe8da', 0.6)
+  const panel = add(g, BOX(300 * k, 188 * k, 4 * k), [panelEdge, panelEdge, panelEdge, panelEdge, panelFace, panelEdge], Q(760, 300, 150), [-0.3, 0, 0])
+  panel.userData.noEdges = true
+  panel.visible = false
+  let panelOn = null
+  // the part's own look for the modalities shown on it: a triangle mesh, and the part segmented by colour
+  const wire = new THREE.LineSegments(new THREE.WireframeGeometry(stages[5].geometry), new THREE.LineBasicMaterial({ color: '#4f78ad', transparent: true, opacity: 0.85 }))
+  plate.add(wire)
+  wire.visible = false
+  const ALU = new THREE.Color('#e4e7eb')
+  const BODY = new THREE.Color('#1f1d26')
+  const CAP = new THREE.Color('#c9ced4')
+  const SEG = [new THREE.Color('#5b8fe0'), new THREE.Color('#e8604c'), new THREE.Color('#e4b84f')]
   const [cx, , cz] = Q(263, 196)
+  const LOOP = 30
+  const M0 = 8
+  const SLOT = 1.8
   return {
     group: g,
-    anchors: { plate: pin(g, Q(405, 340, T)), drill: head, view: pin(hinge, [0, 0, -40 * k]), motor: label },
+    anchors: { part: pin(g, Q(263, 196, T + 260)), mods: pin(tiles, Q(760, 400, 30)) },
     update(t, rise, paper) {
       const kk = 1 - paper
-      const c = (t / 16) % 1
-      const ex = S(c, 0.06, 0.18) * (1 - S(c, 0.94, 1))
+      const tt = t % LOOP
+      // which modality is lit, and how far into its slot
+      const mi = tt >= M0 && tt < M0 + 12 * SLOT ? Math.floor((tt - M0) / SLOT) : -1
+      const ms = mi < 0 ? 0 : (tt - M0 - mi * SLOT) / SLOT
+      const on = (name) => mi >= 0 && MODS[mi].name === name
+      const win = (name) => (on(name) ? S(ms, 0, 0.18) * (1 - S(ms, 0.85, 1)) : 0)
+
+      // build the part: sketch, extrude, drill, mate the stepper
+      const ex = S(tt, 0.6, 1.8) * (1 - S(tt, LOOP - 0.6, LOOP))
       plate.scale.y = Math.max(0.02, ex)
       plate.visible = ex > 0.01
-      sketchMat.emissiveIntensity = (1 - ex) * 1.6 * kk
-      sk.visible = ex < 0.98 && kk > 0.2
+      const skGlow = Math.max(1 - ex, win('Const. Graph'))
+      sketchMat.emissiveIntensity = skGlow * 1.6 * kk
+      sk.visible = (ex < 0.98 || on('Const. Graph')) && kk > 0.2
+      sk.position.y = on('Const. Graph') ? (T + 2) * k : 0
 
-      // drilling: five plunges between 0.2 and 0.45
-      const d = (c - 0.2) / 0.25
-      const n = c < 0.2 ? 0 : c > 0.45 ? 5 : Math.min(5, Math.floor(d * 5))
-      const cutting = c >= 0.2 && c <= 0.45 && kk > 0.2
+      const d = (tt - 2.2) / 4
+      const n = tt < 2.2 ? 0 : tt > 6.2 ? 5 : Math.min(5, Math.floor(d * 5))
+      const cutting = tt >= 2.2 && tt <= 6.2 && kk > 0.2
       const local = (d * 5) % 1
-      const done = c > 0.94 ? 0 : n + (cutting && local > 0.62 ? 1 : 0)
-      stages.forEach((m, i) => (m.visible = i === Math.min(5, done)))
-      sinks.forEach((m, i) => (m.visible = ex > 0.9 && i < done))
+      const done = tt > LOOP - 0.6 ? 0 : n + (cutting && local > 0.62 ? 1 : 0)
+      stages.forEach((s, i) => (s.visible = i === Math.min(5, done)))
+      sinks.forEach((s, i) => (s.visible = ex > 0.9 && i < done))
       drill.visible = cutting
       if (cutting) {
         const [x, y, r] = CUTS[Math.min(4, n)]
@@ -2260,35 +2538,58 @@ function cad({ fw, fh }) {
         flutes.offset.y = -t * 6
         chuck.position.y = tipY + 110 * k
         head.position.y = tipY + 175 * k
-        chips.forEach((m) => {
-          const f = (local * 3 + m.userData.v) % 1
-          const a = m.userData.a + n
-          const rr = (r + 6 + f * 60 * m.userData.v) * k
-          m.position.set(px + Math.cos(a) * rr, (T + 6 + Math.sin(f * Math.PI) * 50 * m.userData.v) * k, pz + Math.sin(a) * rr)
-          m.rotation.set(t * 9 + a, t * 7, 0)
-          m.visible = plunge > 0.5
+        chips.forEach((ch) => {
+          const f = (local * 3 + ch.userData.v) % 1
+          const a = ch.userData.a + n
+          const rr = (r + 6 + f * 60 * ch.userData.v) * k
+          ch.position.set(px + Math.cos(a) * rr, (T + 6 + Math.sin(f * Math.PI) * 50 * ch.userData.v) * k, pz + Math.sin(a) * rr)
+          ch.rotation.set(t * 9 + a, t * 7, 0)
+          ch.visible = plunge > 0.5
         })
-      } else chips.forEach((m) => (m.visible = false))
+      } else chips.forEach((ch) => (ch.visible = false))
 
-      // the front view pops up, with projection lines while it stands
-      const up = S(c, 0.47, 0.55) * (1 - S(c, 0.9, 0.95))
-      hinge.rotation.x = up * Math.PI / 2
-      hingeR.rotation.x = S(c, 0.5, 0.58) * (1 - S(c, 0.9, 0.95)) * Math.PI / 2
-      rays.visible = up > 0.95 && kk > 0.2
-      rayMat.emissiveIntensity = 1.2 * kk
-
-      // the stepper comes down the axis and mates, then explodes and closes
-      const mate = S(c, 0.56, 0.68)
-      const apart = S(c, 0.72, 0.78) * (1 - S(c, 0.82, 0.88))
-      const away = S(c, 0.9, 0.95)
-      motor.visible = c > 0.55 && c < 0.96
+      const mate = S(tt, 6.4, 7.8)
+      const away = S(tt, LOOP - 2.2, LOOP - 1.4)
+      motor.visible = tt > 6.3 && tt < LOOP - 1.3
+      const apart = win('Exploded View')
       motor.position.set(cx, (T + 6 + (1 - mate) * 420 + apart * 25 + away * 420) * k, cz)
       motor.rotation.y = apart * 0.5
-      // the exploded view: each part lifts off the one below it along the axis
       parts.forEach((p) => (p.position.y = p.userData.y0 + p.userData.lift * apart))
       shaft.rotation.y = t * (mate > 0.99 && apart < 0.01 ? 6 : 0)
-      axis.visible = kk > 0.2 && c > 0.55 && c < 0.7
+      axis.visible = kk > 0.2 && ((tt > 6.3 && tt < 7.9) || on('Mate Graph'))
       axisMat.emissiveIntensity = kk
+
+      // the modalities shown on the part itself
+      const up = win('Eng. Drawing')
+      hinge.rotation.x = (up * Math.PI) / 2
+      hingeR.rotation.x = (up * Math.PI) / 2
+      rays.visible = up > 0.95 && kk > 0.2
+      rayMat.emissiveIntensity = 1.2 * kk
+      wire.visible = kk > 0.2 && on('3D Geometry')
+      const seg = win('Part Seg.')
+      alu.color.copy(ALU).lerp(SEG[0], seg)
+      bodyMat.color.copy(BODY).lerp(SEG[1], seg)
+      capMat.color.copy(CAP).lerp(SEG[2], seg)
+
+      // the cards: the lit one rises and sends its beam to the part
+      MODS.forEach((md, i) => {
+        const lit = i === mi ? S(ms, 0, 0.15) * (1 - S(ms, 0.88, 1)) : 0
+        md.holder.position.y = lit * 26 * k
+        md.holder.rotation.x = -1.36 + lit * 0.86
+        md.face.emissiveIntensity = (0.05 + lit * 0.5) * kk
+        beams[i].visible = kk > 0.2 && lit > 0.3
+        beamMats[i].emissiveIntensity = 1.2 * kk
+      })
+      // the panel, for the modalities that are records rather than looks
+      const pt = mi >= 0 ? PANELS[MODS[mi].name] : null
+      panel.visible = !!pt && kk > 0.2
+      if (pt && pt !== panelOn) {
+        panelOn = pt
+        panelFace.map = panelFace.emissiveMap = pt
+        panelFace.needsUpdate = true
+      }
+      const pop = pt ? S(ms, 0, 0.15) * (1 - S(ms, 0.88, 1)) : 0
+      panel.scale.setScalar(Math.max(0.001, pop))
     },
   }
 }
@@ -2743,7 +3044,7 @@ export const MODELS = {
   ald: { build: ald, onFigure: true, view: 1.0, dz: 0 },
   conv: { build: conv, onFigure: true, view: 0.95, dz: 0 },
   graph: { build: graph, onFigure: true },
-  crack: { build: crack, rot: -0.5, fit: 0.95, view: 0.95, dz: 0.1 },
-  cad: { build: cad, onFigure: true, view: 0.85, dz: -0.12 },
+  crack: { build: crack, rot: 0, fit: 0.95, view: 0.95, dz: 0.1 },
+  cad: { build: cad, onFigure: true, view: 0.9, dz: 0 },
   trace: { build: trace, onFigure: true, view: 0.8, dz: 0.12 },
 }

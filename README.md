@@ -15,11 +15,11 @@ no build step.
 
 | Spread | Entry | Figure | What stands up |
 | --- | --- | --- | --- |
-| 01 | *A Methodology for an FPGA Implementation of a PLC to Control an ALD System*, IJRC 2022 | the method, drawn for this site (the publisher blocks automated downloads) | realistic 3D: current runs the copper ladder; its symbols go into a converter and the Verilog types out on a screen; a bitstream goes onto the FPGA board; the board runs a cut-open reactor, valves A and B alternating while the film grows a layer per cycle |
+| 01 | *A Methodology for an FPGA Implementation of a PLC to Control an ALD System*, IJRC 2022 | the method, drawn for this site (the publisher blocks automated downloads) | realistic 3D: current runs the copper ladder; its symbols go into a converter and the Verilog types out on a screen; a bitstream goes onto the FPGA board; the board runs a reactor drawn as a hatched cutaway, two precursor cylinders feeding it through valves A and B in turn while the film grows a layer per cycle |
 | 02 | US 12,743,068 B1, AI-powered semantic-preserving conversion for HDLs (sole inventor) | FIG. 1 | realistic 3D work cell: a laptop (12) with ladder and Verilog on its screen, a glass network cloud (16), a server rack (14) whose AI model lights as code passes, a PLC in an open cabinet (18) and a six-axis robot (20) doing pick-and-place by inverse kinematics; code cards leave as ladder logic and come out of the servers as Verilog |
 | 03 | US 12,646,010 B2, leveraging a knowledge graph (JPMorgan Chase) | FIGURE 1 | the claimed method, illustrated in five steps on the patent's own graph: venture firms as pen-and-wash pop-up cut-outs of bank fronts and start-ups as shopfronts, with coins flowing along each investment; they lift into an embedding, Peer Group 160 clusters, VC 124 lands beside 144 and a new investment is predicted, then everything settles back with it drawn in |
 | 04 | *Neural Networks for Stress Intensity Factor Vertex Prediction*, 2026 | Fig. 2 | realistic 3D: a cracked plate in a test rig, the crack growing under load with a stress-field shader round its front; RANSAC knocks outliers off the FE dataset; the network takes the four ratios in and K comes out to vertices A and C |
-| 05 | *CADME-1k: A Multimodal Dataset for CAD Understanding*, 2026 | Fig. 2 | realistic 3D: the plate extrudes in aluminium and a drill cuts the holes and bore, the front and right views stand up, a NEMA 23 stepper mates and explodes into flange, stator and rear cap |
+| 05 | *CADME-1k: A Multimodal Dataset for CAD Understanding*, 2026 | Fig. 2 | realistic 3D: MotorBase_NEMA23 is sketched, extruded and drilled and its NEMA 23 stepper mates; then CADME-1k's 12 modalities light one by one as cards in Table I's four groups, and the part shows each (mesh, drawing views, script, feature tree, parameters, unitless parameters, constraint graph, mate graph, BOM, exploded view, part segmentation, natural language) |
 | 06 | *Traceability Review and Acquisition Compliance Engine*, 2026 | Fig. 1 | five steps as pen-and-wash pop-ups on the figure's boxes: a government building and a contractor's office send pages to two parser machines; requirement and passage chips meet at a retrieval desk under a two-ring gyroscope (keywords, embeddings); scales check them forward and back; the matrix's 72 bars rise on the reviewer's clipboard and a person's stamp comes down |
 
 - `index.html` — the page: the book's track, the reading card (title, authors, links).
@@ -39,7 +39,7 @@ no build step.
   drawing's own printing rises with them. Spreads 03 and 06 are pen-and-wash canvas art on
   die-cut cards (`popCard`); spreads 01, 02, 04 and 05 are realistic 3D models
   (brushed metal, emissive screens and LEDs, a stress-field shader on the crack, an
-  inverse-kinematics robot arm). Each model runs as a timed loop. Models next to the
+  inverse-kinematics robot arm). Each model runs as a timed loop. Callout labels keep off the model: `scene.js` passes the model's on-screen rectangle and `placeCallouts` puts labels above it, or beside it when they don't fit. Models next to the
   open spread are built ahead while the reader rests, so scrolling doesn't stall.
   A model's `view` and `dz` in `MODELS` tune how close the camera comes and where it
   aims. On localhost,
