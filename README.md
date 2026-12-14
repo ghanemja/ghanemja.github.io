@@ -42,7 +42,9 @@ no build step.
   inverse-kinematics robot arm). Each model runs as a timed loop. Callout labels keep off the model: `scene.js` passes the model's on-screen rectangle and `placeCallouts` puts labels above it, or beside it when they don't fit. Models next to the
   open spread are built ahead while the reader rests, so scrolling doesn't stall.
   A model's `view` and `dz` in `MODELS` tune how close the camera comes and where it
-  aims. On localhost,
+  aims. A fitted model can instead be set on its drawing with
+  `place: [width, centreX, frontY]` (fractions of the figure); the crack plate uses it
+  so it stands on Fig. 2's drawn plate. On localhost,
   `window.__book.clock.t = 12` jumps every animation to that moment, for checking
   them frame by frame.
 - Cache busting: every relative import in `book/` and the script tag in `index.html`
