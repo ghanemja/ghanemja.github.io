@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { LINE, inkify } from './ink.js?v=31'
+import { LINE, inkify } from './ink.js?v=32'
 
 /**
  * What stands up off each figure. Every model is built from the figure it
@@ -3044,7 +3044,7 @@ export const MODELS = {
   ald: { build: ald, onFigure: true, view: 1.0, dz: 0 },
   conv: { build: conv, onFigure: true, view: 0.95, dz: 0 },
   graph: { build: graph, onFigure: true },
-  crack: { build: crack, rot: 0, fit: 0.95, view: 0.95, dz: 0.1 },
+  crack: { build: crack, rot: 0.45, fit: 0.95, view: 0.95, dz: 0.1 },
   cad: { build: cad, onFigure: true, view: 0.9, dz: 0 },
   trace: { build: trace, onFigure: true, view: 0.8, dz: 0.12 },
 }

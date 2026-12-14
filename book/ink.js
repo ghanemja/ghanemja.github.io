@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { paperTooth } from './paper.js?v=31'
+import { paperTooth } from './paper.js?v=32'
 
 /**
  * The 2D-to-3D transition. Two shared uniforms:
