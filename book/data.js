@@ -69,7 +69,7 @@ export const ENTRIES = [
       ['board', 'FPGA running the converted ladder logic'],
       ['film', 'Film grows one atomic layer per cycle'],
     ],
-    modelNote: 'The paper’s method in four steps, as pop-ups on the drawing: power runs the ladder’s copper rungs; its symbols fly into a converter whose gears turn and come out as Verilog lines; the code goes onto the FPGA as a bitstream and the chip lights; and the board runs a cut-open reactor, valves A and B taking turns while the film on the wafer grows one atomic layer per cycle.',
+    modelNote: 'The method as a working bench, in 3D: current runs the copper ladder and VALVE_A’s coil energises; the ladder symbols go into a converter and the Verilog types itself out on a screen; the code goes onto an FPGA prototyping board as a bitstream; and the board drives a cut-open reactor, valves A and B taking turns while the film on the wafer grows one atomic layer per cycle.',
     abstract:
       'An industrial cold-walled ALD system controlled by either a traditional PLC or an FPGA prototyping board. Ladder-diagram control for the PLC is converted to Verilog HDL and programmed onto an FPGA that runs the real machine, with finer timing control, more I/O and lower power than the PLC.',
     bibtex: `@article{jamieson2022fpga,
@@ -120,7 +120,7 @@ export const ENTRIES = [
       ['controller', 'Controller runs the converted code'],
       ['robot', 'The industrial robot it drives'],
     ],
-    modelNote: 'Each part of FIG. 1 stands on its own drawing. Code cards leave the device as ladder logic and come out of the servers as Verilog on their way to the robot.',
+    modelNote: 'FIG. 1 as a working cell, each part on the line that drew it: a laptop (device 12) with ladder logic on the left of its screen and Verilog on the right; the network (16) as a glass cloud; a rack of conversion servers (14) whose AI model lights as code passes through; the controller (18), a PLC on a DIN rail in an open cabinet; and a six-axis industrial robot (20) moving a part between two fixtures. Code cards leave the device as ladder logic and come out of the servers as Verilog.',
     abstract:
       'Systems and methods for providing semantic preserving conversion of code into hardware dedicated languages. A prompt is generated at a personal electronic device for building or providing code for conversion. The received code is processed through an artificial intelligence powered model which analyzes semantics of the provided code and converts it into at least one HDL. The converted code is transmitted to the controller for execution at the industrial equipment.',
   },
@@ -198,7 +198,7 @@ export const ENTRIES = [
       ['net', 'Neural surrogate replaces interpolation'],
       ['data', 'Finite-element dataset, cleaned by RANSAC'],
     ],
-    modelNote: 'The section from Fig. 2, told in four steps: load cycles grow the corner crack; an iterative RANSAC filter knocks the outliers out of the finite-element dataset; AFGROW’s interpolation table tips over and the network takes its place, the four geometry ratios flying in and the stress intensity at vertices A and C coming out.',
+    modelNote: 'A cracked plate in a test rig, in 3D: load cycles grow the corner crack, the stress field glowing round its front; an iterative RANSAC filter knocks the outliers off the finite-element dataset; and the network takes the four geometry ratios in and gives the stress intensity at vertices A and C.',
     abstract:
       'Fatigue life prediction tools like AFGROW interpolate between expensive stress intensity factor solutions. A neural network surrogate for the finite-width corner-cracked hole outperforms that interpolation in low-data regimes, cutting MAPE from 2.77% to 1.60% with R² above 0.99, while denser synthetic grids favour traditional interpolation, so adoption should follow an analysis of data density.',
     bibtex: `@techreport{hokaj2026sif,
@@ -242,7 +242,7 @@ export const ENTRIES = [
       ['view', 'The front view, popped up off the page'],
       ['motor', 'The NEMA 23 stepper mates, then explodes'],
     ],
-    modelNote: 'MotorBase_NEMA23, built on its own drawing in five steps: the sketch lights, the plate extrudes and a drill cuts the holes and bore where the view has them, the front and right views stand up off the page, the NEMA 23 stepper mates and opens into an exploded view, and the part’s modalities fan up as cards: visual, geometric, symbolic and textual.',
+    modelNote: 'MotorBase_NEMA23, made in 3D on its own drawing: the plate extrudes in aluminium and a drill cuts the holes and bore where the view has them, the front and right views stand up off the page, and the NEMA 23 stepper mates and opens into an exploded view of flange, stator and rear cap.',
     abstract:
       'CADME-1k represents the CAD creation process visually, geometrically, symbolically and textually: 1,000 engineering assemblies across 12 modalities, so AI systems can move from recognising what an object looks like toward understanding how it is constructed and how it can be modified. The paper details one supported task, constraint extraction.',
     bibtex: `@techreport{goldstein2026cadme,

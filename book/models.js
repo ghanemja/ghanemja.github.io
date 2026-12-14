@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { LINE, inkify } from './ink.js?v=29'
+import { LINE, inkify } from './ink.js?v=30'
 
 /**
  * What stands up off each figure. Every model is built from the figure it
@@ -212,152 +212,467 @@ function conv({ fw, fh }) {
   const g = new THREE.Group()
   const P = (u, v, y = 0) => [(u - 0.5) * fw, y, (v - 0.5) * fh]
   const s = fw
-  const cream = std(CREAM, 0.55)
   const dk = dark()
   const st = steel()
+  const alu = std('#d5d9de', 0.35, 0.85)
+  const gunmetal = std('#3a3844', 0.4, 0.6)
+  const glowMat = (c, i = 0) => std(c, 0.4, 0, { emissive: new THREE.Color(c), emissiveIntensity: i })
 
-  // 12: the personal electronic device, ladder on the left of its screen and Verilog on the right
-  const screen = canvasTex(320, 200, (x, w, h) => {
-    x.fillStyle = '#1e1b2e'
+  // 12: the personal electronic device, a laptop with ladder logic on the left of its screen and Verilog on the right
+  const screen = canvasTex(512, 320, (x, w, h) => {
+    x.fillStyle = '#17151f'
     x.fillRect(0, 0, w, h)
+    x.fillStyle = '#26232f'
+    x.fillRect(0, 0, w, 26)
+    ;['#e8604c', '#e4b84f', '#8ee0c3'].forEach((c, i) => {
+      x.fillStyle = c
+      x.beginPath()
+      x.arc(16 + i * 18, 13, 5, 0, Math.PI * 2)
+      x.fill()
+    })
+    x.font = '500 14px "IBM Plex Mono", monospace'
     x.fillStyle = '#e8604c'
-    x.font = '500 13px "IBM Plex Mono", monospace'
-    x.fillText('LADDER', 14, 22)
+    x.fillText('LADDER', 18, 52)
     x.fillStyle = '#8ee0c3'
-    x.fillText('VERILOG', 170, 22)
+    x.fillText('VERILOG', 270, 52)
     x.strokeStyle = '#f4f1ea'
-    x.lineWidth = 2
+    x.lineWidth = 2.5
+    x.beginPath()
+    x.moveTo(14, 66)
+    x.lineTo(14, 300)
+    x.moveTo(240, 66)
+    x.lineTo(240, 300)
+    x.stroke()
     for (let r = 0; r < 4; r++) {
-      const y = 50 + r * 36
+      const y = 92 + r * 56
       x.beginPath()
       x.moveTo(14, y)
-      x.lineTo(40, y)
-      x.moveTo(40, y - 9)
-      x.lineTo(40, y + 9)
-      x.moveTo(48, y - 9)
-      x.lineTo(48, y + 9)
-      x.moveTo(48, y)
-      x.lineTo(110, y)
+      x.lineTo(50, y)
+      x.moveTo(50, y - 13)
+      x.lineTo(50, y + 13)
+      x.moveTo(62, y - 13)
+      x.lineTo(62, y + 13)
+      x.moveTo(62, y)
+      x.lineTo(100, y)
+      x.moveTo(100, y - 13)
+      x.lineTo(100, y + 13)
+      x.moveTo(112, y - 13)
+      x.lineTo(112, y + 13)
+      x.moveTo(112, y)
+      x.lineTo(175, y)
+      x.moveTo(203, y)
+      x.lineTo(240, y)
       x.stroke()
       x.beginPath()
-      x.arc(120, y, 9, 0, Math.PI * 2)
+      x.arc(189, y, 13, 0, Math.PI * 2)
       x.stroke()
     }
     x.fillStyle = '#e4b84f'
-    x.fillRect(150, 30, 2, 160)
-    x.font = '500 12px "IBM Plex Mono", monospace'
-    ;['always @(posedge', '  clk) begin', ' pump <= (start', '   | pump)&~stop;', ' valve <= pump;', 'end', '// tested ✓'].forEach((l, i) => {
-      x.fillStyle = i === 6 ? '#e4b84f' : '#f4f1ea'
-      x.fillText(l, 160, 50 + i * 21)
+    x.fillRect(256, 66, 2, 234)
+    x.font = '500 16px "IBM Plex Mono", monospace'
+    ;['always @(posedge', '  clk) begin', ' pump <= (start', '   | pump)&~stop;', ' valve <= pump;', 'end', '', '// tested ✓'].forEach((l, i) => {
+      x.fillStyle = i === 7 ? '#e4b84f' : '#f4f1ea'
+      x.fillText(l, 268, 92 + i * 28)
     })
   })
-  const [mx, , mz] = P(0.134, 0.6)
-  add(g, rbox(0.25 * s, 0.15 * s, 0.012 * s, 0.006 * s), dk, [mx, 0.11 * s, mz])
-  add(g, new THREE.PlaneGeometry(0.235 * s, 0.135 * s), std('#ffffff', 0.4, 0, { map: screen, emissive: new THREE.Color('#ffffff'), emissiveMap: screen, emissiveIntensity: 0.35 }), [mx, 0.11 * s, mz + 0.0065 * s]).userData.noEdges = true
-  add(g, BOX(0.025 * s, 0.035 * s, 0.012 * s), dk, [mx, 0.02 * s, mz - 0.01 * s])
-  add(g, BOX(0.09 * s, 0.006 * s, 0.05 * s), dk, [mx, 0.003 * s, mz - 0.01 * s])
-  const [kx, , kz] = P(0.106, 0.806)
-  add(g, rbox(0.17 * s, 0.05 * s, 0.012 * s, 0.006 * s), cream, [kx, 0.006 * s, kz], [-Math.PI / 2, 0, 0])
+  const [mx, , mz] = P(0.15, 0.62)
+  const lap = new THREE.Group()
+  lap.position.set(mx, 0, mz)
+  lap.rotation.y = 0.12
+  g.add(lap)
+  const LW = 0.3 * s
+  const LD = 0.2 * s
+  const LT = 0.012 * s
+  add(lap, rbox(LW, LD, LT, 0.012 * s), alu, [0, LT / 2, 0], [-Math.PI / 2, 0, 0])
+  // the keyboard well and its keys, the trackpad
+  add(lap, BOX(LW * 0.86, 0.001 * s, LD * 0.42), std('#24222b', 0.6), [0, LT + 0.0002 * s, -LD * 0.12])
   const keys = []
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 10; c++) keys.push(at(BOX(0.012 * s, 0.006 * s, 0.011 * s), kx - 0.072 * s + c * 0.016 * s, 0.014 * s, kz - 0.015 * s + r * 0.015 * s))
-  add(g, mergeGeometries(keys), std('#d9d2c2', 0.6))
-  const [ox, , oz] = P(0.247, 0.806)
-  add(g, SPH(0.022 * s, 20), cream, [ox, 0.008 * s, oz], [0, 0, 0], [0.8, 0.45, 1.15])
-
-  // 14: the conversion servers, with the AI model's glow behind the slots
-  const [sx, , sz] = P(0.446, 0.208)
-  add(g, rbox(0.1 * s, 0.24 * s, 0.075 * s, 0.006 * s), std('#59566a', 0.45, 0.4), [sx, 0.12 * s, sz])
-  const slots = []
-  const slotLeds = []
   for (let r = 0; r < 5; r++)
-    for (let c = 0; c < 2; c++) {
-      if (r === 4 && c === 1) continue
-      slots.push(at(BOX(0.035 * s, 0.026 * s, 0.006 * s), sx - 0.021 * s + c * 0.042 * s, 0.205 * s - r * 0.042 * s, sz + 0.038 * s))
-      slotLeds.push(at(BOX(0.005 * s, 0.005 * s, 0.004 * s), sx - 0.033 * s + c * 0.042 * s, 0.205 * s - r * 0.042 * s, sz + 0.042 * s))
-    }
-  add(g, mergeGeometries(slots), cream)
-  const blink = add(g, mergeGeometries(slotLeds), std('#8ee0c3', 0.4, 0, { emissive: new THREE.Color('#8ee0c3'), emissiveIntensity: 0 }))
-  blink.userData.noEdges = true
-  const tag = add(g, card(0.11 * s, 0.035 * s, 0.003 * s, textTex(['LD → HDL', 'AI CONVERTER'], { w: 256, h: 82, bg: '#1e1b2e', fg: '#e4b84f', font: '600 30px Newsreader, serif', sub: '500 15px "IBM Plex Mono", monospace' })), [sx, 0.265 * s, sz])
+    for (let c = 0; c < 13; c++) keys.push(at(BOX(0.0165 * s, 0.003 * s, 0.0145 * s), -LW * 0.41 + c * 0.0198 * s + 0.008 * s, LT + 0.0015 * s, -LD * 0.3 + r * 0.0176 * s))
+  keys.push(at(BOX(0.12 * s, 0.003 * s, 0.0145 * s), 0, LT + 0.0015 * s, -LD * 0.3 + 5 * 0.0176 * s))
+  add(lap, mergeGeometries(keys), std('#1c1a22', 0.55, 0.1))
+  add(lap, rbox(0.1 * s, 0.06 * s, 0.0012 * s, 0.006 * s), std('#c8ccd2', 0.25, 0.8), [0, LT + 0.0002 * s, LD * 0.28], [-Math.PI / 2, 0, 0])
+  // the lid on its hinge, open past upright
+  const lid = new THREE.Group()
+  lid.position.set(0, LT, -LD / 2 + 0.004 * s)
+  lid.rotation.x = -0.22
+  lap.add(lid)
+  add(lid, CYL(0.006 * s, 0.006 * s, LW * 0.8, 20), gunmetal, [0, 0, 0], [0, 0, Math.PI / 2])
+  add(lid, rbox(LW, LD * 0.95, 0.008 * s, 0.01 * s), alu, [0, LD * 0.475, -0.003 * s])
+  add(lid, BOX(LW * 0.97, LD * 0.92, 0.001 * s), std('#0f0e14', 0.2, 0.2), [0, LD * 0.48, 0.0012 * s])
+  const scr = add(lid, new THREE.PlaneGeometry(LW * 0.92, LD * 0.84), std('#ffffff', 0.25, 0, { map: screen, emissive: new THREE.Color('#ffffff'), emissiveMap: screen, emissiveIntensity: 0.55 }), [0, LD * 0.49, 0.0019 * s])
+  scr.userData.noEdges = true
+  const devicePin = pin(lid, [0, LD * 0.95, 0.002 * s])
+
+  // 14: the conversion servers, a rack of machines with the AI model's GPUs in the middle
+  const [sx, , sz] = P(0.446, 0.2)
+  const rack = new THREE.Group()
+  rack.position.set(sx, 0, sz)
+  g.add(rack)
+  const RW = 0.15 * s
+  const RH = 0.34 * s
+  const RD = 0.11 * s
+  const frame = std('#2a2832', 0.45, 0.5)
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) add(rack, BOX(0.008 * s, RH, 0.008 * s), frame, [(x * (RW - 0.008 * s)) / 2, RH / 2 + 0.012 * s, (z * (RD - 0.008 * s)) / 2])
+  add(rack, rbox(RW + 0.004 * s, RD + 0.004 * s, 0.012 * s, 0.003 * s), frame, [0, RH + 0.018 * s, 0], [-Math.PI / 2, 0, 0])
+  add(rack, BOX(RW + 0.004 * s, 0.012 * s, RD + 0.004 * s), frame, [0, 0.006 * s, 0])
+  // side panels and the back, darker
+  const side = std('#34313d', 0.5, 0.45)
+  for (const x of [-1, 1]) add(rack, BOX(0.002 * s, RH, RD - 0.012 * s), side, [(x * (RW - 0.004 * s)) / 2, RH / 2 + 0.012 * s, 0])
+  add(rack, BOX(RW - 0.01 * s, RH, 0.002 * s), side, [0, RH / 2 + 0.012 * s, -RD / 2 + 0.004 * s])
+  // each machine's front, drawn once per kind; the glowing parts drawn again for the emissive map
+  const unitTex = (kind, glowOnly) =>
+    canvasTex(256, kind === 'gpu' ? 96 : kind === 'stor' ? 48 : 24, (x, w, h) => {
+      x.fillStyle = glowOnly ? '#000' : kind === 'gpu' ? '#2d2b36' : '#c7cbd1'
+      x.fillRect(0, 0, w, h)
+      if (!glowOnly) {
+        x.fillStyle = 'rgba(0,0,0,.35)'
+        x.fillRect(0, 0, 10, h)
+        x.fillRect(w - 10, 0, 10, h)
+      }
+      if (kind === '1u') {
+        for (let i = 0; i < 8; i++) {
+          if (!glowOnly) {
+            x.fillStyle = '#4b4956'
+            x.fillRect(20 + i * 22, 4, 19, 16)
+            x.fillStyle = '#9aa0a8'
+            x.fillRect(22 + i * 22, 15, 15, 2)
+          }
+          x.fillStyle = i % 3 ? '#8ee0c3' : '#e4b84f'
+          x.fillRect(35 + i * 22, 6, 3, 3)
+        }
+        if (!glowOnly) {
+          x.fillStyle = '#3a3844'
+          for (let i = 0; i < 9; i++) x.fillRect(200 + i * 5, 5, 2, 14)
+        }
+      } else if (kind === 'gpu') {
+        // a honeycomb intake with the cards' light behind it
+        for (let r = 0; r < 9; r++)
+          for (let c = 0; c < 22; c++) {
+            const cx = 24 + c * 9.6 + (r % 2) * 4.8
+            const cy = 10 + r * 9.2
+            x.fillStyle = glowOnly ? '#8ee0c3' : '#143d35'
+            x.beginPath()
+            for (let k = 0; k < 6; k++) x.lineTo(cx + 3.6 * Math.cos((k * Math.PI) / 3), cy + 3.6 * Math.sin((k * Math.PI) / 3))
+            x.fill()
+          }
+        x.fillStyle = glowOnly ? '#000' : '#2d2b36'
+        x.fillRect(150, 30, 80, 36)
+        x.fillStyle = glowOnly ? '#8ee0c3' : '#8ee0c3'
+        x.font = '600 15px "IBM Plex Mono", monospace'
+        x.fillText('AI MODEL', 156, 54)
+      } else if (kind === 'sw') {
+        for (let i = 0; i < 24; i++) {
+          if (!glowOnly) {
+            x.fillStyle = '#26242c'
+            x.fillRect(22 + i * 9, 8, 7, 9)
+          }
+          x.fillStyle = i % 5 === 2 ? '#e4b84f' : '#8ee0c3'
+          x.fillRect(23 + i * 9, 5, 2, 2)
+        }
+      } else if (kind === 'stor') {
+        for (let r = 0; r < 2; r++)
+          for (let i = 0; i < 6; i++) {
+            if (!glowOnly) {
+              x.fillStyle = '#3e3c48'
+              x.fillRect(22 + i * 36, 4 + r * 21, 33, 18)
+            }
+            x.fillStyle = '#8ee0c3'
+            x.fillRect(48 + i * 36, 8 + r * 21, 4, 3)
+          }
+      }
+    })
+  const kinds = { '1u': 1, gpu: 4, sw: 1, stor: 2 }
+  const mats = {}
+  for (const k of Object.keys(kinds)) {
+    const map = unitTex(k, false)
+    const em = unitTex(k, true)
+    mats[k] = std('#ffffff', 0.45, 0.3, { map, emissive: new THREE.Color('#ffffff'), emissiveMap: em, emissiveIntensity: 0.6 })
+  }
+  const U = RH / 22
+  const order = ['sw', 'sw', '1u', '1u', '1u', 'gpu', 'gpu', '1u', '1u', 'stor', 'stor']
+  let y = RH + 0.012 * s - U * 0.6
+  const fronts = []
+  for (const k of order) {
+    const h = kinds[k] * U - 0.0012 * s
+    y -= kinds[k] * U
+    const body = std(k === 'gpu' ? '#2d2b36' : '#b8bcc3', 0.45, 0.5)
+    const m = add(rack, BOX(RW - 0.018 * s, h, RD - 0.02 * s), [body, body, body, body, mats[k], body], [0, y + (kinds[k] * U) / 2, 0.002 * s])
+    m.userData.noEdges = true
+    fronts.push(m)
+    y -= 0.0002 * s
+  }
+  // patch cables down the right of the switches
+  const cableCols = ['#8ee0c3', '#e4b84f', '#e8604c', '#6f8fcf']
+  for (let i = 0; i < 4; i++) {
+    const x0 = -RW * 0.3 + i * 0.022 * s
+    const yTop = RH + 0.012 * s - U * 1.6
+    add(rack, tube([[x0, yTop, RD / 2 - 0.004 * s], [x0 + 0.004 * s, yTop - 0.01 * s, RD / 2 + 0.005 * s], [RW / 2 - 0.016 * s, yTop - 0.014 * s - i * 0.003 * s, RD / 2 + 0.005 * s], [RW / 2 - 0.012 * s, yTop - 0.06 * s, RD / 2 + 0.003 * s], [RW / 2 - 0.012 * s, 0.03 * s, RD / 2 - 0.004 * s]], 0.0012 * s, 48, 6), std(cableCols[i], 0.6))
+  }
+  const tag = add(rack, card(0.12 * s, 0.032 * s, 0.003 * s, textTex(['AI CONVERTER', 'LD → HDL'], { w: 320, h: 86, bg: '#1e1b2e', fg: '#e4b84f', font: '600 30px Newsreader, serif', sub: '500 16px "IBM Plex Mono", monospace' })), [0, RH + 0.045 * s, 0])
   tag.userData.noEdges = true
+  const gpuMat = mats.gpu
+  const ledMats = [mats['1u'], mats.sw, mats.stor]
 
-  // 16: the network, a cloud on a stalk the way a pop-up book holds one up
+  // 16: the network, a glass cloud over a hub, the links of the figure running into it
   const [cx, , cz] = P(0.446, 0.61)
-  add(g, CYL(0.004 * s, 0.004 * s, 0.13 * s, 8), cream, [cx, 0.065 * s, cz])
+  add(g, CYL(0.03 * s, 0.034 * s, 0.01 * s, 32), gunmetal, [cx, 0.005 * s, cz])
+  const hubRing = add(g, new THREE.TorusGeometry(0.031 * s, 0.0018 * s, 8, 40), glowMat('#8ee0c3', 0.8), [cx, 0.0105 * s, cz], [Math.PI / 2, 0, 0])
+  hubRing.userData.noEdges = true
+  const beam = add(g, CYL(0.006 * s, 0.006 * s, 0.11 * s, 16, 1, true), std('#8ee0c3', 0.4, 0, { emissive: new THREE.Color('#8ee0c3'), emissiveIntensity: 0.6, transparent: true, opacity: 0.35, depthWrite: false }), [cx, 0.065 * s, cz])
+  beam.userData.noEdges = true
+  const cloud = new THREE.Group()
+  cloud.position.set(cx, 0.16 * s, cz)
+  g.add(cloud)
   const puffs = []
-  for (const [dx, dy, r] of [[0, 0.02, 0.05], [-0.055, 0, 0.038], [0.055, 0.004, 0.04], [-0.025, -0.02, 0.035], [0.028, -0.018, 0.036], [0.09, -0.012, 0.028], [-0.088, -0.014, 0.027]])
-    puffs.push(at(SPH(r * s, 20).scale(1, 1, 0.7), cx + dx * s, 0.16 * s + dy * s, cz))
-  add(g, mergeGeometries(puffs), std('#f7f4ee', 0.7))
+  for (const [dx, dy, r] of [[0, 0.022, 0.05], [-0.055, 0, 0.038], [0.055, 0.004, 0.04], [-0.025, -0.02, 0.035], [0.028, -0.018, 0.036], [0.09, -0.012, 0.028], [-0.088, -0.014, 0.027]])
+    puffs.push(at(SPH(r * s, 24).scale(1, 1, 0.75), dx * s, dy * s, 0))
+  const glass = add(cloud, mergeGeometries(puffs), std('#eaf2f6', 0.12, 0, { transparent: true, opacity: 0.42, depthWrite: false }))
+  glass.userData.noEdges = true
+  glass.renderOrder = 2
+  // the routes inside it, nodes and links that light as code passes
+  const nodes = [[-0.07, -0.01, 0], [-0.03, 0.025, 0.01], [0.01, -0.012, -0.012], [0.045, 0.028, 0.006], [0.08, -0.008, 0], [0, 0.045, -0.006], [-0.045, -0.025, -0.01], [0.04, -0.028, 0.012]].map(([a, b, c]) => [a * s, b * s, c * s])
+  const links = [[0, 1], [1, 2], [2, 3], [3, 4], [1, 5], [5, 3], [0, 6], [6, 2], [2, 7], [7, 4]]
+  const netMat = glowMat('#8ee0c3', 0.9)
+  add(cloud, mergeGeometries(nodes.map((p) => at(SPH(0.004 * s, 10), ...p))), netMat).userData.noEdges = true
+  add(cloud, mergeGeometries(links.map(([a, b]) => rod(nodes[a], nodes[b], 0.0009 * s, 5))), netMat).userData.noEdges = true
 
-  // 18: the controller, a PLC on a DIN rail
-  const [px, , pz] = P(0.708, 0.516)
-  add(g, BOX(0.15 * s, 0.012 * s, 0.03 * s), st, [px, 0.006 * s, pz])
-  const ctrl = new THREE.Group()
-  ctrl.position.set(px, 0, pz)
-  g.add(ctrl)
-  add(ctrl, rbox(0.045 * s, 0.075 * s, 0.06 * s, 0.004 * s), std('#59566a', 0.45, 0.3), [-0.045 * s, 0.045 * s, 0])
-  for (let i = 0; i < 4; i++) add(ctrl, rbox(0.018 * s, 0.07 * s, 0.055 * s, 0.003 * s), std(i % 2 ? CREAM : '#d9d2c2', 0.5), [-0.008 * s + i * 0.021 * s, 0.042 * s, 0])
+  // 18: the controller, a PLC on a DIN rail in an opened control cabinet
+  const [px, , pz] = P(0.712, 0.5)
+  const cab = new THREE.Group()
+  cab.position.set(px, 0, pz)
+  cab.rotation.y = -0.18
+  g.add(cab)
+  const CW = 0.2 * s
+  const CH = 0.15 * s
+  const CD = 0.06 * s
+  const grey = std('#cfd2cc', 0.5, 0.25)
+  add(cab, BOX(CW * 0.6, 0.012 * s, CD * 0.8), gunmetal, [0, 0.006 * s, 0])
+  const box = new THREE.Group()
+  box.position.y = 0.012 * s
+  cab.add(box)
+  add(box, BOX(CW, CH, 0.003 * s), grey, [0, CH / 2, -CD / 2])
+  for (const x of [-1, 1]) add(box, BOX(0.003 * s, CH, CD), grey, [(x * CW) / 2, CH / 2, 0])
+  for (const yv of [0, CH]) add(box, BOX(CW + 0.003 * s, 0.003 * s, CD), grey, [0, yv, 0])
+  add(box, BOX(CW - 0.012 * s, CH - 0.012 * s, 0.0015 * s), std('#e9e7df', 0.6, 0.1), [0, CH / 2, -CD / 2 + 0.003 * s])
+  // the door taken off, its hinges left on the frame
+  for (const yv of [CH * 0.2, CH * 0.8]) add(box, CYL(0.003 * s, 0.003 * s, 0.014 * s, 10), gunmetal, [-CW / 2 - 0.002 * s, yv, CD / 2])
+  // wire ducts top and bottom, and the DIN rail between
+  const duct = std('#b9bcb5', 0.7)
+  const ductTex = canvasTex(256, 32, (x, w, h) => {
+    x.fillStyle = '#c4c7c0'
+    x.fillRect(0, 0, w, h)
+    x.fillStyle = '#8e918a'
+    for (let i = 0; i < 32; i++) x.fillRect(4 + i * 8, 0, 3, h * 0.7)
+  })
+  const ductFace = std('#ffffff', 0.7, 0, { map: ductTex })
+  for (const yv of [CH * 0.86, CH * 0.14]) add(box, BOX(CW - 0.02 * s, 0.018 * s, 0.022 * s), [duct, duct, duct, duct, ductFace, duct], [0, yv, -CD / 2 + 0.014 * s]).userData.noEdges = true
+  add(box, BOX(CW - 0.024 * s, 0.009 * s, 0.002 * s), st, [0, CH * 0.5, -CD / 2 + 0.005 * s])
+  // on the rail: power supply, the PLC CPU with its display, four I/O modules and a row of terminals
+  const mods = new THREE.Group()
+  mods.position.set(0, CH * 0.5, -CD / 2 + 0.006 * s)
+  box.add(mods)
+  const MH = 0.07 * s
+  const MD = 0.034 * s
+  add(mods, rbox(0.03 * s, MH, MD, 0.002 * s), std('#9fa3a8', 0.45, 0.4), [-CW * 0.38, 0, MD / 2])
+  const cpuTex = canvasTex(96, 200, (x, w, h) => {
+    x.fillStyle = '#2f2d39'
+    x.fillRect(0, 0, w, h)
+    x.fillStyle = '#9ad8c4'
+    x.fillRect(12, 18, 72, 40)
+    x.fillStyle = '#1e1b2e'
+    x.font = '700 16px "IBM Plex Mono", monospace'
+    x.fillText('RUN', 30, 44)
+    x.fillStyle = '#e4b84f'
+    x.font = '600 13px "IBM Plex Mono", monospace'
+    x.fillText('CPU', 34, 88)
+    x.fillStyle = '#1a1820'
+    x.fillRect(20, 140, 56, 34)
+  })
+  const cpuFace = std('#ffffff', 0.45, 0, { map: cpuTex })
+  const cpuBody = std('#2f2d39', 0.45, 0.3)
+  add(mods, BOX(0.038 * s, MH, MD), [cpuBody, cpuBody, cpuBody, cpuBody, cpuFace, cpuBody], [-CW * 0.24, 0, MD / 2]).userData.noEdges = true
+  const ioTex = canvasTex(64, 200, (x, w, h) => {
+    x.fillStyle = '#ebe6da'
+    x.fillRect(0, 0, w, h)
+    x.fillStyle = '#3a3844'
+    for (let i = 0; i < 8; i++) x.fillRect(10, 72 + i * 15, 8, 8)
+    for (let i = 0; i < 8; i++) x.fillRect(38, 72 + i * 15, 16, 8)
+  })
+  const ioFace = std('#ffffff', 0.55, 0, { map: ioTex })
+  const ioBody = std('#ebe6da', 0.55)
   const plcLeds = []
-  for (let i = 0; i < 4; i++) plcLeds.push(add(ctrl, BOX(0.006 * s, 0.006 * s, 0.004 * s), std(CORAL, 0.4, 0, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0 }), [-0.008 * s + i * 0.021 * s, 0.065 * s, 0.029 * s]))
+  for (let i = 0; i < 4; i++) {
+    const xm = -CW * 0.115 + i * 0.024 * s
+    add(mods, BOX(0.022 * s, MH, MD), [ioBody, ioBody, ioBody, ioBody, ioFace, ioBody], [xm, 0, MD / 2]).userData.noEdges = true
+    const leds = []
+    for (let r = 0; r < 4; r++) leds.push(at(BOX(0.003 * s, 0.003 * s, 0.002 * s), xm - 0.005 * s, MH * 0.32 - r * 0.0085 * s, MD + 0.0008 * s))
+    const l = add(mods, mergeGeometries(leds), glowMat(i % 2 ? '#8ee0c3' : CORAL, 0))
+    l.userData.noEdges = true
+    plcLeds.push(l)
+  }
+  const term = []
+  for (let i = 0; i < 12; i++) term.push(at(BOX(0.0038 * s, 0.045 * s, 0.03 * s), CW * 0.22 + i * 0.0042 * s, 0, 0.015 * s))
+  add(mods, mergeGeometries(term), std('#6f8fcf', 0.55))
+  // wires from the modules up into the duct
+  const wireCols = ['#e8604c', '#1e1b2e', '#6f8fcf', '#e4b84f', '#f4f1ea']
+  for (let i = 0; i < 10; i++) {
+    const x0 = -CW * 0.13 + i * 0.012 * s
+    add(box, tube([[x0, CH * 0.5 + MH / 2, -CD / 2 + 0.03 * s], [x0, CH * 0.5 + MH / 2 + 0.008 * s, -CD / 2 + 0.032 * s], [x0 + 0.002 * s, CH * 0.86 - 0.009 * s, -CD / 2 + 0.02 * s]], 0.0011 * s, 12, 5), std(wireCols[i % 5], 0.6))
+  }
+  const ctrlPin = pin(box, [-CW * 0.24, CH * 0.5 + MH / 2, -CD / 2 + 0.04 * s])
 
-  // 20: the industrial robot, moving a part from one pad to the other
+  // 20: the industrial robot, six axes, moving a part from one fixture to the other
   const [rx, , rz] = P(0.77, 0.85)
   const robot = new THREE.Group()
   robot.position.set(rx, 0, rz)
+  robot.rotation.y = -0.35
   g.add(robot)
-  const paint = std(CORAL, 0.35, 0.2)
-  add(robot, CYL(0.055 * s, 0.06 * s, 0.018 * s, 36), dk, [0, 0.009 * s, 0])
-  const turret = new THREE.Group()
-  turret.position.y = 0.018 * s
-  robot.add(turret)
-  add(turret, CYL(0.036 * s, 0.042 * s, 0.04 * s, 32), paint, [0, 0.02 * s, 0])
-  const shoulder = new THREE.Group()
-  shoulder.position.y = 0.05 * s
-  turret.add(shoulder)
-  add(shoulder, CYL(0.026 * s, 0.026 * s, 0.05 * s, 28), dk, [0, 0, 0], [Math.PI / 2, 0, 0])
-  const upper = 0.13 * s
-  const fore = 0.11 * s
-  add(shoulder, rbox(0.032 * s, upper, 0.034 * s, 0.008 * s), paint, [0, upper / 2, 0])
-  const elbow = new THREE.Group()
-  elbow.position.y = upper
-  shoulder.add(elbow)
-  add(elbow, CYL(0.021 * s, 0.021 * s, 0.044 * s, 24), dk, [0, 0, 0], [Math.PI / 2, 0, 0])
-  add(elbow, rbox(0.026 * s, fore, 0.028 * s, 0.007 * s), paint, [0, fore / 2, 0])
-  const wrist = new THREE.Group()
-  wrist.position.y = fore
-  elbow.add(wrist)
-  add(wrist, CYL(0.015 * s, 0.015 * s, 0.032 * s, 20), dk, [0, 0, 0], [Math.PI / 2, 0, 0])
-  add(wrist, CYL(0.012 * s, 0.012 * s, 0.03 * s, 16), st, [0, 0.016 * s, 0])
-  add(wrist, BOX(0.006 * s, 0.03 * s, 0.012 * s), st, [-0.01 * s, 0.04 * s, 0])
-  add(wrist, BOX(0.006 * s, 0.03 * s, 0.012 * s), st, [0.01 * s, 0.04 * s, 0])
-  const part = add(wrist, BOX(0.014 * s, 0.014 * s, 0.014 * s), std(GOLD, 0.35, 0.4), [0, 0.05 * s, 0])
-  // two pads to carry it between
-  const pads = [0.6, -0.6].map((a) => {
-    const d = 0.2 * s
-    return add(robot, CYL(0.022 * s, 0.022 * s, 0.006 * s, 24), std('#d9d2c2', 0.6), [Math.cos(a) * d, 0.003 * s, -Math.sin(a) * d])
+  // the cell's floor marking
+  const stripe = canvasTex(512, 32, (x, w, h) => {
+    x.fillStyle = '#e4b84f'
+    x.fillRect(0, 0, w, h)
+    x.fillStyle = '#1e1b2e'
+    for (let i = -2; i < 34; i++) {
+      x.beginPath()
+      x.moveTo(i * 16, h)
+      x.lineTo(i * 16 + 8, h)
+      x.lineTo(i * 16 + 8 + h, 0)
+      x.lineTo(i * 16 + h, 0)
+      x.fill()
+    }
   })
-  const placed = add(robot, BOX(0.014 * s, 0.014 * s, 0.014 * s), std(GOLD, 0.35, 0.4))
-  placed.visible = false
-
-  // the dashed links of the drawing, laid on the page
-  const lift = 0.004 * s
-  const pts = {
-    pc: P(0.22, 0.6, lift),
-    cloudL: P(0.37, 0.61, lift),
-    cloudT: P(0.446, 0.55, lift),
-    srv: P(0.446, 0.29, lift),
-    cloudR: P(0.52, 0.61, lift),
-    plc: P(0.68, 0.6, lift),
-    plcB: P(0.708, 0.6, lift),
-    rob: P(0.708, 0.78, lift),
+  stripe.wrapS = THREE.RepeatWrapping
+  stripe.repeat.set(2.5, 1)
+  const ring = add(robot, new THREE.RingGeometry(0.232 * s, 0.242 * s, 96, 1, -1.05, 2.1), std('#ffffff', 0.7, 0, { map: stripe }), [0, 0.0015 * s, 0], [-Math.PI / 2, 0, 0])
+  ring.userData.noEdges = true
+  const paint = std(CORAL, 0.32, 0.12)
+  const joint = std('#3a3844', 0.38, 0.5)
+  add(robot, rbox(0.11 * s, 0.11 * s, 0.012 * s, 0.006 * s), gunmetal, [0, 0.006 * s, 0], [-Math.PI / 2, 0, 0])
+  for (const [bx, bz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) add(robot, CYL(0.0045 * s, 0.0045 * s, 0.004 * s, 6), st, [bx * 0.044 * s, 0.014 * s, bz * 0.044 * s])
+  add(robot, CYL(0.042 * s, 0.05 * s, 0.03 * s, 40), paint, [0, 0.027 * s, 0])
+  add(robot, CYL(0.044 * s, 0.044 * s, 0.004 * s, 40), joint, [0, 0.044 * s, 0])
+  // J1: the turret turns about the vertical
+  const H0 = 0.088 * s
+  const A1 = 0.018 * s
+  const L2 = 0.15 * s
+  const L3 = 0.135 * s
+  const TL = 0.058 * s
+  const turret = new THREE.Group()
+  turret.position.y = 0.046 * s
+  robot.add(turret)
+  add(turret, CYL(0.038 * s, 0.042 * s, 0.026 * s, 36), paint, [0, 0.013 * s, 0])
+  add(turret, rbox(0.06 * s, 0.05 * s, 0.07 * s, 0.014 * s), paint, [A1 * 0.6, 0.042 * s, 0])
+  add(turret, CYL(0.016 * s, 0.016 * s, 0.03 * s, 24), joint, [-0.03 * s, 0.03 * s, 0], [0, 0, Math.PI / 2])
+  add(turret, CYL(0.012 * s, 0.012 * s, 0.004 * s, 24), st, [-0.046 * s, 0.03 * s, 0], [0, 0, Math.PI / 2])
+  // J2: the shoulder, its motor on the side
+  const shoulder = new THREE.Group()
+  shoulder.position.set(A1, H0 - 0.046 * s, 0)
+  turret.add(shoulder)
+  add(shoulder, CYL(0.03 * s, 0.03 * s, 0.026 * s, 36), joint, [0, 0, 0.044 * s], [Math.PI / 2, 0, 0])
+  add(shoulder, CYL(0.02 * s, 0.02 * s, 0.035 * s, 28), joint, [0, 0, 0.074 * s], [Math.PI / 2, 0, 0])
+  add(shoulder, CYL(0.014 * s, 0.014 * s, 0.003 * s, 24), st, [0, 0, 0.093 * s], [Math.PI / 2, 0, 0])
+  // the lower arm: a tapered casting, offset to the side of the turret
+  const armShape = new THREE.Shape()
+  armShape.moveTo(-0.026 * s, 0)
+  armShape.absarc(0, 0, 0.026 * s, Math.PI, 0, true)
+  armShape.lineTo(0.018 * s, L2)
+  armShape.absarc(0, L2, 0.018 * s, 0, Math.PI, false)
+  armShape.lineTo(-0.026 * s, 0)
+  const armGeo = new THREE.ExtrudeGeometry(armShape, { depth: 0.022 * s, bevelEnabled: true, bevelThickness: 0.004 * s, bevelSize: 0.004 * s, bevelSegments: 3, curveSegments: 16 })
+  armGeo.translate(0, 0, 0.02 * s)
+  add(shoulder, armGeo, paint)
+  // J3: the elbow, with the forearm motor sitting behind it as a counterweight
+  const elbow = new THREE.Group()
+  elbow.position.y = L2
+  shoulder.add(elbow)
+  add(elbow, CYL(0.022 * s, 0.022 * s, 0.05 * s, 32), joint, [0, 0, 0.02 * s], [Math.PI / 2, 0, 0])
+  add(elbow, rbox(0.044 * s, 0.07 * s, 0.044 * s, 0.012 * s), paint, [0, 0.008 * s, 0])
+  add(elbow, CYL(0.017 * s, 0.017 * s, 0.04 * s, 24), joint, [0, -0.038 * s, 0])
+  add(elbow, CYL(0.012 * s, 0.012 * s, 0.003 * s, 24), st, [0, -0.059 * s, 0])
+  // the forearm: a round tube that narrows toward the wrist; J4 rolls it
+  const roll = new THREE.Group()
+  roll.position.y = 0.04 * s
+  elbow.add(roll)
+  add(roll, CYL(0.013 * s, 0.018 * s, L3 - 0.06 * s, 32), paint, [0, (L3 - 0.06 * s) / 2, 0])
+  add(roll, CYL(0.0185 * s, 0.0185 * s, 0.006 * s, 32), joint, [0, 0.002 * s, 0])
+  // wrist yoke
+  const yoke = new THREE.Group()
+  yoke.position.y = L3 - 0.06 * s
+  roll.add(yoke)
+  for (const z of [-1, 1]) add(yoke, rbox(0.024 * s, 0.03 * s, 0.006 * s, 0.006 * s), paint, [0, 0.012 * s, z * 0.011 * s])
+  // J5: the wrist bends; J6 turns the flange and the gripper on it
+  const wrist = new THREE.Group()
+  wrist.position.y = 0.02 * s
+  yoke.add(wrist)
+  add(wrist, CYL(0.011 * s, 0.011 * s, 0.017 * s, 24), joint, [0, 0, 0], [Math.PI / 2, 0, 0])
+  const flange = new THREE.Group()
+  wrist.add(flange)
+  add(flange, CYL(0.009 * s, 0.01 * s, 0.016 * s, 24), paint, [0, 0.012 * s, 0])
+  add(flange, CYL(0.012 * s, 0.012 * s, 0.003 * s, 24), st, [0, 0.021 * s, 0])
+  add(flange, rbox(0.03 * s, 0.014 * s, 0.016 * s, 0.003 * s), std('#9fa3a8', 0.35, 0.7), [0, 0.03 * s, 0])
+  const fingers = [-1, 1].map((d) => add(flange, BOX(0.004 * s, 0.022 * s, 0.012 * s), st, [d * 0.008 * s, 0.047 * s, 0]))
+  const partMat = std(GOLD, 0.3, 0.55)
+  const PS = 0.013 * s
+  const part = add(flange, BOX(PS, PS, PS), partMat, [0, TL - PS / 2 - 0.002 * s, 0])
+  // the two fixtures, steel plates with locating pins
+  const FR = 0.2 * s
+  const fixA = [0.62, -0.62]
+  const pads = fixA.map((a) => {
+    const f = new THREE.Group()
+    f.position.set(Math.cos(a) * FR, 0, -Math.sin(a) * FR)
+    f.rotation.y = a
+    robot.add(f)
+    add(f, rbox(0.044 * s, 0.044 * s, 0.008 * s, 0.004 * s), std('#9fa3a8', 0.35, 0.7), [0, 0.004 * s, 0], [-Math.PI / 2, 0, 0])
+    for (const [ux, uz] of [[-1, -1], [1, 1]]) add(f, CYL(0.002 * s, 0.002 * s, 0.006 * s, 8), st, [ux * 0.015 * s, 0.011 * s, uz * 0.015 * s])
+    return f
+  })
+  const placed = add(robot, BOX(PS, PS, PS), partMat)
+  const BASE = 0.006 * s
+  // inverse kinematics in the arm's plane: put the gripper's tip at radius r, height h, pointing down
+  const reach = (r, h) => {
+    const dx = r - A1
+    const dy = h + TL - H0
+    const D = Math.min(Math.hypot(dx, dy), L2 + L3 - 1e-4)
+    const q3 = Math.acos(THREE.MathUtils.clamp((D * D - L2 * L2 - L3 * L3) / (2 * L2 * L3), -1, 1))
+    const q2 = Math.atan2(dx, dy) - Math.atan2(L3 * Math.sin(q3), L2 + L3 * Math.cos(q3))
+    shoulder.rotation.z = -q2
+    elbow.rotation.z = -q3
+    wrist.rotation.z = -(Math.PI - q2 - q3)
   }
-  const dashMat = std('#59566a', 0.6)
-  for (const [a, b] of [[pts.pc, pts.cloudL], [pts.cloudT, pts.srv], [pts.cloudR, pts.plc], [pts.plcB, pts.rob]]) add(g, dashes(a, b, 0.0035 * s, 0.018 * s, 0.012 * s), dashMat).userData.noEdges = true
+
+  // the links of the drawing: real cables on the page, from device to network, network to servers and controller, controller to robot
+  const lift = 0.003 * s
+  const pts = {
+    pc: P(0.24, 0.6, lift),
+    cloudL: P(0.405, 0.61, lift),
+    cloudT: P(0.446, 0.57, lift),
+    srv: P(0.446, 0.29, lift),
+    cloudR: P(0.487, 0.61, lift),
+    plc: P(0.64, 0.6, lift),
+    plcB: P(0.712, 0.58, lift),
+    rob: P(0.75, 0.75, lift),
+  }
+  const cableMat = std('#2b2733', 0.55, 0.2)
+  const cables = [[pts.pc, pts.cloudL], [pts.cloudT, pts.srv], [pts.cloudR, pts.plc], [pts.plcB, pts.rob]].map(([a, b]) => {
+    const m = [(a[0] + b[0]) / 2, lift, (a[2] + b[2]) / 2]
+    const curve = new THREE.CatmullRomCurve3([a, m, b].map((p) => new THREE.Vector3(...p)))
+    add(g, new THREE.TubeGeometry(curve, 40, 0.0028 * s, 8, false), cableMat)
+    return curve
+  })
+  const pulseMat = glowMat('#8ee0c3', 1.6)
+  const pulses = cables.map(() =>
+    [0, 1, 2].map(() => {
+      const m = add(g, SPH(0.0042 * s, 12), pulseMat)
+      m.userData.noEdges = true
+      return m
+    }),
+  )
 
   // code cards: ladder logic out of the device, Verilog once the servers have converted it
   const ldTex = codeCard('ld')
   const hdlTex = codeCard('hdl')
-  const path = [pts.pc, pts.cloudL, pts.cloudT, pts.srv, pts.cloudT, pts.cloudR, pts.plc, pts.plcB, pts.rob].map((p) => new THREE.Vector3(p[0], p[1] + 0.04 * s, p[2]))
+  const path = [pts.pc, pts.cloudL, pts.cloudT, pts.srv, pts.cloudT, pts.cloudR, pts.plc, pts.plcB, pts.rob].map((p) => new THREE.Vector3(p[0], p[1] + 0.045 * s, p[2]))
   const segLen = path.slice(1).map((p, i) => p.distanceTo(path[i]))
   const total = segLen.reduce((x, y) => x + y, 0)
   const atServer = segLen.slice(0, 3).reduce((x, y) => x + y, 0) / total
@@ -376,32 +691,67 @@ function conv({ fw, fh }) {
     m.userData.face = face
     return m
   })
+  const v = new THREE.Vector3()
+  const ease = (x) => x * x * (3 - 2 * x)
 
   return {
     group: g,
-    anchors: { device: pin(g, [mx, 0.19 * s, mz]), server: pin(g, [sx, 0.24 * s, sz]), controller: pin(g, [px, 0.08 * s, pz]), robot: wrist },
+    anchors: { device: devicePin, server: pin(rack, [0, RH + 0.06 * s, 0]), controller: ctrlPin, robot: flange },
     update(t, rise, paper) {
       const k = 1 - paper
-      // the arm: reach for the part on one pad, lift, swing, set it down on the other
-      const c = (t * 0.12) % 1
-      const swing = c < 0.5 ? THREE.MathUtils.smoothstep(c, 0.12, 0.38) : 1 - THREE.MathUtils.smoothstep(c, 0.62, 0.88)
-      let reach = 0
-      for (const w of [0, 0.38, 0.5, 0.88]) if (c >= w && c < w + 0.12) reach = Math.sin(((c - w) / 0.12) * Math.PI)
-      turret.rotation.y = -0.6 + swing * 1.2
-      shoulder.rotation.z = -0.75 - reach * 0.3
-      elbow.rotation.z = -1.25 + reach * 0.12
-      wrist.rotation.z = -0.9 - reach * 0.25
-      // picked up from pad 1 at 0.06, set on pad 0 at 0.44, picked up again at 0.56, back on pad 1 at 0.94
-      const carried = (c > 0.06 && c < 0.44) || (c > 0.56 && c < 0.94)
-      part.visible = carried
-      placed.visible = !carried
-      const pad = pads[c >= 0.44 && c <= 0.56 ? 0 : 1]
-      placed.position.set(pad.position.x, 0.013 * s, pad.position.z)
+      // the arm: down to the part, grip, lift, swing, set it on the other fixture, and back again
+      const c = (t * 0.1) % 1
+      const half = c < 0.5 ? c * 2 : (c - 0.5) * 2
+      const from = c < 0.5 ? 1 : 0
+      const to = 1 - from
+      const ang = (i) => fixA[i]
+      let yaw
+      let h
+      let carry
+      let grip
+      if (half < 0.15) {
+        yaw = ang(from)
+        h = BASE + (1 - ease(half / 0.15)) * 0.06 * s
+        carry = false
+        grip = half / 0.15
+      } else if (half < 0.25) {
+        yaw = ang(from)
+        h = BASE + ease((half - 0.15) / 0.1) * 0.08 * s
+        carry = true
+        grip = 1
+      } else if (half < 0.6) {
+        yaw = ang(from) + (ang(to) - ang(from)) * ease((half - 0.25) / 0.35)
+        h = BASE + 0.08 * s
+        carry = true
+        grip = 1
+      } else if (half < 0.72) {
+        yaw = ang(to)
+        h = BASE + (1 - ease((half - 0.6) / 0.12)) * 0.08 * s
+        carry = true
+        grip = 1
+      } else {
+        yaw = ang(to)
+        h = BASE + ease((half - 0.72) / 0.28) * 0.06 * s
+        carry = false
+        grip = 1 - Math.min(1, (half - 0.72) / 0.06)
+      }
+      turret.rotation.y = yaw
+      reach(FR, h)
+      roll.rotation.y = half > 0.25 && half < 0.6 ? Math.sin((Math.PI * (half - 0.25)) / 0.35) * 0.2 : 0
+      fingers.forEach((f, i) => (f.position.x = (i ? 1 : -1) * (0.0095 - 0.0028 * grip) * s))
+      part.visible = carry
+      placed.visible = !carry
+      const pad = pads[carry ? to : half < 0.15 ? from : to]
+      placed.position.set(pad.position.x, 0.008 * s + PS / 2, pad.position.z)
+      placed.rotation.y = pad.rotation.y
+      // code moving through the system
+      let converting = 0
       cards.forEach((m, i) => {
         const f = (t * 0.07 + i / cards.length) % 1
         pointAt(f, m.position)
         m.rotation.y = Math.sin(t * 2 + i) * 0.2
         m.visible = k > 0.2 && f > 0.02 && f < 0.98
+        if (Math.abs(f - atServer) < 0.06) converting = Math.max(converting, 1 - Math.abs(f - atServer) / 0.06)
         const map = f > atServer ? hdlTex : ldTex
         if (m.userData.face.map !== map) {
           m.userData.face.map = map
@@ -410,8 +760,23 @@ function conv({ fw, fh }) {
         }
         m.userData.face.emissiveIntensity = 0.35 * k
       })
-      blink.material.emissiveIntensity = (0.4 + 0.6 * (Math.sin(t * 9) > 0)) * k
-      plcLeds.forEach((l, i) => (l.material.emissiveIntensity = (Math.sin(t * 3 + i * 1.3) > 0.2 ? 1.4 : 0.1) * k))
+      pulses.forEach((row, ci) =>
+        row.forEach((m, j) => {
+          const f = (t * 0.35 + j / row.length + ci * 0.13) % 1
+          cables[ci].getPointAt(f, v)
+          m.position.set(v.x, v.y + 0.001 * s, v.z)
+          m.visible = k > 0.2
+        }),
+      )
+      pulseMat.emissiveIntensity = 1.6 * k
+      gpuMat.emissiveIntensity = (0.5 + 1.1 * converting + 0.12 * Math.sin(t * 5)) * k
+      ledMats.forEach((m, i) => (m.emissiveIntensity = (Math.sin(t * (7 + i * 3) + i) > -0.2 ? 0.9 : 0.25) * k))
+      netMat.emissiveIntensity = (0.7 + 0.5 * Math.max(0, Math.sin(t * 3))) * k
+      hubRing.material.emissiveIntensity = (0.5 + 0.5 * Math.max(0, Math.sin(t * 3))) * k
+      beam.material.emissiveIntensity = 0.6 * k
+      cloud.position.y = 0.16 * s + Math.sin(t * 0.9) * 0.004 * s
+      scr.material.emissiveIntensity = 0.55 * k + 0.1
+      plcLeds.forEach((l, i) => (l.material.emissiveIntensity = (Math.sin(t * 3 + i * 1.3) > 0.2 ? 1.4 : 0.15) * k))
     },
   }
 }
@@ -958,23 +1323,77 @@ function graph({ fw, fh }) {
 }
 
 /* ------------------------------------------------------------------
- * Hokaj & Ghanem 2026, Fig. 2 — the corner-cracked hole, sectioned the way
- * the figure is, under cyclic load. Above it, the surrogate: the four
- * geometry ratios in, the two vertex values out, wired to the A and C
- * vertices of the crack front as it grows.
+ * Hokaj & Ghanem 2026, Fig. 2 — the corner-cracked hole as a machined
+ * aluminium coupon, sectioned the way the figure is and held in a
+ * hydraulic grip that pulls it in cycles. The cut face carries a live
+ * stress field: contours tighten round the crack front as the crack
+ * grows, and a finite-element mesh, refined at the front, fades in over
+ * it. To the left, the finite-element dataset as a point cloud on its
+ * fitted surface; RANSAC knocks the outliers out of it. Above, the
+ * surrogate: the four geometry ratios in, pulses running through its
+ * layers, and the stress intensity at vertices A and C out.
  * ------------------------------------------------------------------ */
-const CRACK_STEPS = [
-  ['1', 'A corner crack at a hole', 'the finite-width plate of Fig. 2'],
-  ['2', 'Load cycles grow it', 'the quarter-ellipse spreads from the hole'],
-  ['3', 'RANSAC cleans the FE data', 'an iterative outlier filter on the dataset'],
-  ['4', 'A network replaces the table', 'four ratios in; K at vertices A and C out'],
-]
+const STRESS_VS = `
+#include <clipping_planes_pars_vertex>
+varying vec2 vP;
+void main() {
+  vP = position.xy;
+  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * mvPosition;
+  #include <clipping_planes_vertex>
+}`
+const STRESS_FS = `
+uniform float uA;
+uniform float uC;
+uniform float uR;
+uniform float uLoad;
+uniform float uMesh;
+uniform float uOn;
+varying vec2 vP;
+#include <clipping_planes_pars_fragment>
+vec3 heat(float t) {
+  t = clamp(t, 0.0, 1.0);
+  vec3 a = mix(vec3(0.10, 0.22, 0.62), vec3(0.12, 0.72, 0.80), smoothstep(0.0, 0.33, t));
+  vec3 b = mix(vec3(0.98, 0.84, 0.22), vec3(0.90, 0.18, 0.10), smoothstep(0.66, 1.0, t));
+  return mix(a, b, smoothstep(0.3, 0.7, t));
+}
+float gridLine(vec2 p, float n) {
+  vec2 g = abs(fract(p * n) - 0.5) / fwidth(p * n);
+  return 1.0 - clamp(min(g.x, g.y), 0.0, 1.0);
+}
+void main() {
+  #include <clipping_planes_fragment>
+  vec2 d = vec2((vP.x - uR) / uC, vP.y / uA);
+  float q = length(d);
+  if (vP.x > uR && q < 1.0) {
+    // the fracture surface itself, dark and rough
+    float rough = fract(sin(dot(floor(vP * 160.0), vec2(12.9898, 78.233))) * 43758.5453);
+    gl_FragColor = vec4(vec3(0.16, 0.07, 0.06) + rough * 0.05, uOn);
+    return;
+  }
+  float r = max(q - 1.0, 0.0) * min(uA, uC);
+  if (vP.x < uR) r = length(vP - vec2(uR, 0.0)) + 0.06;
+  float s = uLoad * 0.2 / sqrt(r + 0.003);
+  s += uLoad * 0.18 * exp(-(abs(vP.x) - uR) * 9.0);
+  vec3 col = heat(s);
+  float band = abs(fract(s * 7.0) - 0.5) / fwidth(s * 7.0);
+  col = mix(col * 0.62, col, clamp(band, 0.0, 1.0));
+  // the finite-element mesh: polar and refined at the front, coarser away from it
+  vec2 c = vP - vec2(uR, 0.0);
+  float rr = length(c);
+  vec2 pol = vec2(log(rr + 0.004) * 1.6, atan(c.y, c.x) / 3.14159 * 8.0);
+  float m = rr < 0.55 ? gridLine(pol, 1.0) : gridLine(vP, 10.0);
+  col = mix(col, vec3(0.08, 0.07, 0.1), m * uMesh * 0.75);
+  gl_FragColor = vec4(col, uOn * 0.92);
+}`
+
 function crack() {
   const g = new THREE.Group()
   const Wd = 0.9
   const R = 0.28
   const t = 0.42
   const Ld = 1.5
+  const bev = 0.012
   const shape = new THREE.Shape()
   shape.moveTo(-Wd, 0)
   shape.lineTo(-R, 0)
@@ -983,208 +1402,203 @@ function crack() {
   shape.lineTo(Wd, Ld)
   shape.lineTo(-Wd, Ld)
   shape.lineTo(-Wd, 0)
-  const plate = new THREE.ExtrudeGeometry(shape, { depth: t, bevelEnabled: false, curveSegments: 40 })
+  const plate = new THREE.ExtrudeGeometry(shape, { depth: t - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * 0.6, bevelSegments: 3, curveSegments: 64 })
+  plate.translate(0, 0, bev)
   plate.rotateX(-Math.PI / 2)
-  const plateMesh = add(g, plate, std('#cdd2d8', 0.4, 0.75))
-  add(g, dashes([0, -0.05, 0], [0, t + 0.25, 0], 0.006, 0.05, 0.03), std(INKC, 0.5)).userData.noEdges = true
+  const alu = std('#d9dde2', 0.3, 1)
+  const plateMesh = add(g, plate, alu)
+  add(g, dashes([0, -0.05, 0], [0, t + 0.3, 0], 0.006, 0.05, 0.03), std(INKC, 0.5)).userData.noEdges = true
 
-  // the cyclic load: arrows pulling the far end, breathing with the cycle
-  const loadMat = std(GOLD, 0.35, 0.3, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0 })
-  const arrows = [-0.74, 0.74].map((x) => {
-    const a = new THREE.Group()
-    a.position.set(x, t + 0.05, -Ld + 0.25)
-    add(a, CYL(0.03, 0.03, 0.36, 12), loadMat, [0, 0, -0.18], [Math.PI / 2, 0, 0])
-    add(a, new THREE.ConeGeometry(0.075, 0.16, 16), loadMat, [0, 0, -0.42], [-Math.PI / 2, 0, 0])
-    g.add(a)
-    return a
-  })
+  // the live stress field on the cut face, either side of the hole
+  const uni = { uA: { value: 0.2 }, uC: { value: 0.3 }, uR: { value: R }, uLoad: { value: 0.5 }, uMesh: { value: 0 }, uOn: { value: 1 } }
+  const fieldMat = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: STRESS_VS, fragmentShader: STRESS_FS, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, clipping: true })
+  for (const [x0, x1] of [[-Wd, -R], [R, Wd]]) {
+    const pg = new THREE.PlaneGeometry(x1 - x0, t - 0.004).translate((x0 + x1) / 2, t / 2, 0)
+    decor(add(g, pg, fieldMat, [0, 0, bev * 0.6 + 0.002]), true)
+  }
 
-  let a = 0.26
-  let c = 0.44
-  const crackMat = std(CORAL, 0.5, 0, { side: THREE.DoubleSide, emissive: new THREE.Color(CORAL), emissiveIntensity: 0, polygonOffset: true, polygonOffsetFactor: -2 })
-  const crackMesh = decor(add(g, new THREE.BufferGeometry(), crackMat, [0, 0, 0.003]), true)
-  const front = decor(add(g, new THREE.BufferGeometry(), std('#8a2a1a', 0.4), [0, 0, 0.006]), true)
+  // the hydraulic grip at the far end: wedge jaws, bolts, the actuator rod
+  const grip = new THREE.Group()
+  grip.position.set(0, t / 2, -Ld)
+  g.add(grip)
+  const gripSteel = std('#b4bac2', 0.32, 1)
+  const darkSteel = std('#5d646e', 0.4, 0.8)
+  add(grip, rbox(2.0, 0.2, 0.34, 0.025), gripSteel, [0, 0.31, -0.06])
+  add(grip, rbox(2.0, 0.2, 0.34, 0.025), gripSteel, [0, -0.31, -0.06])
+  add(grip, rbox(0.18, 0.82, 0.38, 0.025), darkSteel, [-1.09, 0, -0.06])
+  add(grip, rbox(0.18, 0.82, 0.38, 0.025), darkSteel, [1.09, 0, -0.06])
+  for (let i = 0; i < 4; i++) {
+    const x = -0.75 + i * 0.5
+    add(grip, new THREE.CylinderGeometry(0.055, 0.055, 0.05, 6), darkSteel, [x, 0.425, -0.06])
+    add(grip, new THREE.CylinderGeometry(0.055, 0.055, 0.05, 6), darkSteel, [x, -0.425, -0.06])
+  }
+  add(grip, CYL(0.09, 0.09, 0.5, 32), std('#e8ebef', 0.12, 1), [0, 0, -0.45], [Math.PI / 2, 0, 0])
+  add(grip, CYL(0.21, 0.21, 0.4, 40), std('#2d4f7a', 0.35, 0.5), [0, 0, -0.85], [Math.PI / 2, 0, 0])
+  add(grip, CYL(0.23, 0.23, 0.05, 40), darkSteel, [0, 0, -0.66], [Math.PI / 2, 0, 0])
+  const loadLamp = add(grip, SPH(0.03, 16), glow(GOLD, 0), [0.15, 0.2, -0.66])
+
+  // the crack front, glowing, and its two vertices
+  let a = 0.2
+  let c = 0.3
+  const frontMat = std('#ffb070', 0.3, 0, { emissive: new THREE.Color('#ff8a3c'), emissiveIntensity: 1.5 })
+  const front = decor(add(g, new THREE.BufferGeometry(), frontMat, [0, 0, bev * 0.6 + 0.006]), true)
   const vMat = std(GOLD, 0.3, 0.3, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0 })
-  const vA = decor(add(g, SPH(0.035, 16), vMat), true)
-  const vC = decor(add(g, SPH(0.035, 16), vMat), true)
+  const vA = decor(add(g, SPH(0.03, 16), vMat), true)
+  const vC = decor(add(g, SPH(0.03, 16), vMat), true)
 
-  // the network: four geometry ratios in, two hidden layers, the two vertex K values out
+  // the dataset: points on the fitted surface, with outliers off it
+  const data = new THREE.Group()
+  data.position.set(-1.75, 0.08, -0.4)
+  data.rotation.y = 0.5
+  data.scale.setScalar(1.35)
+  g.add(data)
+  const surf = (u, v) => 0.08 + 0.42 * Math.pow(Math.max(0, u), 1.5) + 0.06 * Math.sin(v * 3)
+  const sg = new THREE.PlaneGeometry(0.8, 0.6, 24, 18)
+  const sp = sg.attributes.position
+  for (let i = 0; i < sp.count; i++) {
+    const u = sp.getX(i) / 0.8 + 0.5
+    const v = sp.getY(i) / 0.6 + 0.5
+    sp.setXYZ(i, sp.getX(i), surf(u, v), -sp.getY(i))
+  }
+  sg.computeVertexNormals()
+  add(data, sg, std(GOLD, 0.35, 0.1, { transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })).userData.noEdges = true
+  decor(add(data, sg, std('#9a6c14', 0.5, 0, { wireframe: true, transparent: true, opacity: 0.35 })))
+  const ptGeo = SPH(0.016, 10)
+  const N = 70
+  const pts = new THREE.InstancedMesh(ptGeo, std('#3d6fb6', 0.3, 0.2, { emissive: new THREE.Color('#3d6fb6'), emissiveIntensity: 0.4 }), N)
+  const m4 = new THREE.Matrix4()
+  let sd = 11
+  const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647
+  for (let i = 0; i < N; i++) {
+    const u = rnd()
+    const v = rnd()
+    m4.makeTranslation((u - 0.5) * 0.8, surf(u, v) + (rnd() - 0.5) * 0.025, -(v - 0.5) * 0.6)
+    pts.setMatrixAt(i, m4)
+  }
+  pts.userData.noEdges = true
+  data.add(pts)
+  const outMat = std(CORAL, 0.3, 0.1, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0.6 })
+  const outliers = Array.from({ length: 8 }, (_, i) => {
+    const u = 0.1 + (i / 8) * 0.8
+    const v = rnd()
+    const m = decor(add(data, SPH(0.022, 14), outMat, [(u - 0.5) * 0.8, surf(u, v) + (i % 2 ? 0.16 : -0.06) + rnd() * 0.06, -(v - 0.5) * 0.6]), true)
+    m.userData.home = m.position.clone()
+    m.userData.dx = (rnd() - 0.5) * 0.4
+    return m
+  })
+  const dataPin = pin(data, [0.25, 0.42, -0.1])
+
+  // the network: four ratios in, two hidden layers, the two vertex K values out
   const net = new THREE.Group()
-  net.position.set(0, 1.2, 0)
+  net.position.set(0, 1.6, 0.05)
   g.add(net)
   const layers = [4, 6, 6, 2]
-  const nodeMat = layers.map(() => std(CREAM, 0.45, 0.05, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0 }))
+  const nodeMat = layers.map(() => std('#f4efe6', 0.15, 0.1, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0 }))
   const nodes = layers.map((n, li) =>
     Array.from({ length: n }, (_, i) => {
-      const p = new THREE.Vector3(-0.66 + li * 0.44, (i - (n - 1) / 2) * 0.12, 0)
-      add(net, SPH(0.036, 18), nodeMat[li], p.toArray())
+      const p = new THREE.Vector3(-0.66 + li * 0.44, (i - (n - 1) / 2) * 0.13, 0)
+      add(net, SPH(0.038, 24), nodeMat[li], p.toArray())
       return p
     })
   )
+  const wireList = []
   const wires = []
-  for (let li = 0; li < layers.length - 1; li++) for (const p of nodes[li]) for (const q of nodes[li + 1]) wires.push(rod(p.toArray(), q.toArray(), 0.0045, 4))
-  add(net, mergeGeometries(wires), std('#9c98a8', 0.6)).userData.noEdges = true
+  for (let li = 0; li < layers.length - 1; li++) for (const p of nodes[li]) for (const q of nodes[li + 1]) {
+    wires.push(rod(p.toArray(), q.toArray(), 0.004, 4))
+    wireList.push([li, p, q])
+  }
+  add(net, mergeGeometries(wires), std('#8f8a9c', 0.5, 0.3)).userData.noEdges = true
+  const pulseMat = glow('#ffd27a', 2)
+  const pulses = Array.from({ length: 36 }, (_, i) => ({ m: decor(add(net, SPH(0.014, 8), pulseMat)), w: wireList[(i * 37) % wireList.length] }))
   ;['a/t', 'a/c', 'R/t', 'W/R'].forEach((l, i) => add(net, card(0.2, 0.085, 0.006, textTex([l], { w: 200, h: 86, font: '500 42px "IBM Plex Mono", monospace' })), [nodes[0][i].x - 0.2, nodes[0][i].y, 0]).userData.noEdges = true)
-  ;['K at C', 'K at A'].forEach((l, i) => add(net, card(0.24, 0.085, 0.006, textTex([l], { w: 240, h: 86, bg: '#1e1b2e', fg: '#e4b84f', font: '600 38px Newsreader, serif' })), [nodes[3][i].x + 0.22, nodes[3][i].y, 0]).userData.noEdges = true)
-  // dashed leads from the outputs down to the vertices they predict
+  ;['K at C', 'K at A'].forEach((l, i) => add(net, card(0.24, 0.085, 0.006, textTex([l], { w: 240, h: 86, bg: '#fbf9f4', fg: '#9a6c14', border: '#9a6c14', font: '600 38px Newsreader, serif' })), [nodes[3][i].x + 0.22, nodes[3][i].y, 0]).userData.noEdges = true)
   const leadMat = std(GOLD, 0.4, 0, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0 })
   const leads = [0, 1].map(() => decor(add(g, new THREE.BufferGeometry(), leadMat)))
   const outWorld = (i) => nodes[3][i].clone().add(net.position)
+  const leadPulses = [0, 1].map(() => decor(add(g, SPH(0.022, 10), glow('#ffd27a', 2.4))))
 
+  const zf = bev * 0.6 + 0.008
   function shapeCrack() {
-    const sh = new THREE.Shape()
-    sh.moveTo(R, 0)
-    const pts = []
+    const pts2 = []
     for (let i = 0; i <= 40; i++) {
       const p = (i / 40) * (Math.PI / 2)
-      sh.lineTo(R + c * Math.cos(p), a * Math.sin(p))
-      pts.push(new THREE.Vector3(R + c * Math.cos(p), a * Math.sin(p), 0))
+      pts2.push(new THREE.Vector3(R + c * Math.cos(p), a * Math.sin(p), 0))
     }
-    sh.lineTo(R, 0)
-    crackMesh.geometry.dispose()
-    crackMesh.geometry = new THREE.ShapeGeometry(sh, 1)
     front.geometry.dispose()
-    front.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.012, 6, false)
-    vA.position.set(R, a, 0.02)
-    vC.position.set(R + c, 0.012, 0.02)
+    front.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts2), 40, 0.009, 6, false)
+    vA.position.set(R, a, zf)
+    vC.position.set(R + c, 0.01, zf)
     ;[vC, vA].forEach((vtx, i) => {
       leads[i].geometry.dispose()
-      leads[i].geometry = dashes(outWorld(i).toArray(), vtx.position.toArray(), 0.006, 0.04, 0.025)
+      leads[i].geometry = dashes(outWorld(i).toArray(), vtx.position.toArray(), 0.005, 0.04, 0.025)
     })
+    uni.uA.value = a
+    uni.uC.value = c
   }
   shapeCrack()
   let last = -1
-
-  // the finite-element dataset, as a pen-and-wash plot: the outliers are real beads in front of it
-  const plot = popCard(cutTex(400, 300, (x) => {
-    const rr = (x0, y0, x1, y1, r) => { x.moveTo(x0 + r, y0); x.arcTo(x1, y0, x1, y1, r); x.arcTo(x1, y1, x0, y1, r); x.arcTo(x0, y1, x0, y0, r); x.arcTo(x0, y0, x1, y0, r); x.closePath() }
-    dieCut(x, () => rr(14, 14, 386, 290, 22))
-    wash(x, '#f3efe4', () => rr(14, 14, 386, 290, 22))
-    inkPath(x, () => rr(14, 14, 386, 290, 22), 3)
-    inkPath(x, () => { x.moveTo(60, 60); x.lineTo(60, 250); x.lineTo(360, 250) }, 3)
-    x.strokeStyle = GOLD
-    x.lineWidth = 5
-    x.setLineDash([12, 8])
-    x.beginPath()
-    for (let i = 0; i <= 40; i++) { const px = 70 + i * 7; const py = 236 - 150 * Math.pow(i / 40, 1.6); i ? x.lineTo(px, py) : x.moveTo(px, py) }
-    x.stroke()
-    x.setLineDash([])
-    for (let i = 0; i < 46; i++) {
-      const f = ((i * 37) % 46) / 46
-      const px = 72 + f * 278
-      const py = 236 - 150 * Math.pow(f, 1.6) + (((i * 53) % 17) - 8) * 1.4
-      wash(x, '#3d6fb6', () => x.arc(px, py, 4.5, 0, Math.PI * 2))
-    }
-    penText(x, 'FE DATASET', 200, 38, 22, { weight: 700 })
-  }), 0.78, 0.585, { cw: 400, ch: 300, lean: 0.12 })
-  plot.group.position.set(-1.78, 0, -0.3)
-  plot.group.rotation.y = 0.55
-  g.add(plot.group)
-  const outMat = glow(CORAL, 0.6)
-  const outliers = [[110, 120], [170, 238], [230, 96], [290, 220], [330, 70], [150, 70]].map(([px, py]) => {
-    const m = decor(add(plot.tilt, SPH(0.022, 14), outMat, plot.at(px, py, 0.04)), true)
-    m.userData.home = m.position.clone()
-    m.userData.dir = new THREE.Vector3((px - 200) / 400, 0.4, 1).normalize()
-    return m
-  })
-  const ransacTok = token(plot.tilt, tokenTex((x, w, h) => penText(x, 'RANSAC', w / 2, h / 2, 34, { weight: 700, colour: '#a2412e' }), { w: 200, h: 80, bg: '#fff4e8', border: CORAL }), 0.25, 0.1)
-
-  // what it replaces: AFGROW's table of precomputed solutions, interpolated
-  const table = popCard(cutTex(400, 300, (x) => {
-    dieCut(x, () => x.rect(20, 20, 360, 270))
-    wash(x, '#e9e4d6', () => x.rect(20, 20, 360, 270))
-    inkPath(x, () => {
-      x.rect(20, 20, 360, 270)
-      for (let r = 0; r < 6; r++) { x.moveTo(20, 90 + r * 33); x.lineTo(380, 90 + r * 33) }
-      for (let cI = 1; cI < 5; cI++) { x.moveTo(20 + cI * 72, 70); x.lineTo(20 + cI * 72, 290) }
-    }, 2.2)
-    x.fillStyle = '#9c98a8'
-    for (let r = 0; r < 6; r++) for (let cI = 0; cI < 5; cI++) x.fillRect(32 + cI * 72, 102 + r * 33, 30 + ((r * 5 + cI * 7) % 18), 6)
-    wash(x, '#59566a', () => x.rect(20, 20, 360, 50))
-    penText(x, 'AFGROW · INTERPOLATE', 200, 46, 22, { weight: 700, colour: '#fbf9f4' })
-  }), 0.62, 0.465, { cw: 400, ch: 300, lean: 0.1 })
-  const tableHinge = new THREE.Group()
-  tableHinge.position.set(-0.45, t, -1.2)
-  tableHinge.add(table.group)
-  g.add(tableHinge)
-
-  // travellers: the four ratios up into the network, the two K values down to their vertices
-  const ratioToks = ['a/t', 'a/c', 'R/t', 'W/R'].map((l) => token(g, tokenTex((x, w, h) => penText(x, l, w / 2, h / 2, 38, { weight: 700 })), 0.13, 0.078))
-  const kToks = ['K at C', 'K at A'].map((l) => token(g, tokenTex((x, w, h) => penText(x, l, w / 2, h / 2, 32, { weight: 700, colour: '#9a6c14', font: 'Newsreader' }), { w: 200, h: 90, bg: '#fff6dc', border: GOLD }), 0.17, 0.077))
-
-  const setStep = stepper(g, CRACK_STEPS, 2.4, 1.8, 1)
-  setStep.mesh.position.set(0.15, 0.14, 0.8)
-  setStep.mesh.rotation.set(-0.3, 0.5, 0, 'YXZ')
   const S = THREE.MathUtils.smoothstep
-  const v = new THREE.Vector3()
-  const net0 = new THREE.Vector3()
 
   return {
     group: g,
-    anchors: { crack: vC, vertex: vA, net: pin(net, [0, 0.35, 0]), load: arrows[1], data: pin(plot.tilt, plot.at(200, 38, 0.02)) },
+    anchors: { crack: vC, vertex: vA, net: pin(net, [0, 0.38, 0]), load: loadLamp, data: dataPin },
     update(time, rise, paper) {
       const k = 1 - paper
       const live = k > 0.3
       const T = 18
       const cy = time % T
-      const st = cy < 3 ? 0 : cy < 7 ? 1 : cy < 11 ? 2 : 3
-      setStep(st, k > 0.5)
+      const st = cy < 7 ? 0 : cy < 11 ? 1 : 2
+      uni.uOn.value = S(k, 0.3, 0.9)
 
-      // (2) the load cycles, and the crack growing under them
-      const loading = st === 1 ? 1 : 0.25
-      const load = 0.5 + 0.5 * Math.sin(time * 6)
-      arrows.forEach((ar) => (ar.scale.z = 0.7 + 0.5 * load * loading))
-      loadMat.emissiveIntensity = 0.6 * load * loading * k
-      plateMesh.scale.z = 1 + 0.004 * load * loading
-      crackMat.emissiveIntensity = (0.2 + 0.4 * load * loading) * k
-      vMat.emissiveIntensity = (st === 3 ? 1.6 : 0.6) * k
-      leadMat.emissiveIntensity = (st === 3 ? 1 : 0.15) * k
-      leads.forEach((l) => (l.visible = k > 0.2 && st === 3))
-      const grow = st === 0 ? 0 : st === 1 ? S(cy, 3.2, 6.8) : 1
-      const stepN = Math.round(grow * 16)
-      if (stepN !== last) {
-        last = stepN
-        const f = stepN / 16
-        a = 0.12 + 0.24 * f
-        c = 0.2 + 0.36 * f
+      // cyclic load: the grip pulls, the coupon stretches a hair, the field breathes
+      const amp = st === 0 ? 1 : 0.45
+      const load = 0.5 + 0.5 * Math.sin(time * 5)
+      grip.position.z = -Ld - 0.012 * load * amp
+      plateMesh.scale.z = 1 + 0.006 * load * amp
+      loadLamp.material.emissiveIntensity = 2 * load * amp * k
+      uni.uLoad.value = (0.35 + 0.65 * load * amp) * (0.6 + 0.4 * S(cy, 0, 7))
+      frontMat.emissiveIntensity = (0.8 + 1.4 * load * amp) * k
+
+      // the crack grows through the load cycles, then holds
+      const grow = st === 0 ? S(cy, 0.5, 6.5) : 1
+      const n = Math.round(grow * 24)
+      if (n !== last) {
+        last = n
+        a = 0.1 + 0.26 * (n / 24)
+        c = 0.16 + 0.4 * (n / 24)
         shapeCrack()
       }
 
-      // (3) RANSAC: the outliers pop off the plot and drop away
-      const r = st === 2 ? (cy - 7) / 4 : st === 3 ? 1 : 0
+      // RANSAC: the mesh comes up over the field, the outliers fall away
+      uni.uMesh.value = st === 1 ? S(cy, 7, 8) : st === 2 ? 1 - S(cy, 11, 12) : 0
+      const r = st === 1 ? (cy - 7) / 4 : st === 2 ? 1 : 0
       outliers.forEach((m, i) => {
-        const f = THREE.MathUtils.clamp((r - 0.15 - i * 0.1) / 0.3, 0, 1)
+        const f = THREE.MathUtils.clamp((r - 0.1 - i * 0.08) / 0.3, 0, 1)
         m.visible = live && f < 1
-        m.position.copy(m.userData.home).addScaledVector(m.userData.dir, f * 0.35)
-        m.position.y -= f * f * 0.5
-        m.scale.setScalar(1 + Math.sin(time * 9 + i) * 0.12 * (st === 2 ? 1 : 0))
+        m.position.copy(m.userData.home)
+        m.position.x += m.userData.dx * f
+        m.position.y += 0.15 * Math.sin(f * Math.PI) - f * f * 0.6
+        m.material.emissiveIntensity = 0.6 + (st === 1 ? 1.2 * (0.5 + 0.5 * Math.sin(time * 12)) : 0)
       })
-      ransacTok.visible = live && st === 2
-      ransacTok.position.set(...plot.at(200 + Math.sin(time * 2) * 110, 150, 0.08))
-      ransacTok.rotation.z = Math.sin(time * 3) * 0.08
 
-      // (4) the table tips over and the network takes its place
-      const tip = st === 3 ? S(cy, 11, 11.8) : st === 0 ? 1 - S(cy, 0.2, 1) : 0
-      tableHinge.rotation.x = -tip * 1.45
-      net.scale.setScalar(0.55 + 0.3 * (st === 3 ? S(cy, 11.4, 12.2) : 0))
-      const sweep = ((cy - 12) * 0.9) % 1.6
-      nodeMat.forEach((m, li) => (m.emissiveIntensity = st === 3 ? Math.max(0, 1 - Math.abs(sweep - li * 0.33) * 4) * 0.9 * k : 0))
-      const crackAt = new THREE.Vector3(R + c * 0.5, t + 0.05, -0.1)
-      ratioToks.forEach((tk, i) => {
-        const f = THREE.MathUtils.clamp((cy - 12 - i * 0.3) / 1.4, 0, 1)
-        tk.visible = live && st === 3 && f > 0 && f < 1
-        if (!tk.visible) return
-        net0.copy(nodes[0][i]).add(net.position)
-        arcTo(tk.position, crackAt, net0, f, 0.3)
-        tk.rotation.set(0, 0, Math.sin(f * Math.PI) * 0.3)
+      // the surrogate: pulses run through the layers and down to the vertices
+      const on = st === 2
+      net.scale.setScalar(0.92 + 0.08 * (on ? S(cy, 11, 11.6) : 0))
+      const sweep = ((cy - 11) * 0.8) % 1
+      nodeMat.forEach((m, li) => (m.emissiveIntensity = on ? Math.max(0, 1 - Math.abs(sweep * 3.6 - li) * 1.4) * 1.2 * k : 0.05))
+      pulses.forEach((pl, i) => {
+        const [li, p, q] = pl.w
+        const f = sweep * 3.6 - li - (i % 3) * 0.08
+        pl.m.visible = live && on && f > 0 && f < 1
+        if (pl.m.visible) pl.m.position.lerpVectors(p, q, f)
       })
-      kToks.forEach((tk, i) => {
-        const f = THREE.MathUtils.clamp((cy - 15 - i * 0.5) / 1.6, 0, 1)
-        tk.visible = live && st === 3 && f > 0 && f < 1
-        if (!tk.visible) return
-        net0.copy(outWorld(i))
-        v.copy([vC, vA][i].position)
-        arcTo(tk.position, net0, v, f, 0.15)
+      vMat.emissiveIntensity = (on ? 1.4 + Math.sin(time * 6) * 0.5 : 0.4) * k
+      leadMat.emissiveIntensity = (on ? 0.9 : 0) * k
+      leads.forEach((l) => (l.visible = live && on))
+      leadPulses.forEach((m, i) => {
+        const f = ((cy - 11) * 0.7 + i * 0.5) % 1
+        m.visible = live && on
+        m.position.lerpVectors(outWorld(i), [vC, vA][i].position, f)
       })
     },
   }
@@ -1343,105 +1757,67 @@ const arcTo = (out, a, b, f, lift) => {
 }
 
 /* ------------------------------------------------------------------
- * 2022 · IJRC — the paper's method, told on the drawing made for this
- * site, in four steps. (1) The ladder rises as copper wire and power
- * runs its rungs. (2) Its symbols fly into the converter, a pop-up
- * machine, and come out as Verilog lines onto the code sheet. (3) The
- * code goes onto the FPGA board as a bitstream and the chip lights.
- * (4) The board runs the reactor, shown cut open: valves A and B take
- * turns, the precursor drops onto the wafer and the film grows one
- * atomic layer per cycle. Coordinates are the drawing's (1100 × 1270).
+ * 2022 · IJRC — the paper's method as working hardware, on the drawing
+ * made for this site (1100 × 1270). The ladder rises as copper wire and
+ * power runs its rungs; its symbols fly into the converter, whose screen
+ * types the Verilog line by line; the bitstream goes down to a real FPGA
+ * prototyping board, whose chip lights; and the board drives the ALD
+ * reactor, shown cut open: valves A and B pulse in turn, precursor falls
+ * from the showerhead onto the heated wafer and the film on it grows one
+ * layer per cycle.
  * ------------------------------------------------------------------ */
-const ALD_STEPS = [
-  ['1', 'Ladder logic', 'the PLC program: START, STOP, PUMP, VALVE_A'],
-  ['2', 'Converted to Verilog', 'every rung becomes a line of HDL'],
-  ['3', 'Loaded onto the FPGA', 'the board takes the PLC’s place'],
-  ['4', 'The FPGA runs the reactor', 'valves pulse; the film grows a layer a cycle'],
-]
-function converterArt() {
-  return cutTex(560, 380, (x) => {
-    const hopper = () => { x.moveTo(60, 22); x.lineTo(226, 22); x.lineTo(186, 104); x.lineTo(100, 104); x.closePath() }
-    const body = () => x.roundRect(40, 100, 480, 240, 26)
-    const chute = () => { x.moveTo(500, 246); x.lineTo(552, 262); x.lineTo(552, 312); x.lineTo(500, 300); x.closePath() }
-    dieCut(x, () => { hopper(); body(); chute() })
-    wash(x, '#e3d6bc', () => body())
-    wash(x, '#bcd0e6', hopper)
-    wash(x, '#f1c3a1', chute)
-    inkPath(x, body)
-    inkPath(x, hopper)
-    inkPath(x, chute)
-    x.fillStyle = '#fffdf7'
-    x.beginPath(); x.roundRect(70, 128, 270, 64, 10); x.fill()
-    inkPath(x, () => x.roundRect(70, 128, 270, 64, 10), 2.5)
-    penText(x, 'LD → Verilog HDL', 205, 161, 25, { font: 'Newsreader', weight: 600 })
-    penText(x, 'LADDER IN', 143, 62, 16)
-    penText(x, 'HDL OUT', 470, 228, 15)
-    // gear wells, where the spinning gears sit
-    for (const [gx, gy, r] of [[400, 196, 50], [312, 276, 36]]) {
-      x.fillStyle = 'rgba(60,40,20,0.12)'
-      x.beginPath(); x.arc(gx, gy, r + 8, 0, Math.PI * 2); x.fill()
-      inkPath(x, () => x.arc(gx, gy, r + 8, 0, Math.PI * 2), 2)
-    }
-    for (let i = 0; i < 3; i++) inkPath(x, () => x.arc(96 + i * 34, 300, 9, 0, Math.PI * 2), 2)
-  })
-}
-function codeArt() {
-  return cutTex(640, 220, (x) => {
-    dieCut(x, () => x.rect(14, 14, 612, 192))
-    x.fillStyle = '#fffdf7'
-    x.fillRect(14, 14, 612, 192)
-    inkPath(x, () => x.rect(14, 14, 612, 192), 2)
+const VERILOG = ['always @(posedge clk) begin', '  pump    <= (start | pump) & ~stop;', '  valve_a <= pump & t1_dn;   end']
+function screenTex(n) {
+  return canvasTex(640, 220, (x, w, h) => {
+    x.fillStyle = '#16141f'
+    x.fillRect(0, 0, w, h)
+    x.fillStyle = '#26233a'
+    x.fillRect(0, 0, w, 30)
     x.fillStyle = '#e8604c'
-    x.fillRect(14, 14, 612, 26)
-    penText(x, 'ladder.v  ·  generated', 30, 28, 15, { align: 'left', colour: '#fffdf7' })
-    const lines = ['always @(posedge clk) begin', '  pump    <= (start | pump) & ~stop;', '  valve_a <= pump & t1_dn;   end']
-    lines.forEach((l, i) => {
-      penText(x, String(i + 1), 40, 80 + i * 44, 18, { colour: '#9c98a8' })
-      penText(x, l, 64, 80 + i * 44, 23, { align: 'left', font: 'IBM Plex Mono', weight: 500 })
+    x.font = '600 16px "IBM Plex Mono", monospace'
+    x.textBaseline = 'middle'
+    x.fillText('ladder.v', 18, 16)
+    VERILOG.forEach((l, i) => {
+      if (i >= n) return
+      x.fillStyle = '#6f6a86'
+      x.font = '500 18px "IBM Plex Mono", monospace'
+      x.fillText(String(i + 1), 18, 72 + i * 50)
+      x.fillStyle = i === n - 1 ? '#ffd27a' : '#cfe8d8'
+      x.font = '500 23px "IBM Plex Mono", monospace'
+      x.fillText(l, 50, 72 + i * 50)
     })
+    if (n < 3) {
+      x.fillStyle = '#ffd27a'
+      x.fillRect(50, 60 + n * 50, 12, 24)
+    }
   })
 }
-function reactorArt() {
-  return cutTex(560, 480, (x) => {
-    const body = () => x.roundRect(40, 130, 480, 310, 90)
-    const pipes = () => { x.rect(138, 70, 24, 64); x.rect(398, 70, 24, 64) }
-    const valves = () => { x.roundRect(108, 26, 84, 54, 8); x.roundRect(368, 26, 84, 54, 8) }
-    const exhaust = () => x.rect(514, 330, 40, 30)
-    dieCut(x, () => { body(); pipes(); valves(); exhaust() })
-    wash(x, '#c3c8cf', body)
-    wash(x, '#c3c8cf', pipes)
-    wash(x, '#c3c8cf', exhaust)
-    x.fillStyle = 'rgba(232,96,76,0.75)'; x.beginPath(); x.roundRect(108, 26, 84, 54, 8); x.fill()
-    x.fillStyle = 'rgba(61,111,182,0.75)'; x.beginPath(); x.roundRect(368, 26, 84, 54, 8); x.fill()
-    inkPath(x, body); inkPath(x, pipes, 2.5); inkPath(x, valves, 2.5); inkPath(x, exhaust, 2.5)
-    penText(x, 'A', 150, 54, 30, { font: 'Newsreader', colour: '#fffdf7' })
-    penText(x, 'B', 410, 54, 30, { font: 'Newsreader', colour: '#fffdf7' })
-    // cut open: the chamber inside
-    x.fillStyle = '#3a3747'
-    x.beginPath(); x.roundRect(92, 180, 376, 222, 40); x.fill()
-    inkPath(x, () => x.roundRect(92, 180, 376, 222, 40), 2.5)
-    // showerhead
-    x.fillStyle = '#8a8f98'; x.fillRect(130, 194, 300, 10)
-    x.fillStyle = '#3a3747'
-    for (let i = 0; i < 14; i++) x.fillRect(140 + i * 21, 200, 6, 4)
-    // heated chuck and the wafer on it
-    const hot = x.createLinearGradient(0, 344, 0, 384)
-    hot.addColorStop(0, '#f2a25f'); hot.addColorStop(1, '#b8582c')
-    x.fillStyle = hot; x.fillRect(176, 344, 208, 40)
-    x.fillStyle = '#c9d2de'; x.fillRect(186, 336, 188, 8)
-    inkPath(x, () => { x.rect(176, 344, 208, 40); x.rect(186, 336, 188, 8) }, 2)
-    penText(x, 'COLD-WALLED ALD REACTOR', 280, 156, 15)
-    penText(x, 'WAFER ON HEATED CHUCK', 280, 420, 14)
-    penText(x, 'TO PUMP', 470, 372, 12, { colour: '#4a4659' })
+function pcbTex() {
+  return canvasTex(512, 256, (x, w, h) => {
+    x.fillStyle = '#1f5a3c'
+    x.fillRect(0, 0, w, h)
+    x.strokeStyle = 'rgba(214,182,96,0.55)'
+    x.lineWidth = 2
+    let sd = 5
+    const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647
+    for (let i = 0; i < 70; i++) {
+      x.beginPath()
+      let px = r() * w
+      let py = r() * h
+      x.moveTo(px, py)
+      for (let j = 0; j < 3; j++) {
+        if (r() > 0.5) px += (r() - 0.5) * 160
+        else py += (r() - 0.5) * 120
+        x.lineTo(px, py)
+      }
+      x.stroke()
+    }
+    x.fillStyle = 'rgba(214,182,96,0.8)'
+    for (let i = 0; i < 90; i++) x.beginPath(), x.arc(r() * w, r() * h, 2.2, 0, Math.PI * 2), x.fill()
+    x.fillStyle = 'rgba(255,255,255,0.75)'
+    x.font = '600 14px "IBM Plex Mono", monospace'
+    x.fillText('FPGA PROTOTYPING BOARD', 16, h - 14)
   })
-}
-function gearGeo(r, teeth, d) {
-  const parts = [CYL(r, r, d, 32)]
-  for (let i = 0; i < teeth; i++) {
-    const a = (i / teeth) * Math.PI * 2
-    parts.push(at(BOX(r * 0.28, d, r * 0.3), Math.cos(a) * r * 1.08, 0, Math.sin(a) * r * 1.08, 0, -a, 0))
-  }
-  return mergeGeometries(parts.map((p) => p.toNonIndexed()))
 }
 
 function ald({ fw, fh }) {
@@ -1452,14 +1828,15 @@ function ald({ fw, fh }) {
     const [X, Z] = XZ(x, y)
     return [X, h * k, Z]
   }
+  const V = (x, y, h = 0) => new THREE.Vector3(...Q(x, y, h))
   const S = THREE.MathUtils.smoothstep
   const st = steel()
-  const dk = dark()
+  const ss = std('#d5d9de', 0.22, 1)
   const copper = std('#b87333', 0.32, 1)
   const H = 26
 
   // (1) the ladder, raised as copper wire with its contacts and coils
-  for (const x of [90, 1010]) add(g, BOX(14 * k, 60 * k, 360 * k), std('#59566a', 0.5, 0.4), Q(x, 290, 30))
+  for (const x of [90, 1010]) add(g, rbox(16 * k, 60 * k, 370 * k, 4 * k), std('#59566a', 0.5, 0.4), Q(x, 290, 30))
   const rungMat = [glow(CORAL), glow(CORAL)]
   const wire = (pts, m) => {
     for (let i = 0; i < pts.length - 1; i++) {
@@ -1467,73 +1844,137 @@ function ald({ fw, fh }) {
       add(g, rod(Q(...pts[i], H + 3.2), Q(...pts[i + 1], H + 3.2), 1.4 * k), m).userData.noEdges = true
     }
   }
+  const contact = (x, y) => add(g, rbox(8 * k, 52 * k, 60 * k, 2 * k), st, Q(x, y, 26))
   const rung = (y, m) => {
     wire([[90, y], [230, y]], m)
     wire([[262, y], [440, y]], m)
     wire([[472, y], [784, y]], m)
     wire([[852, y], [1010, y]], m)
-    for (const x of [230, 262, 440, 472]) add(g, BOX(7 * k, 52 * k, 60 * k), st, Q(x, y, 26))
+    for (const x of [230, 262, 440, 472]) contact(x, y)
   }
   rung(190, rungMat[0])
   rung(440, rungMat[1])
   wire([[160, 190], [160, 290], [230, 290]], rungMat[0])
   wire([[262, 290], [330, 290], [330, 190]], rungMat[0])
-  for (const x of [230, 262]) add(g, BOX(7 * k, 52 * k, 60 * k), st, Q(x, 290, 26))
+  for (const x of [230, 262]) contact(x, 290)
   add(g, rod(Q(444, 214, H), Q(468, 166, H), 3 * k), copper)
   const coilMat = [glow(CORAL), glow(CORAL)]
   const coils = [190, 440].map((y, i) => {
-    const c = add(g, new THREE.CylinderGeometry(34 * k, 34 * k, 50 * k, 40, 1, true), coilMat[i], Q(818, y, 25))
-    c.material.side = THREE.DoubleSide
+    const c = add(g, new THREE.TorusGeometry(30 * k, 7 * k, 16, 48), coilMat[i], Q(818, y, 30), [0, Math.PI / 2, 0])
+    add(g, CYL(22 * k, 22 * k, 40 * k, 24), std('#3a3f47', 0.4, 0.7), Q(818, y, 30), [0, 0, Math.PI / 2])
     return c
   })
 
-  // (2) the converter, a pop-up machine with real gears, and the code sheet it fills
-  const conv = popCard(converterArt(), 420 * k, 285 * k, { cw: 560, ch: 380, lean: 0.18 })
-  conv.group.position.set(...Q(550, 744))
-  g.add(conv.group)
-  const gearMat = std('#9c8f78', 0.4, 0.6)
-  const gears = [[400, 196, 50, 12], [312, 276, 36, 9]].map(([gx, gy, r, n]) => add(conv.tilt, gearGeo(r * 0.75 * k, n, 10 * k), gearMat, conv.at(gx, gy, 0.012), [Math.PI / 2, 0, 0]))
-  const hopper = pin(conv.tilt, conv.at(143, 30, 0.02))
-  const chute = pin(conv.tilt, conv.at(540, 290, 0.02))
-  const convLeds = [0, 1, 2].map((i) => add(conv.tilt, SPH(7 * k, 12), glow(['#6fd08e', GOLD, CORAL][i]), conv.at(96 + i * 34, 300, 0.01)))
+  // (2) the converter: a rack unit with a lit face, and the screen the Verilog appears on
+  const conv = new THREE.Group()
+  conv.position.set(...Q(550, 712))
+  g.add(conv)
+  const rack = std('#2c2a35', 0.35, 0.6)
+  add(conv, rbox(440 * k, 64 * k, 64 * k, 6 * k), std('#b9bec5', 0.3, 1), [0, 34 * k, 0])
+  add(conv, card(300 * k, 34 * k, 2 * k, textTex(['LD → Verilog HDL'], { w: 600, h: 70, bg: '#1b1924', fg: '#ffd27a', font: '600 34px "IBM Plex Mono", monospace' })), [-40 * k, 40 * k, 33 * k]).userData.noEdges = true
+  const convLeds = [0, 1, 2].map((i) => add(conv, SPH(6 * k, 12), glow(['#6fd08e', GOLD, CORAL][i]), [(150 + i * 20) * k, 40 * k, 33 * k]))
+  for (let i = 0; i < 9; i++) add(conv, BOX(2 * k, 40 * k, 2 * k), std('#14131a', 0.6), [(-200 + i * 6) * k, 34 * k, 33 * k])
+  const hopper = pin(conv, [-150 * k, 72 * k, 0])
+  const chute = pin(conv, [0, 40 * k, 34 * k])
 
-  const code = popCard(codeArt(), 470 * k, 162 * k, { cw: 640, ch: 220, lean: 1.0 })
-  code.group.position.set(...Q(320, 905))
-  g.add(code.group)
-  const lineMat = glow(GOLD, 0)
-  const lineBar = decor(add(code.tilt, BOX(440 * k, 22 * k, 2 * k), std(GOLD, 0.5, 0, { transparent: true, opacity: 0.35, emissive: new THREE.Color(GOLD), emissiveIntensity: 0.4 }), code.at(320, 124, 0.004)))
-  const codeLines = [80, 124, 168].map((py) => pin(code.tilt, code.at(330, py, 0.02)))
-
-  // (3) the FPGA board: board, chip, pins and LEDs
-  add(g, slab(XZ, 150, 1040, 450, 1190, 14 * k, { r: 6 * k }), [std('#2f6b4a', 0.55), std('#24563b', 0.6)])
-  const chipMat = std('#24212e', 0.4, 0.2, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0 })
-  const chip = add(g, slab(XZ, 245, 1075, 355, 1155, 22 * k, { lift: 14 * k, r: 3 * k }), chipMat)
-  for (const y of [1090, 1115, 1140]) {
-    add(g, BOX(20 * k, 3 * k, 6 * k), std(GOLD, 0.3, 1), Q(235, y, 17))
-    add(g, BOX(20 * k, 3 * k, 6 * k), std(GOLD, 0.3, 1), Q(365, y, 17))
+  const scr = new THREE.Group()
+  scr.position.set(...Q(470, 960))
+  scr.rotation.x = -1.1
+  scr.scale.setScalar(0.85)
+  g.add(scr)
+  const screens = [0, 1, 2, 3].map(screenTex)
+  const scrMat = std('#000000', 0.3, 0, { map: screens[0], emissive: new THREE.Color('#ffffff'), emissiveMap: screens[0], emissiveIntensity: 0.9 })
+  add(scr, rbox(560 * k, 200 * k, 14 * k, 8 * k), rack, [0, 100 * k, -8 * k])
+  add(scr, new THREE.PlaneGeometry(530 * k, 182 * k), scrMat, [0, 100 * k, 0.5 * k]).userData.noEdges = true
+  const codeLine = [0, 1, 2].map((i) => pin(scr, [-120 * k, (100 + 91 - 31 - (72 + i * 50) * (182 / 220)) * k, 2 * k]))
+  let shownLines = 0
+  const setLines = (n) => {
+    if (n === shownLines) return
+    shownLines = n
+    scrMat.map = scrMat.emissiveMap = screens[n]
+    scrMat.needsUpdate = true
   }
-  const leds = [0, 1, 2, 3].map((i) => add(g, SPH(6 * k, 12), glow(i === 3 ? '#6fd08e' : CORAL), Q(180 + i * 22, 1058, 18)))
-  add(g, dashes(Q(450, 1115, 8), Q(740, 1060, 8), 2.6 * k, 12 * k, 8 * k), dk)
-  arrow3(g, Q(730, 1062, 8), Q(758, 1057, 8), 2.6 * k, dk)
-  const pulses = [0, 1, 2].map(() => decor(add(g, SPH(6 * k, 12), glow(GOLD, 1.4))))
 
-  // (4) the reactor, cut open: valves that light, precursor dropping onto the wafer, the film growing
-  const re = popCard(reactorArt(), 300 * k, 257 * k, { cw: 560, ch: 480, lean: 0.14 })
-  re.group.position.set(...Q(860, 1030))
-  g.add(re.group)
-  const valveMat = [glow(CORAL), glow('#3d6fb6')]
-  const valves = [150, 410].map((px, i) => add(re.tilt, CYL(16 * k, 16 * k, 4 * k, 20), valveMat[i], re.at(px, 54, 0.02), [Math.PI / 2, 0, 0]))
-  const LAYERS = 8
-  const film = Array.from({ length: LAYERS }, (_, i) => add(re.tilt, BOX(110 * k, 3 * k, 2 * k), std(i % 2 ? '#3d6fb6' : CORAL, 0.4, 0, { emissive: new THREE.Color(i % 2 ? '#3d6fb6' : CORAL), emissiveIntensity: 0.4 }), re.at(280, 331 - i * 5.4, 0.01)))
-  film.forEach((f) => (f.userData.noEdges = true))
-  const puffs = [0, 1].map((w) =>
-    Array.from({ length: 7 }, (_, j) => {
-      const m = decor(add(re.tilt, SPH(5 * k, 10), glow(w ? '#3d6fb6' : CORAL, 0.8)))
-      m.userData.dx = (j - 3) * 34
-      m.userData.delay = j * 0.07
-      return m
-    }),
-  )
+  // (3) the FPGA prototyping board
+  const board = new THREE.Group()
+  board.position.set(...Q(300, 1115))
+  g.add(board)
+  const bw = 300 * k
+  const bd = 150 * k
+  add(board, rbox(bw, 10 * k, bd, 3 * k), std('#1f5a3c', 0.5, 0.1), [0, 9 * k, 0])
+  add(board, new THREE.PlaneGeometry(bw * 0.98, bd * 0.96).rotateX(-Math.PI / 2), std('#ffffff', 0.45, 0.15, { map: pcbTex() }), [0, 14.2 * k, 0]).userData.noEdges = true
+  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) add(board, CYL(5 * k, 5 * k, 9 * k, 12), ss, [sx * (bw / 2 - 10 * k), 2 * k, sz * (bd / 2 - 10 * k)])
+  const chipMat = std('#1c1b22', 0.35, 0.3, { emissive: new THREE.Color(GOLD), emissiveIntensity: 0 })
+  add(board, rbox(92 * k, 10 * k, 92 * k, 3 * k), chipMat, [0, 19 * k, 0])
+  add(board, card(70 * k, 18 * k, 0.5 * k, textTex(['FPGA'], { w: 200, h: 52, bg: '#1c1b22', fg: '#cfcbd8', font: '600 30px "IBM Plex Mono", monospace' })), [0, 24.4 * k, 0], [-Math.PI / 2, 0, 0]).userData.noEdges = true
+  for (let i = 0; i < 9; i++) add(board, BOX(2.5 * k, 26 * k, 70 * k), std('#9aa0a8', 0.3, 1), [(-40 + i * 10) * k, 37 * k, -10 * k]).userData.noEdges = true
+  add(board, rbox(92 * k, 4 * k, 72 * k, 2 * k), std('#9aa0a8', 0.3, 1), [0, 25 * k, -10 * k])
+  for (let i = 0; i < 20; i++) add(board, BOX(3 * k, 14 * k, 3 * k), std(GOLD, 0.3, 1), [(-95 + i * 10) * k, 20 * k, (bd / 2 - 14 * k)]).userData.noEdges = true
+  add(board, rbox(200 * k, 9 * k, 9 * k, 1 * k), std('#14131a', 0.6), [0, 16 * k, (bd / 2 - 14 * k)])
+  for (let i = 0; i < 6; i++) add(board, CYL(5 * k, 5 * k, 12 * k, 14), std('#26324a', 0.4, 0.3), [(70 + (i % 3) * 14) * k, 20 * k, (-40 + Math.floor(i / 3) * 16) * k])
+  add(board, rbox(26 * k, 14 * k, 30 * k, 2 * k), ss, [(-bw / 2 + 14 * k), 21 * k, -30 * k])
+  const leds = [0, 1, 2, 3].map((i) => add(board, SPH(5 * k, 12), glow(i === 3 ? '#6fd08e' : CORAL), [(-110 + i * 16) * k, 18 * k, -55 * k]))
+  const chipPin = pin(board, [0, 30 * k, 0])
+
+  // (4) the reactor, cut open toward the reader, with its gas lines and valves
+  const re = new THREE.Group()
+  re.position.set(...Q(810, 1115))
+  g.add(re)
+  const R = 120 * k
+  const RH = 120 * k
+  const wall = std('#cdd2d8', 0.25, 1, { side: THREE.DoubleSide })
+  const cut = [Math.PI / 3, (Math.PI * 4) / 3]
+  add(re, new THREE.CylinderGeometry(R, R, RH, 64, 1, true, ...cut), wall, [0, RH / 2 + 18 * k, 0])
+  add(re, new THREE.CylinderGeometry(R * 0.9, R * 0.9, RH, 64, 1, true, ...cut), std('#8a9098', 0.4, 0.9, { side: THREE.DoubleSide }), [0, RH / 2 + 18 * k, 0])
+  for (const a of [Math.PI / 3, -Math.PI / 3]) add(re, BOX(R * 0.1, RH, 2 * k), ss, [Math.sin(a) * R * 0.95, RH / 2 + 18 * k, Math.cos(a) * R * 0.95], [0, a + Math.PI / 2, 0])
+  add(re, new THREE.CylinderGeometry(R * 1.12, R * 1.12, 18 * k, 64, 1, false, ...cut), std('#b9bec5', 0.3, 1), [0, 9 * k, 0])
+  add(re, new THREE.CylinderGeometry(R * 1.12, R * 1.12, 14 * k, 64, 1, false, ...cut), std('#b9bec5', 0.3, 1), [0, RH + 25 * k, 0])
+  add(re, new THREE.SphereGeometry(R, 48, 16, Math.PI / 2 + Math.PI / 3, cut[1], 0, Math.PI / 2), wall, [0, RH + 32 * k, 0], [0, 0, 0], [1, 0.32, 1])
+  for (let i = 0; i < 12; i++) {
+    const a = cut[0] + (i / 11) * cut[1]
+    for (const y of [9, RH / k + 25]) add(re, new THREE.CylinderGeometry(5 * k, 5 * k, 8 * k, 6), std('#3a3f47', 0.4, 0.8), [Math.sin(a) * R * 1.05, (y + 10) * k, Math.cos(a) * R * 1.05])
+  }
+  // inside: showerhead, heated chuck, wafer and the film
+  add(re, new THREE.CylinderGeometry(R * 0.72, R * 0.72, 6 * k, 48, 1, false, ...cut), std('#c4c9cf', 0.3, 1), [0, RH + 5 * k, 0])
+  const heatMat = std('#5a2a1a', 0.5, 0.3, { emissive: new THREE.Color('#ff6a2a'), emissiveIntensity: 0.6 })
+  add(re, CYL(R * 0.6, R * 0.64, 22 * k, 48), heatMat, [0, 38 * k, 0])
+  add(re, CYL(R * 0.5, R * 0.5, 2.5 * k, 48), std('#4b4f7a', 0.15, 0.6), [0, 50.5 * k, 0])
+  const LAYERS = 10
+  const film = Array.from({ length: LAYERS }, (_, i) => {
+    const col = i % 2 ? '#3d6fb6' : CORAL
+    const m = add(re, CYL(R * 0.48, R * 0.48, 1.6 * k, 48), std(col, 0.2, 0.3, { emissive: new THREE.Color(col), emissiveIntensity: 0.35, transparent: true, opacity: 0.9 }), [0, (52.5 + i * 1.7) * k, 0])
+    m.userData.noEdges = true
+    return m
+  })
+  const puffMat = [glow(CORAL, 1.2), glow('#5b8fe0', 1.2)]
+  const puffs = Array.from({ length: 28 }, (_, i) => {
+    const m = decor(add(re, SPH(3.6 * k, 8), puffMat[0]))
+    m.userData.ang = (i * 2.399) % (Math.PI * 2)
+    m.userData.r = (0.15 + ((i * 37) % 10) / 13) * R * 0.6
+    m.userData.d = (i % 7) / 7
+    return m
+  })
+  // gas lines from the precursor bottles through the valves into the lid
+  const valveMat = [std('#3a3f47', 0.4, 0.8, { emissive: new THREE.Color(CORAL), emissiveIntensity: 0 }), std('#3a3f47', 0.4, 0.8, { emissive: new THREE.Color('#3d6fb6'), emissiveIntensity: 0 })]
+  const lines = [[700, 985, -1], [920, 985, 1]]
+  lines.forEach(([vx, vy, side], i) => {
+    const lid = V(810 + side * 45, 1115, RH / k + 40)
+    const valve = V(vx, vy, 150)
+    const bottle = V(1045, vy - 20 + i * 150, 0)
+    const pts = [bottle.clone().setY(150 * k), valve, lid.clone().setY(150 * k), lid]
+    add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.05), 64, 4 * k, 10, false), ss)
+    add(g, rbox(34 * k, 30 * k, 34 * k, 4 * k), valveMat[i], valve.toArray())
+    add(g, CYL(5 * k, 5 * k, 26 * k, 12), ss, [valve.x, valve.y + 26 * k, valve.z])
+    add(g, rbox(46 * k, 6 * k, 10 * k, 2 * k), std(i ? '#3d6fb6' : CORAL, 0.4, 0.2), [valve.x + 14 * k, valve.y + 40 * k, valve.z])
+    add(g, CYL(26 * k, 26 * k, 130 * k, 32), std(i ? '#cfd8e6' : '#e9d3cc', 0.3, 0.7), [bottle.x, 65 * k, bottle.z])
+    add(g, new THREE.SphereGeometry(26 * k, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), std(i ? '#cfd8e6' : '#e9d3cc', 0.3, 0.7), [bottle.x, 130 * k, bottle.z])
+    add(g, CYL(9 * k, 9 * k, 22 * k, 16), std(i ? '#3d6fb6' : CORAL, 0.4, 0.3), [bottle.x, 150 * k, bottle.z])
+  })
+  // the signal cable from the board to the valves, with pulses on it
+  const cablePts = [V(450, 1115, 12), V(560, 1115, 40), V(640, 1040, 110), V(700, 985, 150)]
+  const cable = new THREE.CatmullRomCurve3(cablePts)
+  add(g, new THREE.TubeGeometry(cable, 48, 3.2 * k, 8, false), std('#26242e', 0.6, 0.1))
+  const pulses = [0, 1, 2].map(() => decor(add(g, SPH(6 * k, 12), glow(GOLD, 2))))
 
   // travellers between the steps
   const glyph = (kind) =>
@@ -1545,36 +1986,32 @@ function ald({ fw, fh }) {
         if (kind === 'nc') { x.moveTo(60, h - 20); x.lineTo(100, 20) }
       }, 5)
     })
-  const verilogTok = (t) => tokenTex((x, w, h) => penText(x, t, w / 2, h / 2, 26, { font: 'IBM Plex Mono', weight: 600 }), { w: 220, bg: '#fff4e8', border: CORAL })
-  const glyphs = [['no', 246, 190], ['nc', 456, 190], ['coil', 818, 440]].map(([kind, x, y]) => ({ m: token(g, glyph(kind), 64 * k, 38 * k), from: new THREE.Vector3(...Q(x, y, 70)) }))
-  const verilog = [['pump <=', 1], ['valve_a <=', 2]].map(([t, line]) => ({ m: token(g, verilogTok(t), 92 * k, 38 * k), line }))
+  const glyphs = [['no', 246, 190], ['nc', 456, 190], ['coil', 818, 440]].map(([kind, x, y]) => ({ m: token(g, glyph(kind), 64 * k, 38 * k), from: V(x, y, 70) }))
   const bits = token(g, tokenTex((x, w, h) => penText(x, '0110 1001', w / 2, h / 2, 28, { colour: '#1e1b2e' }), { w: 200, bg: '#f6dd9c', border: '#9a6c14' }), 90 * k, 40 * k)
 
-  const setStep = stepper(g, ALD_STEPS, fw, fh, 1.1)
   const v = new THREE.Vector3()
   const w = new THREE.Vector3()
   const local = (o, out) => g.worldToLocal(o.getWorldPosition(out))
   return {
     group: g,
-    anchors: { rung: coils[1], conv: pin(conv.tilt, conv.at(205, 128, 0.02)), board: pin(g, Q(300, 1115, 40)), film: film[3] },
+    anchors: { rung: coils[1], conv: pin(conv, [-40 * k, 60 * k, 34 * k]), board: chipPin, film: film[4] },
     update(t, rise, paper) {
       const kk = 1 - paper
       const live = kk > 0.3
       const T = 18
       const c = t % T
       const step = c < 3 ? 0 : c < 8 ? 1 : c < 11 ? 2 : 3
-      setStep(step, kk > 0.5)
 
       // (1) power runs the rungs; the seal-in keeps PUMP on
       rungMat[0].emissiveIntensity = (c < 0.8 ? S(c, 0, 0.8) : 1) * 1.1 * kk
-      coilMat[0].emissiveIntensity = (c < 0.8 ? 0 : 0.8) * kk
+      coilMat[0].emissiveIntensity = (c < 0.8 ? 0 : 1) * kk
       const ph = step === 3 ? ((c - 11) / 1.6) % 1 : 0
       const sub = Math.floor(ph * 4)
       const valveA = step === 3 ? sub === 0 : c > 1.5 && c < 2.6
       rungMat[1].emissiveIntensity = (valveA ? 1.4 : 0.06) * kk
-      coilMat[1].emissiveIntensity = (valveA ? 0.9 : 0.02) * kk
+      coilMat[1].emissiveIntensity = (valveA ? 1.2 : 0.02) * kk
 
-      // (2) symbols into the hopper, gears turn, Verilog out of the chute onto the sheet
+      // (2) symbols into the converter; its screen types the Verilog
       local(hopper, v)
       glyphs.forEach((gl, i) => {
         const f = THREE.MathUtils.clamp((c - 3 - i * 0.45) / 1.4, 0, 1)
@@ -1585,57 +2022,39 @@ function ald({ fw, fh }) {
           gl.m.scale.setScalar(1 - 0.5 * S(f, 0.8, 1))
         }
       })
-      const spin = step === 1 ? 1 : 0.08
-      gears[0].rotation.y += 0.05 * spin
-      gears[1].rotation.y -= 0.07 * spin
-      convLeds.forEach((l, i) => (l.material.emissiveIntensity = (step === 1 ? (Math.sin(t * 8 + i * 2) > 0 ? 1.6 : 0.1) : 0.15) * kk))
-      local(chute, v)
-      let lit = -1
-      verilog.forEach((vt, i) => {
-        const f = THREE.MathUtils.clamp((c - 5.4 - i * 0.9) / 1.2, 0, 1)
-        vt.m.visible = live && step === 1 && f > 0 && f < 1
-        local(codeLines[vt.line], w)
-        if (vt.m.visible) {
-          arcTo(vt.m.position, v, w, f, 0.12 * fw)
-          vt.m.rotation.set(-0.9, 0, Math.sin(f * Math.PI) * 0.4)
-        }
-        if (step === 1 && f >= 1) lit = vt.line
-      })
-      const barLine = step === 1 ? lit : step === 2 ? 0 : sub === 0 ? 2 : 1
-      lineBar.visible = live && barLine >= 0
-      if (barLine >= 0) lineBar.position.y = code.at(0, [80, 124, 168][barLine])[1]
+      convLeds.forEach((l, i) => (l.material.emissiveIntensity = (step === 1 ? (Math.sin(t * 8 + i * 2) > 0 ? 1.8 : 0.1) : 0.3) * kk))
+      setLines(step === 0 ? (c < 0.2 ? 0 : 3) : step === 1 ? Math.min(3, Math.floor((c - 5) / 0.9) + 1 > 0 ? Math.floor((c - 5) / 0.9) + 1 : 0) : 3)
 
-      // (3) the bitstream goes onto the chip
-      local(codeLines[0], v)
-      w.set(...Q(300, 1115, 44))
+      // (3) the bitstream goes down onto the chip
+      local(codeLine[0], v)
+      w.set(...Q(300, 1115, 46))
       const fb = THREE.MathUtils.clamp((c - 8.2) / 1.6, 0, 1)
       bits.visible = live && step === 2 && fb > 0 && fb < 1
       if (bits.visible) {
         arcTo(bits.position, v, w, fb, 0.2 * fw)
         bits.rotation.set(-1.2 * fb, fb * Math.PI, 0)
       }
-      chipMat.emissiveIntensity = (step === 2 ? S(c, 9.6, 10.2) * (0.6 + 0.4 * Math.sin(t * 6)) : step === 3 ? 0.35 : 0) * kk
-      leds.forEach((l, i) => (l.material.emissiveIntensity = (step === 3 ? (i === sub ? 2 : 0.05) : step === 2 && c > 9.8 ? (Math.sin(t * 10 + i) > 0 ? 1.5 : 0.1) : 0.05) * kk))
+      chipMat.emissiveIntensity = (step === 2 ? S(c, 9.6, 10.2) * (0.5 + 0.3 * Math.sin(t * 6)) : step === 3 ? 0.3 : 0) * kk
+      leds.forEach((l, i) => (l.material.emissiveIntensity = (step === 3 ? (i === sub ? 2.2 : 0.05) : step === 2 && c > 9.8 ? (Math.sin(t * 10 + i) > 0 ? 1.6 : 0.1) : 0.05) * kk))
 
-      // (4) the board runs the reactor
+      // (4) the board runs the reactor: A, purge, B, purge; a layer each cycle
       pulses.forEach((m, i) => {
         const f = (ph * 4 + i / 3) % 1
-        m.position.set(...Q(450 + f * 290, 1115 - f * 55, 8))
+        m.position.copy(cable.getPointAt(f))
         m.visible = live && step === 3 && (sub === 0 || sub === 2)
       })
-      valves.forEach((vm, i) => (vm.material.emissiveIntensity = (step === 3 && sub === i * 2 ? 1.8 : 0.05) * kk))
-      puffs.forEach((list, which) => {
-        const active = step === 3 && sub === which * 2
-        const l = (ph * 4) % 1
-        list.forEach((m) => {
-          const f = (l - m.userData.delay) / 0.6
-          m.visible = active && live && f > 0 && f < 1
-          if (!m.visible) return
-          const sx = which ? 410 : 150
-          const px = sx + (280 + m.userData.dx - sx) * S(f, 0, 0.5)
-          const py = 80 + (326 - 80) * f
-          m.position.set(...re.at(px, py, 0.015))
-        })
+      valveMat.forEach((m, i) => (m.emissiveIntensity = (step === 3 && sub === i * 2 ? 2 : 0.05) * kk))
+      heatMat.emissiveIntensity = (0.5 + 0.15 * Math.sin(t * 2)) * kk
+      const which = sub === 2 ? 1 : 0
+      const active = step === 3 && (sub === 0 || sub === 2)
+      const l = (ph * 4) % 1
+      puffs.forEach((m) => {
+        const f = (l * 1.3 - m.userData.d * 0.3)
+        m.visible = live && active && f > 0 && f < 1
+        if (!m.visible) return
+        m.material = puffMat[which]
+        const y = RH + 2 * k - f * (RH - 54 * k)
+        m.position.set(Math.sin(m.userData.ang + f) * m.userData.r, y, Math.cos(m.userData.ang + f) * m.userData.r)
       })
       const layers = step === 3 ? Math.min(LAYERS, Math.floor((c - 11) / 1.6) + 1) : 0
       film.forEach((f, i) => (f.visible = live && i < layers))
@@ -1654,59 +2073,6 @@ function ald({ fw, fh }) {
  * Coordinates are the figure's (1024 × 737 points); the stepper is a
  * standard 57 mm frame at the drawing's scale.
  * ------------------------------------------------------------------ */
-const CAD_STEPS = [
-  ['1', 'Sketch on the drawing', 'the top view’s outline, holes and bore'],
-  ['2', 'Extrude and cut', 'the plate rises; holes cut where drawn'],
-  ['3', 'The other views stand up', 'front and right, tied to the part'],
-  ['4', 'Mate the NEMA 23 stepper', 'down the bore’s axis, then exploded'],
-  ['5', 'One part, twelve modalities', 'visual · geometric · symbolic · textual'],
-]
-/** the four families of CADME-1k's modalities, as pen-and-wash cards */
-function modalityArt(kind) {
-  return cutTex(ART_W, ART_H, (x) => {
-    dieCut(x, () => roundRect(x, 16, 16, 384, 290, 22))
-    const tone = { visual: '#dbe5f1', geometric: '#e3eedf', symbolic: '#f6e7c4', textual: '#f3e1da' }[kind]
-    wash(x, tone, () => roundRect(x, 16, 16, 384, 290, 22))
-    inkPath(x, () => roundRect(x, 16, 16, 384, 290, 22), 3)
-    if (kind === 'visual') {
-      // a shaded render of the plate with its bore
-      wash(x, '#b9c0c9', () => { x.moveTo(90, 170); x.lineTo(210, 110); x.lineTo(320, 160); x.lineTo(200, 222); x.closePath() })
-      wash(x, '#8d949e', () => { x.moveTo(90, 170); x.lineTo(200, 222); x.lineTo(200, 246); x.lineTo(90, 194); x.closePath() })
-      wash(x, '#a3aab3', () => { x.moveTo(200, 222); x.lineTo(320, 160); x.lineTo(320, 184); x.lineTo(200, 246); x.closePath() })
-      wash(x, '#59566a', () => x.ellipse(205, 166, 36, 18, 0, 0, Math.PI * 2))
-      inkPath(x, () => {
-        x.moveTo(90, 170); x.lineTo(210, 110); x.lineTo(320, 160); x.lineTo(200, 222); x.closePath()
-        x.moveTo(90, 170); x.lineTo(90, 194); x.lineTo(200, 246); x.lineTo(320, 184); x.lineTo(320, 160); x.moveTo(200, 222); x.lineTo(200, 246)
-        x.moveTo(241, 166); x.ellipse(205, 166, 36, 18, 0, 0, Math.PI * 2)
-      }, 3)
-    } else if (kind === 'geometric') {
-      // the same plate as a mesh
-      x.strokeStyle = '#2f8a5f'
-      x.lineWidth = 1.6
-      x.beginPath()
-      for (let i = 0; i <= 8; i++) {
-        const f = i / 8
-        x.moveTo(90 + 110 * f, 170 + 52 * f); x.lineTo(210 + 110 * f, 110 + 50 * f)
-        x.moveTo(90 + 120 * f, 170 - 60 * f); x.lineTo(200 + 120 * f, 222 - 62 * f)
-        x.moveTo(90 + 110 * f, 170 + 52 * f); x.lineTo(210 + 110 * Math.min(1, f + 0.125), 110 + 50 * Math.min(1, f + 0.125))
-      }
-      x.stroke()
-      inkPath(x, () => { x.moveTo(90, 170); x.lineTo(210, 110); x.lineTo(320, 160); x.lineTo(200, 222); x.closePath(); x.moveTo(90, 170); x.lineTo(90, 194); x.lineTo(200, 246); x.lineTo(320, 184); x.lineTo(320, 160); x.moveTo(200, 222); x.lineTo(200, 246) }, 3)
-    } else if (kind === 'symbolic') {
-      // a sketch with its constraints, and a feature tree
-      inkPath(x, () => { x.rect(56, 92, 150, 150); x.moveTo(161, 167); x.arc(131, 167, 30, 0, Math.PI * 2) }, 3)
-      penText(x, '⊥', 64, 84, 24, { weight: 700, colour: '#a2412e' })
-      penText(x, '=', 214, 168, 26, { weight: 700, colour: '#a2412e' })
-      penText(x, '⌀', 131, 167, 22, { weight: 700, colour: '#a2412e' })
-      ;['▸ Sketch', '▸ Extrude', '▸ Cut', '▸ Mate'].forEach((l, i) => penText(x, l, 240, 112 + i * 36, 21, { align: 'left', weight: 600 }))
-    } else {
-      penText(x, 'MotorBase_NEMA23', 200, 96, 24, { weight: 700 })
-      x.fillStyle = '#9c98a8'
-      for (let i = 0; i < 6; i++) x.fillRect(56, 132 + i * 24, 220 + ((i * 53) % 70), 8)
-    }
-    plaque(x, kind.toUpperCase(), '#fbf9f4')
-  })
-}
 function cad({ fw, fh }) {
   const g = new THREE.Group()
   const SRC = 'book/figures/cadme-fig2.png'
@@ -1718,14 +2084,20 @@ function cad({ fw, fh }) {
   }
   const S = THREE.MathUtils.smoothstep
   const cap = figCap(SRC, fw, fh)
-  const alu = std('#c3c8cf', 0.42, 0.55)
+  const alu = std('#e4e7eb', 0.38, 0.62)
   const T = 52
   const CUTS = [[176.6, 110.2, 11], [348.7, 110.2, 11], [348.7, 282.6, 11], [176.6, 282.6, 11], [263, 196, 76]]
   const rect = [116, 49, 410, 344]
   const plate = new THREE.Group()
   g.add(plate)
   // one plate per stage of the cutting, so each hole appears as the drill leaves it
-  const stages = [0, 1, 2, 3, 4, 5].map((n) => add(plate, slab(XZ, ...rect, T * k, { holes: CUTS.slice(0, n).map(([x, y, r]) => [x, y, r * k]) }), [cap, alu]))
+  const stages = [0, 1, 2, 3, 4, 5].map((n) => add(plate, slab(XZ, ...rect, T * k, { holes: CUTS.slice(0, n).map(([x, y, r]) => [x, y, r * k]) }), [alu, alu]))
+  const sinkMat = std('#8d939b', 0.25, 1, { side: THREE.DoubleSide })
+  const sinks = CUTS.map(([x, y, r], i) => {
+    const big = i === 4
+    const geo = new THREE.CylinderGeometry(r * k * (big ? 1.08 : 1.7), r * k, (big ? 5 : 8) * k, 48, 1, true)
+    return add(plate, geo, sinkMat, Q(x, y, T - (big ? 2.5 : 4)))
+  })
 
   // the sketch
   const sketchMat = glow(GOLD, 0)
@@ -1753,8 +2125,12 @@ function cad({ fw, fh }) {
   const bit = add(drill, CYL(1, 1, 1, 24), std('#ffffff', 0.25, 0.9, { map: flutes }))
   add(drill, CYL(20 * k, 24 * k, 40 * k, 24), std('#2b2733', 0.4, 0.5), [0, 0, 0]).name = 'chuck'
   const chuck = drill.children[1]
-  add(drill, rbox(70 * k, 90 * k, 70 * k, 10 * k), std(CORAL, 0.45, 0.1), [0, 0, 0]).name = 'head'
-  const head = drill.children[2]
+  const head = new THREE.Group()
+  drill.add(head)
+  add(head, CYL(36 * k, 36 * k, 90 * k, 40), std('#d9dde2', 0.3, 0.9))
+  add(head, CYL(38 * k, 38 * k, 14 * k, 40), std(CORAL, 0.45, 0.1), [0, 18 * k, 0])
+  add(head, CYL(26 * k, 30 * k, 16 * k, 40), std('#3a3f47', 0.4, 0.8), [0, -50 * k, 0])
+  add(head, rbox(60 * k, 40 * k, 50 * k, 6 * k), std('#3a3f47', 0.4, 0.6), [0, 30 * k, -48 * k])
   // chips: little curls of aluminium thrown out of the cut
   const chipMat = std('#e6e9ec', 0.25, 1)
   const chips = Array.from({ length: 14 }, (_, i) => {
@@ -1784,36 +2160,69 @@ function cad({ fw, fh }) {
   cardR.translate(-rx, 0, -rz)
   add(hingeR, cardR, [cap, std('#f4f1ea', 0.7)])
 
-  // the end: one part, its modalities fanning up in the drawing's empty corner
-  const fan = ['visual', 'geometric', 'symbolic', 'textual'].map((kind, i) => {
-    const p = popCard(modalityArt(kind), 168 * k, 126 * k, { cw: ART_W, ch: ART_H, lean: 0.12 })
-    const fold = new THREE.Group()
-    fold.position.set(...Q(590 + i * 124, 560 - Math.abs(i - 1.5) * 30))
-    fold.rotation.y = (1.5 - i) * 0.16
-    fold.add(p.group)
-    g.add(fold)
-    return { fold, p }
-  })
-  const setStep = stepper(g, CAD_STEPS, fw, fh, 1.2)
-
-  // the stepper: a 57 mm frame, boss and shaft down into the bore
+  // the stepper: a NEMA 23 frame (57 mm square, 47.14 mm hole pitch) at the drawing's
+  // scale, built the way the real one is, so it can come apart into its parts
   const B = 208
   const L = 200
   const motor = new THREE.Group()
   g.add(motor)
-  const body = std('#2b2733', 0.45, 0.35)
-  const endcap = std('#9aa0a8', 0.3, 1)
-  add(motor, rbox(B * k, B * k, (L - 44) * k, 14 * k), body, [0, (L / 2) * k, 0], [Math.PI / 2, 0, 0])
-  add(motor, rbox(B * k, B * k, 22 * k, 14 * k), endcap, [0, 11 * k, 0], [Math.PI / 2, 0, 0])
-  add(motor, rbox(B * k, B * k, 22 * k, 14 * k), endcap, [0, (L - 11) * k, 0], [Math.PI / 2, 0, 0])
-  add(motor, CYL(68 * k, 68 * k, 8 * k, 40), endcap, [0, -4 * k, 0])
-  add(motor, CYL(11.6 * k, 11.6 * k, 40 * k, 20), std('#e6e9ec', 0.2, 1), [0, -20 * k, 0])
-  const label = decor(add(motor, card(130 * k, 34 * k, 2 * k, textTex(['NEMA 23'], { w: 300, h: 80, bg: '#e4b84f', font: '600 36px "IBM Plex Mono", monospace' })), [0, (L * 0.55) * k, (B / 2 + 1.5) * k]))
+  const chamfered = (side, ch, h) => {
+    const sh = new THREE.Shape()
+    const hs = side / 2
+    sh.moveTo(-hs + ch, -hs); sh.lineTo(hs - ch, -hs); sh.lineTo(hs, -hs + ch); sh.lineTo(hs, hs - ch)
+    sh.lineTo(hs - ch, hs); sh.lineTo(-hs + ch, hs); sh.lineTo(-hs, hs - ch); sh.lineTo(-hs, -hs + ch); sh.closePath()
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: true, bevelThickness: 1.2 * k, bevelSize: 1.2 * k, bevelSegments: 2 })
+    geo.rotateX(-Math.PI / 2)
+    return geo
+  }
+  const capMat = std('#c9ced4', 0.28, 1)
+  const bodyMat = std('#1f1d26', 0.38, 0.55)
+  const parts = []
+  const part = (y0, lift) => {
+    const p = new THREE.Group()
+    p.userData.y0 = y0 * k
+    p.userData.lift = lift * k
+    motor.add(p)
+    parts.push(p)
+    return p
+  }
+  // front flange: boss and shaft
+  const front = part(0, 0)
+  add(front, chamfered(B * k, 18 * k, 22 * k), capMat)
+  add(front, CYL(69 * k, 69 * k, 6 * k, 48), capMat, [0, -3 * k, 0])
+  const shaftGeo = new THREE.CylinderGeometry(11.6 * k, 11.6 * k, 76 * k, 32, 1, false)
+  const shaft = add(front, shaftGeo, std('#eef0f2', 0.12, 1), [0, -18 * k, 0])
+  add(front, BOX(4 * k, 50 * k, 23 * k), std('#d7dbe0', 0.2, 1), [10.5 * k, -30 * k, 0])
+  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) add(front, CYL(8 * k, 8 * k, 2 * k, 20), bodyMat, [sx * 86 * k, 22.5 * k, sz * 86 * k])
+  // the stator: laminations, a stack of thin plates
+  const stator = part(24, 55)
+  for (let i = 0; i < 12; i++) add(stator, chamfered(B * k * 0.985, 22 * k, 11.4 * k), bodyMat, [0, i * 12.6 * k, 0])
+  const label = decor(add(stator, card(130 * k, 34 * k, 2 * k, textTex(['NEMA 23'], { w: 300, h: 80, bg: '#e4b84f', font: '600 36px "IBM Plex Mono", monospace' })), [0, 76 * k, (B / 2 + 1) * k]))
+  // the rear cap, its four long screws and the cable
+  const rear = part(L - 22, 105)
+  add(rear, chamfered(B * k, 18 * k, 22 * k), capMat)
+  const screwMat = std('#2b2a30', 0.35, 0.9)
+  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    add(rear, CYL(9 * k, 9 * k, 10 * k, 24), screwMat, [sx * 86 * k, 28 * k, sz * 86 * k])
+    add(rear, new THREE.CylinderGeometry(4 * k, 4 * k, 3 * k, 6), std('#111015', 0.5, 0.5), [sx * 86 * k, 33.6 * k, sz * 86 * k])
+  }
+  add(rear, rbox(70 * k, 30 * k, 26 * k, 4 * k), std('#f2efe8', 0.6, 0), [0, 11 * k, (B / 2 + 12) * k])
+  const wireCols = ['#c8352a', '#2a5bc8', '#2e9a4a', '#18171c']
+  wireCols.forEach((col, i) => {
+    const x = (i - 1.5) * 14 * k
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(x, 11 * k, (B / 2 + 24) * k),
+      new THREE.Vector3(x * 1.4, 4 * k, (B / 2 + 70) * k),
+      new THREE.Vector3(x * 2.2, -60 * k, (B / 2 + 120) * k),
+      new THREE.Vector3(x * 3, -(L - 30) * k, (B / 2 + 150) * k),
+    ])
+    add(rear, new THREE.TubeGeometry(curve, 40, 4.5 * k, 8, false), std(col, 0.45, 0))
+  })
   const axisMat = glow(CORAL, 0.9)
   const axis = decor(add(g, dashes(Q(263, 196, 0), Q(263, 196, 560), 1.8 * k, 14 * k, 10 * k), axisMat))
 
   // frame the drawing's top band, where the views are
-  const sheet = add(g, BOX(fw * 0.94, 0.001, fh * 0.96), std('#ffffff'), [0, 0, 0])
+  const sheet = add(g, BOX(fw * 0.92, 0.001, fh * 0.62), std('#ffffff'), [0, 0, (0.33 - 0.5) * fh])
   sheet.visible = false
   sheet.userData.noEdges = true
 
@@ -1823,15 +2232,7 @@ function cad({ fw, fh }) {
     anchors: { plate: pin(g, Q(405, 340, T)), drill: head, view: pin(hinge, [0, 0, -40 * k]), motor: label },
     update(t, rise, paper) {
       const kk = 1 - paper
-      const c20 = (t / 20) % 1
-      const c = c20 < 0.78 ? (c20 / 0.78) * 0.885 : c20 < 0.95 ? 0.885 : 0.885 + ((c20 - 0.95) / 0.05) * 0.115
-      const step = c20 >= 0.78 ? 4 : c < 0.18 ? 0 : c < 0.47 ? 1 : c < 0.56 ? 2 : 3
-      setStep(step, kk > 0.5)
-      fan.forEach(({ fold }, i) => {
-        const f = S(c20, 0.79 + i * 0.025, 0.83 + i * 0.025) * (1 - S(c20, 0.95, 0.98))
-        fold.rotation.x = -(1 - f) * Math.PI / 2
-        fold.visible = f > 0.01 && kk > 0.2
-      })
+      const c = (t / 16) % 1
       const ex = S(c, 0.06, 0.18) * (1 - S(c, 0.94, 1))
       plate.scale.y = Math.max(0.02, ex)
       plate.visible = ex > 0.01
@@ -1845,6 +2246,7 @@ function cad({ fw, fh }) {
       const local = (d * 5) % 1
       const done = c > 0.94 ? 0 : n + (cutting && local > 0.62 ? 1 : 0)
       stages.forEach((m, i) => (m.visible = i === Math.min(5, done)))
+      sinks.forEach((m, i) => (m.visible = ex > 0.9 && i < done))
       drill.visible = cutting
       if (cutting) {
         const [x, y, r] = CUTS[Math.min(4, n)]
@@ -1880,7 +2282,11 @@ function cad({ fw, fh }) {
       const apart = S(c, 0.72, 0.78) * (1 - S(c, 0.82, 0.88))
       const away = S(c, 0.9, 0.95)
       motor.visible = c > 0.55 && c < 0.96
-      motor.position.set(cx, (T + (1 - mate) * 420 + apart * 150 + away * 420) * k, cz)
+      motor.position.set(cx, (T + 6 + (1 - mate) * 420 + apart * 25 + away * 420) * k, cz)
+      motor.rotation.y = apart * 0.5
+      // the exploded view: each part lifts off the one below it along the axis
+      parts.forEach((p) => (p.position.y = p.userData.y0 + p.userData.lift * apart))
+      shaft.rotation.y = t * (mate > 0.99 && apart < 0.01 ? 6 : 0)
       axis.visible = kk > 0.2 && c > 0.55 && c < 0.7
       axisMat.emissiveIntensity = kk
     },
@@ -2334,10 +2740,10 @@ function trace({ fw, fh }) {
  * scales it within the page; `onFigure` lays it out on the figure itself.
  */
 export const MODELS = {
-  ald: { build: ald, onFigure: true, view: 1.12, dz: 0.08 },
-  conv: { build: conv, onFigure: true },
+  ald: { build: ald, onFigure: true, view: 1.0, dz: 0 },
+  conv: { build: conv, onFigure: true, view: 0.95, dz: 0 },
   graph: { build: graph, onFigure: true },
-  crack: { build: crack, rot: -0.5, fit: 0.95, view: 0.95, dz: 0.34 },
-  cad: { build: cad, onFigure: true, view: 0.95, dz: 0.1 },
+  crack: { build: crack, rot: -0.5, fit: 0.95, view: 0.95, dz: 0.1 },
+  cad: { build: cad, onFigure: true, view: 0.85, dz: -0.12 },
   trace: { build: trace, onFigure: true, view: 0.8, dz: 0.12 },
 }

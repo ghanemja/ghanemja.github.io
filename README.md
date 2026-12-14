@@ -15,11 +15,11 @@ no build step.
 
 | Spread | Entry | Figure | What stands up |
 | --- | --- | --- | --- |
-| 01 | *A Methodology for an FPGA Implementation of a PLC to Control an ALD System*, IJRC 2022 | the method, drawn for this site (the publisher blocks automated downloads) | four steps as pen-and-wash pop-ups: power runs the copper ladder; its symbols fly into a converter whose gears turn and come out as Verilog lines; a bitstream lights the FPGA; the board runs a cut-open reactor, valves A and B alternating while the film grows a layer per cycle |
-| 02 | US 12,743,068 B1, AI-powered semantic-preserving conversion for HDLs (sole inventor) | FIG. 1 | device, cloud, servers, PLC and robot, each on its own part of the drawing; code cards leave the device as ladder logic and come out of the servers as Verilog |
+| 01 | *A Methodology for an FPGA Implementation of a PLC to Control an ALD System*, IJRC 2022 | the method, drawn for this site (the publisher blocks automated downloads) | realistic 3D: current runs the copper ladder; its symbols go into a converter and the Verilog types out on a screen; a bitstream goes onto the FPGA board; the board runs a cut-open reactor, valves A and B alternating while the film grows a layer per cycle |
+| 02 | US 12,743,068 B1, AI-powered semantic-preserving conversion for HDLs (sole inventor) | FIG. 1 | realistic 3D work cell: a laptop (12) with ladder and Verilog on its screen, a glass network cloud (16), a server rack (14) whose AI model lights as code passes, a PLC in an open cabinet (18) and a six-axis robot (20) doing pick-and-place by inverse kinematics; code cards leave as ladder logic and come out of the servers as Verilog |
 | 03 | US 12,646,010 B2, leveraging a knowledge graph (JPMorgan Chase) | FIGURE 1 | the claimed method, illustrated in five steps on the patent's own graph: venture firms as pen-and-wash pop-up cut-outs of bank fronts and start-ups as shopfronts, with coins flowing along each investment; they lift into an embedding, Peer Group 160 clusters, VC 124 lands beside 144 and a new investment is predicted, then everything settles back with it drawn in |
-| 04 | *Neural Networks for Stress Intensity Factor Vertex Prediction*, 2026 | Fig. 2 | four steps: load cycles grow the corner crack; RANSAC knocks the outliers off a pop-up plot of the FE dataset; AFGROW's interpolation table tips over and the network takes its place, the four ratios flying in and K flying out to vertices A and C |
-| 05 | *CADME-1k: A Multimodal Dataset for CAD Understanding*, 2026 | Fig. 2 | five steps on the drawing: the sketch lights, the plate extrudes and a drill cuts the holes and bore, the front and right views stand up, a NEMA 23 stepper mates and explodes, and cards for the visual, geometric, symbolic and textual modalities fan up |
+| 04 | *Neural Networks for Stress Intensity Factor Vertex Prediction*, 2026 | Fig. 2 | realistic 3D: a cracked plate in a test rig, the crack growing under load with a stress-field shader round its front; RANSAC knocks outliers off the FE dataset; the network takes the four ratios in and K comes out to vertices A and C |
+| 05 | *CADME-1k: A Multimodal Dataset for CAD Understanding*, 2026 | Fig. 2 | realistic 3D: the plate extrudes in aluminium and a drill cuts the holes and bore, the front and right views stand up, a NEMA 23 stepper mates and explodes into flange, stator and rear cap |
 | 06 | *Traceability Review and Acquisition Compliance Engine*, 2026 | Fig. 1 | five steps as pen-and-wash pop-ups on the figure's boxes: a government building and a contractor's office send pages to two parser machines; requirement and passage chips meet at a retrieval desk under a two-ring gyroscope (keywords, embeddings); scales check them forward and back; the matrix's 72 bars rise on the reviewer's clipboard and a person's stamp comes down |
 
 - `index.html` — the page: the book's track, the reading card (title, authors, links).
@@ -36,8 +36,11 @@ no build step.
   rather than just show the object. `onFigure` models are laid out in the figure's
   own coordinates, so each part stands on the line that drew it; all but the crack
   model are. Raised boxes carry the figure itself on their tops (`figCap`), so the
-  drawing's own printing rises with them. Pop-ups are pen-and-wash canvas art on
-  die-cut cards (`popCard`),. Each model runs as a timed sequence of steps; the stages light in turn.
+  drawing's own printing rises with them. Spreads 03 and 06 are pen-and-wash canvas art on
+  die-cut cards (`popCard`); spreads 01, 02, 04 and 05 are realistic 3D models
+  (brushed metal, emissive screens and LEDs, a stress-field shader on the crack, an
+  inverse-kinematics robot arm). Each model runs as a timed loop. Models next to the
+  open spread are built ahead while the reader rests, so scrolling doesn't stall.
   A model's `view` and `dz` in `MODELS` tune how close the camera comes and where it
   aims. On localhost,
   `window.__book.clock.t = 12` jumps every animation to that moment, for checking
