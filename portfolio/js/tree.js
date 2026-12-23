@@ -130,7 +130,7 @@ export function openDrawer() {
   document.body.classList.add('drawer-open');
   $('#scrim').hidden = false;
   $('#pb-tree').setAttribute('aria-expanded', 'true');
-  for (const id of ['main', 'phonebar']) $('#' + id).inert = true;
+  for (const id of ['main', 'phonebar', 'topban']) { const el = $('#' + id); if (el) el.inert = true; }
   const cur = list().querySelector('[aria-current]') || list().querySelector('a.node');
   setTimeout(() => { fitLabels(); (cur || $('#tree-filter')).focus(); }, 30);
 }
@@ -140,7 +140,7 @@ export function closeDrawer(returnFocus) {
   document.body.classList.remove('drawer-open');
   $('#scrim').hidden = true;
   $('#pb-tree').setAttribute('aria-expanded', 'false');
-  for (const id of ['main', 'phonebar']) $('#' + id).inert = false;
+  for (const id of ['main', 'phonebar', 'topban']) { const el = $('#' + id); if (el) el.inert = false; }
   if (returnFocus) $('#pb-tree').focus();
 }
 

@@ -16,6 +16,7 @@ import { initFavicon } from './favicon.js';
 import { initAnalytics } from './analytics.js';
 import { initSocial } from './social.js';
 import { initSectionBar } from './sectionbar.js';
+import { initBanner } from './topban.js';
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
@@ -361,6 +362,7 @@ function cvLink() {
 }
 
 async function boot() {
+  initBanner();
   try {
     await load();
   } catch (err) {

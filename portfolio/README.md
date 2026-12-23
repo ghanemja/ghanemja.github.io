@@ -38,6 +38,7 @@ css/social.css      the Writing card (now in the footer) and the LinkedIn box; t
 css/showcase.css    Try it here: the bento grid of mini screens (its build is now the puzzle fly-in, css/puzzle.css)
 css/puzzle.css      the card grids as jigsaw boards: pieces edge to edge, the lift on hover, the fly-in (js/puzzle.js)
 css/sectionbar.css  the section bar on phones and tablets
+css/topban.css      the banner across the top (her newest work) and the bars waiting under it
 js/main.js          boot, hash routing (#/p/<id>), scroll tracking (IntersectionObserver), tabs, ⌘K / Ctrl+K
 js/data.js          loads the data files; cluster, crane sprite and stage helpers
 js/tree.js          the feature tree (plain names first, CAD names as grey tags), its filter (sections and projects), preview and the phone drawer
@@ -46,6 +47,7 @@ js/social.js        the Writing card for the footer, the open-source list the se
 js/puzzle.js        the card grids as jigsaw boards: picks the theme grids' piece sizes and draws every piece's outline with its tabs and sockets
 js/showcase.js      Try it here (the section after the hero): its frame, which holds All projects too, and the bento of mini screens that is All projects' first tab
 js/sectionbar.js    the section bar under the phone top bar: the sections by name, the one in view highlighted
+js/topban.js        the banner across the top: marks when it has scrolled away (html.ban-gone) so the bars slide back up
 js/plot.js          All projects, inside Try it here: the bar (quick filters and tabs, the bento first), a panel per theme and group, the filter results, the list, the cards (buttons, clips, Try it here), the crane map and its letter dialog
 js/tabs.js          tabs (the WAI-ARIA pattern) for All projects and Recognition: arrow keys, Home and End, and jumps that select a tab
 js/project.js       project pages ("<id>.part")
@@ -218,6 +220,7 @@ Everything below the hero is drawn in ink on pastel paper, to the tastebook (`TA
 - All projects (inside Try it here): the quick filters and a row of tabs, the bento first, then one tab per theme and group, one panel at a time (see "Sections and clouds"); a List and the Map are one click away. Click a card (or its "Open the page") to open its page; its link pills open the project's own links in a new tab, and Try it here opens a live site in a window. The Map toggle shows the crane plot: clicking a crane flies it to you and opens a `<dialog>` letter; Esc or "Fold it back up" closes it and returns focus to the crane.
 - ⌘K or Ctrl+K (or the search box) opens the palette: projects, sections, press and actions. Arrow keys, Enter, Esc.
 - Phone (under 1000px): the tree becomes a drawer behind the "Tree" button, with the configuration row and a "2-minute tour" button at its top; the tab strip collapses into the top bar; the hero has its own phone layout (see Hero).
+- Banner across the top (`#topban` in `index.html`, `css/topban.css`, `js/topban.js`; she asked to feature her Claude page at the top, "Check out my newest work"): an ink strip at the very top of every page, home and project pages alike, with a yellow spark, "Check out my newest work" and a pill with "claude.ai/u/janelle ↗". The whole strip is one link to https://claude.ai/u/janelle, opening in a new tab. It sits at the top of the page and scrolls away with it; while it is in view the fixed bars (the tree and the tabs on desktop, the phone bar and its section bar on phones) wait under it, and once it has scrolled out of sight they slide back up to their usual places, and down again at the top. The page starts 38px lower (36px on phones) to make room. Under 360px only the words show. The tree drawer makes it inert along with the page. To change or remove it, edit or delete the `<aside id="topban">` in `index.html` (with no banner the script and styles do nothing).
 - Section bar (phones and tablets, under 1000px; `js/sectionbar.js`, `css/sectionbar.css`): a slim 40px ink row under the top bar with every section's plain name in the current persona's order, then CV and contact. The section crossing the same 38% band as the tree is the filled chip, kept in view as the row scrolls sideways; a tap scrolls to the section and moves the focus there. It sits inside the top bar (so the tree drawer makes it inert with the bar) and hides on project pages, which have "← Back to the portfolio". While it shows, the home starts 40px lower and anchors land below it (sections 36px, cards and stops 112px from the top). Desktop has the tree instead.
 - `prefers-reduced-motion` turns off the hero's motion (the balloons, plants and clouds stay still), the scroll reveals (every section renders in its final state), the floating cranes, the crane flight and smooth scrolling.
 
