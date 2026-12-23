@@ -1,4 +1,4 @@
-/* The banner across the top of every page (index.html #topban): her newest work, on Claude. An ink strip
+/* The banner across the top of every page (index.html #topban): her newest work, on Claude. A bright strip
    at the very top of the page that scrolls away with it. While it is in view the fixed bars wait under
    it (--ban-y is its height); once it is out of sight (html.ban-gone, js/topban.js) they slide back up
    to where they always sit. Loaded last. */
@@ -6,20 +6,34 @@
 html.has-ban { --ban-y: var(--ban-h); }
 html.has-ban.ban-gone { --ban-y: 0px; }
 
-.topban { position: absolute; z-index: 46; left: 0; right: 0; top: 0; height: var(--ban-h); background: var(--ink, #1E2033); color: #FCF7F4; }
+.topban {
+  position: absolute; z-index: 46; left: 0; right: 0; top: 0; height: var(--ban-h); overflow: hidden; color: var(--ink, #1E2033);
+  /* a sunrise across the top: the hero's pink and peach clouds into balloon yellow, with an ink hairline under it */
+  background: linear-gradient(90deg, #FF8FB0 0%, #FFB38A 38%, #FFD66B 72%, #FFE98A 100%);
+  border-bottom: 1px solid rgba(11, 13, 15, .55);
+}
+/* a slow sheen crosses it now and then */
+.topban::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%);
+  transform: translateX(-100%);
+}
+html.motion .topban::after { animation: tb-sheen 7s ease-in-out 1.2s infinite; }
+@keyframes tb-sheen { 0% { transform: translateX(-100%); } 30%, 100% { transform: translateX(100%); } }
 .tb-link {
+  position: relative; z-index: 1;
   display: flex; align-items: center; justify-content: center; gap: 10px; height: 100%; padding: 0 16px;
-  font: 600 13.5px/1 var(--sans); letter-spacing: .005em; white-space: nowrap;
+  font: 700 14px/1 var(--sans); letter-spacing: .005em; white-space: nowrap;
   transition: background-color .2s ease;
 }
-.tb-spark { flex: none; color: #F4C64E; }
-.tb-url { display: inline-flex; align-items: center; gap: 2px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(252, 247, 244, .4); font: 500 12.5px/1 var(--sans); color: rgba(252, 247, 244, .88); transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+.tb-spark { flex: none; color: var(--ink, #1E2033); }
+.tb-url { display: inline-flex; align-items: center; gap: 2px; padding: 5px 11px; border-radius: 999px; background: var(--ink, #1E2033); border: 1px solid var(--ink, #1E2033); font: 600 12.5px/1 var(--sans); color: #FFF6EE; transition: background-color .2s ease, color .2s ease, transform .2s ease; }
 @media (hover: hover) {
-  .tb-link:hover { background: #2C2E4C; }
-  .tb-link:hover .tb-text { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-  .tb-link:hover .tb-url { background: #FCF7F4; border-color: #FCF7F4; color: var(--ink, #1E2033); }
+  .tb-link:hover { background: rgba(255, 255, 255, .22); }
+  .tb-link:hover .tb-text { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  .tb-link:hover .tb-url { background: #FFF6EE; color: var(--ink, #1E2033); transform: translateX(2px); }
 }
-.tb-link:focus-visible { outline: 2px solid #F4C64E; outline-offset: -4px; border-radius: 4px; }
+.tb-link:focus-visible { outline: 2px solid var(--ink, #1E2033); outline-offset: -4px; border-radius: 4px; }
 
 /* the page starts under the banner; the bars wait under it while it shows */
 html.has-ban main { padding-top: var(--ban-h); }
@@ -39,4 +53,5 @@ html.has-ban .toast { top: calc(68px + var(--ban-y)); }
 @media (max-width: 359px) { .tb-url { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   html.has-ban :is(.tabs, .tree, .phonebar) { transition: none; }
+  .topban::after { animation: none; }
 }
